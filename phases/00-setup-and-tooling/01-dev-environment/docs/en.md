@@ -51,7 +51,24 @@ sudo apt update && sudo apt install -y build-essential git curl wget unzip
 wsl --install -d Ubuntu-24.04
 ```
 
-### Step 2: Python with uv
+### Step 2: Clone the Course Repository
+
+Before creating a virtual environment or running lesson code and verification scripts, **clone the repository to your machine** and enter its root directory (the folder containing `README.md` and `phases/`):
+
+```bash
+git clone https://github.com/giseldo/curso-ia.git
+cd curso-ia
+```
+
+Confirm you are in the repository root:
+
+```bash
+ls README.md phases/
+```
+
+> Run all virtual environment (`uv venv`), lesson, and verification commands in the following steps from this repository root (`curso-ia/`).
+
+### Step 3: Python with uv
 
 We use `uv` — it's 10-100x faster than pip and handles virtual environments automatically.
 
@@ -78,7 +95,7 @@ a = np.array([1, 2, 3])
 print(f"Vector: {a}, dot product with itself: {np.dot(a, a)}")
 ```
 
-### Step 3: Node.js with pnpm
+### Step 4: Node.js with pnpm
 
 For TypeScript lessons (agents, MCP servers, web apps).
 
@@ -94,7 +111,7 @@ node -e "console.log('Node', process.version)"
 
 The fnm installer checks for `unzip` first and exits with `Not installing fnm due to missing dependencies.` when it is absent because it unpacks a zip archive on Linux. Ubuntu, Debian, and WSL2 get it from the Step 1 apt line (`sudo apt install -y unzip` if you skipped that step).
 
-### Step 4: Rust
+### Step 5: Rust
 
 For performance-critical lessons (inference, systems).
 
@@ -105,7 +122,7 @@ rustc --version
 cargo --version
 ```
 
-### Step 5: Julia (Optional)
+### Step 6: Julia (Optional)
 
 For math-heavy lessons where Julia shines.
 
@@ -115,7 +132,7 @@ curl -fsSL https://install.julialang.org | sh
 julia -e 'println("Julia ", VERSION)'
 ```
 
-### Step 6: GPU Setup (If You Have One)
+### Step 7: GPU Setup (If You Have One)
 
 **NVIDIA (Linux / Windows):**
 
@@ -164,7 +181,7 @@ if torch.cuda.is_available():
 
 No GPU? No problem. Most lessons work on CPU. For training-heavy lessons, use Google Colab or cloud GPUs.
 
-### Step 7: Verify the route you want to start
+### Step 8: Verify the route you want to start
 
 Run every command in this lesson from the repository root, the directory that
 contains `README.md` and `phases/`. The preflight checks only what you need to
@@ -233,6 +250,6 @@ See `outputs/prompt-env-check.md` for a prompt that helps AI assistants diagnose
 
 **Exercise 1.** Run `python3 phases/00-setup-and-tooling/01-dev-environment/code/verify.py --route beginner` from the repository root and fix the first failed line before you look at the next one. The check is done when you run the script again and every required probe passes.
 
-**Exercise 2.** Make the environment with `uv venv` in the repository root, activate it, then install PyTorch with the command from Step 6 that matches your hardware. Run `python -c "import torch; print(torch.__version__)"` inside the environment; a version number means the install worked.
+**Exercise 2.** Make the environment with `uv venv` in the repository root, activate it, then install PyTorch with the command from Step 7 that matches your hardware. Run `python -c "import torch; print(torch.__version__)"` inside the environment; a version number means the install worked.
 
 **Exercise 3.** Use the four runtimes from the stack in The Concept: Python, TypeScript on Node.js, Rust, and Julia. Write one small file for each and run it with `python3`, `npx tsx` (Node.js cannot run a `.ts` file directly), `cargo run` or `rustc`, and `julia`. Each run must print your message and exit with code 0.

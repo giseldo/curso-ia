@@ -51,7 +51,24 @@ sudo apt update && sudo apt install -y build-essential git curl wget unzip
 wsl --install -d Ubuntu-24.04
 ```
 
-### Passo 2: Python com uv
+### Passo 2: Clonar o Repositório do Curso
+
+Antes de criar o ambiente virtual ou rodar os scripts de verificação e das lições, você precisa **clonar o repositório para a sua máquina** e entrar na pasta raiz dele (onde ficam `README.md` e `phases/`):
+
+```bash
+git clone https://github.com/giseldo/curso-ia.git
+cd curso-ia
+```
+
+Confira se está na raiz correta listando os arquivos principais:
+
+```bash
+ls README.md phases/
+```
+
+> Todos os comandos de ambiente virtual (`uv venv`), execução de códigos e testes das lições nos passos seguintes devem ser rodados a partir dessa pasta raiz (`curso-ia/`).
+
+### Passo 3: Python com uv
 
 Usamos o `uv` — ele é de 10 a 100 vezes mais rápido que o `pip` e gerencia ambientes virtuais automaticamente.
 
@@ -78,7 +95,7 @@ a = np.array([1, 2, 3])
 print(f"Vetor: {a}, produto escalar por si mesmo: {np.dot(a, a)}")
 ```
 
-### Passo 3: Node.js com pnpm
+### Passo 4: Node.js com pnpm
 
 Necessário para as lições em TypeScript (agentes, servidores MCP e aplicações web).
 
@@ -94,7 +111,7 @@ node -e "console.log('Node', process.version)"
 
 O instalador do `fnm` verifica primeiro se o `unzip` está disponível e encerra com `Not installing fnm due to missing dependencies.` quando ele não existe, pois precisa descompactar um arquivo zip no Linux. No Ubuntu, Debian e WSL2, o `unzip` já é instalado pelo comando `apt` do Passo 1 (rode `sudo apt install -y unzip` caso tenha pulado esse passo).
 
-### Passo 4: Rust
+### Passo 5: Rust
 
 Usado nas lições críticas de desempenho (inferência e sistemas).
 
@@ -105,7 +122,7 @@ rustc --version
 cargo --version
 ```
 
-### Passo 5: Julia (Opcional)
+### Passo 6: Julia (Opcional)
 
 Usada em lições com foco pesado em matemática, onde Julia se destaca.
 
@@ -115,7 +132,7 @@ curl -fsSL https://install.julialang.org | sh
 julia -e 'println("Julia ", VERSION)'
 ```
 
-### Passo 6: Configuração de GPU (Se Você Tiver Uma)
+### Passo 7: Configuração de GPU (Se Você Tiver Uma)
 
 **NVIDIA (Linux / Windows):**
 
@@ -164,7 +181,7 @@ if torch.cuda.is_available():
 
 Não tem GPU? Sem problema. A maior parte das lições roda normalmente na CPU. Para lições que exigem treinamento mais pesado, você pode usar o Google Colab ou GPUs na nuvem.
 
-### Passo 7: Verifique a Rota que Você Quer Começar
+### Passo 8: Verifique a Rota que Você Quer Começar
 
 Execute todos os comandos desta lição a partir da raiz do repositório — o diretório que contém `README.md` e `phases/`. A verificação inicial (*preflight*) checa apenas o que você precisa para iniciar a rota escolhida e ignora ferramentas de etapas futuras por padrão, dando uma resposta direta em vez de uma enxurrada de avisos.
 
@@ -223,6 +240,6 @@ Consulte `outputs/prompt-env-check.md` para usar um prompt que ajuda assistentes
 
 **Exercício 1.** Execute `python3 phases/00-setup-and-tooling/01-dev-environment/code/verify.py --route beginner` a partir da raiz do repositório e corrija a primeira linha com falha antes de passar para a próxima. O exercício está concluído quando você rodar o script novamente e todas as verificações obrigatórias passarem.
 
-**Exercício 2.** Crie o ambiente com `uv venv` na raiz do repositório, ative-o e instale o PyTorch usando o comando do Passo 6 adequado ao seu hardware. Rode `python -c "import torch; print(torch.__version__)"` dentro do ambiente; se o número da versão aparecer, a instalação funcionou.
+**Exercício 2.** Crie o ambiente com `uv venv` na raiz do repositório, ative-o e instale o PyTorch usando o comando do Passo 7 adequado ao seu hardware. Rode `python -c "import torch; print(torch.__version__)"` dentro do ambiente; se o número da versão aparecer, a instalação funcionou.
 
 **Exercício 3.** Use os quatro runtimes da pilha apresentada em *O Conceito*: Python, TypeScript no Node.js, Rust e Julia. Escreva um pequeno arquivo em cada linguagem e execute com `python3`, `npx tsx` (o Node.js não executa arquivos `.ts` diretamente), `cargo run` ou `rustc`, e `julia`. Cada execução deve imprimir sua mensagem e encerrar com código `0`.
