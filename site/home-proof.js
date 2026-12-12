@@ -111,9 +111,12 @@ function replaceBetween(source, [start, end], content, file) {
 function syncHomeProof({ siteDir = __dirname, root = ROOT, views = readPageViews(path.join(siteDir, 'stats.json')) } = {}) {
   const markdown = fs.readFileSync(path.join(root, 'SPONSORS.md'), 'utf8');
   const pages = {
-    'index.html': html => replaceBetween(
-      replaceBetween(html, MARKERS.views, renderViews(views, 'home-views reveal', '      '), 'index.html'),
-      MARKERS.sponsors, renderHomeSponsors(markdown), 'index.html'),
+    'index.html': html => {
+      const withViews = replaceBetween(html, MARKERS.views, renderViews(views, 'home-views reveal', '      '), 'index.html');
+      return withViews.includes(MARKERS.sponsors[0])
+        ? replaceBetween(withViews, MARKERS.sponsors, renderHomeSponsors(markdown), 'index.html')
+        : withViews;
+    },
     'sponsors.html': html => replaceBetween(html, MARKERS.pitch, renderViews(views, 'sponsor-views', '      '), 'sponsors.html'),
   };
   for (const [name, render] of Object.entries(pages)) {
