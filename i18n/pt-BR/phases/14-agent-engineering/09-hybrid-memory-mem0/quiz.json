@@ -1,0 +1,90 @@
+{
+  "lesson": "09-hybrid-memory-mem0",
+  "title": "Memória Híbrida: Vetor + Grafo + KV",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual classe de consulta um armazenamento KV (chave-valor) atende melhor?",
+      "options": [
+        "Alcançabilidade entre clientes que compartilham uma entidade de cobrança",
+        "Consulta direta de fatos indexados por (user, type, entity)",
+        "Consultas temporais válidas em um determinado instante",
+        "Similaridade semântica em conversas longas"
+      ],
+      "correct": 1,
+      "explanation": "KV é O(1) em chaves exatas; vetor é para similaridade e grafo é para relacionamentos."
+    },
+    {
+      "stage": "pre",
+      "question": "Quais são os três armazenamentos em que o Mem0 grava em paralelo a cada add()?",
+      "options": [
+        "Postgres, Redis, ClickHouse",
+        "Cache, fila, log",
+        "Embedding, atenção, FFN",
+        "Vetor, KV, grafo"
+      ],
+      "correct": 3,
+      "explanation": "O Mem0 distribui cada gravação em paralelo para os armazenamentos vetorial, KV e em grafo."
+    },
+    {
+      "stage": "check",
+      "question": "Quais três dimensões alimentam o score de fusão do Mem0?",
+      "options": [
+        "Confiança, perplexidade, BLEU",
+        "Precisão, revocação, F1",
+        "Relevância, importância, recência",
+        "Latência, vazão, custo"
+      ],
+      "correct": 2,
+      "explanation": "O score é uma soma ponderada de relevância, importância e recência; os pesos são ajustados por produto."
+    },
+    {
+      "stage": "check",
+      "question": "O que o Mem0g faz quando um fato recém-chegado contradiz uma aresta existente?",
+      "options": [
+        "Lança uma exceção e rejeita o novo fato até que um humano resolva o conflito",
+        "Reescreve o user_id",
+        "Marca a aresta antiga como inválida mas a preserva, permitindo consultas temporais",
+        "Exclui a aresta existente e grava o novo fato no lugar em uma única atualização"
+      ],
+      "correct": 2,
+      "explanation": "A invalidação lógica (soft invalidation) preserva o histórico para consultas temporais (valid-at-time)."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a lição recomenda ajustar os pesos de fusão por produto?",
+      "options": [
+        "É uma exigência da licença Apache 2.0",
+        "Bibliotecas vetoriais rejeitam pesos iguais porque o score combinado empata entre todos os candidatos",
+        "Recência importa mais para chat, importância para compliance e relevância para recuperação",
+        "Os provedores exigem isso e rejeitam requisições de fusão cujos pesos não foram ajustados por produto"
+      ],
+      "correct": 2,
+      "explanation": "Produtos diferentes precisam de vieses distintos entre relevância, importância e recência; um único conjunto de pesos não serve para tudo."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é a taxonomia de escopo usada pelo Mem0?",
+      "options": [
+        "Usuário, sessão, agente",
+        "Local, regional, global",
+        "Público, privado, secreto",
+        "Leitura, escrita, admin"
+      ],
+      "correct": 0,
+      "explanation": "Os escopos são user (entre sessões), session (uma thread) e agent (estado por instância)."
+    },
+    {
+      "stage": "post",
+      "question": "O que é desvio de embeddings (embedding drift) nesse padrão e como a lição recomenda mitigá-lo?",
+      "options": [
+        "Vetores são criptografados no armazenamento e param de casar nas consultas; rotacione as chaves",
+        "A qualidade da recuperação degrada conforme o corpus cresce; regenere embeddings dos registros mais usados",
+        "Embeddings estouram o armazenamento inteiro no índice; troque o dtype salvo para float64",
+        "A API de embeddings muda de URL e chamadas antigas falham; fixe um domínio estável na configuração"
+      ],
+      "correct": 1,
+      "explanation": "Regenerar periodicamente os embeddings dos registros mais acessados mantém a qualidade de recuperação estável conforme o corpus cresce."
+    }
+  ]
+}

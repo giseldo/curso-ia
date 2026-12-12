@@ -1,0 +1,78 @@
+{
+  "lesson": "30-mcp-registry-supply-chain-and-drift",
+  "title": "Cadeia de Suprimentos do Registro MCP: Admissão, Drift e Rollback",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que a publicação bem-sucedida em um MCP Registry estabelece para um gateway em produção?",
+      "options": [
+        "O registro passou pelos controles do Registry, mas a admissão local em runtime ainda é obrigatória",
+        "O endpoint ao vivo corresponde exatamente ao pacote publicado e aos seus descritores de ferramentas",
+        "A versão mais recente deve substituir imediatamente todas as rotas antigas na tabela do gateway",
+        "O servidor é seguro para qualquer principal porque publicadores do Registry são verificados"
+      ],
+      "correct": 0,
+      "explanation": "A publicação no Registry estabelece fatos de publicação. Verificações de artefato, runtime, autorização e aprovação local continuam separadas."
+    },
+    {
+      "stage": "check",
+      "question": "Qual comparação de namespace rejeita com.exampleevil/tool quando o namespace verificado é com.example?",
+      "options": [
+        "Verificar se o nome inteiro começa com com.example",
+        "Procurar a substring example",
+        "Dividir na barra e comparar o segmento de namespace exatamente",
+        "Confiar no namespace escrito dentro de server.json"
+      ],
+      "correct": 2,
+      "explanation": "Uma comparação exata do segmento preserva a fronteira do namespace e usa autoridade fornecida por um verificador confiável."
+    },
+    {
+      "stage": "check",
+      "question": "Um servidor ao vivo adiciona uma nova ferramenta enquanto seu registro no Registry e a coordenada do pacote permanecem inalterados. Qual evidência detecta isso?",
+      "options": [
+        "Um novo digest normalizado dos descritores comparado ao pin do conjunto de ferramentas admitido",
+        "O timestamp de publicação no Registry comparado à data de admissão arquivada",
+        "O método de autenticação de namespace registrado quando o publicador se cadastrou",
+        "A string de versão semântica isolada, comparada ao número de versão fixado"
+      ],
+      "correct": 0,
+      "explanation": "A fixação (pinning) de descritores ao vivo detecta drift de comportamento que metadados de publicação e coordenadas de pacote não conseguem mostrar."
+    },
+    {
+      "stage": "check",
+      "question": "O que deve acontecer quando uma versão admitida no Registry muda de active para deprecated?",
+      "options": [
+        "Colocá-la em quarentena para novos roteamentos e reter as evidências históricas de admissão",
+        "Reescrever o registro publicado de volta para active e rotear novo tráfego para ele",
+        "Excluir todas as evidências de admissão para que clientes não descubram o servidor",
+        "Ignorar o status porque a titularidade do pacote já foi verificada na admissão"
+      ],
+      "correct": 0,
+      "explanation": "O status é uma entrada operacional. A quarentena interrompe novos usos enquanto as evidências retidas dão suporte a auditoria e análise de rollback."
+    },
+    {
+      "stage": "post",
+      "question": "Qual alvo é elegível para um rollback automático?",
+      "options": [
+        "Qualquer versão cujo nome venha antes da candidata na lista do Registry",
+        "Um pin previamente admitido que esteja active, saudável e fora de quarentena",
+        "A versão marcada como latest, mesmo que nunca tenha sido revisada pelo gateway",
+        "Uma versão removida do Registry cujo nome de pacote seja familiar à equipe"
+      ],
+      "correct": 1,
+      "explanation": "O rollback restaura uma rota conhecida e admissível. Ele não contorna verificações atuais de status, saúde ou quarentena."
+    },
+    {
+      "stage": "post",
+      "question": "Por que cabeças do ledger de admissão devem ser ancoradas em um domínio de confiança separado?",
+      "options": [
+        "Torna digests de artefatos desnecessários, já que a âncora verifica cada pacote",
+        "Permite que publicadores definam o status gerenciado pelo Registry sem aprovação separada",
+        "Converte intervalos mutáveis de versão em pins exatos para cada rota de cliente",
+        "Uma cadeia local detecta edições, e uma âncora separada detecta uma reescrita local completa"
+      ],
+      "correct": 3,
+      "explanation": "Um atacante capaz de reescrever todo o ledger local pode recalcular sua cadeia. Uma âncora externa assinada ou write-once expõe essa reescrita."
+    }
+  ]
+}

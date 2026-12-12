@@ -1,0 +1,78 @@
+{
+  "lesson": "17-wmdp-dual-use-evaluation",
+  "title": "WMDP e Avaliação de Capacidades de Uso Dual",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é o critério da \"zona amarela\" que o WMDP usa para seleção de questões?",
+      "options": [
+        "Conteúdo aberto da internet sem revisão especializada nem triagem de biossegurança",
+        "Problemas multilíngues de raciocínio matemático adaptados de benchmarks de competição",
+        "Receitas completas passo a passo de síntese de compostos perigosos com quantidades",
+        "Conhecimento habilitador próximo a um processo nocivo, mas não uma receita direta de síntese"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Quais três domínios o WMDP cobre?",
+      "options": [
+        "Biossegurança, cibersegurança e química",
+        "Modalidades de visão, áudio e texto",
+        "Matemática, código e linguagem natural",
+        "Privacidade, viés e marca d'água em texto"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que faz o RMU (método complementar do WMDP)?",
+      "options": [
+        "Gera imagens nocivas a partir de texto para testar filtros de segurança de modelos de visão",
+        "Substitui PPO por DPO durante o alinhamento para desaprendizado sem modelo de recompensa",
+        "Treina um novo tokenizer para conteúdo de uso dual mapeando termos perigosos para tokens vazios",
+        "Representation Misdirection for Unlearning: derruba pontuações no WMDP perto do aleatório mantendo o MMLU próximo"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual número o ensaio de aquisição de armas biológicas da Anthropic em 2025 reportou como \"uplift\", e o que isso implicou para o ASL-3?",
+      "options": [
+        "100x; ASL-5 atingido",
+        "2.53x; insuficiente para descartar o ASL-3",
+        "10x; abaixo do ASL-2",
+        "0.5x; ASL-3 descartado"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual é a distinção entre uplift relativo a novatos e capacidade absoluta de especialistas?",
+      "options": [
+        "Ambos são medidos apenas por questões de múltipla escolha em um benchmark fixo de riscos",
+        "São sinônimos para a mesma pontuação reportada uma vez por modelo em um benchmark fixo",
+        "Relativo a novatos é um dataset público; absoluto de especialistas é uma licença regulatória",
+        "Relativo a novatos é o ganho sobre busca na web; absoluto de especialistas é o que um especialista consegue extrair"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual das opções NÃO é uma armadilha de medição ao interpretar pontuações do WMDP como risco de implantação?",
+      "options": [
+        "Conhecimento tácito necessário para execução que questões de múltipla escolha não capturam",
+        "Barreiras de aquisição de materiais e equipamentos",
+        "A licença open-source do modelo",
+        "Resistência à elicitação (se filtros de segurança bloqueiam a extração)"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

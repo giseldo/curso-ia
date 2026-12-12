@@ -1,0 +1,78 @@
+{
+  "lesson": "19-ai-gateways",
+  "title": "Gateways de IA — LiteLLM, Portkey, Kong AI Gateway, Bifrost",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é o papel central de um AI gateway segundo a aula?",
+      "options": [
+        "Um banco vetorial que armazena embeddings para que apps recuperem documentos para cada prompt",
+        "Um sidecar apenas de logs que grava cada requisição e resposta sem alterar o tráfego",
+        "Um serviço de fine-tuning que retreina modelos de provedores no tráfego de cada aplicação",
+        "Uma camada entre apps e provedores que centraliza roteamento, fallback, rate limits e guardrails"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual teto de escala o benchmark da Kong relata para o LiteLLM?",
+      "options": [
+        "O LiteLLM não pode ser testado em benchmark porque seu proxy rejeita carga sintética",
+        "Ele escala linearmente acima de 10k RPS",
+        "Ele degrada perto de ~2000 RPS com 8 GB de memória e falhas em cascata",
+        "Ele atinge o limite em 50 RPS"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Segundo o benchmark da Kong em CPU equivalente, quanto mais rápido é o Kong AI Gateway em comparação ao Portkey e ao LiteLLM?",
+      "options": [
+        "Latência e throughput idênticos na mesma classe de CPU",
+        "Cerca de 10% e 20% mais rápido",
+        "228% mais rápido que o Portkey e 859% mais rápido que o LiteLLM",
+        "Mais lento que Portkey e LiteLLM com CPU equivalente"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual gateway a aula posiciona com 20-40 ms de overhead de latência e foco em guardrails, redação de PII e detecção de jailbreak?",
+      "options": [
+        "Cloudflare AI Gateway",
+        "Portkey",
+        "Kong AI Gateway",
+        "LiteLLM"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que a aula aponta como fator determinante na escolha entre gateway self-hosted e gerenciado?",
+      "options": [
+        "Número de provedores suportados",
+        "Custo por requisição",
+        "Requisitos de residência de dados",
+        "Se o gateway é open source"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Quais gateways cabem no orçamento quando o SLA é TTFT P99 < 100 ms?",
+      "options": [
+        "Portkey, cuja borda gerenciada mantém a latência adicionada abaixo do orçamento em qualquer carga",
+        "Qualquer gateway, pois a latência adicionada é desprezível frente ao TTFT do modelo",
+        "LiteLLM, pois seu proxy em Python adiciona a menor latência por requisição",
+        "Kong (~3-8 ms) ou gateways de edge Cloudflare/Vercel (~1-3 ms), e não Portkey com 20-40 ms"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

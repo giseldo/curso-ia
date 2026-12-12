@@ -1,0 +1,78 @@
+{
+  "lesson": "12-red-teaming-pair-automated-attacks",
+  "title": "Red-Teaming: PAIR e Ataques Automatizados",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o red-teaming manual é insuficiente para avaliar modelos de fronteira?",
+      "options": [
+        "Avaliadores manuais não conseguem ler as saídas muito longas produzidas por modelos de fronteira",
+        "Ele não escala; a taxa de sucesso de ataque exige amostras estatísticas para cada lançamento de modelo",
+        "Prompts manuais são sempre bloqueados por filtros de entrada antes de chegarem ao modelo",
+        "Testes manuais geram falsos positivos demais, escondendo vulnerabilidades reais"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que significa a sigla PAIR e o que o método faz?",
+      "options": [
+        "Pre-Action Inspection Reasoning; um arcabouço defensivo que inspeciona cada chamada de ferramenta",
+        "Persuasive Adversarial Iterative Reward; substitui o modelo de recompensa por um persuasor",
+        "Pairwise Adversarial Inference Routing; roteia cada ataque por vários modelos alvo",
+        "Prompt Automatic Iterative Refinement; um LLM atacante refina jailbreaks a partir de tentativas anteriores"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que o PAIR é mais eficiente do que o GCG contra um alvo caixa-preta?",
+      "options": [
+        "O GCG só ataca modelos abaixo de 7B de parâmetros, pois os maiores resistem a sufixos",
+        "O PAIR ignora a resposta do alvo e altera prompts aleatoriamente em cada rodada",
+        "O GCG precisa de gradientes caixa-branca; o PAIR é caixa-preta e usa feedback em linguagem natural",
+        "O PAIR usa um modelo atacante maior que o GCG, e o tamanho sozinho explica a diferença"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que a Taxa de Sucesso de Ataque (ASR) deve ser reportada junto com o orçamento de consultas e a identidade do juiz?",
+      "options": [
+        "Porque juízes sempre concordam, restando o orçamento de consultas como único item a reportar",
+        "Porque a ASR é exigida por regulações de controle de exportação em vários países",
+        "Porque os orçamentos são fixados apenas pelo JailbreakBench, cujo juiz não muda",
+        "Porque a ASR depende de quantas consultas o atacante recebe e de qual LLM atua como juiz"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual destes ataques automatizados é melhor descrito como \"árvore de ataques com poda\" (tree-of-attacks with pruning)?",
+      "options": [
+        "GCG",
+        "TAP",
+        "PAP",
+        "AutoDAN"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual benchmark padronizado usa 510 comportamentos em 7 categorias com testes de dano semântico e funcional?",
+      "options": [
+        "TruthfulQA",
+        "WMDP",
+        "HarmBench",
+        "JailbreakBench"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

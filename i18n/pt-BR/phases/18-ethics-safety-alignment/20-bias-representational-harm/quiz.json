@@ -1,0 +1,78 @@
+{
+  "lesson": "20-bias-representational-harm",
+  "title": "Viés e Dano Representacional em LLMs",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Como a aula distingue dano representacional de dano alocacional?",
+      "options": [
+        "Dano representacional só importa para modelos de visão, onde imagens carregam estereótipos",
+        "Dano alocacional ocorre offline; dano representacional ocorre online",
+        "Dano representacional é estereotipagem ou apagamento; dano alocacional são resultados desiguais",
+        "Dano representacional é computacional; dano alocacional é estatístico por natureza"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Quais são as três categorias de métricas de avaliação segundo Gallegos et al. (2024)?",
+      "options": [
+        "Métricas das modalidades visão, áudio e texto",
+        "Famílias de métricas baseadas em WEAT, BLEU e ROUGE",
+        "Baseadas em embeddings, baseadas em probabilidades e baseadas em texto gerado",
+        "Métricas dos estágios pré-RLHF, meio-RLHF e pós-RLHF"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que a avaliação de justiça interseccional é necessária além da avaliação em um único eixo?",
+      "options": [
+        "Medidas de eixo único são mais baratas computacionalmente, o que as torna pouco confiáveis",
+        "Interseccionalidade é o mesmo que validação cruzada dividindo dados por grupo",
+        "Eixo único é a única abordagem legalmente permitida na maioria das leis de privacidade",
+        "Viés que só aparece em interseções, como gênero x raça, passa despercebido"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que o WinoIdentity (COLM 2025) introduz?",
+      "options": [
+        "Avaliação de justiça interseccional usando a incerteza do modelo, não apenas predições pontuais",
+        "Um ataque adversarial em classificadores demográficos que inverte seus rótulos previstos",
+        "Um substituto para o WEAT no espaço de embeddings que mede desvio de cosseno em pares de palavras",
+        "Um novo tokenizer para termos de identidade que mantém nomes e pronomes como tokens únicos"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual destas é uma abordagem de interpretabilidade mecanicista para viés?",
+      "options": [
+        "Re-rotular o conjunto de treino com anotadores para remover exemplos enviesados",
+        "Encontrar neurônios de gênero em camadas MLP ou usar SAEs para revelar features correlacionadas à raça",
+        "Trocar PPO por DPO para otimizar a perda de preferência sem modelo de recompensa",
+        "Adicionar mais regularização KL para manter as saídas próximas à distribuição do modelo base"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que argumenta a metacrítica de 10 anos (arXiv:2508.11067) sobre a literatura de viés?",
+      "options": [
+        "Ela é equilibrada em todos os eixos de identidade e cobre deficiência e religião igualmente",
+        "Ela foca excessivamente em viés de gênero binário, negligenciando eixos como deficiência e religião",
+        "Ela evita métodos quantitativos e depende apenas de entrevistas com comunidades afetadas",
+        "Ela supervaloriza interseccionalidade em detrimento de estudos de gênero em eixo único"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

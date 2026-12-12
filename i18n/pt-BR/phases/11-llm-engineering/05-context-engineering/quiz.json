@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Qual é a diferença entre engenharia de prompt e engenharia de contexto?",
+    "options": [
+      "Engenharia de contexto trata do design de banco de dados para armazenar logs de conversa e perfis de usuários",
+      "Um prompt é a consulta do usuário; o contexto é tudo na janela do modelo, de ferramentas ao histórico",
+      "São a mesma coisa, pois ambos os termos descrevem escrever uma boa consulta para o modelo",
+      "Engenharia de prompt é a disciplina mais avançada, pois também cobre o design de ferramentas e recuperação"
+    ],
+    "correct": 1,
+    "explanation": "A engenharia de prompt foca em elaborar a instrução do usuário. A engenharia de contexto gerencia toda a entrada do modelo: o que entra, o que fica fora, em qual ordem e como alocar a janela de contexto limitada.",
+    "stage": "pre"
+  },
+  {
+    "question": "Por que a ordem na janela de contexto importa para o desempenho de LLMs?",
+    "options": [
+      "A ordem só importa para entradas de código, onde os tokens precisam seguir a ordem sintática da linguagem",
+      "LLMs apresentam viés de recência e primazia, dando mais atenção ao início e ao fim da janela",
+      "A ordem alfabética ajuda o modelo a pesquisar mais rápido, pois seu índice é ordenado dessa forma",
+      "Não importa, já que LLMs processam todos os tokens da janela com a mesma atenção"
+    ],
+    "correct": 1,
+    "explanation": "Pesquisas mostram que LLMs dão mais atenção ao início e ao fim da janela de contexto (fenômeno 'lost in the middle'). Colocar as informações mais importantes no começo ou no fim do contexto melhora o aproveitamento.",
+    "stage": "pre"
+  },
+  {
+    "question": "Um assistente de código usa 22.700 tokens de uma janela de contexto de 128K. Por que o gerenciamento de orçamento ainda é importante?",
+    "options": [
+      "Apenas o prompt importa, porque o restante da janela é ignorado pelas camadas de atenção",
+      "A contagem de tokens é imprecisa, então o uso real pode ser várias vezes maior do que o exibido",
+      "128K deveria ser suficiente para qualquer caso de uso",
+      "Conversas longas, arquivos grandes e documentos recuperados podem encher a janela rápido e truncar contexto crítico"
+    ],
+    "correct": 3,
+    "explanation": "22.700 tokens são apenas a linha de base. Uma conversa de 50 turnos adiciona mais de 30K tokens. Recuperar uma base de código grande adiciona 50K+. Resultados de chamadas de ferramentas somam ainda mais. Sem gerenciamento ativo, a janela enche e o contexto mais antigo é perdido.",
+    "stage": "post"
+  },
+  {
+    "question": "O que é a estratégia de janela deslizante (sliding window) para histórico de conversa?",
+    "options": [
+      "Manter os N turnos mais recentes e descartar os mais antigos, opcionalmente após resumi-los",
+      "Expandir a janela de contexto dinamicamente conforme a conversa ultrapassa o limite do modelo",
+      "Mover o modelo para um servidor diferente com mais memória quando a conversa fica longa demais",
+      "Processar a conversa em chunks de tamanho fixo e responder a cada chunk separadamente"
+    ],
+    "correct": 0,
+    "explanation": "A janela deslizante mantém os K turnos mais recentes da conversa em contexto completo. Turnos mais antigos são descartados ou substituídos por um resumo. Isso limita o uso de memória enquanto preserva o contexto recente mais relevante.",
+    "stage": "post"
+  },
+  {
+    "question": "Como um montador de contexto (context assembler) deve alocar tokens entre os componentes?",
+    "options": [
+      "Maximizar sempre o contexto de recuperação, preenchendo toda a janela com documentos antes da geração começar",
+      "Alocação igual para cada componente, garantindo que cada parte receba a mesma fatia do orçamento de tokens",
+      "Minimizar os tokens do system prompt, já que instruções importam menos para a resposta do que conteúdo recuperado",
+      "Dinamicamente conforme o tipo de consulta, dando mais recuperação a perguntas complexas e reservando margem para geração"
+    ],
+    "correct": 3,
+    "explanation": "Uma pergunta factual simples pode precisar de 500 tokens de contexto recuperado. Uma análise complexa pode precisar de 10.000. Um bom montador de contexto ajusta a alocação dinamicamente enquanto sempre reserva margem para a resposta do modelo.",
+    "stage": "post"
+  }
+]

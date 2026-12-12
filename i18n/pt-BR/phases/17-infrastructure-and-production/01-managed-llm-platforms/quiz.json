@@ -1,0 +1,90 @@
+{
+  "lesson": "01-managed-llm-platforms",
+  "title": "Plataformas Gerenciadas de LLM — Bedrock, Vertex AI, Azure OpenAI",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Antes desta aula, qual plataforma você escolheria primeiro se um cliente precisasse de Claude, Llama e Cohere atrás de uma única API?",
+      "options": [
+        "AWS Bedrock",
+        "Vertex AI",
+        "API direta da Anthropic",
+        "Azure OpenAI Service"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "Qual aposta de hyperscaler é descrita como parceria exclusiva em vez de marketplace?",
+      "options": [
+        "Vertex AI",
+        "AWS Bedrock",
+        "OCI Generative AI",
+        "Azure OpenAI"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é aproximadamente a diferença mediana de TTFT medida entre o Azure OpenAI (com PTUs) e o Bedrock sob demanda em equivalentes do Llama 3.1 405B?",
+      "options": [
+        "~250 ms",
+        "~5 ms",
+        "~100 ms",
+        "~25 ms"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual recurso de 2025 do Bedrock oferece a atribuição de custo por produto mais limpa nativamente no CloudWatch?",
+      "options": [
+        "Bedrock Agents",
+        "Bedrock Knowledge Bases",
+        "Application Inference Profiles",
+        "Bedrock Guardrails"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Em qual faixa de utilização sustentada as PTUs do Azure normalmente empatam em custo com o modelo sob demanda?",
+      "options": [
+        "40-60%",
+        "80-95%",
+        "5-10%",
+        "20-30%"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que a política recomendada pela aula para 2026 exige no mínimo dois provedores para chamadas de LLM críticas de produto?",
+      "options": [
+        "É uma exigência obrigatória do SOC 2 Type II",
+        "Contratos com um único fornecedor aumentam o preço por token em 40% fixos ao ano",
+        "A liderança de modelos muda mensalmente, então um único fornecedor prende você fora da fronteira",
+        "Hyperscalers se recusam a assinar BAAs para clientes que dependem de apenas um provedor"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual afirmação descreve melhor a superfície de FinOps nas três plataformas?",
+      "options": [
+        "As três expõem atribuição por requisição idêntica sem exigir marcação por tags",
+        "Bedrock é a mais limpa, Vertex a mais flexível via BigQuery e Azure a mais opaca sem instrumentação",
+        "Vertex não possui superfície de atribuição, forçando times a passar cada chamada por um gateway",
+        "Azure é a mais limpa nativamente, Bedrock é opaca sem instrumentação e Vertex é rígida"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

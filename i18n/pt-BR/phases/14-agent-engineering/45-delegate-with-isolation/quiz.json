@@ -1,0 +1,78 @@
+{
+  "lesson": "45-delegate-with-isolation",
+  "title": "Delegue com Isolamento",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quando a delegação em paralelo se justifica?",
+      "options": [
+        "Quando o trabalho tem independência real em decisões, caminhos ou tempo de espera",
+        "Para toda tarefa que leve mais de dez minutos de relógio por agente",
+        "Sempre que houver mais agentes disponíveis no pool compartilhado da equipe",
+        "Apenas para tarefas de documentação, já que não conflitam com código"
+      ],
+      "correct": 0,
+      "explanation": "O paralelismo só ajuda quando as unidades conseguem avançar sem decisões mutáveis nem propriedade compartilhadas."
+    },
+    {
+      "stage": "check",
+      "question": "Qual garantia o isolamento de sistema de arquivos NÃO fornece?",
+      "options": [
+        "Propriedade exclusiva de design e de caminhos",
+        "Execução independente de comandos",
+        "Branches recuperáveis",
+        "Diretórios separados"
+      ],
+      "correct": 0,
+      "explanation": "Dois worktrees isolados ainda podem implementar designs conflitantes."
+    },
+    {
+      "stage": "check",
+      "question": "Por que cada unidade de trabalho precisa declarar uma prova?",
+      "options": [
+        "Para evitar um handoff entre worker e integrador",
+        "Para aumentar a concorrência no pool de agentes",
+        "Para que o integrador receba evidências reproduzíveis",
+        "Para que o worker possa declarar sucesso sem revisão"
+      ],
+      "correct": 2,
+      "explanation": "O integrador precisa verificar resultados, não confiar em resumos."
+    },
+    {
+      "stage": "check",
+      "question": "O que deve acontecer quando duas unidades possuem caminhos sobrepostos?",
+      "options": [
+        "Deixar o último worker vencer",
+        "Fazer merge sem revisão",
+        "Executá-las mais rápido",
+        "Bloquear e redesenhar a divisão"
+      ],
+      "correct": 3,
+      "explanation": "Sobreposição de propriedade de escrita gera conflitos evitáveis e ambiguidade."
+    },
+    {
+      "stage": "post",
+      "question": "O que é autonomia calibrada?",
+      "options": [
+        "Apenas trabalho manual, com um humano aprovando cada edição proposta pelo agente",
+        "Liberdade onde evidências e rollback são fortes; pontos de verificação onde o risco é alto",
+        "Automação total, sem checkpoints humanos antes de qualquer ação irreversível",
+        "Aprovações aleatórias, sorteando quais ações um humano precisa revisar"
+      ],
+      "correct": 1,
+      "explanation": "A autoridade deve acompanhar a consequência e a reversibilidade."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é a responsabilidade final do integrador?",
+      "options": [
+        "Excluir os handoffs assim que a unidade de cada worker for mesclada",
+        "Escolher um modelo maior para qualquer unidade que falhou na prova",
+        "Reescrever cada unidade para combinar com o estilo próprio do integrador",
+        "Executar o portão completo de verificação entre unidades e impor o escopo"
+      ],
+      "correct": 3,
+      "explanation": "A prova de cada unidade isolada não substitui evidências de integração ponta a ponta."
+    }
+  ]
+}

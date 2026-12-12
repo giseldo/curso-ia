@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Qual é o erro mais comum que as pessoas cometem ao escrever prompts para LLMs?",
+    "options": [
+      "Chamar o endpoint de API errado, fazendo as requisições chegarem a uma versão mais antiga do modelo",
+      "Escrever instruções vagas que deixam o modelo adivinhando o formato e o escopo",
+      "Não incluir exemplos resolvidos suficientes para mostrar ao modelo o estilo esperado",
+      "Usar tokens demais, fazendo o prompt exceder a janela de contexto do modelo"
+    ],
+    "correct": 1,
+    "explanation": "LLMs seguem instruções literalmente. 'Escreva um e-mail de marketing' não dá nenhuma restrição ao modelo. Especificar tom, público, tamanho, formato e restrições produz resultados dramaticamente melhores.",
+    "stage": "pre"
+  },
+  {
+    "question": "Quais são os quatro componentes centrais de um prompt eficaz?",
+    "options": [
+      "Papéis de mensagem de sistema, usuário, assistente e função",
+      "Consulta, documento, resposta e pontuação de relevância",
+      "Papel, contexto, restrições e formato de saída",
+      "Configurações de entrada, saída, modelo e temperatura"
+    ],
+    "correct": 2,
+    "explanation": "Prompts eficazes especificam: quem o modelo deve ser (papel), o que ele deve saber (contexto), o que deve e não deve fazer (restrições) e como estruturar a resposta (formato de saída).",
+    "stage": "pre"
+  },
+  {
+    "question": "Por que você deve incluir instruções de formato de saída nos seus prompts?",
+    "options": [
+      "Evita alucinações ao restringir quais fatos o modelo pode afirmar",
+      "Sem isso, o modelo escolhe sua própria estrutura, que varia e é difícil de fazer parsing",
+      "Torna o prompt mais curto porque o modelo precisa de menos outras instruções",
+      "Reduz os custos de API porque saídas formatadas são cobradas a uma tarifa menor por token"
+    ],
+    "correct": 1,
+    "explanation": "LLMs são não determinísticos. Sem instruções explícitas de formato, uma chamada pode retornar tópicos, a próxima texto corrido e a seguinte Markdown. Especificar o formato garante saídas consistentes e fáceis de processar.",
+    "stage": "post"
+  },
+  {
+    "question": "Qual é o objetivo de um system prompt?",
+    "options": [
+      "Definir regras persistentes, papel e restrições para toda a conversa",
+      "Definir a arquitetura do modelo e o número de camadas para a sessão",
+      "Autenticar a chamada de API e identificar qual conta está enviando a requisição",
+      "Comprimir o histórico da conversa para que turnos mais antigos usem menos tokens"
+    ],
+    "correct": 0,
+    "explanation": "O system prompt estabelece a persona, as regras e as restrições do modelo para toda a sessão. Ele é aplicado antes de cada turno do usuário e é o principal mecanismo para controlar o comportamento do modelo em produção.",
+    "stage": "post"
+  },
+  {
+    "question": "Como você deve testar se uma mudança de prompt realmente melhorou a qualidade da saída?",
+    "options": [
+      "Executar ambos os prompts em um conjunto de testes diverso e comparar métricas como acurácia e formato",
+      "Perguntar ao próprio modelo se suas novas respostas são melhores do que as anteriores",
+      "Verificar o tempo de resposta da API e a contagem de tokens do novo prompt em uma chamada de amostra",
+      "Ler algumas saídas manualmente e julgar de forma subjetiva qual parece melhor"
+    ],
+    "correct": 0,
+    "explanation": "Avaliar mudanças de prompt em apenas alguns exemplos não é confiável. Uma suíte de avaliação sistemática com casos de teste diversos e métricas definidas mostra se as mudanças ajudam em toda a distribuição, e não apenas em exemplos escolhidos a dedo.",
+    "stage": "post"
+  }
+]

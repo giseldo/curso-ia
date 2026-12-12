@@ -1,0 +1,78 @@
+{
+  "lesson": "33-disassembly-and-control-flow",
+  "title": "Desmontagem e Fluxo de Controle: De Bytes a um Grafo Verificável",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Uma listagem de desmontagem do llvm-objdump mostra todos os bytes de uma função decodificados em mnemônicos reais. O que isso comprova?",
+      "options": [
+        "Que a função não possui saltos indiretos, porque cada byte decodificou para um opcode válido",
+        "Que toda instrução na listagem é executada em pelo menos um caminho pela função",
+        "Que o grafo de fluxo de controle está completo, porque nenhum byte ficou sem decodificar",
+        "Apenas que uma varredura linear decodificou cada byte, o que pode errar onde há dados em meio ao código"
+      ],
+      "correct": 3,
+      "explanation": "Uma varredura linear decodifica dados como código e ressincroniza em poucos bytes, de modo que uma listagem plausível não comprova os limites das instruções nem a alcançabilidade."
+    },
+    {
+      "stage": "check",
+      "question": "Os bytes 48 8d 0d 00 00 00 00 decodificam para leaq (%rip), %rcx e .rela.text contém R_X86_64_PC32 .rodata-0x4 no campo de deslocamento. Para onde o operando aponta após a linkedição?",
+      "options": [
+        ".rodata+0x0, porque o campo é somado ao endereço da próxima instrução",
+        ".rodata-0x4",
+        "O endereço do próprio lea, já que o campo é relativo ao seu início",
+        ".rodata+0x4"
+      ],
+      "correct": 0,
+      "explanation": "R_X86_64_PC32 armazena S + A - P. O campo são os últimos 4 bytes da instrução, portanto o alvo final é S + A + 4 = .rodata + 0."
+    },
+    {
+      "stage": "check",
+      "question": "Na fixture armadilha, os bytes da tabela são 31 c0 90 48 e a próxima instrução real é 83 c0 01 (addl $1, %eax). O que uma varredura linear imprime no alvo do salto 0x14?",
+      "options": [
+        "Um nop em 0x14",
+        "Um erro de opcode inválido em 0x13, porque um byte 48 isolado não pode iniciar instrução alguma",
+        "addl $0x1, %eax em 0x14",
+        "Nada começa em 0x14; o 48 em 0x13 é um prefixo REX, então addq $0x1, %rax aparece em 0x13"
+      ],
+      "correct": 3,
+      "explanation": "O byte REX se junta aos três bytes do add real, de modo que a listagem mostra um add de 64 bits um byte antes e nenhuma instrução no alvo do desvio."
+    },
+    {
+      "stage": "check",
+      "question": "A descida recursiva sobre grade em -O0 para em jmpq *%rax e relata três blocos. Qual evidência permite continuar até os quatro blocos de case?",
+      "options": [
+        "Os bytes da tabela em .rodata, todos zero no arquivo objeto, combinados com o tamanho da função",
+        "O tamanho da função na tabela de símbolos, comparado à soma dos tamanhos dos três blocos já encontrados",
+        "A relocação do lea apontando a tabela, o cmp e o ja limitando o índice e as cinco entradas PC32 em .rela.rodata",
+        "A ordem dos blocos na listagem, assumida como igual à ordem numérica dos rótulos case do switch"
+      ],
+      "correct": 2,
+      "explanation": "Em um objeto relocável, a tabela contém placeholders. As relocações nas entradas da tabela são a única fonte dos alvos, e a verificação de limites fornece a contagem de entradas."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o algoritmo iterativo de dominadores de Cooper, Harvey e Kennedy processa blocos em pós-ordem reversa (reverse postorder)?",
+      "options": [
+        "Porque o bloco de entrada precisa ser processado por último, após todo bloco que alcança a saída",
+        "Para que a maioria dos predecessores já tenha dominador quando um bloco é visitado, convergindo rapidamente",
+        "Porque elimina a necessidade da etapa intersect ao tornar único o dominador de cada bloco",
+        "Porque a pós-ordem reversa coincide com a ordem de endereços na memória, dispensando ordenação"
+      ],
+      "correct": 1,
+      "explanation": "A pós-ordem reversa visita um bloco depois de seus predecessores diretos, então cada passagem propaga dominadores ao longo de arestas diretas e apenas arestas de retorno exigem outra passagem."
+    },
+    {
+      "stage": "post",
+      "question": "Em -O1, o clang compila grade para cmpl $4, %ecx; ja; leaq (%rip), %rcx com relocação para .rodata; movl (%rcx,%rax,4), %eax; retq. O que a análise deve relatar?",
+      "options": [
+        "Uma chamada através da tabela, com a palavra carregada usada como endereço de função",
+        "Uma tabela de valores em .rodata+0x14 contendo 1, 2, 3, 4, 4, sem transferência indireta",
+        "Um salto indireto não resolvido, porque o índice na tabela não tem limite",
+        "Uma tabela de saltos com cinco alvos de código que a análise deve adicionar ao grafo"
+      ],
+      "correct": 1,
+      "explanation": "O carregamento é um movl simples e a função retorna logo em seguida. O otimizador substituiu os blocos de case por uma tabela de valores de retorno, o que altera apenas um carregamento e não o fluxo de controle."
+    }
+  ]
+}

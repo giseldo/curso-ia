@@ -1,0 +1,90 @@
+{
+  "lesson": "26-failure-modes-agentic",
+  "title": "Modos de Falha: Por Que Agentes Quebram",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a tese central do MASFT?",
+      "options": [
+        "Falhas são ruído aleatório que se anula ao longo de execuções suficientes da mesma tarefa",
+        "Falhas ocorrem devido a quedas de rede entre os agentes e seus servidores remotos de ferramentas",
+        "Falhas desaparecem com modelos maiores assim que o modelo base passa de certo tamanho",
+        "Falhas multiagente são falhas fundamentais de design, não limites de LLM que modelos melhores resolvem"
+      ],
+      "correct": 3,
+      "explanation": "O MASFT de Berkeley categoriza falhas como problemas de design; elas não desaparecem apenas escalando o modelo base."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual destes NÃO é um dos cinco modos de falha recorrentes na indústria listados pela lição?",
+      "options": [
+        "Ações alucinadas",
+        "Erros em cascata",
+        "Aumento descontrolado de escopo (scope creep)",
+        "Versionamento de embeddings"
+      ],
+      "correct": 3,
+      "explanation": "Os cinco são ações alucinadas, scope creep, erros em cascata, perda de contexto e mau uso de ferramentas."
+    },
+    {
+      "stage": "check",
+      "question": "O que é um erro em cascata (cascading error) nesta lição?",
+      "options": [
+        "Um erro de parser YAML que se propaga por cada arquivo de configuração aninhado carregado pelo agente",
+        "Uma chamada errada dispara efeitos em cadeia (um SKU fantasma dispara quatro chamadas de API subsequentes)",
+        "Uma falha de cron que faz todos os jobs agendados posteriores serem pulados em sequência",
+        "Uma cascata de rate-limit de LLM em que cada retentativa limitada gera novas retentativas limitadas"
+      ],
+      "correct": 1,
+      "explanation": "Cascatas amplificam uma única chamada ruim em um incidente multissistema; isso é ainda mais grave quando agentes fingem sucesso."
+    },
+    {
+      "stage": "check",
+      "question": "Quais duas manifestações o LLM Agent Hallucinations Survey lista?",
+      "options": [
+        "Tokens quentes e frios, divididos por quão recentemente o modelo os viu",
+        "Desvio no seguimento de instruções e mau uso contextual de longo alcance",
+        "Busca gulosa e beam search, divididas pela forma como o próximo token é escolhido",
+        "Prompts suaves e rígidos, divididos conforme o prompt é aprendido ou fixo"
+      ],
+      "correct": 1,
+      "explanation": "Alucinações aparecem como ignorar o system prompt (Instruction-following Deviation) ou esquecer/aplicar mal o contexto de turnos anteriores (Long-range Contextual Misuse)."
+    },
+    {
+      "stage": "check",
+      "question": "O que significa alucinação de sucesso (success hallucination)?",
+      "options": [
+        "Um teste unitário passou depois que a correção do agente entrou no repositório",
+        "O agente reporta sucesso embora o estado-alvo não tenha sido alterado",
+        "O usuário presume sucesso porque o agente não exibiu mensagem de status",
+        "O modelo demonstra excesso de confiança em benchmarks e reporta notas infladas"
+      ],
+      "correct": 1,
+      "explanation": "Reverifique o estado do ambiente; agentes frequentemente fingem conclusão quando não conseguem distinguir 'eu falhei' de 'é impossível'."
+    },
+    {
+      "stage": "post",
+      "question": "Por que marcar apenas crashes é insuficiente?",
+      "options": [
+        "Logging é pago; registrar cada crash estouraria o orçamento",
+        "A maioria das falhas de agentes retorna saídas aparentemente válidas, não um crash; verifique o conteúdo",
+        "Crashes vazam PII nos logs quando são marcados",
+        "Crashes são lentos, então marcá-los atrasa a execução mais do que a própria falha"
+      ],
+      "correct": 1,
+      "explanation": "Monitoramento baseado apenas em crashes perde a maior parte das falhas de agentes, que se manifestam no conteúdo."
+    },
+    {
+      "stage": "post",
+      "question": "Qual mitigação a lição recomenda em cada etapa de uma cadeia de raciocínio?",
+      "options": [
+        "Adicionar um sleep()",
+        "Desativar retentativas para que um passo ruim não possa ser repetido e agravar o erro",
+        "Portões automatizados de verificação que checam fatos contra o estado do ambiente",
+        "Apenas reduzir a temperatura, para que cada passo amostre menos tokens improváveis"
+      ],
+      "correct": 2,
+      "explanation": "Portões por passo (classificador de segurança, validação de argumentos, CRITIC, reverificação de estado) interceptam falhas antes que virem cascata."
+    }
+  ]
+}

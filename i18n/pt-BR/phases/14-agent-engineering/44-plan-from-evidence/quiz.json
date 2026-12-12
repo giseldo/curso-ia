@@ -1,0 +1,78 @@
+{
+  "lesson": "44-plan-from-evidence",
+  "title": "Planeje a Partir de Evidências",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que distingue um plano de execução de uma lista de tarefas?",
+      "options": [
+        "Uma recomendação de modelo para cada etapa",
+        "Um número fixo de etapas para todo plano",
+        "Mais texto descrevendo cada etapa em detalhes",
+        "Um grafo de dependências com evidências e provas"
+      ],
+      "correct": 3,
+      "explanation": "Dependências, evidências concretas e provas de conclusão tornam o plano executável e retomável."
+    },
+    {
+      "stage": "check",
+      "question": "Por que definir um contrato compartilhado antes de suas implementações?",
+      "options": [
+        "Para evitar documentação, já que o contrato a substitui",
+        "Para atrasar todo o trabalho até o contrato ser aprovado",
+        "Para que superfícies dependentes não inventem comportamentos conflitantes",
+        "Para que apenas um agente possa trabalhar no contrato por vez"
+      ],
+      "correct": 2,
+      "explanation": "Um contrato fixo desbloqueia trabalho paralelo seguro nas superfícies dependentes."
+    },
+    {
+      "stage": "check",
+      "question": "O que um ciclo de dependências geralmente revela?",
+      "options": [
+        "Bom paralelismo entre os itens de trabalho de uma onda",
+        "Uma decisão oculta ainda não resolvida ou má decomposição",
+        "Execução rápida de todo o plano em uma única onda",
+        "Evidências sólidas por trás de cada item de trabalho do plano"
+      ],
+      "correct": 1,
+      "explanation": "Itens de trabalho cíclicos não conseguem estabelecer um ponto de partida válido."
+    },
+    {
+      "stage": "check",
+      "question": "Quando dois itens de trabalho podem compartilhar a mesma onda de execução?",
+      "options": [
+        "Quando suas dependências já foram concluídas e eles são independentes entre si",
+        "Quando alteram os mesmos arquivos e editam as mesmas linhas ao mesmo tempo",
+        "Quando nenhum deles tem prova, podendo ser verificados juntos depois",
+        "Quando ambos são importantes o bastante para a equipe querer vê-los prontos juntos"
+      ],
+      "correct": 0,
+      "explanation": "Uma onda reúne todo o trabalho independente que já está desbloqueado."
+    },
+    {
+      "stage": "post",
+      "question": "Por que anexar evidências a cada item de trabalho?",
+      "options": [
+        "Para mostrar por que a mudança faz sentido e permitir que novas evidências a revisem",
+        "Para substituir testes, pois a evidência já comprova que a mudança funciona",
+        "Para enfeitar o plano com links que dão aparência de rigor",
+        "Para atingir uma meta de tokens definida para cada seção do plano"
+      ],
+      "correct": 0,
+      "explanation": "A evidência deve justificar o plano e também ser capaz de alterá-lo."
+    },
+    {
+      "stage": "post",
+      "question": "O que torna um plano retomável?",
+      "options": [
+        "Um único worker para tudo, mantendo todo o plano em um só contexto",
+        "Um prompt inicial longo que repete a tarefa e todas as regras",
+        "Itens pequenos com status, artefatos, dependências e provas",
+        "Histórico de chat que mantém todos os turnos anteriores no contexto"
+      ],
+      "correct": 2,
+      "explanation": "Estado durável por item permite que outra sessão continue sem precisar redescobrir tudo."
+    }
+  ]
+}

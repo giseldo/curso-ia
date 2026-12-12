@@ -1,0 +1,78 @@
+{
+  "lesson": "25-security-secrets-audit",
+  "title": "Segurança — Segredos, Rotação de Chaves de API, Logs de Auditoria e Guardrails",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é o padrão de 2026 para credenciais de serviços de LLM?",
+      "options": [
+        "Colocar chaves de API fixas em arquivos de config e rotacioná-las reimplantando todo serviço em agenda fixa",
+        "Enviar a chave por e-mail a cada engenheiro para colarem nos arquivos de ambiente locais implantados",
+        "Guardar chaves em uma mensagem fixada no Slack que cada serviço lê usando um token de bot",
+        "Um vault centralizado consultado por um AI gateway em runtime via role IAM; rotacione uma vez e os apps pegam a nova"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual cadência de rotação a aula recomenda para chaves de API, tokens raiz do vault e credenciais de CI/CD?",
+      "options": [
+        "Em até 90 dias, automatizada onde possível, registrada e acompanhada quando manual",
+        "Apenas quando vazar, depois que o time de segurança confirmar a exposição da credencial",
+        "Nunca, pois credenciais estáticas de longa duração são mais fáceis de auditar do que as rotacionadas",
+        "A cada 5 anos"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que a tokenização consistente (abordagem Mesh) é usada na limpeza de PII?",
+      "options": [
+        "Criptografa o prompt para o modelo, impedindo o provedor de ler qualquer valor dentro da requisição",
+        "É exigida pela ISO 27001",
+        "O mesmo valor original mapeia para o mesmo placeholder, preservando a semântica de código e relacionamentos para o LLM",
+        "Usa menos memória que regex porque tokens são buscas de largura fixa em vez de padrões"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual postura de tráfego de saída (egress) a aula recomenda para sub-redes de serviços de LLM?",
+      "options": [
+        "Liberar um conjunto pequeno de domínios em allowlist e bloquear todo o resto, com resolvedor DNS restrito à allowlist",
+        "Bloquear toda saída inclusive provedores, fazendo o serviço alcançar modelos via fila aprovada por humanos",
+        "Permitir DNS mas bloquear HTTP e HTTPS, deixando serviços resolverem nomes sem alcançar nenhum provedor",
+        "Liberar todo tráfego de saída e confiar nas restrições de chave de API do provedor para conter abusos"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que o incidente de cadeia de suprimentos da Vercel em 2026 ensinou sobre credenciais de CI/CD?",
+      "options": [
+        "Credenciais de CI/CD são de baixo risco e podem ficar em arquivos env simples no repositório",
+        "Segredos de CI/CD não podem ser roubados",
+        "A Vercel não foi afetada, então o incidente não trouxe lições para gestão de credenciais em CI",
+        "Credenciais de CI/CD equivalem a produção: guarde em vault, restrinja o escopo e rotacione agressivamente"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Quais campos de log de auditoria a aula recomenda manter para cada chamada de LLM?",
+      "options": [
+        "O custo e o tenant, gravados no livro-razão de cobrança junto com o prompt bruto completo",
+        "Timestamp, usuário/tenant, hash do prompt, versão do modelo, contagens de tokens, custo, hash da resposta e disparos de guardrail",
+        "Apenas o prompt bruto e a resposta bruta, salvos em texto claro para depuração posterior por engenheiros",
+        "O texto da resposta salvo em texto claro para que engenheiros possam reproduzir cada chamada"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

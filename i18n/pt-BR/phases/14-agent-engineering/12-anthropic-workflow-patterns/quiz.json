@@ -1,0 +1,90 @@
+{
+  "lesson": "12-anthropic-workflow-patterns",
+  "title": "Padrões de Workflow da Anthropic: Simples Acima de Complexo",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Como a Anthropic diferencia um workflow de um agente?",
+      "options": [
+        "Workflows são stateless; agentes são stateful e mantêm memória entre todas as chamadas",
+        "Workflows seguem grafos escritos por engenheiros; agentes deixam o modelo dirigir seu uso de ferramentas",
+        "Workflows rodam em servidores CPU; agentes precisam de GPUs dedicadas para o loop de raciocínio",
+        "Workflows usam embeddings para recuperação; agentes usam ferramentas para toda ação que executam"
+      ],
+      "correct": 1,
+      "explanation": "Workflow = caminho de código predefinido controlado pelo engenheiro; agente = o modelo controla o grafo."
+    },
+    {
+      "stage": "pre",
+      "question": "Quais são as três capacidades do LLM aumentado que sustentam todos os cinco padrões?",
+      "options": [
+        "Busca (recuperação), ferramentas (ações), memória (persistência)",
+        "Armazenamento vetorial, cache chave-valor e banco em grafo",
+        "Planejar, executar e refletir, repetidos como um loop interno",
+        "Embeddings, fine-tuning e RAG sobre documentos privados"
+      ],
+      "correct": 0,
+      "explanation": "A unidade atômica é um LLM conectado a recuperação, ferramentas e memória."
+    },
+    {
+      "stage": "check",
+      "question": "Qual destes NÃO é um dos cinco padrões de workflow da Anthropic?",
+      "options": [
+        "Evaluator-optimizer",
+        "Destilação de gradiente",
+        "Prompt chaining",
+        "Routing"
+      ],
+      "correct": 1,
+      "explanation": "Os cinco padrões são prompt chaining, routing, parallelization, orchestrator-workers e evaluator-optimizer. Destilação de gradiente é um conceito de treinamento."
+    },
+    {
+      "stage": "check",
+      "question": "Em quais dois formatos a paralelização (parallelization) aparece?",
+      "options": [
+        "Síncrona e assíncrona, dependendo se as chamadas bloqueiam o chamador",
+        "Stateful e stateless, dependendo se o histórico é preservado",
+        "Quente e fria, dependendo se o modelo já está carregado",
+        "Seccionamento (partes diferentes) e votação (mesmo prompt N vezes)"
+      ],
+      "correct": 3,
+      "explanation": "Paralelização é seccionamento (sectioning) ou votação (voting); ambos disparam N chamadas em paralelo e agregam os resultados."
+    },
+    {
+      "stage": "check",
+      "question": "Qual padrão de workflow é a generalização do Self-Refine?",
+      "options": [
+        "Orchestrator-workers",
+        "Evaluator-optimizer",
+        "Prompt chaining",
+        "Routing"
+      ],
+      "correct": 1,
+      "explanation": "Evaluator-optimizer é o nome dado pela Anthropic ao padrão iterativo de Self-Refine / CRITIC."
+    },
+    {
+      "stage": "post",
+      "question": "Quando workflows superam agentes segundo a lição?",
+      "options": [
+        "Sempre, porque um grafo fixo supera um loop guiado por modelo em qualquer tarefa e orçamento",
+        "Em tarefas previsíveis e com custo limitado onde o grafo pode ser enumerado e auditado",
+        "Em produtos de chat, onde respostas curtas e fixas superam qualquer loop guiado por modelo",
+        "Em hosts com GPU, onde batching torna passos fixos de grafo mais baratos que passos de agente"
+      ],
+      "correct": 1,
+      "explanation": "Workflows são mais baratos, mais fáceis de depurar e auditáveis; escolha-os quando os passos são conhecíveis."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é o ponto de partida padrão recomendado pela lição?",
+      "options": [
+        "Um framework multiagente com planejador, workers e agente revisor desde o primeiro dia",
+        "Fazer fine-tuning do modelo nos seus próprios dados antes de escrever qualquer orquestração",
+        "Construir uma busca MCTS customizada sobre planos candidatos e chamadas de ferramentas antes de lançar",
+        "Chamadas diretas de API; adicione um framework só quando estado durável, atores ou papéis justificarem"
+      ],
+      "correct": 3,
+      "explanation": "Schluntz e Zhang: comece simples; adicione complexidade de framework somente quando houver justificativa real."
+    }
+  ]
+}

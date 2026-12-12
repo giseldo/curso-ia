@@ -1,0 +1,78 @@
+{
+  "lesson": "20-shadow-canary-progressive",
+  "title": "Tráfego Shadow, Canary Rollout e Implantação Progressiva para LLMs",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a ordem correta para shadow, canary e teste A/B no rollout de um LLM?",
+      "options": [
+        "Pular shadow completamente, começar em canary com tráfego total e rodar A/B quando as métricas estabilizarem",
+        "Shadow (comparação sem impacto), depois canary (tráfego real com gates), depois A/B para alternativas",
+        "Canary primeiro em tráfego real, depois shadow para comparação sem impacto e então A/B para alternativas",
+        "A/B primeiro para alternativas distintas, depois shadow para comparação e então canary em tráfego real"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual conjunto de cinco métricas a aula usa como gate para avançar um canary?",
+      "options": [
+        "Temperatura da GPU, velocidade da ventoinha, profundidade de fila, consumo de energia e clock de memória",
+        "Apenas throughput medido em tokens por segundo no load balancer, com média horária",
+        "Percentis de latência, custo por requisição, taxa de erro/recusa, tamanho da saída e taxa de feedback do usuário",
+        "Apenas acurácia no conjunto offline de avaliação, reexecutado toda noite sobre o dataset dourado congelado"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Aproximadamente quanta variância de acurácia entre execuções a aula cita para entradas idênticas em LLMs?",
+      "options": [
+        "Abaixo de 0.1%",
+        "Até cerca de 15%, por não-associatividade de ponto flutuante na GPU e variação do tamanho do batch",
+        "Sempre 50%",
+        "Saídas idênticas entre execuções porque a inferência é determinística bit a bit em GPUs"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Para que serve o modo shadow, na visão da aula?",
+      "options": [
+        "Um teste completo de qualidade que substitui evals offline, já que o tráfego espelhado cobre todos os casos",
+        "Um smoke test para explosões de custo, mudanças de tamanho, recusas e erros graves, não garantia de qualidade",
+        "Substituto para rollback, pois o tráfego espelhado permite desfazer uma troca ruim de modelo na hora",
+        "Etapa final de produção que envia todo o tráfego real ao modelo candidato de uma só vez"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual é o design correto de rollback segundo a aula?",
+      "options": [
+        "SSH manual em cada pod para trocar os arquivos do modelo e reiniciar o processo de serving",
+        "Reimplantar o digest anterior do modelo passando pelo pipeline completo de CI, levando horas",
+        "Alternar uma flag de política e reverter o digest fixado do modelo em segundos",
+        "Esperar a próxima janela de release e publicar o digest anterior do modelo junto com ela"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que o custo é listado como um gate junto com latência e qualidade?",
+      "options": [
+        "Um modelo 20% melhor pode custar 3x mais por chamada; sem gate de custo, a economia unitária quebra",
+        "O custo é o mesmo entre provedores, portanto não precisa de acompanhamento separado da latência",
+        "O custo é limitado automaticamente por todos os provedores com tetos mensais rígidos por chave",
+        "Custo é uma métrica de vaidade acompanhada pelo financeiro que gates de engenharia devem ignorar"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

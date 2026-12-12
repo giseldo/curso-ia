@@ -1,0 +1,78 @@
+{
+  "lesson": "25-echoleak-cves-for-ai",
+  "title": "EchoLeak e o Surgimento de CVEs para IA",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual opção melhor descreve o EchoLeak (CVE-2025-32711)?",
+      "options": [
+        "Uma falha zero-click de injeção de comandos de IA no Microsoft 365 Copilot (CVE-2025-32711, CVSS 9.3) causando divulgação não autorizada de informações em rede, com exfiltração via domínio Microsoft confiável na allowlist de CSP",
+        "Uma vulnerabilidade de hardware em NPUs que permite a um atacante local ler pesos de modelos de outros tenants por canal lateral de tempo em cache compartilhado, exigindo acesso físico ou local",
+        "Um ataque de cadeia de suprimentos no índice PyPI em que um pacote typosquatted do SDK do Copilot rodou um script pós-instalação que coletou tokens de desenvolvedores e enviou para um servidor malicioso",
+        "Um jailbreak por preenchimento de contexto longo em que centenas de turnos falsos de assistente precedem um pedido nocivo, levando o modelo a obedecer apesar do treinamento de segurança"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que torna o EchoLeak \"zero-click\"?",
+      "options": [
+        "Ele roda dentro do kernel do sistema operacional, sem envolver nenhuma aplicação no ataque",
+        "Ele exige três cliques em um diálogo de consentimento, mas nenhuma digitação da vítima",
+        "A vítima não precisa abrir o e-mail; o Copilot o recupera como contexto RAG e o executa",
+        "Ele exige que o usuário clique em um link enviado em uma mensagem do Teams pelo atacante"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "A Aim Labs enquadra o EchoLeak como 'LLM Scope Violation'. Quais três fronteiras precisam ser controladas de forma independente?",
+      "options": [
+        "Recuperação (retrieval), escopo e saída",
+        "Rede, disco e memória",
+        "Prompt, resposta e log",
+        "Entrada, modelo e GPU"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Como Microsoft/GitHub corrigiram o CamoLeak (CVSS 9.6, GitHub Copilot Chat)?",
+      "options": [
+        "Aumentaram o tamanho do contexto para empurrar o texto injetado para fora da janela ativa",
+        "Adicionaram um filtro XPIA de prompt injection e mantiveram a renderização de imagens ativa para todos",
+        "Trocaram o modelo subjacente pelo Llama Guard para filtrar cada requisição de imagem feita",
+        "Desabilitaram a renderização de imagens no Copilot Chat, trocando usabilidade por uma superfície de ataque limitada"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual padrão de calibração de severidade a divulgação do EchoLeak revelou?",
+      "options": [
+        "Fornecedores superestimaram o CVSS inicial e revisores independentes baixaram a nota após ver que a prova de conceito só exfiltrava metadados públicos do tenant",
+        "Todos os CVEs de IA recebem nota 10.0 automaticamente",
+        "Fornecedores inicialmente classificaram o EchoLeak como baixo (divulgação de informação); a prova de conceito da Aim Labs exfiltrando códigos MFA elevou a nota para 9.3 — defensores precisam insistir em PoCs abrangentes para vulnerabilidades específicas de IA",
+        "Notas de severidade são decididas apenas pelo OWASP, obrigando fornecedores a esperar o grupo do OWASP LLM Top 10 publicar uma nota antes de atribuir severidade a um CVE de IA"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Como NIST e OWASP classificam prompt injection em 2024/2025?",
+      "options": [
+        "NIST: fora do escopo de sua orientação para IA generativa; OWASP: ausente da lista de riscos na camada de aplicação para apps de LLM",
+        "Ambos classificam apenas como risco de nível 2, atrás de envenenamento de dados e cadeia de suprimentos, sem guia dedicado de mitigação",
+        "NIST: preocupação menor relegada a um apêndice; OWASP: última posição na lista de LLMs como ameaça de menor prioridade na camada de aplicação",
+        "O NIST AI SPD 2024 enquadra prompt injection como risco grave de segurança da informação para IA generativa; o OWASP 2025 o coloca como LLM01 (ameaça #1 na camada de aplicação)"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

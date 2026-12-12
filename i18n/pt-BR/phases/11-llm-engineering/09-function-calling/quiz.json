@@ -1,0 +1,62 @@
+[
+  {
+    "question": "LLMs realmente conseguem executar funções ou acessar sistemas externos?",
+    "options": [
+      "Não: LLMs geram texto (tipicamente JSON) indicando uma função para chamar; seu código precisa executá-la",
+      "LLMs executam funções por meio de embeddings que mapeiam cada nome de função para uma rotina de código",
+      "Apenas o GPT-4 consegue executar funções diretamente, porque outros modelos não têm treinamento para tool calling",
+      "Sim, LLMs podem chamar APIs diretamente de dentro da rede do modelo enquanto geram tokens"
+    ],
+    "correct": 0,
+    "explanation": "LLMs geram tokens. Ao 'chamar uma função', o modelo gera um JSON especificando o nome da função e os argumentos. O código da sua aplicação faz o parsing desse JSON, executa a função real e envia o resultado de volta ao modelo.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que é um schema de ferramenta (tool schema) no contexto de function calling?",
+    "options": [
+      "A URL do endpoint de API que a aplicação chama para executar cada ferramenta no servidor remoto",
+      "Um schema de banco de dados que armazena o histórico de chamadas de ferramentas de cada turno da conversa",
+      "O diagrama de arquitetura do modelo mostrando quais camadas cuidam da seleção e roteamento de ferramentas",
+      "Uma descrição em JSON do nome, parâmetros e propósito de uma função, apresentada ao modelo"
+    ],
+    "correct": 3,
+    "explanation": "Tool schemas descrevem as funções disponíveis para o modelo: nome da função, nomes e tipos dos parâmetros, descrições do que cada parâmetro faz e o que a função retorna. O modelo usa essas informações para decidir quando e como chamar ferramentas.",
+    "stage": "pre"
+  },
+  {
+    "question": "Qual é o padrão comum para um loop de function calling de múltiplos turnos?",
+    "options": [
+      "Chamar todas as funções de uma vez antes da primeira resposta e entregar os resultados combinados ao modelo",
+      "O modelo executa funções internamente nos servidores do provedor e retorna apenas a resposta final",
+      "Enviar mensagem, modelo solicita chamada de ferramenta, executá-la, devolver o resultado, modelo responde (repetir se necessário)",
+      "Processar toda a conversa em um único batch e executar de uma vez as chamadas de função encontradas no texto"
+    ],
+    "correct": 2,
+    "explanation": "O loop funciona assim: (1) enviar mensagem do usuário + schemas de ferramentas, (2) o modelo responde com uma solicitação de chamada de ferramenta, (3) executar a função, (4) devolver o resultado como resposta da ferramenta, (5) o modelo gera a próxima resposta ou outra chamada de ferramenta.",
+    "stage": "post"
+  },
+  {
+    "question": "Como evitar loops infinitos de chamadas de ferramentas?",
+    "options": [
+      "Usar um modelo mais rápido para que cada iteração termine antes e o loop acabe antes de crescer",
+      "Definir um número máximo de iterações de chamada de ferramentas e um timeout, interrompendo o loop no limite",
+      "Remover todos os schemas de ferramentas após a primeira chamada para que o modelo não possa pedir mais ferramentas depois",
+      "Loops infinitos não podem acontecer com function calling, já que cada ferramenta só pode ser chamada uma vez"
+    ],
+    "correct": 1,
+    "explanation": "Sem limites, um modelo pode chamar ferramentas repetidamente (por exemplo, buscando informações que nunca encontra). Uma contagem máxima de iterações (por exemplo, 10 rodadas) e um timeout total evitam loops descontrolados em produção.",
+    "stage": "post"
+  },
+  {
+    "question": "Por que nomes e descrições claros e descritivos de parâmetros são importantes em tool schemas?",
+    "options": [
+      "O modelo depende deles para escolher uma ferramenta e preencher argumentos, então descrições vagas causam chamadas erradas",
+      "Eles melhoram o tempo de resposta porque o modelo gera nomes mais curtos com maior rapidez na inferência",
+      "São exigidos pela API, que rejeita schemas sem descrição em cada parâmetro",
+      "Tornam o código mais legível para os desenvolvedores que darão manutenção à aplicação depois"
+    ],
+    "correct": 0,
+    "explanation": "O modelo lê as descrições das ferramentas para decidir o que chamar e como. Um parâmetro descrito como 'q' versus 'search_query: Termos de busca do usuário para pesquisar na base de conhecimento' produz resultados muito diferentes.",
+    "stage": "post"
+  }
+]

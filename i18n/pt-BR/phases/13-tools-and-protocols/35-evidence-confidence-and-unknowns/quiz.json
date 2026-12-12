@@ -1,0 +1,78 @@
+{
+  "lesson": "35-evidence-confidence-and-unknowns",
+  "title": "Evidências, Confiança e Incógnitas em Análise Binária",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O rea atribui um valor de confiança (confidence) a todo registro Evidence. Qual conjunto de valores o schema permite?",
+      "options": [
+        "Um número de 0.0 a 1.0",
+        "observed, derived ou inferred",
+        "pass, fail ou unknown",
+        "low, medium, high ou critical"
+      ],
+      "correct": 1,
+      "explanation": "Confidence é um enum de três valores em src/domain/evidence.ts. Severidade e status de conclusão são campos diferentes com seus próprios valores."
+    },
+    {
+      "stage": "check",
+      "question": "Duas pessoas executam a mesma consulta rea no mesmo arquivo objeto em pastas diferentes e máquinas diferentes. O que acontece com evidence_id?",
+      "options": [
+        "Difere porque o caminho local faz parte do conteúdo submetido ao hash",
+        "É o mesmo porque o hash exclui name e local_path",
+        "É o mesmo apenas quando os nomes das pastas coincidem nas duas máquinas",
+        "Difere porque o relógio da máquina faz parte do hash"
+      ],
+      "correct": 1,
+      "explanation": "A projeção semântica mantém o digest do sujeito, o formato e a arquitetura, e descarta name e local_path. A mesma observação dos mesmos bytes recebe o mesmo ID em qualquer lugar."
+    },
+    {
+      "stage": "check",
+      "question": "Uma afirmação diz grade(55) == 0. O ledger contém o registro de pseudocódigo do Ghidra e o modelo derivado da tabela. Qual é o status da afirmação?",
+      "options": [
+        "pass, porque o registro de pseudocódigo é observed",
+        "pass, porque dois registros concordam com a afirmação",
+        "fail, porque o pseudocódigo mostra uma expressão diferente",
+        "unsupported, porque nenhuma execução observada atesta o resultado"
+      ],
+      "correct": 3,
+      "explanation": "O pseudocódigo é uma observação do que o Ghidra imprimiu, não do que a função retorna. Somente uma execução observada da função pode promover uma afirmação comportamental."
+    },
+    {
+      "stage": "check",
+      "question": "Um snapshot foi salvo sob o digest de perfil a04af771. Uma versão posterior do rea muda jump_table_evidence para um contrato v2. O que o cache faz com o snapshot?",
+      "options": [
+        "Inicia o Ghidra e sobrescreve as entradas antigas",
+        "Reproduz as entradas e marca cada uma como obsoleta",
+        "Recusa a importação com profile_mismatch",
+        "Reproduz apenas as entradas que não têm tabela de saltos"
+      ],
+      "correct": 2,
+      "explanation": "O digest de perfil cobre cada string de versão de contrato. Uma versão alterada produz um novo digest, e o snapshot deixa de corresponder ao vínculo ativo."
+    },
+    {
+      "stage": "post",
+      "question": "O que fecha uma incógnita residual com a disposição verified?",
+      "options": [
+        "Pelo menos um evidence_id com a confiança e a autoridade exigidas",
+        "Remover a incógnita do ledger",
+        "Uma frase de justificativa escrita pelo analista",
+        "Uma nova revisão com status resolved e lista vazia de evidências"
+      ],
+      "correct": 0,
+      "explanation": "Uma resolução verified cita IDs de evidência, e o ledger verifica que cada um é observed e possui a autoridade solicitada pela incógnita."
+    },
+    {
+      "stage": "post",
+      "question": "Execuções do build no host mostraram grade(95) == 4 e grade(100) == 4. A afirmação cobre todas as pontuações de 90 a 100. Qual status está correto?",
+      "options": [
+        "unknown, porque 2 de 11 entradas possuem execuções observadas",
+        "pass, porque toda execução observada concordou com a afirmação",
+        "unsupported, porque o objeto x86-64 em si não foi executado",
+        "fail, porque nove entradas nunca foram executadas"
+      ],
+      "correct": 0,
+      "explanation": "Cobertura parcial é unknown, não pass e não fail. O registro de incógnita permanece aberto até que as outras nove entradas tenham execuções observadas."
+    }
+  ]
+}

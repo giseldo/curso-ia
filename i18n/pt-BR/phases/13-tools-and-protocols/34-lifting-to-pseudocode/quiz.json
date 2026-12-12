@@ -1,0 +1,78 @@
+{
+  "lesson": "34-lifting-to-pseudocode",
+  "title": "Lifting para Pseudocódigo: IR, SSA e Estruturação do Zero",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O Ghidra descompilou percent_change de um arquivo objeto correto como uma função que retorna 16 bytes e recebe três parâmetros. O código-fonte tem dois parâmetros int e retorna int. O que isso demonstra?",
+      "options": [
+        "O pseudocódigo é uma afirmação derivada cujas inferências de tipo podem errar mesmo com todas as instruções corretas",
+        "O Ghidra não consegue ler objetos relocáveis ELF",
+        "O arquivo objeto está corrompido, o que danificou os registradores de parâmetros na listagem",
+        "O clang compilou a função incorretamente, fazendo as instruções divergirem da assinatura do código-fonte"
+      ],
+      "correct": 0,
+      "explanation": "As instruções estão corretas e o descompilador as leu corretamente. Suas suposições sobre o valor de retorno e o terceiro parâmetro vieram de idiv escrevendo tanto em rax quanto em rdx sem um chamador para indicar o contrário."
+    },
+    {
+      "stage": "check",
+      "question": "Na convenção de chamada System V AMD64, qual registrador transporta o segundo argumento inteiro de uma função?",
+      "options": [
+        "%rcx",
+        "%rdx",
+        "%rsi",
+        "%rax"
+      ],
+      "correct": 2,
+      "explanation": "A sequência é %rdi, %rsi, %rdx, %rcx, %r8, %r9 (psABI seção 3.2.3). O resultado retorna em %rax."
+    },
+    {
+      "stage": "check",
+      "question": "O lifter encontra cmpl $0x4, %ecx seguido por ja. Sob qual condição em C o desvio é tomado?",
+      "options": [
+        "ecx >= 4 como comparação com sinal",
+        "ecx > 4 como comparação com sinal",
+        "(unsigned int)ecx > 4",
+        "ecx != 4"
+      ],
+      "correct": 2,
+      "explanation": "ja testa CF = 0 e ZF = 0, a condição unsigned above (maior sem sinal). Um ecx negativo é um valor sem sinal muito grande, de modo que o salto também cobre pontuações abaixo de 60 em grade."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a construção SSA coloca uma função phi para a soma no cabeçalho do loop em total?",
+      "options": [
+        "Todo cabeçalho de loop recebe um phi para cada registrador, mude ou não seu valor",
+        "O cabeçalho lê memória, e cada leitura de memória exige um phi para ordenar os carregamentos",
+        "O registrador de flags muda dentro do loop, e um phi precisa mesclar as flags antigas",
+        "Duas definições da soma chegam ao cabeçalho: o zero inicial e a atualização do loop"
+      ],
+      "correct": 3,
+      "explanation": "Um phi é colocado na fronteira de dominância de cada definição. O cabeçalho é o ponto de junção onde o bloco de inicialização e a aresta de retorno do loop se encontram, exigindo um único nome mesclado para as duas definições alcançáveis."
+    },
+    {
+      "stage": "post",
+      "question": "grade multiplica o score com extensão de sinal por 0x66666667, desloca o produto 34 bits à direita e soma o bit de sinal do produto. O que isso calcula?",
+      "options": [
+        "score * 10",
+        "score % 10",
+        "um hash de score e seu bit de sinal",
+        "score / 10, truncado em direção a zero"
+      ],
+      "correct": 3,
+      "explanation": "0x66666667 é o teto de 2^34 / 10. A multiplicação e o deslocamento fornecem floor(score / 10) para pontuações não negativas. Somar o bit de sinal move quocientes negativos em direção a zero, que é exatamente o que a divisão em C faz."
+    },
+    {
+      "stage": "post",
+      "question": "Nosso lifter imprimiu int total(int *param_1, int param_2), enquanto o Ghidra imprimiu int total(long param_1, uint param_2). Qual afirmação sobre as duas assinaturas está correta?",
+      "options": [
+        "O lifter está errado porque o código-fonte declara const int *, então o tipo precisa coincidir exatamente",
+        "Ambas se ajustam às instruções; o lifter inferiu um ponteiro a partir do carregamento escalado de 4 bytes",
+        "O Ghidra está errado porque param_1 é usado como ponteiro e long não pode guardar um endereço",
+        "As duas assinaturas provam que o objeto foi compilado duas vezes com flags diferentes"
+      ],
+      "correct": 1,
+      "explanation": "Código de máquina não possui tipos. O lifter transformou o carregamento de rdi + rdx * 4 em um acesso a elemento int, e o Ghidra manteve um inteiro de 64 bits. Nenhum dos dois consegue recuperar o qualificador const."
+    }
+  ]
+}

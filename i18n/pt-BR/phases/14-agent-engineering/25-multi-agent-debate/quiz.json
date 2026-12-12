@@ -1,0 +1,90 @@
+{
+  "lesson": "25-multi-agent-debate",
+  "title": "Debate e Colaboração Multiagente",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que o protocolo Society of Minds faz N instâncias de modelo executarem?",
+      "options": [
+        "Negociar preços de tokens entre si antes de cada rodada de respostas",
+        "Treinar em um conjunto de dados compartilhado até concordarem em toda questão de teste",
+        "Cada uma executa um benchmark diferente e a maior pontuação é reportada como resposta",
+        "Propor respostas de forma independente e depois criticar as propostas umas das outras por R rodadas"
+      ],
+      "correct": 3,
+      "explanation": "N proponentes, R rodadas, crítica cruzada e convergência formam o debate canônico de Du et al."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que o debate entre modelos diferentes (ex.: ChatGPT + Bard) supera o debate com um único modelo?",
+      "options": [
+        "Modelos mistos compartilham menos pontos cegos, permitindo que a crítica cruzada capture mais erros",
+        "Fornecedores diferentes negociam preços, fazendo o modelo mais barato vencer cada rodada",
+        "Fornecedores compartilham pesos, fazendo ambos os modelos partirem dos mesmos parâmetros treinados",
+        "Sai mais barato, já que dois fornecedores dividem a conta de tokens do mesmo debate"
+      ],
+      "correct": 0,
+      "explanation": "Misturar modelos traz distribuições de erro independentes, elevando o teto do debate."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o principal ganho em custo de tokens de uma topologia esparsa em relação a uma malha completa (full mesh)?",
+      "options": [
+        "Cada debatedor lê apenas alguns pares, reduzindo as operações de crítica enquanto a acurácia costuma se manter",
+        "Remove o LLM da etapa de crítica e o substitui por um verificador baseado em regras",
+        "A topologia esparsa dobra o número de rodadas para que cada modelo use bem menos tokens por rodada",
+        "A topologia esparsa dispensa modelos após a primeira rodada, tornando as rodadas seguintes gratuitas"
+      ],
+      "correct": 0,
+      "explanation": "Topologias esparsas (estrela, anel, hub-and-spoke) reduzem as operações de crítica sem perder acurácia em muitas tarefas."
+    },
+    {
+      "stage": "check",
+      "question": "Qual caso a lição lista como cenário em que o debate prejudica?",
+      "options": [
+        "Uma consulta factual simples, onde uma única chamada é mais barata do que cinco debates",
+        "Raciocínio aberto, onde debatedores exploram diferentes caminhos de solução",
+        "Validade de jogadas de xadrez, onde um motor de regras pode validar cada lance proposto",
+        "Geração de biografias, onde debatedores cruzam fatos uns contra os outros"
+      ],
+      "correct": 0,
+      "explanation": "Consultas triviais sensíveis a latência e custo não se beneficiam de um debate N x R."
+    },
+    {
+      "stage": "check",
+      "question": "O que é colapso de convergência (convergence collapse)?",
+      "options": [
+        "Uma falha de processo que derruba todos os agentes; reinicie sob um supervisor",
+        "Todos os agentes convergem para a primeira resposta errada; corrija com rodadas de discordância forçada",
+        "Uma queda de rede entre agentes; repita as requisições com backoff exponencial",
+        "Uma falha de handshake TLS entre agentes; renove os certificados em cada host"
+      ],
+      "correct": 1,
+      "explanation": "A concordância precoce em uma resposta errada é mitigada forçando propostas distintas na rodada 1."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a homogeneização de prompts enfraquece o debate?",
+      "options": [
+        "Viola a licença Apache 2.0",
+        "Contorna o supervisor, fazendo os agentes agirem sobre o prompt sem roteamento",
+        "Prompts idênticos geram respostas quase idênticas, eliminando o sinal da crítica cruzada",
+        "Consome tokens demais, pois todo agente repete o mesmo prompt extenso"
+      ],
+      "correct": 2,
+      "explanation": "Prompts diversos (e idealmente modelos diversos) mantêm ampla a distribuição das propostas."
+    },
+    {
+      "stage": "post",
+      "question": "Qual padrão de produção é uma variante de debate segundo a lição?",
+      "options": [
+        "RAG simples em tiro único sem crítica nem síntese",
+        "Indexação vetorial de documentos para recuperação futura",
+        "Orchestrator-workers da Anthropic com uma etapa de síntese",
+        "Agendamento via cron que executa um único agente à noite"
+      ],
+      "correct": 2,
+      "explanation": "Orchestrator-workers com síntese é um padrão em produção com formato de debate."
+    }
+  ]
+}

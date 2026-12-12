@@ -1,0 +1,90 @@
+{
+  "lesson": "42-agent-workbench-capstone",
+  "title": "Projeto Final: Entregue um Pacote Reutilizável de Agent Workbench",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que o projeto final (capstone) produz?",
+      "options": [
+        "Um painel de monitoramento que exibe gasto de tokens, latência e vereditos por execução",
+        "Um diretório versionado pronto para instalar (agent-workbench-pack/) com sete superfícies e bin/install.sh",
+        "Um artigo de pesquisa que compara agentes com workbench e baselines em três benchmarks",
+        "Um novo LLM com fine-tuning em traces de workbench para seguir regras do AGENTS.md"
+      ],
+      "correct": 1,
+      "explanation": "O pacote é a receita; cada instalação é uma aplicação pronta em um repositório."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual item NÃO faz parte da estrutura do pacote?",
+      "options": [
+        "vendor_proprietary_weights/",
+        "schemas/",
+        "AGENTS.md + docs/",
+        "scripts/"
+      ],
+      "correct": 0,
+      "explanation": "A estrutura do pacote tem AGENTS.md, docs/, schemas/, scripts/, bin/ e README.md. O pacote é agnóstico a framework e fornecedor."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o pacote inclui um arquivo VERSION?",
+      "options": [
+        "Para acompanhar o QI do agente entre releases, pontuando cada versão em um benchmark público",
+        "Para SEO, fazendo a página do repositório subir em buscas por termos de agent workbench",
+        "Para divulgação no Hacker News, onde um número de versão no título gera mais votos",
+        "Major para migrações, minor para adições e patch para docs; o repo alvo registra a versão instalada"
+      ],
+      "correct": 3,
+      "explanation": "Mesma forma de npm, Cargo e pyproject.toml; VERSION é o contrato, não marketing."
+    },
+    {
+      "stage": "check",
+      "question": "Como funciona a distribuição entre múltiplas ferramentas nesse pacote?",
+      "options": [
+        "Um arquivo fonte com symlinks (ln -s AGENTS.md CLAUDE.md, .cursor/rules/) distribuído a cada agente",
+        "Cópia manual do arquivo para a pasta de configuração de cada ferramenta, sincronizada toda semana",
+        "Codificar o caminho fixo de cada ferramenta no script de instalação com um ramo por agente suportado",
+        "Dependência de fornecedor por ferramenta, com licença paga separada para cada agente da stack"
+      ],
+      "correct": 0,
+      "explanation": "O comando nx ai-setup do Nx é a referência; o instalador do pacote faz o mesmo com symlinks."
+    },
+    {
+      "stage": "check",
+      "question": "Como a lição recomenda que o desinstalador se comporte?",
+      "options": [
+        "Excluir apenas a pasta docs e manter todos os scripts, schemas e arquivos de estado no disco",
+        "Recusar se houver estado relevante; preservar agent_state.json, task_board.json e outputs/; remover schemas, scripts e docs",
+        "Excluir tudo inclusive o estado, devolvendo o repositório exatamente à árvore anterior à instalação",
+        "Desativar o git no repositório e remover a pasta .git para o pacote não alterar o histórico"
+      ],
+      "correct": 1,
+      "explanation": "O estado pertence ao usuário; o pacote não é dono dele."
+    },
+    {
+      "stage": "post",
+      "question": "O que deve ficar FORA do pacote?",
+      "options": [
+        "Scripts que validam estado, executam sondas e geram pacotes de handoff para cada nova sessão",
+        "Schemas para o arquivo de estado, o quadro de tarefas e os registros de feedback de cada repo",
+        "Tarefas específicas do projeto, chamadas a SDKs de fornecedores e textos de onboarding; o pacote fica agnóstico",
+        "O instalador que cria as superfícies e o desinstalador que as remove"
+      ],
+      "correct": 2,
+      "explanation": "Tarefas pertencem ao quadro do repositório alvo, não ao pacote; chamadas de SDK proprietário prenderiam o pacote a um único framework."
+    },
+    {
+      "stage": "post",
+      "question": "Por qual canal o pacote chega a dezenas de agentes de código de uma só vez?",
+      "options": [
+        "Distribuição estilo SkillKit: skillkit install agent-workbench-pack cobre 32 agentes de uma única fonte",
+        "Um anexo de e-mail enviado ao mantenedor de cada agente com passos para instalar manualmente",
+        "Cópia manual da pasta para o diretório de configuração de cada agente na máquina de cada dev",
+        "Apenas notas de release no GitHub, onde cada mantenedor encontra e copia os arquivos"
+      ],
+      "correct": 0,
+      "explanation": "O repositório do pacote é a fonte de verdade; o SkillKit é o canal de distribuição; o lock-in de fornecedor desaparece."
+    }
+  ]
+}

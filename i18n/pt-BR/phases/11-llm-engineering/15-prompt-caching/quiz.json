@@ -1,0 +1,66 @@
+{
+  "lesson": "15-prompt-caching",
+  "title": "Prompt Caching e Context Caching",
+  "questions": [
+    {
+      "stage": "post",
+      "question": "Qual desconto a Anthropic aplica às leituras de cache em relação à tarifa base de entrada?",
+      "options": [
+        "25% de desconto",
+        "90% de desconto",
+        "75% de desconto",
+        "50% de desconto"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que timestamps dinâmicos devem ir abaixo do ponto de quebra (breakpoint) do cache, e não acima dele?",
+      "options": [
+        "A Anthropic rejeita explicitamente timestamps em blocos em cache com um erro de validação de requisição",
+        "Timestamps confundem o tokenizador, que divide os dígitos em pedaços de token instáveis a cada chamada",
+        "Eles custam mais tokens do que texto estático, tornando o bloco em cache caro demais para manter",
+        "Acertos de cache exigem um prefixo idêntico byte a byte, então um timestamp variável quebra a correspondência a partir dali"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Como o prompt caching da OpenAI é configurado?",
+      "options": [
+        "Uma flag no nível do sistema que você alterna por projeto",
+        "Correspondência automática de prefixo sem necessidade de configuração",
+        "Uma API CachedContent que você cria e referencia",
+        "Marcadores explícitos cache_control"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Na Anthropic, qual adicional de escrita custa o TTL estendido de 1 hora em comparação ao padrão de 5 minutos?",
+      "options": [
+        "4x o adicional de escrita",
+        "2x o adicional de escrita",
+        "Sem adicional de escrita",
+        "O mesmo"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Quantas reutilizações são necessárias para atingir o ponto de equilíbrio sobre o adicional de escrita de 25% da Anthropic?",
+      "options": [
+        "5",
+        "10",
+        "1",
+        "2"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

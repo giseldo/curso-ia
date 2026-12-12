@@ -1,0 +1,78 @@
+{
+  "lesson": "52-design-success-metrics",
+  "title": "Projete Métricas de Sucesso",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a ordem correta de medição?",
+      "options": [
+        "Dados, modelo, funcionalidade",
+        "Métrica, pergunta, objetivo",
+        "Painel, métrica, objetivo",
+        "Objetivo, pergunta, métrica"
+      ],
+      "correct": 3,
+      "explanation": "Objetivos definem necessidades de informação, perguntas as refinam e métricas operacionalizam as respostas."
+    },
+    {
+      "stage": "check",
+      "question": "Por que definir limiares antes de olhar os resultados?",
+      "options": [
+        "Para evitar perguntas dos stakeholders sobre os resultados",
+        "Para reduzir o armazenamento gasto pelos logs brutos do experimento",
+        "Para impedir mover a regra de decisão a fim de proteger a construção",
+        "Para garantir aprovação da construção na revisão de testes"
+      ],
+      "correct": 2,
+      "explanation": "Limiares pré-acordados reduzem racionalizações depois que o resultado aparece."
+    },
+    {
+      "stage": "check",
+      "question": "O que uma métrica guardrail protege?",
+      "options": [
+        "Uma restrição fixa ou dano inaceitável",
+        "Apenas a velocidade do ciclo de lançamento",
+        "Um nome de release usado no changelog",
+        "Um estilo visual usado no painel"
+      ],
+      "correct": 0,
+      "explanation": "Guardrails garantem que uma melhoria não viole segurança nem políticas."
+    },
+    {
+      "stage": "check",
+      "question": "O que é uma contramétrica (counter-metric)?",
+      "options": [
+        "Uma opinião não medida mantida por um stakeholder durante a revisão",
+        "Uma medida que captura custo ou dano deslocado para outro ponto",
+        "Uma segunda cópia da métrica de resultado em outro painel",
+        "Uma pontuação de modelo calculada em uma amostra de teste reservada"
+      ],
+      "correct": 1,
+      "explanation": "Ganhos locais podem gerar sobrecarga a jusante que uma contramétrica expõe."
+    },
+    {
+      "stage": "post",
+      "question": "Por que uma métrica precisa declarar sua fonte e janela?",
+      "options": [
+        "Para identidade visual na capa do relatório",
+        "Para substituir um limiar na regra",
+        "Para evitar que usuários leiam a métrica",
+        "Para reprodutibilidade e interpretação"
+      ],
+      "correct": 3,
+      "explanation": "Um número sem proveniência e limites de tempo ou amostra não sustenta uma decisão confiável."
+    },
+    {
+      "stage": "post",
+      "question": "Quando o replay offline é insuficiente?",
+      "options": [
+        "Sempre que existem testes, pois replays não podem substituí-los",
+        "Quando a decisão depende do comportamento real do usuário",
+        "Quando os testes são rápidos e os dados de replay estão limpos",
+        "Nunca, pois replays copiam exatamente o comportamento ao vivo"
+      ],
+      "correct": 1,
+      "explanation": "O replay é repetível, mas não consegue reproduzir plenamente confiança, coordenação e comportamento real."
+    }
+  ]
+}

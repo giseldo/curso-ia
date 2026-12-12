@@ -1,0 +1,90 @@
+{
+  "lesson": "31-agent-workbench-why-models-fail",
+  "title": "Engenharia de Agent Workbench: Por Que Modelos Capazes Ainda Falham",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que a lição identifica como causa raiz das falhas de agentes em tarefas reais?",
+      "options": [
+        "Dados de treino desatualizados que deixam o modelo sem conhecer bibliotecas novas",
+        "Falhas de workbench: superfícies ausentes ao redor do modelo, não limites do LLM",
+        "Conexões lentas de rede entre o agente e seus servidores remotos de ferramentas",
+        "Parâmetros insuficientes no modelo para o raciocínio que tarefas reais exigem"
+      ],
+      "correct": 1,
+      "explanation": "O modelo não está errado sobre Python; ele está errado sobre o trabalho. Faltam as superfícies ao redor do modelo."
+    },
+    {
+      "stage": "pre",
+      "question": "Quais são as sete superfícies de workbench nomeadas pela lição?",
+      "options": [
+        "Read, write, exec, fork, exit, wait, kill, como chamadas de processo do SO",
+        "Planejar, agir, refletir, refinar, debater, votar, publicar, como estágios do loop",
+        "Instruções, estado, escopo, feedback, verificação, revisão e handoff",
+        "Treinar, avaliar, publicar, monitorar, retreinar, escalar, aposentar, como fases de MLOps"
+      ],
+      "correct": 2,
+      "explanation": "As sete superfícies são instruções, estado, escopo, feedback, verificação, revisão e handoff."
+    },
+    {
+      "stage": "check",
+      "question": "Qual destas NÃO é uma das oito primitivas de sistemas distribuídos às quais a lição mapeia as superfícies?",
+      "options": [
+        "Worker",
+        "Backpropagation",
+        "Função",
+        "Gatilho (Trigger)"
+      ],
+      "correct": 1,
+      "explanation": "As oito primitivas são função, worker, gatilho, runtime, HTTP/RPC, fila, persistência de sessão e política de autorização."
+    },
+    {
+      "stage": "check",
+      "question": "De quanto para quanto a mudança de harness reportada pela Vercel elevou a taxa de sucesso?",
+      "options": [
+        "De 50% para 70%, adicionando RAG",
+        "De 20% para 60%",
+        "De 0% para 100%, trocando de modelo",
+        "De 80% para 100%, removendo 80% das ferramentas"
+      ],
+      "correct": 3,
+      "explanation": "Remover 80% das ferramentas levou o agente da Vercel de 80% para 100% de sucesso."
+    },
+    {
+      "stage": "check",
+      "question": "O que o Terminal Bench 2.0 demonstra sobre modelo vs harness?",
+      "options": [
+        "Apenas GPUs importam; hardware mais rápido define a pontuação final de cada modelo",
+        "Os modelos sozinhos definem o ranking; código de harness não altera posições",
+        "Um mesmo modelo saiu de fora do top 30 para o quinto lugar apenas mudando o harness",
+        "Mudanças de harness não fazem diferença, pois as notas seguem o tamanho do modelo base"
+      ],
+      "correct": 2,
+      "explanation": "Anatomy of an Agent Harness do LangChain: mesmo modelo, mudança no harness, salto de mais de 25 posições no ranking."
+    },
+    {
+      "stage": "post",
+      "question": "O que a lição recomenda fazer ao ouvir um vocabulário novo de harness?",
+      "options": [
+        "Rejeitá-lo de imediato e manter os termos de harness que sua equipe já usa na documentação",
+        "Esperar a OpenAI padronizá-lo para então adotar a forma padrão em todos os repositórios",
+        "Adotar o vocabulário literalmente para que sua documentação bata com os nomes de cada fornecedor",
+        "Traduzi-lo de volta para primitivas (função, worker, gatilho, fila, política) antes de adotar"
+      ],
+      "correct": 3,
+      "explanation": "Raciocine a partir de primitivas, não de taxonomias de fornecedores; o vocabulário muda, mas a engenharia não."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é o papel do histórico de chat em relação ao workbench?",
+      "options": [
+        "O chat é o sistema de registro; o repositório é apenas backup",
+        "O chat é volátil; o repositório é o sistema de registro",
+        "Ambos são equivalentes, então qualquer um pode guardar o estado",
+        "Nenhum dos dois importa, já que o próprio modelo mantém o estado"
+      ],
+      "correct": 1,
+      "explanation": "O loop se fecha no arquivo de estado, não no histórico de chat."
+    }
+  ]
+}

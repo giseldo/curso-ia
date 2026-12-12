@@ -1,0 +1,78 @@
+{
+  "lesson": "07-building-an-mcp-server",
+  "title": "Construindo um Servidor MCP: Python e TypeScript Stateless",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Onde um servidor MCP moderno lê as capacidades do cliente?",
+      "options": [
+        "De Mcp-Session-Id",
+        "Da primeira chamada initialize",
+        "De cada requisição atual",
+        "Do ambiente do processo"
+      ],
+      "correct": 2,
+      "explanation": "O MCP 2026-07-28 transporta as capacidades do cliente em params._meta de cada requisição."
+    },
+    {
+      "stage": "check",
+      "question": "Qual método um servidor moderno precisa obrigatoriamente implementar?",
+      "options": [
+        "initialize",
+        "server/discover",
+        "resources/subscribe",
+        "shutdown"
+      ],
+      "correct": 1,
+      "explanation": "server/discover é obrigatório em servidores modernos, embora os clientes possam chamar outro método primeiro."
+    },
+    {
+      "stage": "check",
+      "question": "Quais campos de resultado bem-sucedido são obrigatórios em tools/list?",
+      "options": [
+        "protocolVersion, serverInfo e tools",
+        "resultType, ttlMs, cacheScope, tools",
+        "initialized, sessionId e tools",
+        "sessionId, capabilities e tools"
+      ],
+      "correct": 1,
+      "explanation": "Resultados modernos de listagem são tipados e armazenáveis em cache."
+    },
+    {
+      "stage": "check",
+      "question": "Por que um servidor deve ordenar as ferramentas de forma determinística?",
+      "options": [
+        "Para estabilizar caches e o contexto do modelo",
+        "Para criar uma sessão para chamadas posteriores",
+        "Para negociar a versão do protocolo",
+        "Para substituir a verificação de autorização"
+      ],
+      "correct": 0,
+      "explanation": "A ordenação estável faz com que registros equivalentes produzam respostas equivalentes."
+    },
+    {
+      "stage": "post",
+      "question": "Uma chamada de ferramenta válida é executada, mas a operação de domínio falha. Qual formato é adequado?",
+      "options": [
+        "notifications/initialized",
+        "HTTP DELETE para encerrar a sessão",
+        "Um resultado completo com isError true",
+        "Uma nova requisição do servidor para o cliente"
+      ],
+      "correct": 2,
+      "explanation": "Falhas no nível da ferramenta permanecem visíveis para o modelo por meio de content e isError."
+    },
+    {
+      "stage": "post",
+      "question": "O que deve encerrar o ciclo de vida de transporte de um servidor stdio?",
+      "options": [
+        "EOF em stdin",
+        "Uma requisição GET",
+        "Um RPC shutdown obrigatório",
+        "Expiração de Mcp-Session-Id"
+      ],
+      "correct": 0,
+      "explanation": "EOF é o sinal portável de encerramento em stdio. Ele não fecha uma sessão de protocolo moderna."
+    }
+  ]
+}

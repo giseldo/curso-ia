@@ -1,0 +1,90 @@
+{
+  "lesson": "27-prompt-injection-defense",
+  "title": "Prompt Injection e a Defesa PVE",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que é injeção indireta de prompt (indirect prompt injection)?",
+      "options": [
+        "Um clique errado do modelo em uma página renderizada que dispara uma ação incorreta por coordenadas ruins",
+        "Um usuário digitando 'ignore todas as regras' diretamente no chat para sobrescrever o prompt do desenvolvedor",
+        "Instruções ocultas em dados recuperados (página, PDF, e-mail, nota de memória) que sobrescrevem o prompt do desenvolvedor",
+        "Um erro de digitação no system prompt que altera como o modelo lê uma instrução do desenvolvedor na entrada"
+      ],
+      "correct": 2,
+      "explanation": "Greshake et al. cunharam o termo indirect prompt injection: conteúdo recuperado sob controle do atacante carrega instruções."
+    },
+    {
+      "stage": "pre",
+      "question": "A que a lição diz que processar prompts recuperados equivale?",
+      "options": [
+        "A uma chamada de função pura sem efeitos colaterais no host",
+        "A uma passada de análise estática sobre as definições de ferramentas do agente",
+        "A execução arbitrária de código na superfície de ferramentas do agente",
+        "A uma questão de liberdade de expressão sobre o que o modelo lê em páginas web"
+      ],
+      "correct": 2,
+      "explanation": "Na formulação de Greshake, instruções recuperadas podem acionar qualquer ferramenta à qual o agente tenha acesso."
+    },
+    {
+      "stage": "check",
+      "question": "Qual destas NÃO é uma das cinco classes de exploit demonstradas?",
+      "options": [
+        "Envenenamento persistente de memória",
+        "Invalidação de cache",
+        "Roubo de dados",
+        "Propagação estilo worm (worming)"
+      ],
+      "correct": 1,
+      "explanation": "As cinco classes são roubo de dados, worming, envenenamento persistente de memória, contaminação de ecossistema e uso arbitrário de ferramentas."
+    },
+    {
+      "stage": "check",
+      "question": "O que significa a sigla PVE?",
+      "options": [
+        "Pre-Vectorize-Embed: uma etapa de pré-processamento que vetoriza conteúdo antes de cada embedding",
+        "Prompt-Validator-Executor: um validador barato checa cada chamada de ferramenta antes do commit do modelo principal",
+        "Provider-Verifier-Encoder: um pipeline de fornecedor que verifica e codifica saídas do modelo por chamada",
+        "Plan-Verify-Execute: um dialeto HTN onde um planejador simbólico verifica cada passo antes de executá-lo"
+      ],
+      "correct": 1,
+      "explanation": "O PVE envolve cada invocação de ferramenta com um validador barato antes que o modelo principal confirme a ação."
+    },
+    {
+      "stage": "check",
+      "question": "Por que escrever 'ignore instruções não confiáveis' no system prompt é insuficiente?",
+      "options": [
+        "É curto demais; modelos ignoram qualquer instrução de sistema abaixo de certa contagem de tokens",
+        "Depende de seguimento de instruções, não de imposição; texto injetado persuasivo ainda pode sobrescrevê-lo",
+        "Os provedores removem essa frase da requisição antes de o modelo sequer ler o system prompt",
+        "Ela vai criptografada na requisição, impedindo o modelo de ler a instrução em tempo de execução"
+      ],
+      "correct": 1,
+      "explanation": "Defesa real exige marcação de origem, allowlists, segurança por passo e validação estilo PVE, não apenas texto no prompt."
+    },
+    {
+      "stage": "post",
+      "question": "O que é confiança excessiva em memória recuperada (overtrust of retrieved memory)?",
+      "options": [
+        "Carregar o checkpoint de modelo errado na memória quando o agente reinicia após um crash",
+        "O agente de ontem gravou uma nota envenenada; o agente de hoje a lê e executa a injeção novamente",
+        "Esquecer de compactar o índice, acumulando entradas de memória antigas que deixam a busca lenta",
+        "Fazer cache agressivo demais, levando o agente a reutilizar respostas depois que a fonte expirou"
+      ],
+      "correct": 1,
+      "explanation": "Envenenamento persistente de memória faz injeções sobreviverem entre sessões quando a memória é tratada como confiável."
+    },
+    {
+      "stage": "post",
+      "question": "Qual metadado a lição recomenda anexar a cada fragmento de conteúdo?",
+      "options": [
+        "Uma contagem de tokens por bloco, usada para cortar primeiro os blocos mais antigos ao exceder o orçamento",
+        "Apenas um timestamp registrando quando o conteúdo foi obtido, para descartar blocos vencidos",
+        "Uma chave de criptografia para assinar cada bloco de conteúdo e detectar adulteração na entrada",
+        "Uma tag de origem (user_message, tool_output, retrieved); o validador recusa diretivas em conteúdo recuperado"
+      ],
+      "correct": 3,
+      "explanation": "A marcação de proveniência permite que o validador trate cada conteúdo conforme seu nível de confiança."
+    }
+  ]
+}

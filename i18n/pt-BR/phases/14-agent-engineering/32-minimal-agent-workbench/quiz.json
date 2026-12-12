@@ -1,0 +1,90 @@
+{
+  "lesson": "32-minimal-agent-workbench",
+  "title": "O Agent Workbench Mínimo",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quais três arquivos formam o menor workbench útil?",
+      "options": [
+        "model.py, prompts.py, tools.py",
+        "Dockerfile (imagem), Makefile (build), .gitignore (caminhos ignorados)",
+        "AGENTS.md (roteador), agent_state.json (estado), task_board.json (fila)",
+        "README.md, CHANGELOG.md, LICENSE"
+      ],
+      "correct": 2,
+      "explanation": "Um roteador curto, estado durável e uma fila de tarefas formam a base mínima."
+    },
+    {
+      "stage": "pre",
+      "question": "Como a lição enquadra o arquivo AGENTS.md?",
+      "options": [
+        "Um segredo mantido fora do repositório e carregado do cofre do CI",
+        "Uma chave pura de prompt cache que o provedor lê para reutilizar prompts",
+        "Um roteador curto que aponta para documentos mais profundos, estado e o quadro de tarefas",
+        "Um manual de onboarding de 3000 linhas"
+      ],
+      "correct": 2,
+      "explanation": "AGENTS.md é um roteador, não um manual; manuais extensos acabam ignorados."
+    },
+    {
+      "stage": "check",
+      "question": "O que os dados da Augment Code dizem sobre um bom AGENTS.md?",
+      "options": [
+        "Um bom AGENTS.md equivale a subir de Haiku para Opus; um ruim é pior do que não ter nenhum",
+        "Tamanho ajuda, pois cada instrução extra aumenta a pontuação do agente",
+        "Somente o Claude o lê, já que outros agentes de código ignoram o arquivo por completo",
+        "Ele não tem efeito mensurável na taxa de resolução nos dados estudados"
+      ],
+      "correct": 0,
+      "explanation": "Medição da Augment Code: os melhores arquivos têm impacto equivalente a um upgrade de modelo; os piores são piores que nada."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a lição recomenda estado em arquivo em vez de estado no histórico de chat?",
+      "options": [
+        "Arquivos são menores que históricos de chat, então cada checkpoint custa menos tokens para carregar",
+        "Disco é mais barato que contexto do modelo, então guardar estado em arquivo corta a fatura mensal",
+        "O histórico de chat é volátil; o arquivo sobrevive a fim de sessão, cortes e reinícios de ferramentas",
+        "É uma exigência do SOC 2"
+      ],
+      "correct": 2,
+      "explanation": "Sessões encerram e chats são truncados; o arquivo é o sistema de registro durável."
+    },
+    {
+      "stage": "check",
+      "question": "O que a lição diz que acontece quando instruções conflitantes entram no AGENTS.md?",
+      "options": [
+        "O custo sobe um pouco porque o agente relê ambas as regras conflitantes a cada turno",
+        "Nada; o modelo escolhe a primeira regra e ignora o restante sem perda de qualidade",
+        "A latência cai porque o agente pula a etapa de planejamento quando duas regras discordam",
+        "Conflitos empurram o agente do modo interativo para o modo guloso (AMBIG-SWE: queda de 48,8% para 28%)"
+      ],
+      "correct": 3,
+      "explanation": "O AMBIG-SWE mediu uma queda acentuada na taxa de resolução quando surgem contradições; numere prioridades em vez disso."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a lição recomenda symlinks entre ferramentas como CLAUDE.md -> AGENTS.md?",
+      "options": [
+        "Para cumprir termos da licença MIT que exigem um nome de arquivo compartilhado entre ferramentas",
+        "Para passar em auditorias, pois revisores verificam a presença do symlink em todo repositório",
+        "Para que uma única fonte de verdade atenda a todos os agentes de código sem duplicação",
+        "Para economizar bytes, já que um symlink ocupa menos espaço em disco que um arquivo duplicado"
+      ],
+      "correct": 2,
+      "explanation": "Symlinks (ou geradores no estilo Nx) mantêm uma única fonte canônica entre Claude Code, Codex, Cursor, Copilot etc."
+    },
+    {
+      "stage": "post",
+      "question": "Qual padrão os arquivos AGENTS.md aninhados seguem?",
+      "options": [
+        "Apenas o arquivo da raiz é lido, e arquivos AGENTS.md aninhados são ignorados por toda ferramenta",
+        "Subir do arquivo de trabalho até a raiz do repositório, concatenando cada AGENTS.md no caminho (o mais próximo vence)",
+        "Seleção aleatória de um único arquivo AGENTS.md do repositório, escolhido novamente a cada sessão",
+        "Mesclagem alfabética de todos os AGENTS.md do repositório, com nomes posteriores vencendo conflitos"
+      ],
+      "correct": 1,
+      "explanation": "A OpenAI mantém 88 arquivos AGENTS.md em seu repositório principal; as ferramentas concatenam do mais próximo até a raiz."
+    }
+  ]
+}

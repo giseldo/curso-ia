@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Qual problema os embeddings resolvem que a busca por palavras-chave não consegue resolver?",
+    "options": [
+      "Embeddings funcionam offline, enquanto a busca por palavras-chave precisa de uma conexão de rede ativa com um servidor",
+      "Embeddings usam menos armazenamento do que um índice invertido de palavras-chave construído sobre os mesmos documentos",
+      "Embeddings são mais rápidos do que a busca por palavras-chave porque as consultas não precisam de nenhuma estrutura de índice",
+      "Eles capturam significado, associando 'o pagamento não passou' a 'a cobrança foi recusada' sem palavras em comum"
+    ],
+    "correct": 3,
+    "explanation": "A busca por palavras-chave trata as palavras como símbolos independentes. Embeddings mapeiam texto para vetores de alta dimensão onde similaridade semântica = proximidade geométrica. Textos com o mesmo significado ficam próximos independentemente da escolha de palavras.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que a similaridade de cosseno mede entre dois vetores de embedding?",
+    "options": [
+      "O ângulo entre os vetores, de modo que a direção importa, mas a magnitude não",
+      "A distância euclidiana entre os pontos finais dos dois vetores no espaço",
+      "A soma de seus componentes após normalizar cada vetor para comprimento unitário",
+      "O número de dimensões nas quais os dois vetores possuem exatamente o mesmo valor"
+    ],
+    "correct": 0,
+    "explanation": "Similaridade de cosseno = dot(A,B) / (|A|*|B|). Ela varia de -1 (direções opostas) a 1 (mesma direção). Dois textos com o mesmo significado terão vetores apontando quase na mesma direção, resultando em uma similaridade de cosseno próxima de 1.",
+    "stage": "pre"
+  },
+  {
+    "question": "Qual é a dimensionalidade típica de modelos modernos de embedding de texto?",
+    "options": [
+      "2-10 dimensões",
+      "768-3072 dimensões",
+      "50-100 dimensões",
+      "100.000+ dimensões"
+    ],
+    "correct": 1,
+    "explanation": "Modelos modernos de embedding (OpenAI text-embedding-3, BGE, E5) produzem vetores com 768 a 3072 dimensões. Dimensões maiores capturam mais nuances, mas custam mais para armazenar e pesquisar.",
+    "stage": "post"
+  },
+  {
+    "question": "Por que você deve avaliar a qualidade dos embeddings usando benchmarks de recuperação em vez de apenas inspecionar pontuações de similaridade?",
+    "options": [
+      "Pontuações de similaridade não usam distância de cosseno, então os valores não podem ser comparados entre modelos diferentes",
+      "Benchmarks de recuperação são mais rápidos de calcular do que verificar pontuações de similaridade em pares manualmente",
+      "Pontuações de similaridade estão sempre erradas porque modelos de embedding adicionam ruído aleatório a cada vetor",
+      "Pontuações absolutas variam por modelo; o que importa é se documentos relevantes ficam acima dos irrelevantes"
+    ],
+    "correct": 3,
+    "explanation": "Uma similaridade de cosseno de 0,85 pode significar 'muito similar' em um modelo e 'razoavelmente similar' em outro. Métricas de recuperação (precision@k, recall) medem o que realmente importa: o documento certo é retornado?",
+    "stage": "post"
+  },
+  {
+    "question": "Quando você usaria um modelo de embedding local/open-source em vez de um baseado em API?",
+    "options": [
+      "Quando precisa de privacidade, uso offline, menor custo em escala ou fine-tuning específico de domínio",
+      "Modelos de API não suportam batching, então grandes corpora levam tempo demais para gerar embeddings de uma vez",
+      "Modelos locais produzem embeddings de maior qualidade do que modelos de API hospedados em benchmarks públicos",
+      "Modelos locais são sempre melhores, independentemente da tarefa, do orçamento ou do hardware disponível"
+    ],
+    "correct": 0,
+    "explanation": "Embeddings via API (OpenAI, Cohere) são fáceis de usar, mas enviam seus dados para fora. Modelos locais (BGE, E5, Nomic) mantêm os dados privados, eliminam custos por chamada em escala e podem receber fine-tuning com dados específicos do domínio.",
+    "stage": "post"
+  }
+]

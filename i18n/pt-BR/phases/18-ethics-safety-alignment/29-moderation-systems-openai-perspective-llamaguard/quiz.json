@@ -1,0 +1,78 @@
+{
+  "lesson": "29-moderation-systems-openai-perspective-llamaguard",
+  "title": "Sistemas de Moderação — OpenAI, Perspective, Llama Guard",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que é o omni-moderation-latest (2024) da OpenAI?",
+      "options": [
+        "Um endpoint de marca d'água C2PA",
+        "Um classificador de moderação baseado em GPT-4o que analisa texto e imagens em uma única chamada, retornando um schema de 13 categorias (assédio, ódio, autolesão, sexual, violência, ilícito e subcategorias), gratuito para a maioria dos desenvolvedores",
+        "Um modelo de recompensa RLHF treinado em pares de preferência humana para pontuar respostas candidatas durante otimização de política e retornado como valor escalar por resposta",
+        "Um modelo de fronteira focado em raciocínio que gasta tokens extras pensando antes de responder, com preço acima dos modelos de chat padrão e voltado a matemática e programação em múltiplas etapas"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual destas NÃO é uma das categorias principais de topo da API de Moderação da OpenAI?",
+      "options": [
+        "election-interference",
+        "violence/graphic",
+        "self-harm/intent",
+        "harassment/threatening"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Quais são as três camadas do padrão de moderação de 2026?",
+      "options": [
+        "Moderação de entrada, moderação de saída e moderação de regras customizadas de domínio",
+        "Níveis de zoom telescópico / periscópico / microscópico da documentação",
+        "Estágios probe / detector / harness de uma execução automatizada de red-team",
+        "Estágios tokenizer / modelo / detokenizer do próprio pipeline de inferência"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que a Perspective API (Google Jigsaw) foi projetada principalmente para pontuar?",
+      "options": [
+        "Recompensa de satisfação do usuário aprendida com logs de curtidas em chats",
+        "Qualidade de raciocínio julgada pela lógica passo a passo em questões multi-salto",
+        "Força de marca d'água medida pelo z-score de tokens verdes de um trecho",
+        "Toxicidade, com subpontuações como insulto, ameaça e ataque à identidade"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual é um modo de falha da moderação aplicada apenas na entrada?",
+      "options": [
+        "Não captura falhas ou alucinações na saída do modelo; ataques de codificação (Aulas 12-14) podem contornar completamente classificadores de entrada",
+        "Não roda em GPUs, exigindo filtrar cada entrada em nós de CPU e adicionando segundos de latência por requisição",
+        "Sempre bloqueia conteúdo legítimo que menciona tópicos sensíveis",
+        "Elimina a necessidade de classificadores de saída"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual é o cronograma de descontinuação e o destino de migração do Azure Content Moderator?",
+      "options": [
+        "Incorporado ao Llama Guard 4",
+        "Substituído pela Perspective API do Google Jigsaw, que a Microsoft passou a revender como serviço próprio de moderação no Azure",
+        "Descontinuado em fevereiro de 2024 e aposentado em 15 de março de 2027; o destino de migração é o Azure AI Content Safety (baseado em LLM, integrado ao Azure OpenAI)",
+        "Descontinuado imediatamente sem substituto, obrigando clientes do Azure a construir classificadores de moderação do zero"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

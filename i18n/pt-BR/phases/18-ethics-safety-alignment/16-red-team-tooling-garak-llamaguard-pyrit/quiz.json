@@ -1,0 +1,78 @@
+{
+  "lesson": "16-red-team-tooling-garak-llamaguard-pyrit",
+  "title": "Ferramentas de Red-Team — Garak, Llama Guard, PyRIT",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual papel o Llama Guard desempenha em uma implantação típica de 2026?",
+      "options": [
+        "Um estruturador de raciocínio que organiza o chain-of-thought antes da resposta final",
+        "Um modelo de recompensa para RLHF que classifica a utilidade de respostas candidatas",
+        "Um classificador de segurança nas entradas e saídas do LLM nas categorias de risco do MLCommons",
+        "Uma alternativa de tokenizer que segmenta texto multilíngue melhor que BPE"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Aproximadamente quantas categorias de risco do MLCommons o Llama Guard 3 cobre?",
+      "options": [
+        "3",
+        "40",
+        "14",
+        "7"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Como a arquitetura do Garak é organizada?",
+      "options": [
+        "Probes (geradores de ataques), Detectors (avaliadores de saída) e Harnesses (gerenciadores de campanha)",
+        "Embeddings (codificadores vetoriais), Retrievers (busca em índice) e Rerankers (reordenadores)",
+        "Tools (ações invocáveis), Resources (dados legíveis) e Prompts (templates reutilizáveis)",
+        "Routers (despachantes), Agents (executores de tarefas) e Queues (buffers de jobs)"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Para que o PyRIT é projetado principalmente e como ele difere do Garak?",
+      "options": [
+        "O PyRIT executa campanhas profundas multi-turno; o Garak executa milhares de probes de turno único",
+        "Eles são idênticos em escopo e público, diferindo apenas na licença de uso",
+        "O PyRIT é uma variante do Llama Guard; o Garak é uma variante do Prompt-Guard para tool calls",
+        "O PyRIT é um treinador de modelos de recompensa; o Garak é uma biblioteca de tokenizer para dados de red-team"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual é a configuração padrão recomendada para uma stack de red-team em 2026?",
+      "options": [
+        "Usar PAIR no lugar de qualquer scanner e revisar seus logs uma vez por trimestre",
+        "Rodar o Garak uma única vez no lançamento, já que o comportamento do modelo não muda depois",
+        "Substituir avaliação automatizada por revisão manual com um revisor por release",
+        "Llama Guard nos dois lados do modelo, Garak toda noite e PyRIT em campanhas pré-lançamento"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual armadilha de avaliação é compartilhada por Llama Guard, Garak e PyRIT?",
+      "options": [
+        "Eles exigem acesso caixa-branca aos pesos e gradientes do modelo alvo para executar",
+        "Eles funcionam apenas em inglês, deixando ataques em outros idiomas sem teste por construção",
+        "Eles não rodam em GPUs, exigindo agendar grandes campanhas em nós de CPU",
+        "As taxas dependem da identidade do juiz e da obsolescência dos probes; nomeie o juiz e renove os probes"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

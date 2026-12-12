@@ -1,0 +1,78 @@
+{
+  "lesson": "37-the-reverse-engineering-landscape",
+  "title": "O Panorama da Engenharia Reversa: História, Famílias de Ferramentas e Como um Descompilador É Construído",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "radare2, rizin, angr e Ghidra abrem ledger-x86_64-O1.o e relatam quatro funções, mas grade aparece em 0x08000050, 0x400010 e 0x100010 em três delas. O que explica os três endereços?",
+      "options": [
+        "O objeto foi compilado três vezes e o compilador posicionou grade diferentemente em cada build",
+        "Cada ferramenta escolhe sua própria base para um objeto relocável, mantendo grade no offset 0x10 sob três bases",
+        "A tabela de símbolos armazena três endereços alternativos e cada ferramenta escolhe um no carregamento",
+        "Duas das ferramentas desmontaram a seção errada e os endereços pertencem a .rodata"
+      ],
+      "correct": 1,
+      "explanation": "Um objeto relocável não tem endereço de carregamento. radare2 e rizin mapeiam o arquivo em 0x08000000, angr em 0x400000 e Ghidra em 0x100000. Subtrair a base de .text dá o mesmo offset 0x10 em todas as ferramentas."
+    },
+    {
+      "stage": "check",
+      "question": "Em ledger-x86_64-O0.o, a suíte relata 3 blocos para grade no radare2, 8 no rizin e no angr, e 9 no Ghidra. Qual afirmação corresponde às evidências capturadas?",
+      "options": [
+        "O angr encontrou mais código do que o Ghidra porque decodifica o preenchimento de alinhamento como blocos de case e conta cada um",
+        "O radare2 decodificou cada bloco de case mas os mesclou em um só porque compartilham o mesmo alvo de salto",
+        "O Ghidra dividiu o switch no jmp rax, o rizin resolveu cinco casos como switch_op e o radare2 parou no salto indireto",
+        "As quatro contagens vêm de quatro funções diferentes e a suíte misturou as saídas das ferramentas"
+      ],
+      "correct": 2,
+      "explanation": "As contagens vêm dos mesmos bytes. A diferença está em até onde cada ferramenta segue jmp rax: o radare2 para, rizin e Ghidra leem a tabela pelas relocações e o angr mantém os blocos de case mas direciona o salto a um nó não resolúvel."
+    },
+    {
+      "stage": "check",
+      "question": "O pypcode faz lifting de sub rsp, 0x10 em nove operações que escrevem CF, OF, SF, ZF e PF, enquanto o pyvex faz lifting em sete declarações com PUT(cc_op) = 0x8 e nenhuma flag. O que essa diferença significa?",
+      "options": [
+        "P-code e VEX discordam sobre a semântica de subtração em x86-64",
+        "P-code escreve cada flag de imediato, enquanto VEX mantém um thunk de código de condição e calcula flags sob demanda na leitura",
+        "O pyvex perdeu as flags e seu lifting está incompleto para essa instrução, inutilizando a saída",
+        "Os dois liftings usaram tamanhos de operandos diferentes, 64 bits em P-code e 32 bits em VEX"
+      ],
+      "correct": 1,
+      "explanation": "Ambos os liftings estão completos. SLEIGH escreve as flags na instrução. VEX registra cc_op, cc_dep1, cc_dep2, cc_ndep e avalia a flag sob demanda (lazily) no desvio que a utiliza."
+    },
+    {
+      "stage": "check",
+      "question": "Em sweep-trap.o, o llvm-objdump lista 8 inícios de instrução dentro de lookup, enquanto radare2, rizin e Ghidra listam 6. De onde vêm os dois inícios extras?",
+      "options": [
+        "O llvm-objdump imprime as entradas de relocação como instruções, e as outras três ferramentas as ocultam da listagem",
+        "A varredura conta os nops de alinhamento depois de plus_one e antes de lookup como dois inícios extras de instrução",
+        "A varredura decodifica os bytes da tabela 31 c0 90 48 como xorl, nop e um prefixo REX que engole o addl real",
+        "radare2, rizin e Ghidra pularam duas instruções legítimas porque param no primeiro jmp"
+      ],
+      "correct": 2,
+      "explanation": "A suíte relata inícios extras em 0x10, 0x12 e 0x13 e um início ausente em 0x14 para a varredura. Os três construtores de grafo deixam 0x10 a 0x14 sem reivindicação, e a suíte identifica esse intervalo como dados dentro de uma função."
+    },
+    {
+      "stage": "post",
+      "question": "O Ghidra descompila grade em -O1 para param_1 / 10 - 6 e o angr descompila os mesmos bytes para (a0 * 1717986919) >> 0x22. Qual estágio do pipeline produziu a diferença?",
+      "options": [
+        "O desmontador: as duas ferramentas decodificaram instruções diferentes em 0x13",
+        "O loader: o angr aplicou relocações e o Ghidra deixou as constantes sem resolver",
+        "Reescrita de termos no estágio de fluxo de dados: as regras do Ghidra dobram o idioma multiplica-e-desloca em divisão; as do angr o mantêm",
+        "O emissor, porque o angr imprime constantes em decimal e o Ghidra em hexadecimal, alterando o formato da expressão"
+      ],
+      "correct": 2,
+      "explanation": "Ambas as ferramentas decodificam o mesmo imul por 0x66666667 e sar por 34. O loop de simplificação do Ghidra reescreve esse idioma em uma divisão; a simplificação AIL do angr não faz isso, de modo que a aritmética original chega ao emissor."
+    },
+    {
+      "stage": "post",
+      "question": "Um colega propõe confiar na ferramenta que relatar mais blocos básicos, porque mais blocos significaria mais código encontrado. Qual resultado capturado contraria essa regra?",
+      "options": [
+        "O radare2 relata 3 blocos para grade em -O0, tornando-o a única ferramenta certa, pois menos blocos significa menos erros",
+        "O Ghidra relata 9 blocos onde o rizin relata 8 para as mesmas arestas, então a contagem de blocos mede heurísticas de fronteira, não código encontrado",
+        "Todas as ferramentas relatam a mesma contagem de blocos em cada fixture, então os resultados capturados não contrariam a regra",
+        "O llvm-objdump relata mais blocos por ser uma varredura linear, logo a regra corretamente o escolheria como melhor ferramenta"
+      ],
+      "correct": 1,
+      "explanation": "O bloco extra do Ghidra é uma divisão de rótulo em jmp rax, e as funções extras do angr são bytes de alinhamento. Concordância em inícios de instruções, arestas e contabilização de bytes é que constitui evidência; uma contagem isolada não."
+    }
+  ]
+}

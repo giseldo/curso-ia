@@ -1,0 +1,90 @@
+{
+  "lesson": "28-orchestration-patterns",
+  "title": "Padrões de Orquestração: Supervisor, Swarm e Hierárquico",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quais quatro padrões de orquestração a lição lista?",
+      "options": [
+        "Push, pull, batch e stream, cada um com seu próprio broker de filas",
+        "Supervisor-worker, swarm/ponto a ponto, hierárquico e debate",
+        "Sequencial, paralelo, distribuído e federado, mais um agendador",
+        "Planejar, agir, refletir e refinar, como um loop interno por agente"
+      ],
+      "correct": 1,
+      "explanation": "Supervisor-worker, swarm, hierárquico e debate aparecem de forma recorrente nos frameworks de 2026."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é a recomendação do LangChain em 2026 sobre supervisão?",
+      "options": [
+        "Sempre usar create_supervisor",
+        "Evitar supervisão e deixar cada agente agir sem nenhum roteador",
+        "Preferir chamadas diretas de ferramenta em vez de create_supervisor para controle mais fino de contexto",
+        "Executar supervisores em GPUs dedicadas para manter decisões de roteamento abaixo de um segundo"
+      ],
+      "correct": 2,
+      "explanation": "A supervisão baseada em chamadas de ferramenta oferece controle preciso sobre o que cada especialista enxerga."
+    },
+    {
+      "stage": "check",
+      "question": "O que diferencia um swarm de uma topologia supervisor-worker?",
+      "options": [
+        "Swarm roda apenas via cron, com agentes acordados por um agendador noturno",
+        "Swarm não tem roteador central; os agentes fazem handoff diretamente por ferramentas compartilhadas",
+        "Swarm usa GPUs para roteamento, enquanto um supervisor roteia em CPUs",
+        "Swarm é de agente único, com um modelo desempenhando todos os papéis em sequência"
+      ],
+      "correct": 1,
+      "explanation": "Swarm é ponto a ponto; o supervisor centraliza o roteamento em um único LLM."
+    },
+    {
+      "stage": "check",
+      "question": "Quando a orquestração hierárquica se justifica?",
+      "options": [
+        "Quando o orçamento de contexto de um único supervisor não comporta as descrições de todos os especialistas",
+        "Sempre que o número de agentes cresce; cada camada adiciona capacidade sem nenhum custo",
+        "Com GPUs, já que agentes gerentes precisam de aceleradores para rotear mensagens",
+        "Nunca; camadas extras apenas adicionam latência e ocultam erros"
+      ],
+      "correct": 0,
+      "explanation": "Supervisores aninhados servem para populações grandes de especialistas que ultrapassam o orçamento de um único supervisor."
+    },
+    {
+      "stage": "check",
+      "question": "Qual ordem de decisão recomendada a Anthropic defende?",
+      "options": [
+        "Um agente + workflows primeiro; adicione supervisor, swarm e hierarquia só se preciso; debate quando acurácia supera custo",
+        "Comece com um swarm de agentes pares e reduza até um único agente conforme o design estabiliza e os custos caem",
+        "Comece sempre com equipes multiagente hierárquicas e remova camadas de supervisão quando a latência virar problema",
+        "Comece com debate entre vários modelos de fronteira e reduza para um único agente quando os custos subirem demais"
+      ],
+      "correct": 0,
+      "explanation": "A orientação da Anthropic é construir o sistema adequado às suas necessidades, não o mais sofisticado."
+    },
+    {
+      "stage": "post",
+      "question": "O que é hierarquia falsa (fake hierarchy) nesta lição?",
+      "options": [
+        "Três camadas de supervisores só de fachada quando existem duas equipes reais; colapse essas camadas",
+        "Um orquestrador em TypeScript que imita um supervisor mas não roteia nada",
+        "YAML rotulado incorretamente que faz agentes parecerem pertencer à equipe errada",
+        "Uma fixture de teste que simula um supervisor para rodar evals sem um modelo"
+      ],
+      "correct": 0,
+      "explanation": "Camadas que não correspondem a equipes reais acrescentam complexidade operacional sem retorno."
+    },
+    {
+      "stage": "post",
+      "question": "Como mitigar handoffs em pingue-pongue em um swarm (A -> B -> A -> B)?",
+      "options": [
+        "Fixar a temperatura em 0 em cada agente do swarm",
+        "Reduzir o rate limit nas chamadas de ferramenta de handoff",
+        "Adicionar um contador de saltos (hop counter) e recusar após N transferências",
+        "Desativar o tracing para que os loops deixem de ser registrados"
+      ],
+      "correct": 2,
+      "explanation": "Um contador de saltos limita ciclos no swarm antes que entrem em loop infinito."
+    }
+  ]
+}

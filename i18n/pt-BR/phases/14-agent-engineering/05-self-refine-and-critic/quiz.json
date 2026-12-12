@@ -1,0 +1,90 @@
+{
+  "lesson": "05-self-refine-and-critic",
+  "title": "Self-Refine e CRITIC: Melhoria Iterativa de Saídas",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quais três prompts compõem um loop de Self-Refine?",
+      "options": [
+        "Planejar, executar, resolver",
+        "Gerar, dar feedback, refinar",
+        "Ator, avaliador, reflexor",
+        "Buscar, pontuar, sintetizar"
+      ],
+      "correct": 1,
+      "explanation": "O Self-Refine usa um único modelo em três papéis: gerar, dar feedback e refinar (generate, feedback, refine)."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que o Self-Refine exige histórico na etapa de refinamento?",
+      "options": [
+        "O histórico é necessário para cobrança, já que o provedor mede chamadas de refinamento por turno",
+        "Os provedores só aplicam prompt caching quando a requisição inclui histórico completo",
+        "Ele acelera a geração de tokens ao permitir que o modelo reutilize seu estado key-value",
+        "Sem saídas e críticas anteriores, a etapa de refinamento repete os mesmos erros"
+      ],
+      "correct": 3,
+      "explanation": "O prompt de refinamento condiciona no histórico completo para que o modelo não repita erros anteriores."
+    },
+    {
+      "stage": "check",
+      "question": "O que o CRITIC muda em relação ao Self-Refine?",
+      "options": [
+        "Usa um modelo maior para geração e um menor para o feedback",
+        "Troca a etapa de autofeedback por um verificador externo ancorado em ferramentas",
+        "Executa a etapa de feedback em paralelo com a etapa de geração",
+        "Remove a etapa de refinamento e retorna o primeiro rascunho como está"
+      ],
+      "correct": 1,
+      "explanation": "O CRITIC substitui a autocrítica por uma etapa de verificação via busca, interpretador de código, calculadora ou verificadores de domínio."
+    },
+    {
+      "stage": "check",
+      "question": "Qual padrão de workflow da Anthropic corresponde a Self-Refine e CRITIC na terminologia do Claude?",
+      "options": [
+        "Parallel sampling",
+        "Prompt chain",
+        "Evaluator-Optimizer",
+        "Router"
+      ],
+      "correct": 2,
+      "explanation": "A Anthropic chama esse padrão de Evaluator-Optimizer: um avaliador pontua, um otimizador revisa e o loop segue até convergir."
+    },
+    {
+      "stage": "check",
+      "question": "O que é um loop de aprovação automática (rubber-stamp loop) e como a lição recomenda evitá-lo?",
+      "options": [
+        "Um guardrail que dá timeout sob carga pesada e trava a execução; aumente o timeout para 10 minutos",
+        "Um loop de retentativas que falha sempre e queima tokens; aumente o limite de retentativas para 20",
+        "Um modelo criticando a própria saída sob o mesmo prompt; use prompts distintos ou um crítico separado",
+        "Um teste que passa em qualquer entrada e esconde regressões; exclua-o da suíte e rode o CI de novo"
+      ],
+      "correct": 2,
+      "explanation": "Autocrítica no mesmo estilo converge para 'parece bom para mim'; diferencie o avaliador do otimizador."
+    },
+    {
+      "stage": "post",
+      "question": "Qual recurso do OpenAI Agents SDK tem o formato do CRITIC?",
+      "options": [
+        "Sessions, o histórico de conversa armazenado entre execuções",
+        "Tracing, os registros de spans para cada chamada de modelo",
+        "Handoffs, que transferem o controle para outro agente",
+        "Output guardrails (que podem chamar ferramentas)"
+      ],
+      "correct": 3,
+      "explanation": "Output guardrails validam a saída final do agente e podem chamar ferramentas, correspondendo ao papel de verificador do CRITIC."
+    },
+    {
+      "stage": "post",
+      "question": "Qual condição de parada a lição recomenda para loops evaluator-optimizer em 2026?",
+      "options": [
+        "Parar quando o verificador passar, independentemente de quantas iterações ou tokens sejam gastos",
+        "Parar quando o modelo disser 'ok' na própria crítica, ignorando qualquer verificador",
+        "Verificador passa, ou o modelo aprova após 2+ iterações, ou max_iterations é atingido",
+        "Nunca parar; deixar o agente melhorar sua saída sem limite de iterações"
+      ],
+      "correct": 2,
+      "explanation": "Uma condição combinada evita os modos de falha de condições isoladas."
+    }
+  ]
+}

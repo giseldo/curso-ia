@@ -1,0 +1,78 @@
+{
+  "lesson": "03-direct-preference-optimization-family",
+  "title": "A Família Direct Preference Optimization",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o DPO consegue pular o treinamento de um modelo de recompensa explícito?",
+      "options": [
+        "Rótulos de preferência não carregam informação escalar de recompensa, então a perda não precisa disso",
+        "O DPO treina seu próprio modelo de recompensa implicitamente em um segundo loop interno de otimização",
+        "O ótimo do RLHF expressa a recompensa como log-razão de políticas, substituindo-a direto na perda",
+        "Probabilidades de preferência de Bradley-Terry acabam sendo independentes da recompensa"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual modo de falha o IPO (Azar et al., 2024) ataca principalmente no DPO?",
+      "options": [
+        "Dependência de uma política de referência congelada que dobra a memória de treino",
+        "Viés de comprimento, em que respostas escolhidas são mais longas que as rejeitadas",
+        "Dependência de dados pareados escolhida/rejeitada para todo exemplo de treinamento",
+        "Diferença implícita de recompensa ilimitada causada por probabilidades de preferência minúsculas"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Quando você escolheria KTO em vez de DPO?",
+      "options": [
+        "Quando você tem rótulos não pareados desejável/indesejável e quer utilidade com aversão à perda",
+        "Quando você tem dados pareados escolhida/rejeitada com margens fortes em cada par",
+        "Quando você precisa garantir deriva zero de recompensa implícita em cada par de treino",
+        "Quando você quer remover completamente a penalidade KL e descartar o modelo de referência"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual propriedade é exclusiva do SimPO em comparação ao DPO?",
+      "options": [
+        "Mantém a política de referência e adiciona uma margem alvo fixa à perda",
+        "Usa uma perda de razão de chances combinada com um termo NLL na resposta escolhida",
+        "Troca o log-sigmoid de Bradley-Terry por um mapeamento identidade da margem",
+        "Dispensa a política de referência e normaliza pelo comprimento a recompensa de log-verossimilhança"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual é o problema da \"Resposta Escolhida Degradada\" no DPO que o BPO mira?",
+      "options": [
+        "A resposta escolhida é amostrada com probabilidade muito baixa em tempo de inferência",
+        "A resposta escolhida fica mais longa do que a rejeitada durante o treinamento",
+        "O DPO pode empurrar para baixo a log-probabilidade da escolhida se a rejeitada cair mais rápido",
+        "A resposta escolhida fica totalmente fora do suporte da política de referência"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que mostram Rafailov et al. (NeurIPS 2024) sobre leis de escala para algoritmos de alinhamento direto?",
+      "options": [
+        "O DPO sobre-otimiza em orçamentos de KL maiores, mas IPO e SimPO nunca sofrem com isso",
+        "DAAs eliminam efeitos de Goodhart por construção porque nenhum modelo de recompensa é treinado",
+        "A sobre-otimização desaparece quando os dados pareados passam de 100k exemplos",
+        "DAAs exibem o mesmo padrão de pico e colapso na recompensa ouro por sobre-otimização visto no RLHF"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

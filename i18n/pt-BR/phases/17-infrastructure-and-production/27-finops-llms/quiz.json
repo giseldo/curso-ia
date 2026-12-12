@@ -1,0 +1,78 @@
+{
+  "lesson": "27-finops-llms",
+  "title": "FinOps para LLMs — Economia Unitária e Atribuição Multi-Tenant",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o FinOps tradicional quebra nos gastos com LLMs?",
+      "options": [
+        "LLMs não custam dinheiro em tempo de inferência",
+        "Provedores de nuvem recusam detalhar uso de LLM, então não há dados de custo por chamada para nenhum time",
+        "Faturas de LLM são sempre gratuitas abaixo de uma cota mensal",
+        "Custos são transações de tokens, não uptime, e tags não se propagam; marque usuário, tarefa e tenant por chamada"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Quais três dimensões de atribuição a aula exige instrumentar desde o primeiro dia?",
+      "options": [
+        "Provedor, modelo e versão da API, cada um gravado como tag de faturamento na fatura",
+        "Região, zona de disponibilidade e datacenter, cada um gravado como tag de faturamento na fatura",
+        "Por usuário (user_id), por tarefa (task_id + rota) e por tenant (tenant_id)",
+        "GPU, CPU e RAM, cada um gravado como tag de recurso em cada nó"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Quais quatro camadas de tokens devem ser detalhadas na atribuição de custos?",
+      "options": [
+        "GPU, CPU, RAM e armazenamento",
+        "Cache, modelo, gateway e observabilidade",
+        "Entrada, saída, rede e disco",
+        "Prompt, ferramenta, memória e resposta"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o gatilho do kill-switch na escada de aplicação de limites?",
+      "options": [
+        "Gasto acima de $1 em um minuto",
+        "Qualquer resposta 5xx",
+        "Z-score de gasto do tenant > 4",
+        "Latência P50 > 2s"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual métrica unitária a aula recomenda no lugar de $/M tokens?",
+      "options": [
+        "Custo por segundo de tempo de relógio gasto dentro de cada chamada ao modelo",
+        "Custo por hora de GPU, medido no nível da fatura de nuvem para cada pool de nós",
+        "Custo por resultado de produto (ex.: custo por ticket de suporte resolvido)",
+        "Custo por instância de gateway, dividido pelo número de requisições roteadas"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual padrão de atribuição a aula aponta como o mais preciso usado por times maduros?",
+      "options": [
+        "Apenas marcar e agregar, agrupando linhas da fatura por rótulo",
+        "Alocação baseada em modelo que divide a conta pelo uso estimado",
+        "Junção de telemetria: cruzar traces com faturamento por meio de trace IDs",
+        "Amostragem e extrapolação a partir de um por cento das requisições"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

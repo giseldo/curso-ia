@@ -1,0 +1,78 @@
+{
+  "lesson": "51-write-specifications-that-preserve-judgment",
+  "title": "Especificações que Preservam Julgamento",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é o meio-termo útil entre subespecificação e superespecificação?",
+      "options": [
+        "Nenhum plano além de uma meta de uma linha, deixando o agente escolher abordagem e checagens",
+        "Um pedido mais longo que acrescenta detalhes até descrever cada passo do trabalho",
+        "Um roteiro completo de implementação listando em ordem cada edição de arquivo e comando",
+        "Um contrato executável fixando invariantes e evidências, deixando escolhas reversíveis em aberto"
+      ],
+      "correct": 3,
+      "explanation": "O contrato restringe resultados e risco sem roteirizar cada detalhe de implementação."
+    },
+    {
+      "stage": "check",
+      "question": "Qual decisão normalmente deve ser travada?",
+      "options": [
+        "O nome de uma variável local",
+        "Se o sistema pode gravar em produção",
+        "Uma divisão reversível de arquivos",
+        "A ordem de funções auxiliares privadas"
+      ],
+      "correct": 1,
+      "explanation": "Autoridade e comportamento de alta consequência exigem uma decisão de responsabilidade humana."
+    },
+    {
+      "stage": "check",
+      "question": "O que é uma decisão delimitada (bounded decision)?",
+      "options": [
+        "O agente não pode agir sem aprovação humana",
+        "O agente pode escolher dentro de limites seguros explícitos",
+        "A escolha é aleatória, sem nenhuma regra por trás",
+        "Não existe prova de que a escolha estava correta"
+      ],
+      "correct": 1,
+      "explanation": "Limites preservam julgamento útil enquanto mantêm o risco controlado."
+    },
+    {
+      "stage": "check",
+      "question": "Por que combinar exemplos com invariantes?",
+      "options": [
+        "Eles eliminam toda ambiguidade, pois cada exemplo remove uma leitura possível",
+        "Exemplos provam todas as regras universais",
+        "Eles substituem resultados, pois um exemplo é uma amostra do efeito desejado",
+        "Exemplos mostram intenção, enquanto invariantes definem condições que sempre devem valer"
+      ],
+      "correct": 3,
+      "explanation": "Casos concretos e restrições universais cumprem papéis diferentes."
+    },
+    {
+      "stage": "post",
+      "question": "Qual prova corresponde a uma afirmação sobre jornada do usuário?",
+      "options": [
+        "Uma observação em navegador ou de jornada ponta a ponta",
+        "Uma anotação de tipo no handler da página",
+        "Apenas um teste unitário local em uma única função",
+        "Um plano descrevendo a jornada em sequência"
+      ],
+      "correct": 0,
+      "explanation": "A prova precisa operar na mesma camada da afirmação."
+    },
+    {
+      "stage": "post",
+      "question": "Por que registrar a justificativa das decisões travadas?",
+      "options": [
+        "Para impedir qualquer alteração na decisão depois que ela é travada",
+        "Para deixar o arquivo maior e dar aparência de plano mais completo",
+        "Para que evidências futuras possam revisar a escolha sem arqueologia",
+        "Para ocultar incertezas dos revisores que estiverem lendo o plano"
+      ],
+      "correct": 2,
+      "explanation": "Motivos rastreáveis permitem que especificações evoluam de forma deliberada."
+    }
+  ]
+}

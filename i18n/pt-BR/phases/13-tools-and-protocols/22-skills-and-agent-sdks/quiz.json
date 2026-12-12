@@ -1,0 +1,78 @@
+{
+  "lesson": "22-skills-and-agent-sdks",
+  "title": "Agent Skills: Contrato Portável e Fronteira de Runtime",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Uma equipe tem um método reutilizável de revisão e uma API existente que fornece dados de pull request. Qual design atribui cada responsabilidade à primitiva correta de acordo com a política de runtime?",
+      "options": [
+        "Colocar o método de revisão em uma Agent Skill e a API atrás de uma ferramenta MCP",
+        "Substituir a API por um prompt de usuário mais longo contendo o texto do pull request",
+        "Colocar tanto o método de revisão quanto a implementação da API em AGENTS.md",
+        "Usar um hook de ciclo de vida como única fonte de instruções de revisão e da API"
+      ],
+      "correct": 0,
+      "explanation": "Uma skill carrega conhecimento procedimental reutilizável, enquanto o MCP expõe uma capacidade externa. Ambos se compõem. AGENTS.md é melhor para padrões do repositório como um todo, e um hook reage a eventos de ciclo de vida em vez de substituir qualquer uma dessas camadas."
+    },
+    {
+      "stage": "check",
+      "question": "Por que um validador deve exigir que o nome em SKILL.md coincida com o diretório que o contém?",
+      "options": [
+        "Garante que todo host suporte a mesma sintaxe de invocação",
+        "Dá à descoberta e ao empacotamento uma identidade única e estável",
+        "Faz o título em Markdown renderizar corretamente em todo host",
+        "Permite que a skill contorne permissões do host depois de validada"
+      ],
+      "correct": 1,
+      "explanation": "Ferramentas de descoberta frequentemente indexam uma skill tanto pela pasta quanto pelo frontmatter. Garantir correspondência evita entradas ambíguas no catálogo e caminhos quebrados na instalação. Isso não concede autoridade nem padroniza a UI de invocação do host."
+    },
+    {
+      "stage": "check",
+      "question": "Um arquivo SKILL.md contém um campo que apenas um runtime compreende. Qual é a interpretação portável?",
+      "options": [
+        "Mover o campo para o nome da skill para que todos os outros hosts consigam lê-lo",
+        "Tratá-lo como uma extensão do host, validada sob uma política explícita do host",
+        "O campo passa silenciosamente a fazer parte do padrão central assim que um host o usa",
+        "Todo runtime deve implementá-lo antes de conseguir carregar a skill"
+      ],
+      "correct": 1,
+      "explanation": "Metadados centrais portáveis e extensões de runtime de host são contratos separados. Um adaptador pode reconhecer uma extensão, mas um validador central não deve afirmar que o campo tem semântica universal."
+    },
+    {
+      "stage": "check",
+      "question": "Qual primitiva representa melhor uma checagem que precisa rodar após toda chamada de ferramenta?",
+      "options": [
+        "Um resource MCP",
+        "Um prompt de disparo único",
+        "Um glossário de repositório",
+        "Um hook de ciclo de vida"
+      ],
+      "correct": 3,
+      "explanation": "O requisito determinante é o momento do evento, portanto um hook de ciclo de vida é o mecanismo correto. Uma skill pode explicar um fluxo de trabalho e o MCP pode expor uma capacidade, mas nenhum deles dispara inerentemente após cada chamada de ferramenta."
+    },
+    {
+      "stage": "post",
+      "question": "Quando AGENTS.md é um lugar melhor do que uma Agent Skill?",
+      "options": [
+        "Quando um serviço externo precisa de uma chamada de API autenticada",
+        "Quando um script precisa ser executado fora da jaula do workspace",
+        "Quando convenções devem valer durante todo o trabalho em um repositório",
+        "Quando instruções devem carregar apenas para uma tarefa especialista rara"
+      ],
+      "correct": 2,
+      "explanation": "AGENTS.md comunica contexto durável do repositório, como comandos de build e convenções de código. Procedimentos específicos de tarefa cabem em skills, operações externas cabem em ferramentas, e nenhum arquivo de instruções deve ser usado para escapar de um sandbox."
+    },
+    {
+      "stage": "post",
+      "question": "O que uma Agent Skill válida concede por si só?",
+      "options": [
+        "Um comando slash universal registrado em todo host de agente onde é instalada",
+        "Instruções procedimentais descobríveis, sujeitas às políticas do runtime do host",
+        "Permissão para executar todo script empacotado sem aviso de aprovação do host",
+        "Acesso automático à rede para todo script que a skill empacota junto"
+      ],
+      "correct": 1,
+      "explanation": "O artefato portável fornece metadados e instruções. Descoberta, UI de invocação, acesso a ferramentas, aprovações e execução de scripts continuam sendo responsabilidades do runtime; portanto, validade não equivale a autoridade."
+    }
+  ]
+}

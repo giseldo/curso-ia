@@ -1,0 +1,102 @@
+{
+  "lesson": "38-calling-conventions-and-stack-frames",
+  "title": "Convenções de Chamada e Stack Frames: System V, Windows x64 e AArch64",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "A mesma função C double mixed(int i, double d, long long l, float f) é compilada para Linux x86-64 e para Windows x64. Quais registradores guardam os quatro argumentos?",
+      "options": [
+        "Ambas usam edi, xmm0, rsi, xmm1, porque ambas as ABIs preenchem em ordem as listas de inteiros e SSE",
+        "System V: edi, xmm0, rsi, xmm1. Microsoft x64: ecx, xmm1, r8, xmm3 (um slot por posição)",
+        "System V passa d e f na pilha",
+        "Ambas usam ecx, xmm0, rdx, xmm1, porque ambas as ABIs iniciam a lista de inteiros em rcx e rdx"
+      ],
+      "correct": 1,
+      "explanation": "A psABI 3.2.3 atribui classes INTEGER e SSE a partir de duas listas separadas de registradores. A convenção da Microsoft é posicional: o argumento k usa RCX/RDX/R8/R9 ou XMM0 a XMM3 para o slot k, então um double no slot 1 vai para XMM1 e um float no slot 3 vai para XMM3."
+    },
+    {
+      "stage": "check",
+      "question": "Em -O2, o build Microsoft x64 de eight_args lê seu quinto argumento em 0x28(%rsp) sem prólogo. De onde vem 0x28?",
+      "options": [
+        "O offset do frame pointer mais o rbp salvo que o prólogo empilhou antes do corpo",
+        "Cinco slots de argumento de 8 bytes contados a partir do stack pointer, um slot por argumento",
+        "Preenchimento de alinhamento escolhido pelo compilador para que o carregamento fique em limite de 16 bytes",
+        "8 bytes do endereço de retorno mais os 32 bytes de shadow store para os quatro argumentos em registrador"
+      ],
+      "correct": 3,
+      "explanation": "Na entrada, 0(%rsp) é o endereço de retorno e 8(%rsp) até 39(%rsp) são os quatro home slots. O primeiro argumento na pilha, portanto, começa em 40, que é 0x28."
+    },
+    {
+      "stage": "check",
+      "question": "keeps em -O2 no System V começa com pushq %rbp; pushq %r14; pushq %rbx e então chama ext sem subq. Por que a pilha está alinhada na chamada?",
+      "options": [
+        "24 bytes de pushes mais os 8 bytes do endereço de retorno somam 32, um múltiplo de 16",
+        "A função chamada ext realinha a pilha no seu próprio prólogo antes de usá-la",
+        "Todo pushq mantém a pilha alinhada em 16 bytes, então qualquer número de pushes fica alinhado",
+        "A red zone absorve o desalinhamento, de modo que a chamada não precisa de subq"
+      ],
+      "correct": 0,
+      "explanation": "A psABI 3.2.2 determina que (%rsp + 8) é múltiplo de 16 na entrada. Três pushes levam a profundidade a 24, e 24 + 8 = 32, então o ponto de chamada fica alinhado sem subq."
+    },
+    {
+      "stage": "check",
+      "question": "O prólogo AArch64 de keeps é stp x29, x30, [sp, #-0x30]!; str x21, [sp, #0x10]; mov x29, sp; stp x20, x19, [sp, #0x20]. Onde está o registro de frame (frame record)?",
+      "options": [
+        "No topo do frame ao lado do chamador, acima de todos os slots de registradores callee-saved",
+        "Em sp+0 e sp+8 após o prólogo: x29 no endereço menor, x30 acima, e x29 aponta para ele",
+        "Em lugar nenhum: uma função que salva x21 e x20 não precisa de registro de frame",
+        "Em x19 e x20, porque o stp de x20 e x19 armazena o registro por último"
+      ],
+      "correct": 1,
+      "explanation": "O stp pré-indexado grava x29 no novo sp e x30 em sp+8, e mov x29, sp faz x29 apontar para o par. O build Apple arm64 da mesma função coloca o registro no topo do frame."
+    },
+    {
+      "stage": "check",
+      "question": "Em -O0, o build System V de eight_args grava seis registradores de argumento de -0x8(%rbp) a -0x30(%rbp) sem subq. O que torna essas gravações válidas?",
+      "options": [
+        "Elas ficam na red zone de 128 bytes abaixo de rsp, e a função folha não faz chamadas que as sobrescrevam",
+        "rbp aponta 48 bytes abaixo de rsp após o prólogo, de modo que as gravações ficam acima de rsp",
+        "O chamador alocou os 48 bytes antes da chamada como parte da sua área de saída",
+        "As gravações vão para o frame do chamador, que pertence à função chamada até o retorno"
+      ],
+      "correct": 0,
+      "explanation": "A red zone compreende os 128 bytes além de %rsp que tratadores de sinal não modificam. Os builds Microsoft e AArch64 Linux da mesma função alocam o espaço com subq ou sub sp, porque essas ABIs não têm red zone."
+    },
+    {
+      "stage": "post",
+      "question": "struct big big_ret(long long seed) retorna uma struct de 32 bytes. Como cada ABI a retorna?",
+      "options": [
+        "Todas as três retornam em quatro registradores, porque cada ABI tem quatro registradores de resultado",
+        "Endereço do buffer em rdi (seed vai para rsi), em rcx (seed vai para rdx) ou em x8 (seed fica em x0)",
+        "System V e Microsoft x64 retornam em rax:rdx, e AArch64 retorna em x0:x1",
+        "Todas as três retornam na pilha acima do endereço de retorno, no frame do chamador"
+      ],
+      "correct": 1,
+      "explanation": "A psABI 3.2.3 classifica um agregado de 32 bytes como MEMORY e passa o endereço em %rdi como se fosse o primeiro argumento. A Microsoft desloca os argumentos reais uma posição à direita após o ponteiro oculto em RCX. A AAPCS64 6.9 usa o registrador de resultado indireto x8 e mantém x0 a x7 intactos."
+    },
+    {
+      "stage": "post",
+      "question": "O radare2 6.2.4 lista sete argumentos para eight_args em -O2 no System V: rdi, rsi, rdx, r8, r9 e dois slots de pilha. Qual argumento está faltando e por quê?",
+      "options": [
+        "rcx, porque sua única leitura é o índice de leaq (%rdx,%rcx), %rax",
+        "r9, porque r9 é callee-saved e a ferramenta pula registradores callee-saved",
+        "O segundo slot da pilha, porque 16 bytes acima de rsp está fora do frame",
+        "Nenhum, porque a função lê apenas sete valores das suas entradas"
+      ],
+      "correct": 0,
+      "explanation": "O código-fonte tem oito parâmetros e os bytes leem %rcx uma vez, dentro de um lea. O analisador desta aula conta registradores de base e índice como leituras e encontra todos os seis argumentos em registrador. A saída da ferramenta diverge do código-fonte, então registre isso como achado a verificar."
+    },
+    {
+      "stage": "post",
+      "question": "A entrada .xdata para keeps no objeto Windows é 01 07 04 00 07 32 03 30 02 70 01 60. O que ela informa?",
+      "options": [
+        "Versão 1, registrador de frame rbp com offset 0x70 e três pushes de rbx, rdi, rsi",
+        "Versão 1, prólogo de 7 bytes, alocação de 8 bytes no offset 7 e depois pushes de rbx, rdi, rsi",
+        "Versão 1, prólogo de 7 bytes e três salvamentos não voláteis no shadow store",
+        "Versão 1, prólogo de 7 bytes, alocação de 32 bytes no offset 7 e depois pushes de rbx, rdi, rsi"
+      ],
+      "correct": 3,
+      "explanation": "O byte UNWIND_CODE 0x32 é op 2 (UWOP_ALLOC_SMALL) com info 3, logo 3*8+8 = 32 bytes. Os bytes 0x30, 0x70, 0x60 são op 0 (UWOP_PUSH_NONVOL) com números de registrador 3, 7, 6: rbx, rdi, rsi. Isso coincide com o prólogo 56 57 53 48 83 ec 20 lido dos bytes."
+    }
+  ]
+}

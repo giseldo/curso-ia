@@ -1,0 +1,90 @@
+{
+  "lesson": "06-tool-use-and-function-calling",
+  "title": "Uso de Ferramentas e Function Calling",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual sinal o Toolformer usa para decidir se mantém uma anotação candidata de ferramenta?",
+      "options": [
+        "Se três anotadores humanos concordam que a anotação está correta",
+        "Se adicionar o resultado da ferramenta reduz a perda de próximo token no texto vizinho",
+        "Se a ferramenta emite JSON válido que corresponde ao schema declarado",
+        "Se a ferramenta retorna seu resultado em até 100 ms da chamada de API"
+      ],
+      "correct": 1,
+      "explanation": "O sinal autossupervisionado do Toolformer mantém anotações cujos resultados de ferramenta reduzem a perda de próximo token."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é a divisão do BFCL V4 reportada na lição?",
+      "options": [
+        "100% turno único",
+        "50% live, 50% sintético",
+        "33% agêntico, 33% planejamento, 33% reflexão, pontuado por nomes exatos de ferramentas",
+        "40% agêntico, 30% multiturno, 10% cada para live, non-live e alucinação"
+      ],
+      "correct": 3,
+      "explanation": "Os pesos do BFCL V4 são 40 agêntico / 30 multiturno / 10 live / 10 non-live / 10 alucinação."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a descrição de uma ferramenta é estruturalmente crítica?",
+      "options": [
+        "É o texto que o usuário vê no prompt de aprovação quando o agente chama a ferramenta",
+        "O modelo a lê para escolher a ferramenta; descrições ruins causam a maioria dos erros de escolha",
+        "Ela é exigida pela especificação JSON Schema em toda definição de ferramenta e parâmetro",
+        "Ela define em qual faixa de faturamento o provedor contabiliza cada chamada de ferramenta"
+      ],
+      "correct": 1,
+      "explanation": "As descrições das ferramentas são o principal sinal do modelo para selecioná-las; descrições ruins causam roteamento para a ferramenta errada."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o papel de tool_use_id no parallel tool calling?",
+      "options": [
+        "Habilitar prompt caching para chamadas repetidas à mesma ferramenta na mesma sessão",
+        "Autorizar cada chamada contra a chave de API da conta antes de a ferramenta executar",
+        "Comprimir o payload JSON antes de enviá-lo pela rede até a ferramenta",
+        "Associar cada resultado à sua chamada, garantindo roteamento correto mesmo fora de ordem"
+      ],
+      "correct": 3,
+      "explanation": "tool_use_id é o token de correlação; trocá-los roteia os resultados para a chamada errada."
+    },
+    {
+      "stage": "check",
+      "question": "Qual classe de falha a avaliação baseada em estado da V3 procura capturar?",
+      "options": [
+        "Vazamento de tokens da saída da ferramenta para prompts posteriores e logs compartilhados",
+        "Desvio de versionamento de schema entre o SDK cliente e a API do servidor",
+        "Execução lenta de ferramenta que ultrapassa o orçamento de latência definido no harness",
+        "Chamadas que batem na AST e parecem certas, mas deixam a API no estado errado"
+      ],
+      "correct": 3,
+      "explanation": "A avaliação baseada em estado verifica o estado resultante da API (por exemplo, se o arquivo foi realmente criado) em vez de apenas comparar a sintaxe da chamada."
+    },
+    {
+      "stage": "post",
+      "question": "Qual problema de 2026 a lição NÃO lista entre os desafios em aberto para function calling?",
+      "options": [
+        "Encadeamento de ferramentas em longo horizonte",
+        "Velocidade de decodificação em nível de token",
+        "Tomada de decisão dinâmica entre muitas ferramentas",
+        "Memória entre turnos"
+      ],
+      "correct": 1,
+      "explanation": "Os problemas em aberto são memória, tomada de decisão dinâmica, cadeias de longo horizonte e detecção de alucinações; velocidade de decodificação não está na lista."
+    },
+    {
+      "stage": "post",
+      "question": "Por que uma ferramenta genérica run_shell(cmd) é chamada de sinal de alerta nesta lição?",
+      "options": [
+        "Ela não pode ser chamada em paralelo",
+        "Ela amplia a fronteira da sandbox; ferramentas específicas como git_status() limitam o risco de leitura/escrita",
+        "É lenta porque cada chamada inicia um novo processo de shell e carrega um perfil",
+        "Os provedores a rejeitam porque ferramentas de shell não são permitidas em schemas de ferramentas"
+      ],
+      "correct": 1,
+      "explanation": "Ferramentas restritas limitam a superfície da sandbox; uma ferramenta genérica de shell expõe toda a superfície do host."
+    }
+  ]
+}

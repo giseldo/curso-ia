@@ -1,0 +1,78 @@
+{
+  "lesson": "24-chaos-engineering-llm",
+  "title": "Engenharia do Caos para LLMs em Produção",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quais cinco pré-requisitos a aula exige antes de rodar caos em produção?",
+      "options": [
+        "Canal no Slack, pacote de adesivos, mascote, hashtag e post de anúncio no blog",
+        "Apenas um banco vetorial com runbooks e histórico de incidentes vetorizados",
+        "SLI/SLO, observabilidade, rollback automatizado, runbooks estruturados e plantão (on-call)",
+        "Três modelos de fronteira, cada um de um provedor diferente, para verificação cruzada"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Quais quatro planos compõem a arquitetura de caos, além do loop de feedback?",
+      "options": [
+        "Frontend, backend, mobile e web, com feedback para o trem de releases",
+        "Ingestão, transformação, armazenamento e serving, com feedback para o agendamento de pipelines",
+        "Treino, avaliação, deploy e arquivamento, com feedback para o dataset de treinamento",
+        "Controle, alvo, segurança e observabilidade, com feedback para ajustes de SLO"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que o guardrail de alerta de burn-rate faz durante experimentos de caos?",
+      "options": [
+        "Pausa o experimento quando o consumo diário do error budget ultrapassa ~2x o esperado",
+        "Promove automaticamente o experimento para produção quando o burn-rate permanece baixo",
+        "Desabilita a observabilidade dos serviços alvo durante a execução do experimento",
+        "Acelera o experimento aumentando a intensidade das falhas a cada poucos minutos"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é um experimento de caos específico de LLM listado na aula?",
+      "options": [
+        "Redução aleatória da velocidade das ventoinhas nos servidores GPU do pool alvo",
+        "Reiniciar o datacenter inteiro durante a janela de pico de tráfego",
+        "Tempestade de despejo de KV que força saturação do orçamento de blocos do vLLM",
+        "Descartar todas as respostas DNS para os nomes internos de serviço do cluster"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual cadência a aula recomenda para exercícios de caos?",
+      "options": [
+        "Anual, em um grande exercício de produção conduzido pelo time de plataforma",
+        "Quedas diárias em toda a produção, derrubando uma região por dia sem aviso para testar failover",
+        "Nunca em produção, pois incidentes reais já fornecem dados de falha suficientes para aprender",
+        "Canary pequeno semanal, game day mensal com post-mortem e auditoria trimestral de resiliência entre times"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual modo de falha específico de LLM o experimento de prompt malformado expõe?",
+      "options": [
+        "Travamentos do tokenizer bloqueando um worker em entradas como unicode aninhado ou codepoints UTF-8 enormes",
+        "Eventos de undervolt na GPU fazendo a placa reduzir clocks sob carga sustentada de decode",
+        "Perda de pacotes de rede entre o gateway e o motor causando retentativas em requisições de streaming",
+        "Contenção de I/O de disco"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

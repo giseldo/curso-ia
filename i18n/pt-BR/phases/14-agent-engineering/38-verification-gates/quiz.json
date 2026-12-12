@@ -1,0 +1,90 @@
+{
+  "lesson": "38-verification-gates",
+  "title": "Portões de Verificação",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual única pergunta o portão de verificação responde?",
+      "options": [
+        "Esta tarefa está realmente concluída? (escopo, regras, feedback, diff)",
+        "O prompt está ótimo? (redação, tamanho, exemplos few-shot)",
+        "O modelo está rápido? (latência, vazão, cold starts)",
+        "O orçamento de tokens está saudável? (gasto, limites, margem)"
+      ],
+      "correct": 0,
+      "explanation": "O portão é uma função determinística sobre os artefatos do workbench que produz um veredito de aprovação/reprovação."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que o portão precisa ser determinístico?",
+      "options": [
+        "Os mesmos artefatos devem gerar o mesmo veredito sempre; LLM-judges pertencem ao revisor, não ao portão",
+        "Os provedores exigem isso e rejeitam portões cujo veredito mude entre duas chamadas com a mesma entrada",
+        "Determinismo é gratuito, pois um portão determinístico não custa nada para rodar nem manter",
+        "Economiza dinheiro, porque um portão sem chamadas de modelo não adiciona custo de tokens à revisão"
+      ],
+      "correct": 0,
+      "explanation": "Misturar julgamento de modelo no portão destrói a separação entre verificação determinística e avaliação qualitativa."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a disciplina de sobrescrita (override) do portão?",
+      "options": [
+        "Apenas um humano pode sobrescrever um bloqueio, com override_reason e overridden_by em um log assinado",
+        "Sobrescritas são proibidas, mantendo a tarefa bloqueada até que os problemas sejam corrigidos no código",
+        "Qualquer pessoa da equipe pode sobrescrever silenciosamente via flag sem manter nenhum registro",
+        "A sobrescrita exige aprovação por e-mail do gerente, que o agente anexa na mensagem de commit"
+      ],
+      "correct": 0,
+      "explanation": "Sobrescritas assinadas vão para outputs/verification/overrides.jsonl; o agente não pode se autoaprovar."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o pareamento da Norma Híbrida (Hybrid Norm) citado pela lição?",
+      "options": [
+        "Divisão GPU e CPU, com o portão rodando em CPU e o modelo revisor em um host GPU",
+        "Prompts quentes e frios",
+        "Recompensas verificáveis (testes, exit codes) perguntam 'resolveu?'; rubricas de LLM perguntam 'está legível?'",
+        "Cache vs sem cache, onde o portão lê artefatos novos e o revisor lê artefatos em cache"
+      ],
+      "correct": 2,
+      "explanation": "Orientação da Anthropic de 2026: o portão executa a primeira classe; o revisor (Lição 39) executa a segunda."
+    },
+    {
+      "stage": "check",
+      "question": "Como a defesa em profundidade organiza as camadas de portões?",
+      "options": [
+        "Avisos na IDE que o revisor humano vê ao ler o diff antes do merge",
+        "Hook pre-commit, checagem de CI, hook de autorização pre-tool e portão pre-merge; cada camada é determinística",
+        "Um único portão no momento do merge, rodado pelo agente revisor quando o diff está pronto",
+        "Um lembrete no chat instruindo o agente a rodar suas próprias checagens antes de concluir"
+      ],
+      "correct": 1,
+      "explanation": "Múltiplas camadas não contornáveis capturam o que uma única camada deixaria passar."
+    },
+    {
+      "stage": "post",
+      "question": "Contra o que uma checagem de coverage_floor protege?",
+      "options": [
+        "Regressões de latência no caminho quente que desaceleram o loop após uma mudança de código",
+        "Agentes deletando testes que falham; o portão reprova se a cobertura cair abaixo do piso",
+        "Cold starts do runner que tornam lento o primeiro comando de uma sessão",
+        "Lockfiles desatualizados que permitem ao agente instalar versões de pacotes sem revisão"
+      ],
+      "correct": 1,
+      "explanation": "Sem um piso mínimo, agentes podem reduzir silenciosamente a cobertura para manter o veredito verde."
+    },
+    {
+      "stage": "post",
+      "question": "Quando o modo --strict deve promover todo warn para block?",
+      "options": [
+        "Nunca, pois promover avisos esconde os achados que o padrão diário evidencia",
+        "Aos domingos, quando a equipe tem tempo para triar cada achado do backlog",
+        "Branches de release, PRs bloqueadores de lançamento e triagem pós-incidente; strict em tudo trava o fluxo",
+        "Sempre que surgir qualquer warn, pois avisos não bloqueantes são ignorados pelo agente e pela equipe"
+      ],
+      "correct": 2,
+      "explanation": "--strict é opt-in por branch; reserve-o para momentos de alto risco."
+    }
+  ]
+}

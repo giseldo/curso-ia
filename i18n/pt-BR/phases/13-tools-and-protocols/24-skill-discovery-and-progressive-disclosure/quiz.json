@@ -1,0 +1,78 @@
+{
+  "lesson": "24-skill-discovery-and-progressive-disclosure",
+  "title": "Descoberta de Skills e Divulgação Progressiva",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Um host encontra o mesmo nome de skill nos escopos de projeto e de usuário. O que determina qual vence?",
+      "options": [
+        "A política documentada de precedência de escopo do host",
+        "O diretório com o timestamp mais recente",
+        "O corpo de SKILL.md mais longo",
+        "O primeiro verbo da descrição da skill"
+      ],
+      "correct": 0,
+      "explanation": "O formato portável de skill não cria uma ordem universal de precedência. Um host precisa declarar como os escopos se sobrepõem e deve relatar colisões em vez de depender silenciosamente da ordem de iteração do sistema de arquivos."
+    },
+    {
+      "stage": "check",
+      "question": "O que pertence ao primeiro catálogo de descoberta enviado a um modelo antes da implementação?",
+      "options": [
+        "Todo script, asset e referência na íntegra, para cada skill",
+        "Um registro compacto de identidade, como nome e descrição",
+        "A saída da execução de cada script empacotado durante a indexação",
+        "Apenas o timestamp de modificação e o tamanho de arquivo de cada skill"
+      ],
+      "correct": 1,
+      "explanation": "A descoberta de nível um deve carregar metadados suficientes para rotear uma tarefa sem carregar instruções completas. Corpos e recursos referenciados são divulgados depois, protegendo o orçamento de contexto e evitando execução prematura."
+    },
+    {
+      "stage": "check",
+      "question": "Qual sequência implementa corretamente a divulgação progressiva sob este contrato?",
+      "options": [
+        "Carregar todos os corpos, descartar a maioria deles e montar um catálogo com o restante",
+        "Ler referências primeiro, inferir qual skill é dona delas e carregar seu corpo",
+        "Executar todo script, carregar todos os assets e então descobrir nomes a partir da saída",
+        "Catalogar metadados, carregar o SKILL.md escolhido e então ler as referências necessárias"
+      ],
+      "correct": 3,
+      "explanation": "Descoberta, ativação e carregamento de recursos são etapas separadas. Cada etapa consome mais contexto somente depois que a etapa anterior estabelece relevância, mantendo corpos e referências de skills irrelevantes fora do prompt."
+    },
+    {
+      "stage": "check",
+      "question": "Por que uma duplicata de mesma precedência deve ser reportada como ambígua?",
+      "options": [
+        "Porque nomes duplicados recebem automaticamente acesso à rede no sandbox",
+        "Porque escolher pela ordem de diretório torna o roteamento não determinístico e difícil de auditar",
+        "Porque toda colisão significa que ambas as skills têm YAML inválido e devem ser excluídas",
+        "Porque o escopo de usuário deve sempre vencer qualquer outro escopo no catálogo"
+      ],
+      "correct": 1,
+      "explanation": "Se dois candidatos têm o mesmo nome e a mesma prioridade na política, a ordem léxica ou de iteração não tem autoridade real. Falhar com clareza força o host ou o usuário a resolver a identidade em vez de gerar comportamento dependente do ambiente."
+    },
+    {
+      "stage": "post",
+      "question": "Um SKILL.md referencia `references/archive/schema.md` em um pacote que permite apenas referências de um nível. O que a validação deve fazer?",
+      "options": [
+        "Copiar o arquivo automaticamente para um cache global para carregamento posterior",
+        "Executá-lo primeiro para descobrir se o arquivo é útil",
+        "Rejeitá-lo por formar uma cadeia mais profunda do que o contrato do pacote permite",
+        "Segui-lo porque todo caminho relativo dentro do pacote é seguro"
+      ],
+      "correct": 2,
+      "explanation": "Um contrato de um nível permite arquivos diretos ou caminhos como `references/schema.md`, não cadeias aninhadas recursivamente. O limite mantém os pacotes inspecionáveis e bloqueia complexidade semelhante a path traversal antes de o conteúdo ser carregado."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é a resposta mais defensável quando um catálogo excede seu orçamento declarado de contexto?",
+      "options": [
+        "Aplicar limites determinísticos, relatar entradas omitidas e permitir refinamento",
+        "Ignorar o orçamento sempre que uma skill tiver descrição longa ou muitos arquivos",
+        "Remover os nomes das skills do catálogo mantendo os corpos completos de instruções",
+        "Amostrar entradas aleatoriamente a cada execução e ocultar quais foram descartadas"
+      ],
+      "correct": 0,
+      "explanation": "Truncamento ou omissão determinística torna o comportamento do catálogo reproduzível e mensurável. Relatar omissões preserva a observabilidade, enquanto escopo mais restrito ou busca podem recuperar candidatos que não couberam no primeiro catálogo."
+    }
+  ]
+}

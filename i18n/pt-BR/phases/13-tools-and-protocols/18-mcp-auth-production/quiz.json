@@ -1,0 +1,78 @@
+{
+  "lesson": "18-mcp-auth-production",
+  "title": "Autenticação MCP em Produção: Registro e Tokens Vinculados ao Emissor",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Um cliente MCP descobre um emissor de servidor de autorização diferente para o mesmo recurso. O que ele deve fazer com seu registro e token de acesso existentes?",
+      "options": [
+        "Reutilizar apenas o token de acesso após alterar sua audiência localmente",
+        "Registrar-se para o novo emissor e manter credenciais isoladas por emissor",
+        "Reutilizar ambos porque a URL do recurso MCP não mudou",
+        "Armazenar ambos sob o nome da ferramenta em vez do emissor"
+      ],
+      "correct": 1,
+      "explanation": "Identificadores de cliente e credenciais de registro pertencem ao emissor do servidor de autorização que os criou. Uma troca de emissor exige registro independente, e cada token de acesso fica em cache sob esse emissor e sua audiência de recurso."
+    },
+    {
+      "stage": "check",
+      "question": "Qual abordagem de registro é preferida pelo perfil de autorização do MCP 2026-07-28?",
+      "options": [
+        "Dynamic Client Registration da RFC 7591 em toda requisição",
+        "Um Client ID Metadata Document servido a partir da URL HTTPS do cliente",
+        "Uma sessão de protocolo que armazena um identificador global de cliente",
+        "Um client secret compartilhado embutido em todo cliente desktop"
+      ],
+      "correct": 1,
+      "explanation": "O CIMD permite que o servidor de autorização resolva metadados do cliente a partir de um identificador de cliente HTTPS. O DCR está descontinuado e permanece apenas por compatibilidade."
+    },
+    {
+      "stage": "check",
+      "question": "Uma requisição DCR descontinuada descreve um cliente desktop com loopback. Qual metadado é essencial para classificá-lo corretamente?",
+      "options": [
+        "Mcp-Session-Id",
+        "Uma URI de redirecionamento curinga",
+        "application_type definido como native",
+        "Um bearer token reutilizável"
+      ],
+      "correct": 2,
+      "explanation": "A orientação atual de compatibilidade exige o application_type correto. Um cliente desktop com loopback é native; clientes web usam URIs de redirecionamento HTTPS."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o cliente valida o valor iss da RFC 9207 antes de resgatar um código de autorização?",
+      "options": [
+        "Para evitar resgatar o código de um emissor honesto no endpoint de token errado",
+        "Para evitar atualizar o cache JWKS sempre que o emissor rotaciona chaves",
+        "Para substituir o PKCE por metadados de descoberta do emissor na troca de código",
+        "Para selecionar uma ferramenta de server/discover antes da chamada de token"
+      ],
+      "correct": 0,
+      "explanation": "A verificação do emissor defende contra confusão de servidores de autorização (mix-up). Ela complementa o PKCE confirmando que a resposta veio do emissor registrado antes do redirecionamento."
+    },
+    {
+      "stage": "post",
+      "question": "Onde um servidor de recursos MCP deve armazenar em cache a autorização no transporte stateless atual?",
+      "options": [
+        "Sob Mcp-Session-Id até o cliente enviar DELETE ou o token expirar",
+        "Dentro do resultado de server/discover, reutilizado para todas as chamadas futuras daquele cliente",
+        "No estado da conexão SSE até o stream reconectar ou o token expirar",
+        "Em nenhum lugar como decisão de sessão; validar o bearer token em toda requisição"
+      ],
+      "correct": 3,
+      "explanation": "O MCP 2026-07-28 remove sessões de protocolo. Cada requisição cruza a fronteira de autorização de forma independente, de modo que identidade, audiência, expiração e escopo são checados todas as vezes."
+    },
+    {
+      "stage": "post",
+      "question": "Qual evidência de implantação é mais forte antes de confiar em um servidor de autorização?",
+      "options": [
+        "Os metadados descobertos do alvo verificados quanto a PKCE, emissor, registro e vínculo de recurso",
+        "Uma tabela de categorias de fornecedores copiada de uma aula anterior e aplicada a todo servidor listado",
+        "Uma página de produto que afirma suportar OAuth e aponta para o resumo de segurança do fornecedor",
+        "Um login bem-sucedido e resposta de token sem inspecionar a claim de audiência do token"
+      ],
+      "correct": 0,
+      "explanation": "Capacidades mudam conforme a implantação e a versão. O documento de descoberta ao vivo é o contrato concreto a verificar, seguido de validação ponta a ponta de emissor e audiência."
+    }
+  ]
+}

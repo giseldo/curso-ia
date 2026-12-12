@@ -1,0 +1,90 @@
+{
+  "lesson": "20-benchmarks-webarena-osworld",
+  "title": "Benchmarks: WebArena e OSWorld",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o WebArena hospeda localmente suas quatro aplicações-alvo?",
+      "options": [
+        "Para evitar erros de handshake TLS retornados por sites reais em produção",
+        "Para fixar versões de modo que a avaliação seja reproduzível e baseada em execução",
+        "Para economizar nas taxas de API que sites reais cobram por agente",
+        "Para executar as quatro aplicações web em GPUs visando renderização mais rápida"
+      ],
+      "correct": 1,
+      "explanation": "Aplicações auto-hospedadas com versões fixadas tornam a avaliação baseada em execução confiável e comparável ao longo do tempo."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que o OSWorld usa capturas reais da tela do SO em vez de APIs de acessibilidade?",
+      "options": [
+        "Capturas de tela custam menos, pois exigem menos tokens do que qualquer árvore de acessibilidade",
+        "APIs de acessibilidade vazam PII, pois expõem todo título de janela e campo de texto",
+        "APIs de acessibilidade são rápidas demais",
+        "Capturas de tela forçam grounding real de GUI em 1920x1080, refletindo restrições de produção"
+      ],
+      "correct": 3,
+      "explanation": "A avaliação orientada a capturas de tela força o grounding de pixel para elemento, que é a restrição real em produção."
+    },
+    {
+      "stage": "check",
+      "question": "Quais dois modos principais de falha o OSWorld evidencia?",
+      "options": [
+        "Latência e largura de banda",
+        "Alucinação e recusa",
+        "Desvio de embeddings e vazamento de tokens",
+        "Grounding de GUI e conhecimento operacional"
+      ],
+      "correct": 3,
+      "explanation": "Grounding (pixel para elemento) e conhecimento operacional (menus, atalhos) são os principais bloqueios."
+    },
+    {
+      "stage": "check",
+      "question": "O que o OSWorld-Human adiciona sobre o benchmark base?",
+      "options": [
+        "Trajetórias curadas de referência que expõem uma ineficiência de 1,4x a 2,7x nos passos dos agentes",
+        "Uma resolução de tela maior que torna o problema de grounding mais difícil para todo agente",
+        "Mais tarefas, adicionando centenas de novos aplicativos e workflows ao benchmark base",
+        "Um novo sistema operacional para cobrir desktops Windows, macOS e Linux igualmente"
+      ],
+      "correct": 0,
+      "explanation": "Trajetórias de referência tornam mensurável a eficiência da trajetória, não apenas a taxa de sucesso."
+    },
+    {
+      "stage": "check",
+      "question": "Qual número da época de lançamento a lição cita para o WebArena?",
+      "options": [
+        "Melhor agente GPT-4 com 99% de sucesso vs 100% humano",
+        "Melhor agente GPT-4 com 14,41% de sucesso vs 78,24% humano",
+        "Melhor agente em 50% de sucesso, empatando com 50% humano",
+        "Melhor agente GPT-4 com 0% de sucesso em todas as tarefas"
+      ],
+      "correct": 1,
+      "explanation": "A diferença de 14,41% vs 78,24% é o número da época do lançamento do WebArena."
+    },
+    {
+      "stage": "post",
+      "question": "O que a lição alerta que acontece na avaliação só por capturas de tela quando o agente usa DOM ou APIs de acessibilidade?",
+      "options": [
+        "Nada muda, já que ambas as rotas de entrada geram exatamente a mesma pontuação",
+        "Os testes passam trivialmente porque o texto do DOM revela todas as respostas",
+        "Você estoura rapidamente o rate limit da API de acessibilidade",
+        "Você pula o desafio de grounding que o OSWorld foi projetado para medir"
+      ],
+      "correct": 3,
+      "explanation": "Avaliar um agente baseado em API de acessibilidade em benchmarks apenas de captura de tela contorna o teste de grounding."
+    },
+    {
+      "stage": "post",
+      "question": "Por que ignorar o comprimento da trajetória é uma falha de benchmarking?",
+      "options": [
+        "O comprimento é a métrica mais importante, deixando a taxa de sucesso em segundo plano",
+        "Esconde custo e ineficiência que a taxa de sucesso não mostra (lacuna de 1,4-2,7x do OSWorld-Human)",
+        "Trajetórias não são mensuráveis, já que o número de passos varia entre execuções da mesma tarefa",
+        "O comprimento da trajetória sempre iguala o caminho de referência"
+      ],
+      "correct": 1,
+      "explanation": "Dois agentes com 60% de sucesso podem diferir de 2x a 3x em passos; custo e eficiência só aparecem quando se mede o comprimento da trajetória."
+    }
+  ]
+}

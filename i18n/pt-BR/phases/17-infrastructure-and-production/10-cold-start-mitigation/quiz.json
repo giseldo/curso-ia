@@ -1,0 +1,78 @@
+{
+  "lesson": "10-cold-start-mitigation",
+  "title": "Mitigação de Cold Start para LLMs Serverless",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Aproximadamente quanto tempo leva um cold start típico para um modelo 70B em um nó novo sem mitigações?",
+      "options": [
+        "3-8 minutos",
+        "Mais de 1 hora",
+        "Menos de 10 segundos",
+        "30-60 segundos"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual recurso do lado da AWS a aula recomenda para pré-carregar imagens de contêiner e eliminar o pull de imagem da etapa 2?",
+      "options": [
+        "Arquitetura dual-volume do Bottlerocket referenciada pelo EC2NodeClass",
+        "Grupos de posicionamento de spot fleet que fazem prefetch de imagens em cada nó",
+        "Snapshots de volume EBS anexados manualmente a cada nó após o boot",
+        "Definições de tarefa ECS com configuração de cache pull-through de imagens"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual recurso do Modal oferece o mais próximo de um \"boot quente de GPU em segundos\" ao desserializar o estado pós-carregamento direto para a HBM?",
+      "options": [
+        "GPU memory snapshots (checkpoints)",
+        "Carregamento em camadas NVMe-para-DRAM",
+        "Run:ai Model Streamer",
+        "Live migration"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que a live migration transfere tokens de entrada em vez do KV cache entre nós?",
+      "options": [
+        "O KV cache é criptografado por nó e as chaves não podem ser compartilhadas com o destino",
+        "A live migration é exigida pelo GDPR, que proíbe mover estado de atenção em cache",
+        "Tokens de entrada têm maior entropia, então comprimem melhor que tensores KV em trânsito",
+        "Recalcular o KV no destino é mais barato que trafegar GBs de KV cache pela rede"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual camada serverless troca custo direto de GPU por prontidão previsível ao manter pelo menos uma réplica ativa?",
+      "options": [
+        "Carregamento em camadas",
+        "Live migration",
+        "Warm pool com min_workers >= 1",
+        "Pré-semeadura com Bottlerocket"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que a aula afirma que a mitigação de cold start deve ser empilhada em várias camadas em vez de escolher uma única ferramenta?",
+      "options": [
+        "O Modal controla toda a stack, então qualquer outra camada conflita com seu scheduler",
+        "Todas as cinco camadas vêm embutidas no vLLM, então uma única flag habilita todas",
+        "É uma exigência regulatória do SOC 2 para qualquer workload de GPU com autoscaling",
+        "Nenhuma camada isolada elimina todas as etapas, então empilhar camadas comprime cada uma delas"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

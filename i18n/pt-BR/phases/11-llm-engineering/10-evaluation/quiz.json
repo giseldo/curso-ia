@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Por que ler manualmente algumas saídas de LLM não é um método confiável de avaliação?",
+    "options": [
+      "A revisão manual é cara demais, pois revisores precisam ser pagos por cada saída que leem e avaliam",
+      "Leva tempo demais, pois cada saída precisa ser lida por vários minutos por um revisor treinado",
+      "Amostras pequenas deixam passar falhas que aparecem em escala, e o julgamento humano varia entre revisores",
+      "As saídas de LLMs estão sempre corretas assim que o prompt é ajustado"
+    ],
+    "correct": 2,
+    "explanation": "Ler 10 saídas mostra apenas 10 pontos de uma distribuição. Uma mudança no prompt pode melhorar 90% das saídas, mas quebrar 10% dos casos extremos. Sem avaliação sistemática, você só perceberá a regressão quando os usuários relatarem.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que é teste de regressão no contexto de aplicações com LLMs?",
+    "options": [
+      "Testar nos dados de treino para confirmar que o modelo memorizou corretamente seus exemplos",
+      "Medir a loss do modelo durante o treinamento para ver se os pesos ainda estão convergindo nos dados",
+      "Reexecutar um conjunto fixo de testes após cada mudança de prompt, modelo ou parâmetros para detectar quedas de qualidade",
+      "Testar modelos de regressão linear usados para prever latência de resposta e custo da API"
+    ],
+    "correct": 2,
+    "explanation": "Toda mudança de prompt, troca de modelo ou ajuste de temperatura altera a distribuição das saídas. Testes de regressão capturam casos em que uma melhoria em uma área degrada silenciosamente outra.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que é a abordagem de avaliação LLM-as-judge?",
+    "options": [
+      "Usar um LLM forte para pontuar saídas segundo uma rubrica, escalando além do que a revisão humana permite",
+      "Comparar a contagem de parâmetros de dois modelos para decidir qual é mais capaz no geral",
+      "Fazer o modelo avaliar sua própria loss de treinamento após cada batch para ranquear a qualidade da saída",
+      "Usar as pontuações de confiança por token do modelo como medida direta da qualidade da resposta para os usuários"
+    ],
+    "correct": 0,
+    "explanation": "LLM-as-judge envia (entrada, saída, rubrica) para um modelo forte (por exemplo, GPT-4), que pontua a saída. É mais barato e rápido do que avaliação humana, embora tenha vieses conhecidos (como preferir respostas mais verbosas).",
+    "stage": "post"
+  },
+  {
+    "question": "O que torna um conjunto de dados de avaliação bom para uma aplicação com LLM?",
+    "options": [
+      "O maior número possível de exemplos, coletados automaticamente dos logs de produção a cada semana",
+      "Amostras aleatórias da internet, selecionadas sem relação com a tarefa da aplicação",
+      "Apenas os exemplos mais difíceis, já que casos fáceis não conseguem revelar regressões de qualidade",
+      "Entradas diversas (comuns, casos extremos e adversariais) com saídas esperadas e rubricas claras"
+    ],
+    "correct": 3,
+    "explanation": "Um bom conjunto de avaliação cobre toda a distribuição: casos comuns, casos extremos (entrada vazia, entrada muito longa), entradas adversariais (prompt injection) e consultas ambíguas. Cada exemplo tem uma saída esperada clara ou rubrica de pontuação.",
+    "stage": "post"
+  },
+  {
+    "question": "Como lidar com saídas não determinísticas de LLMs na avaliação?",
+    "options": [
+      "Executar cada caso de teste várias vezes e usar métricas agregadas (taxa de aprovação, pontuação média)",
+      "Avaliar apenas a primeira saída",
+      "Definir a temperatura como 0 em todas as avaliações",
+      "O não determinismo não afeta a avaliação, já que as pontuações se equilibram na média sem execuções extras"
+    ],
+    "correct": 0,
+    "explanation": "Mesmo com temperatura 0, alguns provedores introduzem variação de amostragem. Executar cada teste de 3 a 5 vezes e medir a taxa de aprovação ou a pontuação média oferece uma visão mais confiável do que uma única execução que pode dar sorte ou azar.",
+    "stage": "post"
+  }
+]

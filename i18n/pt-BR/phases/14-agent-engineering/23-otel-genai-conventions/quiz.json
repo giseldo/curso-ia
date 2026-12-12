@@ -1,0 +1,90 @@
+{
+  "lesson": "23-otel-genai-conventions",
+  "title": "Convenções Semânticas GenAI do OpenTelemetry",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual nome de span representa a execução de um agente nas convenções GenAI?",
+      "options": [
+        "invoke_agent (opcionalmente seguido por gen_ai.agent.name)",
+        "agent.start",
+        "agent_loop",
+        "run_chain"
+      ],
+      "correct": 0,
+      "explanation": "invoke_agent é o nome canônico; o atributo de nome do agente aparece no nome do span quando definido."
+    },
+    {
+      "stage": "pre",
+      "question": "Quais três categorias de span o SIG de GenAI define?",
+      "options": [
+        "Frontend, backend, db",
+        "Read, write, exec",
+        "Latência, erro, vazão",
+        "Modelo/cliente, agente, ferramenta"
+      ],
+      "correct": 3,
+      "explanation": "Modelo/cliente (chamadas de LLM), agente (criar/invocar) e ferramenta (por invocação) são as três categorias."
+    },
+    {
+      "stage": "check",
+      "question": "Quando um span invoke_agent usa kind CLIENT em vez de INTERNAL?",
+      "options": [
+        "CLIENT para requisições HTTPS, e INTERNAL para qualquer outro transporte, como gRPC e pipes stdio",
+        "CLIENT para serviços remotos de agente como Bedrock Agents; INTERNAL para frameworks no mesmo processo como CrewAI",
+        "Sempre CLIENT, porque toda invocação conta como uma chamada atravessando alguma fronteira de serviço",
+        "Sempre INTERNAL, porque o span é criado dentro do próprio processo do chamador e permanece local"
+      ],
+      "correct": 1,
+      "explanation": "Chamadas a agentes remotos usam CLIENT; execuções de agentes no mesmo processo usam INTERNAL."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a regra padrão para captura de conteúdo (entradas e saídas)?",
+      "options": [
+        "Capturar tudo por padrão e desativar por meio de uma flag de configuração",
+        "Instrumentações NÃO DEVEM capturar por padrão; a captura é opt-in",
+        "Capturar apenas em caso de erro e descartar entradas e saídas nos demais casos",
+        "Capturar apenas a saída, nunca a entrada, mantendo-a diretamente no span"
+      ],
+      "correct": 1,
+      "explanation": "A captura de conteúdo desativada por padrão protege PII e segredos; a ativação deve ser explícita (opt-in)."
+    },
+    {
+      "stage": "check",
+      "question": "Qual atributo identifica o corpus ou armazenamento consultado em uma recuperação?",
+      "options": [
+        "gen_ai.data_source.id",
+        "gen_ai.provider.name",
+        "gen_ai.agent.name",
+        "gen_ai.request.model"
+      ],
+      "correct": 0,
+      "explanation": "gen_ai.data_source.id rotula o corpus ou repositório de RAG acessado na recuperação."
+    },
+    {
+      "stage": "post",
+      "question": "O que a lição recomenda para armazenar conteúdo de prompts em produção?",
+      "options": [
+        "Armazenar o conteúdo externamente (S3, repositório de logs) e manter apenas IDs de referência no span",
+        "Capturar prompts completos em texto puro em todo span para possibilitar replay",
+        "Criptografar prompts nos atributos do span usando uma chave mantida pelo coletor",
+        "Nunca armazenar nenhum conteúdo; manter apenas latência e contagem de tokens em cada span"
+      ],
+      "correct": 0,
+      "explanation": "Armazenamento externo com IDs de referência evita que PII vaze para traces acessíveis pela equipe de operações."
+    },
+    {
+      "stage": "post",
+      "question": "Como você ativa o preview estável experimental das convenções GenAI?",
+      "options": [
+        "Pagando uma licença ao comitê diretivo do OpenTelemetry",
+        "Editando a configuração do coletor OTel para habilitar o pipeline gen_ai",
+        "Definindo OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental",
+        "Recompilando o SDK a partir do código-fonte com a build tag gen_ai ativada"
+      ],
+      "correct": 2,
+      "explanation": "A variável de ambiente fixa as convenções experimentais para que os atributos não sejam renomeados silenciosamente."
+    }
+  ]
+}

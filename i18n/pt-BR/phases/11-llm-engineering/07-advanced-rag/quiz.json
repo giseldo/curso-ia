@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Qual é a limitação da busca semântica top-k básica em RAG?",
+    "options": [
+      "Exige uma GPU para cada consulta",
+      "Retorna chunks similares à consulta que podem não conter a resposta, especialmente em perguntas multi-hop",
+      "É lenta demais para aplicações interativas, pois cada consulta leva vários segundos mesmo em índices pequenos",
+      "Não consegue lidar com documentos grandes"
+    ],
+    "correct": 1,
+    "explanation": "A busca semântica básica faz correspondência de significado superficial. 'Qual foi a receita no último trimestre?' recupera chunks sobre 'estratégia de receita' (semanticamente similares) em vez do chunk que diz 'US$ 47,2M no Q3 de 2025' (que usa o termo 'ganhos').",
+    "stage": "pre"
+  },
+  {
+    "question": "O que é busca híbrida no contexto de RAG?",
+    "options": [
+      "Combinar correspondência de palavras-chave BM25 com busca vetorial para capturar tanto termos exatos quanto significado",
+      "Usar tanto CPU quanto GPU para busca, dividindo o índice entre a memória dos dois dispositivos",
+      "Pesquisar em vários bancos de dados vetoriais e mesclar suas listas de resultados por timestamp",
+      "Usar dois LLMs diferentes para responder à consulta e escolher a resposta mais detalhada"
+    ],
+    "correct": 0,
+    "explanation": "O BM25 captura correspondências exatas de palavras-chave (por exemplo, 'US$ 47,2M' ou 'Q3'). A busca semântica captura correspondências de significado. Combiná-los com um reranker entrega o melhor dos dois mundos: precisão em termos específicos e recall em variantes semânticas.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que faz um reranker cross-encoder em um pipeline avançado de RAG?",
+    "options": [
+      "Codifica documentos em vetores densos antecipadamente, para que buscas por similaridade rodem em tempo de consulta",
+      "Gera a resposta final a partir do texto recuperado, citando as passagens usadas em cada afirmação",
+      "Pontua pares (consulta, documento) com mais precisão do que a similaridade de embeddings, reordenando resultados",
+      "Divide documentos em chunks de tamanho fixo de tokens antes de gerar embeddings e indexá-los"
+    ],
+    "correct": 2,
+    "explanation": "A similaridade de bi-encoder (usada na recuperação inicial) é rápida, porém aproximada. Um cross-encoder processa o par completo consulta-documento em conjunto com cross-attention, gerando pontuações de relevância muito mais precisas para reordenar os principais candidatos.",
+    "stage": "post"
+  },
+  {
+    "question": "O que é a técnica de transformação de consulta HyDE (Hypothetical Document Embedding)?",
+    "options": [
+      "Criptografar a consulta por privacidade antes de enviá-la ao banco de dados vetorial pela rede",
+      "Ocultar a consulta original do modelo gerador para que a recuperação não enviese a resposta final",
+      "Expandir abreviações e siglas na consulta usando um glossário antes de gerar o embedding",
+      "Pedir ao LLM para escrever uma resposta hipotética e usar o embedding dela como consulta em vez da pergunta"
+    ],
+    "correct": 3,
+    "explanation": "A consulta original 'Qual foi a receita do Q3?' pode não ficar próxima ao chunk da resposta no espaço de embeddings. O HyDE pede ao LLM que gere uma resposta hipotética ('A receita do Q3 foi aproximadamente...') e usa isso como consulta de busca, cujo embedding fica mais próximo dos chunks reais que contêm a resposta.",
+    "stage": "post"
+  },
+  {
+    "question": "Por que o chunking pai-filho (parent-child) melhora o RAG em comparação ao chunking plano?",
+    "options": [
+      "É mais rápido de indexar, porque chunks pai são pulados quando os embeddings são criados",
+      "Chunks filho pequenos dão recuperação precisa, enquanto o chunk pai maior é retornado para fornecer contexto",
+      "Reduz o número de chunks, fazendo o índice vetorial ocupar muito menos espaço de armazenamento no geral",
+      "Elimina a necessidade de embeddings ao casar chunks pai e filho por palavras-chave compartilhadas"
+    ],
+    "correct": 1,
+    "explanation": "Chunks pequenos (200 tokens) geram embeddings precisos, mas carecem de contexto. Chunks grandes (2000 tokens) têm contexto, mas geram embeddings imprecisos. O modelo pai-filho usa chunks pequenos para precisão na busca, mas retorna o chunk pai como contexto para a geração.",
+    "stage": "post"
+  }
+]

@@ -1,0 +1,78 @@
+{
+  "lesson": "02-inference-platform-economics",
+  "title": "Economia de Plataformas de Inferência — Fireworks, Together, Baseten, Modal, Replicate, Anyscale",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quais três segmentos de mercado a aula usa para organizar os fornecedores de inferência em 2026?",
+      "options": [
+        "Nuvens single-tenant, nuvens multi-tenant, clusters on-prem",
+        "Hosts gratuitos, hosts pay-as-you-go, contratos enterprise",
+        "Motores open-source, motores comerciais, motores híbridos",
+        "Silício customizado, plataformas de GPU, marketplaces API-first"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Em torno de qual utilização sustentada de GPU a cobrança por minuto (Baseten, Modal) começa a superar a cobrança por token (Fireworks, Together)?",
+      "options": [
+        "5%",
+        "90%",
+        "60%",
+        "30%"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual plataforma é descrita como serverless nativo em Python com cobrança por segundo e cold starts de 2-4s após pré-aquecimento?",
+      "options": [
+        "Anyscale",
+        "Baseten",
+        "Fireworks",
+        "Modal"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o diferencial notável de precificação de LoRA da Fireworks?",
+      "options": [
+        "Requisições LoRA exigem um contrato separado de GPU dedicada por adaptador",
+        "Requisições servidas com LoRA são cobradas pelo dobro da tarifa por token do modelo base",
+        "Requisições servidas com LoRA são cobradas na mesma tarifa por token do modelo base",
+        "Adaptadores LoRA não podem ser servidos diretamente e precisam ser fundidos aos pesos base antes"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual plataforma atende um cliente regulado de saúde que precisa de SOC 2 Type II, postura pronta para HIPAA e GPUs dedicadas?",
+      "options": [
+        "Together",
+        "Anyscale",
+        "Baseten",
+        "Replicate"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que a aula argumenta que promessas de motores proprietários são em grande parte marketing na camada de plataforma?",
+      "options": [
+        "A maioria dos motores proprietários são forks do TensorRT-LLM e compartilham os mesmos kernels, limites e bugs",
+        "O preço por token é o principal diferencial porque todos os motores entregam latência idêntica em qualquer GPU",
+        "vLLM e SGLang rodam cerca de 80% da inferência open-source, então DX, SLAs e atribuição diferenciam mais",
+        "Motores proprietários empatam com vLLM dentro de 1% em todo benchmark, não trazendo ganho algum ao fornecedor"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

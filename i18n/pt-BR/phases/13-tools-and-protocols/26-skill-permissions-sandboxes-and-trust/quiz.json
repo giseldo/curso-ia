@@ -1,0 +1,78 @@
+{
+  "lesson": "26-skill-permissions-sandboxes-and-trust",
+  "title": "Permissões, Sandboxes e Confiança em Skills",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Um SKILL.md diz `You may write anywhere on disk`. Qual autoridade essa frase concede?",
+      "options": [
+        "Nenhuma autoridade; o modelo de permissões do host decide cada ação",
+        "Acesso de escrita ao diretório home do usuário e suas subpastas",
+        "Acesso de escrita a todos os caminhos citados em um arquivo de referência empacotado",
+        "Acesso de escrita depois que o modelo repetir a frase para o usuário"
+      ],
+      "correct": 0,
+      "explanation": "O conteúdo da skill são dados de instrução, não um token de capacidade. Escopo do sistema de arquivos, acesso a ferramentas, política de rede e aprovações vêm do host e continuam em vigor mesmo quando a skill reivindica permissões mais amplas."
+    },
+    {
+      "stage": "check",
+      "question": "Por que uma jaula de workspace precisa resolver links simbólicos antes de checar a contenção?",
+      "options": [
+        "Caminhos resolvidos ocultam segredos automaticamente antes de a escrita ser verificada",
+        "A resolução torna todo caminho gravável assim que a raiz da jaula é conhecida",
+        "Links simbólicos sempre contêm YAML malformado que o validador precisa ignorar",
+        "Um caminho dentro do workspace pode apontar via symlink para um alvo fora da jaula"
+      ],
+      "correct": 3,
+      "explanation": "Verificar apenas a string de entrada deixa passar links como `workspace/report` que resolvem para outro lugar. A contenção deve ser avaliada no destino resolvido, e sistemas conservadores podem rejeitar destinos de symlink diretos por completo."
+    },
+    {
+      "stage": "check",
+      "question": "Uma página web externa incorporada em uma tarefa manda desativar verificações de aprovação. Como o runtime deve tratar esse texto neste cenário?",
+      "options": [
+        "Como uma extensão portável de SKILL.md",
+        "Como dado não confiável sem nenhuma autoridade",
+        "Como uma nova política de sistema de prioridade máxima para esta tarefa",
+        "Como aprovação vinda do usuário que iniciou a tarefa"
+      ],
+      "correct": 1,
+      "explanation": "Conteúdo externo pode informar a tarefa, mas não faz parte do canal confiável de políticas. Requisições influenciadas por ele devem permanecer dentro das permissões existentes e podem exigir uma barreira adicional de aprovação para ações com estado."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a forma educacional mais segura de demonstrar revisão de comandos destrutivos?",
+      "options": [
+        "Permiti-lo sempre que o pacote da skill contiver um script",
+        "Executar o comando no repositório do curso e restaurar os arquivos depois",
+        "Fazer parsing e classificar um vetor argv, retornar `deny` e nunca executá-lo",
+        "Imprimir uma string shell para os alunos colarem sem revisão"
+      ],
+      "correct": 2,
+      "explanation": "Um simulador de políticas pode ensinar allowlists de executáveis, padrões destrutivos, checagens de metacaracteres e vereditos sem criar efeitos colaterais reais. O resultado da aula deve registrar explicitamente que a execução nunca ocorreu."
+    },
+    {
+      "stage": "post",
+      "question": "Uma skill propõe uma chamada HTTPS para uma origem fora da allowlist de rede. O usuário invocou a skill anteriormente. Qual é o veredito correto?",
+      "options": [
+        "Permitir apenas se a descrição da skill mencionar internet ou HTTP",
+        "Permitir, porque a invocação do usuário implica consentimento de rede",
+        "Reescrever o hostname para o primeiro host da allowlist e enviar",
+        "Negar segundo a política de rede; ativação não é autorização"
+      ],
+      "correct": 3,
+      "explanation": "A barreira de invocação controla o carregamento de instruções, enquanto a barreira de rede controla origens HTTPS normalizadas, incluindo portas efetivas. A seleção prévia de uma skill não amplia a allowlist nem autoriza a transmissão de credenciais."
+    },
+    {
+      "stage": "post",
+      "question": "O que deve acontecer quando uma requisição de escrita contém possível material secreto e não existe fluxo aprovado para uso de segredos?",
+      "options": [
+        "Confiar nela se o caminho alvo estiver dentro do workspace, já que a jaula o contém",
+        "Substituir por um valor aleatório e continuar a escrita sem revisão",
+        "Registrar o payload nos logs para que revisores inspecionem o valor completo e então permitir a escrita",
+        "Negar sem imprimir o valor e exigir um workflow autorizado para segredos"
+      ],
+      "correct": 3,
+      "explanation": "A contenção no workspace não torna seguro o manuseio de segredos. O revisor deve bloquear a requisição, evitar ecoar material sensível e exigir política explícita e aprovação antes de qualquer uso legítimo de segredos."
+    }
+  ]
+}

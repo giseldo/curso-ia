@@ -1,0 +1,78 @@
+{
+  "lesson": "43-frame-the-task-before-code",
+  "title": "Enquadre a Tarefa Antes do Código",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual deve ser a primeira unidade de trabalho confiável de um agente de código?",
+      "options": [
+        "Um enquadramento de tarefa (task frame) apoiado em evidências do repositório",
+        "Uma chamada de modelo feita com um prompt bem extenso",
+        "Uma edição no primeiro arquivo que o agente abrir",
+        "Um pull request aberto o mais cedo possível"
+      ],
+      "correct": 0,
+      "explanation": "O task frame estabelece fatos, limites, incógnitas e provas antes da implementação."
+    },
+    {
+      "stage": "check",
+      "question": "Qual destas afirmações é um fato do repositório?",
+      "options": [
+        "O teste espera 409 em tests/test_accounts.py:44",
+        "A API provavelmente usa 409 para respostas duplicadas",
+        "409 parece convencional",
+        "A API deveria usar 409 para respostas duplicadas"
+      ],
+      "correct": 0,
+      "explanation": "Um fato traz uma evidência concreta que pode ser inspecionada."
+    },
+    {
+      "stage": "check",
+      "question": "Por que nomear caminhos proibidos?",
+      "options": [
+        "Para selecionar um modelo mais barato para a tarefa",
+        "Para definir o espaço negativo da mudança",
+        "Para deixar o prompt mais longo para o modelo",
+        "Para evitar rodar testes em código não relacionado"
+      ],
+      "correct": 1,
+      "explanation": "Caminhos permitidos sozinhos não deixam claro qual trabalho adjacente tentador deve permanecer intocado."
+    },
+    {
+      "stage": "check",
+      "question": "Quando uma incógnita dependente de decisão humana deve pausar o agente?",
+      "options": [
+        "Sempre que qualquer arquivo no repositório for desconhecido para o agente",
+        "Antes de cada comando, para que um humano aprove um por um",
+        "Apenas após o deploy, quando usuários reportarem um problema em produção",
+        "Quando alterar comportamento, risco, autoridade ou custo irreversível"
+      ],
+      "correct": 3,
+      "explanation": "Escolhas de alta consequência exigem um ponto de verificação explícito antes de ficarem enterradas no código."
+    },
+    {
+      "stage": "post",
+      "question": "O que torna forte uma evidência de aceitação?",
+      "options": [
+        "Ser escrita de memória após o fim da codificação",
+        "Usar várias ferramentas para checar a mesma afirmação duas vezes",
+        "Nomear o comando exato e a afirmação que ele comprova",
+        "Dizer que os testes passaram sem informar qual comando foi executado"
+      ],
+      "correct": 2,
+      "explanation": "Provas específicas permitem que outra sessão reproduza o encerramento da tarefa."
+    },
+    {
+      "stage": "post",
+      "question": "Quando o reconhecimento inicial (reconnaissance) é suficiente?",
+      "options": [
+        "Quando a janela de contexto fica cheia de arquivos e resultados de busca",
+        "Quando cada decisão tem evidência, autoridade delegada ou uma incógnita nomeada",
+        "Após uma única busca retornar um resultado que parece relevante para a tarefa",
+        "Após ler todos os arquivos do repositório, incluindo código gerado"
+      ],
+      "correct": 1,
+      "explanation": "O reconhecimento para quando as decisões estão fundamentadas ou visivelmente pendentes."
+    }
+  ]
+}

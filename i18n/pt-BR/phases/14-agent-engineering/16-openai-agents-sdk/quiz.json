@@ -1,0 +1,90 @@
+{
+  "lesson": "16-openai-agents-sdk",
+  "title": "OpenAI Agents SDK: Handoffs, Guardrails e Tracing",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quais são as cinco primitivas do OpenAI Agents SDK?",
+      "options": [
+        "Plan, Worker, Solver, Evaluator, Reflector",
+        "Tool, Prompt, Model, Memory, Trace",
+        "Agent, Handoff, Guardrail, Session, Tracing",
+        "Node, Edge, Reducer, Checkpointer, Subgraph"
+      ],
+      "correct": 2,
+      "explanation": "O SDK fornece exatamente essas cinco primitivas."
+    },
+    {
+      "stage": "pre",
+      "question": "Como o modelo enxerga um handoff?",
+      "options": [
+        "Como um token especial no vocabulário",
+        "Como uma mensagem de sistema injetada no meio da execução",
+        "Como um endpoint HTTP customizado chamado pelo modelo",
+        "Como uma ferramenta chamada transfer_to_<agent_name>"
+      ],
+      "correct": 3,
+      "explanation": "Handoffs são expostos como ferramentas com o formato de nome transfer_to_<agent>."
+    },
+    {
+      "stage": "check",
+      "question": "Quais três tipos de guardrail o SDK oferece?",
+      "options": [
+        "Guardrails rígidos, suaves e de melhor esforço",
+        "Guardrails pré, pós e inline",
+        "Guardrails de entrada, saída e ferramenta (input, output e tool)",
+        "Guardrails estáticos, dinâmicos e federados"
+      ],
+      "correct": 2,
+      "explanation": "Guardrails de input (primeiro agente), output (último agente) e tool (por ferramenta de função)."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a diferença entre guardrails paralelos e bloqueantes?",
+      "options": [
+        "Paralelo roda junto do LLM principal (baixa latência, tokens gastos se acionar); bloqueante roda antes (sem desperdício)",
+        "Bloqueante atua em checagens de saída, enquanto paralelo atua igualmente em checagens de entrada e ferramentas",
+        "Paralelo sempre custa mais caro porque roda um segundo modelo completo em cada requisição e retentativa",
+        "Bloqueante é assíncrono e retorna cedo; paralelo é síncrono e aguarda a conclusão do LLM"
+      ],
+      "correct": 0,
+      "explanation": "O modo paralelo otimiza latência ao custo de tokens desperdiçados quando disparado; o bloqueante economiza tokens, mas adiciona latência."
+    },
+    {
+      "stage": "check",
+      "question": "Como o tracing é ativado no SDK?",
+      "options": [
+        "No painel hospedado, após registrar cada agente",
+        "Desativado por padrão; ative por agente em sua configuração",
+        "Somente por meio de um coletor OpenTelemetry gerenciado por você",
+        "Ativado por padrão; OPENAI_AGENTS_DISABLE_TRACING=1 desativa"
+      ],
+      "correct": 3,
+      "explanation": "Spans de LLM, ferramenta, handoff e guardrail são emitidos por padrão; uma variável de ambiente desativa."
+    },
+    {
+      "stage": "post",
+      "question": "O que é desvio de handoff (handoff drift) e como a lição recomenda mitigá-lo?",
+      "options": [
+        "A transfere para B e B devolve para A em loop; adicione um limite de saltos (hop limit)",
+        "Sessões estouram e deixam cada execução lenta; arquive as mais antigas",
+        "O tracing fica atrasado e descarta spans; reduza o volume de spans",
+        "Guardrails dessincronizam do agente; retreine o classificador"
+      ],
+      "correct": 0,
+      "explanation": "Um contador de saltos limita cadeias de transferência antes que entrem em loop infinito."
+    },
+    {
+      "stage": "post",
+      "question": "Por que ferramentas embutidas (built-in tools) são uma lacuna de guardrails?",
+      "options": [
+        "Elas não suportam handoffs, então uma chamada built-in não consegue transferir controle",
+        "Guardrails de ferramenta disparam só em function tools; built-in tools exigem uma política separada",
+        "Elas não podem ser rastreadas, deixando chamadas built-in ausentes de todos os spans da execução",
+        "Elas são mais lentas do que ferramentas de função"
+      ],
+      "correct": 1,
+      "explanation": "Guardrails por ferramenta cobrem apenas function tools; ferramentas built-in requerem uma camada de política separada."
+    }
+  ]
+}

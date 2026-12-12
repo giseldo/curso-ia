@@ -1,0 +1,90 @@
+{
+  "lesson": "13-langgraph-stateful-graphs",
+  "title": "Orquestração de Grafos com Estado — Execução Durável e Checkpoints",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que o LangGraph trata como unidade central do agente?",
+      "options": [
+        "Um índice vetorial de mensagens passadas usado para recuperar contexto anterior",
+        "Uma máquina de estados com estado tipado, nós de função e arestas condicionais",
+        "Um único registro de ferramentas que o modelo chama a partir de uma lista plana",
+        "Uma chamada livre de LLM envolta em um loop de retentativa com timeout fixo"
+      ],
+      "correct": 1,
+      "explanation": "O LangGraph modela o agente como um grafo de estados: nós são funções puras, arestas são transições e o estado é tipado e imutável."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual problema a execução durável (durable execution) resolve?",
+      "options": [
+        "Reduzir o custo de inferência fazendo cache de chamadas repetidas entre execuções",
+        "Gerar embeddings mais rápido agrupando chunks de documentos em workers paralelos",
+        "Retomar uma execução de 40 passos a partir do passo 38 após falha, com estado exato, sem recomeçar",
+        "Traduzir entre provedores normalizando schemas de ferramentas e formatos de mensagens"
+      ],
+      "correct": 2,
+      "explanation": "Checkpoints após cada nó permitem que o runtime retome a partir do último passo concluído com sucesso."
+    },
+    {
+      "stage": "check",
+      "question": "Qual destas NÃO é uma das três topologias suportadas pelo LangGraph?",
+      "options": [
+        "Anel de gradiente",
+        "Hierárquica (subgrafos aninhados)",
+        "Supervisor",
+        "Swarm (ponto a ponto)"
+      ],
+      "correct": 0,
+      "explanation": "As topologias são supervisor, swarm e hierárquica. Anel de gradiente não é uma topologia do LangGraph."
+    },
+    {
+      "stage": "check",
+      "question": "Por que os nós precisam ser determinísticos para que a retomada funcione corretamente?",
+      "options": [
+        "É exigido pelo GIL, que serializa a execução dos nós em uma única thread do interpretador",
+        "O determinismo reduz custo de tokens porque o provedor cobra prompts idênticos uma vez por execução",
+        "A retomada assume que mesmas entradas geram a mesma atualização; seeds, relógios e APIs devem ser capturados",
+        "Os provedores exigem determinismo e rejeitam qualquer nó cujas saídas variem entre duas chamadas"
+      ],
+      "correct": 2,
+      "explanation": "Se um nó depender de não determinismo não capturado, a retomada não consegue reconstruir o estado pós-passo."
+    },
+    {
+      "stage": "check",
+      "question": "O que é uma aresta condicional (conditional edge)?",
+      "options": [
+        "Uma aresta com TTL que expira se nenhum nó a ler dentro do prazo",
+        "Uma aresta escolhida por uma função do estado para ramificar o grafo",
+        "Uma aresta executada apenas em workers com GPU quando o estado é grande",
+        "Uma aresta ponderada pela perda de treinamento e podada após cada época"
+      ],
+      "correct": 1,
+      "explanation": "Arestas condicionais ramificam com base no estado; usá-las em excesso torna o grafo difícil de entender."
+    },
+    {
+      "stage": "post",
+      "question": "O que dá errado quando os checkpoints são pequenos demais?",
+      "options": [
+        "O disco enche com checkpoints de absolutamente cada passo anterior",
+        "O grafo não consegue chegar a END porque o nó final recebe um estado vazio",
+        "Estado de ferramentas e escritas de memória se perdem; serialize o estado completo",
+        "O modelo produz respostas mais curtas porque menos histórico é reproduzido"
+      ],
+      "correct": 2,
+      "explanation": "Fazer checkpoint apenas dos turnos da conversa deixa o estado das ferramentas e as escritas de memória fora do alcance da retomada."
+    },
+    {
+      "stage": "post",
+      "question": "Onde human-in-the-loop se encaixa no design do LangGraph?",
+      "options": [
+        "Pausar antes de um nó crítico, exibir o estado a um humano, aceitar edições e retomar do checkpoint",
+        "Somente em START e END, pois o grafo não pode pausar nem retomar entre esses dois nós",
+        "Por uma API separada do provedor que envia pedidos de aprovação em stream ao revisor",
+        "Exige um fork do runtime que altera cada nó para bloquear aguardando um input() no console"
+      ],
+      "correct": 0,
+      "explanation": "Como o estado já é serializado entre os nós, revisão e edição humanas tornam-se um padrão natural de pausa e retomada."
+    }
+  ]
+}

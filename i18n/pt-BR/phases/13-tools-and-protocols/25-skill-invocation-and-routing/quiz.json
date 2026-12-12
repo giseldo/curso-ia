@@ -1,0 +1,78 @@
+{
+  "lesson": "25-skill-invocation-and-routing",
+  "title": "Invocação e Roteamento de Skills",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual evento é um exemplo de ativação programática de skill sob a perspectiva do host?",
+      "options": [
+        "Uma suíte de avaliação escolhe uma skill pelo nome para um cenário",
+        "Um usuário escolhe uma skill pelo nome no menu slash da UI do host",
+        "Um modelo infere uma skill a partir da relevância semântica para o prompt",
+        "Um catálogo lê descrições durante a descoberta na inicialização do host"
+      ],
+      "correct": 0,
+      "explanation": "A ativação programática vem do fluxo de controle do runtime ou da suíte de testes, como uma avaliação selecionando uma skill exata. A seleção humana é ativação explícita do usuário, enquanto a correspondência semântica é ativação implícita do modelo."
+    },
+    {
+      "stage": "check",
+      "question": "Um host reconhece `user-invocable: false`. Como um guia de portabilidade deve descrever esse campo?",
+      "options": [
+        "Um bit de permissão do sistema de arquivos aplicado ao diretório da skill",
+        "Um substituto para a descrição da skill usada durante o roteamento",
+        "Uma extensão de invocação específica de host interpretada por um adaptador",
+        "Um campo obrigatório em toda Agent Skill verificado por um validador"
+      ],
+      "correct": 2,
+      "explanation": "Um host específico pode atribuir significado a uma extensão sem torná-la universal. Ferramentas portáveis devem preservar ou adaptar explicitamente o campo e evitar prometer comportamento idêntico em runtimes que não o reconhecem."
+    },
+    {
+      "stage": "check",
+      "question": "O que um roteador implícito de modelo deve fazer com uma consulta quase correspondente (near-miss) abaixo do limiar de ativação?",
+      "options": [
+        "Ativar a primeira skill em ordem alfabética que teve alguma correspondência",
+        "Baixar o limiar silenciosamente para aquela requisição e ativar",
+        "Converter a consulta em um comando slash humano e executá-lo",
+        "Recusar a ativação e continuar, ou pedir esclarecimento"
+      ],
+      "correct": 3,
+      "explanation": "Negativos quase correspondentes são onde surge o disparo excessivo (over-triggering). Um limiar só é útil se o roteador o respeitar, relatar a não ativação e permitir que o raciocínio normal ou um pedido de esclarecimento continue."
+    },
+    {
+      "stage": "check",
+      "question": "Na matriz 2x2 humano/modelo, o que significa `human=true, model=false`?",
+      "options": [
+        "A skill tem autoridade irrestrita de ferramentas assim que um humano a invoca",
+        "Um humano pode invocá-la explicitamente, mas o modelo não deve escolhê-la",
+        "Uma suíte de avaliação pode ativá-la em uma execução agendada",
+        "O modelo pode ativá-la apenas depois de fazer uma requisição de rede"
+      ],
+      "correct": 1,
+      "explanation": "Os eixos descrevem canais de ativação, não permissões. Esse quadrante permite seleção deliberada pelo usuário enquanto suprime o roteamento automático do modelo, o que é útil para workflows caros ou disruptivos."
+    },
+    {
+      "stage": "post",
+      "question": "Por que uma suíte de avaliação geralmente ativa uma skill pelo nome exato?",
+      "options": [
+        "Torna as descrições desnecessárias, já que a suíte lê o corpo da skill",
+        "A nomeação exata concede privilégios de escape do sandbox ao pacote de skill selecionado",
+        "Isola o comportamento da skill da variância de roteamento, tornando as execuções comparáveis",
+        "Comprova que todos os hosts compartilham uma mesma sintaxe de comando para nomes de skills"
+      ],
+      "correct": 2,
+      "explanation": "Uma suíte frequentemente precisa testar a skill em si, não o modelo de descoberta. A seleção programática exata remove uma fonte de variância; avaliações separadas de disparo podem então medir precisão e recall do roteamento implícito."
+    },
+    {
+      "stage": "post",
+      "question": "Qual design mantém invocação e autoridade corretamente separadas?",
+      "options": [
+        "Permitir ativação pelo modelo apenas quando o pacote contiver um script shell",
+        "Se um usuário invocar uma skill, aprovar todas as ações que ela solicitar dali em diante",
+        "Rotear a ativação pela política do host e revisar cada ação separadamente",
+        "Deixar que metadados de extensão substituam verificações de política de arquivos e rede"
+      ],
+      "correct": 2,
+      "explanation": "A ativação decide se instruções entram no contexto. A revisão de permissões decide se leituras, escritas, comandos ou chamadas de rede propostos podem ocorrer. Manter essas barreiras separadas evita que descoberta ou invocação virem autoridade acidental."
+    }
+  ]
+}

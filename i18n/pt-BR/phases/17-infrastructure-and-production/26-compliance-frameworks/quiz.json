@@ -1,0 +1,78 @@
+{
+  "lesson": "26-compliance-frameworks",
+  "title": "Conformidade — SOC 2, HIPAA, GDPR, PCI-DSS, EU AI Act, ISO 42001",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quando começa a aplicação obrigatória do EU AI Act para sistemas de alto risco?",
+      "options": [
+        "Já totalmente aplicado em 2024",
+        "2 de agosto de 2026",
+        "2 de fevereiro de 2025",
+        "1 de janeiro de 2030"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual teto de multas em dois níveis o EU AI Act define?",
+      "options": [
+        "Até €100 mil para qualquer violação, sem percentual baseado em faturamento",
+        "Até €15 milhões ou 3% do faturamento (alto risco, Art. 99(4)); até €35 milhões ou 7% (proibidos, Art. 99(3))",
+        "Até €1 milhão fixo por violação, independentemente do porte ou da receita da empresa",
+        "Sem penalidades financeiras, apenas ordens de retirada emitidas pelas autoridades nacionais de vigilância"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que a limpeza de PII em pós-processamento não é uma postura defensável perante o GDPR?",
+      "options": [
+        "O modelo já viu os dados, então a redação antes da chamada ao LLM é o padrão defensável",
+        "O GDPR proíbe redação completamente porque ela conta como alterar dados pessoais sem consentimento",
+        "É lenta demais em escala porque cada resposta salva precisa ser reanalisada por um segundo modelo",
+        "Pós-processamento é idêntico à redação em tempo real, já que ambos removem dados antes do armazenamento"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a diferença prática entre SOC 2 Type I e Type II?",
+      "options": [
+        "Type I exige um BAA HIPAA assinado, enquanto Type II se aplica a dados de clientes fora da área de saúde",
+        "Type I é mais rigoroso que Type II porque audita cada controle por um ano inteiro",
+        "Type I atesta o desenho dos controles; Type II atesta que os controles operam efetivamente por 6-12 meses",
+        "Type II é apenas para startups, enquanto Type I é a versão exigida de grandes corporações"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que o mapeamento cruzado de controles entre frameworks busca entregar?",
+      "options": [
+        "Eliminar auditorias fazendo com que a certificação de um framework seja aceita automaticamente por todo regulador",
+        "Substituir todos os frameworks pela ISO 42001, tratada pelos reguladores como substituta de SOC 2 e HIPAA",
+        "Uma única política de controle que atende vários frameworks (ex.: log de acesso mapeia para ISO 27001, GDPR e HIPAA)",
+        "Mais controles distintos por framework para que cada regulação tenha sua própria trilha de evidências separada"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que a aula recomenda para workloads que combinam HIPAA e LLMs?",
+      "options": [
+        "Usar apenas modelos on-prem e nunca gerenciados, pois nenhum provedor consegue assinar um BAA",
+        "Enviar PHI para qualquer provedor; o BAA é opcional se os dados forem criptografados em trânsito e em repouso",
+        "HIPAA não se aplica a LLMs, já que inferência de modelo conta como processamento e não armazenamento de PHI",
+        "Nunca enviar PHI para um serviço de IA externo sem um BAA assinado; os grandes provedores oferecem BAAs"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

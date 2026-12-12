@@ -1,0 +1,78 @@
+{
+  "lesson": "21-fairness-criteria-group-individual-counterfactual",
+  "title": "Critérios de Justiça — Grupo, Individual e Contrafactual",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual opção melhor corresponde à definição de paridade demográfica para os grupos A=a e A=a'?",
+      "options": [
+        "Valor preditivo igual entre os grupos",
+        "Taxas iguais de verdadeiros positivos e falsos positivos entre os grupos",
+        "Taxas iguais de aceitação: P(Y=1 | A=a) = P(Y=1 | A=a')",
+        "Constante de Lipschitz igual entre os grupos"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que afirma o resultado de impossibilidade de Chouldechova / Kleinberg-Mullainathan-Raghavan (2017)?",
+      "options": [
+        "Com taxas-base desiguais, paridade demográfica, equalized odds e igualdade condicional de acurácia de uso não podem valer juntas",
+        "Justiça individual implica justiça contrafactual para qualquer DAG causal e qualquer escolha de métrica de similaridade",
+        "Justiça contrafactual implica paridade demográfica sempre que o grafo causal estiver totalmente especificado",
+        "Justiça de grupo é sempre atingível reponderando os dados de treino até que as taxas se igualem"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Como Dwork et al. (2012) definem justiça individual?",
+      "options": [
+        "Um DAG causal com intervenção no atributo sensível e um mundo contrafactual",
+        "Acurácia igual entre grupos protegidos, verificada em uma amostra de auditoria separada para cada grupo",
+        "Uma condição de Lipschitz sob uma métrica específica da tarefa, para que pessoas semelhantes sejam tratadas de forma semelhante",
+        "Paridade demográfica calculada no nível individual, com uma taxa de decisão por pessoa"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que a justiça contrafactual (Kusner et al., 2017) exige?",
+      "options": [
+        "Constantes de Lipschitz iguais para todos os grupos, impostas sobre o gradiente da função de decisão",
+        "Apenas estatísticas no nível de grupo, como taxas de positivos e taxas de erro por grupo",
+        "Nenhuma premissa causal, apenas correlações observadas entre atributos e resultados",
+        "Um DAG causal; a decisão permanece inalterada sob um atributo sensível contrafactual"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que contrafactuais com backtracking (arXiv:2401.13935) importam para conformidade legal?",
+      "options": [
+        "Eles substituem métricas de viés baseadas em embeddings por testes causais hoje exigidos por reguladores",
+        "Eles eliminam a necessidade de qualquer modelo causal ao estimar efeitos diretamente de resultados brutos",
+        "Eles provam que o teorema da impossibilidade está errado ao mostrar que todos os critérios coexistem",
+        "Eles evitam intervir em um atributo protegido, perguntando quais características reais explicam o resultado"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que argumenta a reconciliação filosófica do ICLR Blogposts 2024?",
+      "options": [
+        "Com um grafo causal explícito, algumas medidas de justiça de grupo acarretam justiça contrafactual",
+        "Justiça de grupo e contrafactual não têm relação, pois uma é estatística e outra é causal",
+        "Apenas justiça individual é justificável, porque métricas de grupo não podem ser auditadas por tribunais",
+        "Os teoremas da impossibilidade são resolvidos ao reponderar os dados de treino por grupo"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

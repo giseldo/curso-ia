@@ -1,0 +1,90 @@
+{
+  "lesson": "15-crewai-role-based-crews",
+  "title": "Equipes de Agentes Baseadas em Papéis — Papéis, Tarefas e Processos",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quais são as quatro primitivas do CrewAI?",
+      "options": [
+        "Tool, Prompt, Model, Memory",
+        "Agent, Task, Crew, Process",
+        "Node, Edge, Reducer, Checkpointer",
+        "Actor, Message, Inbox, Runtime"
+      ],
+      "correct": 1,
+      "explanation": "Agent, Task, Crew e Process são as quatro primitivas."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é o ponto de partida recomendado para produção segundo a documentação do CrewAI?",
+      "options": [
+        "Processo Sequential",
+        "Flow",
+        "Crew",
+        "Processo Hierarchical"
+      ],
+      "correct": 1,
+      "explanation": "A documentação recomenda iniciar aplicações em produção com Flows e incorporar Crews como subetapas quando a autonomia justificar o custo."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a diferença entre uma Crew e um Flow?",
+      "options": [
+        "Flow não tem agentes e não pode chamar um LLM, executando apenas scripts shell fixos",
+        "Crew é um produto pago em nuvem, enquanto Flow é o pacote gratuito open-source",
+        "Crew é guiada por LLM e autônoma; Flow é orientado a eventos, controlado por código e determinístico",
+        "Crew roda apenas em GPUs, enquanto Flow roda em CPUs comuns no mesmo cluster"
+      ],
+      "correct": 2,
+      "explanation": "Crew prioriza autonomia; Flow prioriza determinismo."
+    },
+    {
+      "stage": "check",
+      "question": "Qual destes NÃO é um dos quatro tipos de memória fornecidos pelo CrewAI?",
+      "options": [
+        "Quantizada",
+        "De entidade (Entity)",
+        "De longo prazo (Long-term)",
+        "De curto prazo (Short-term)"
+      ],
+      "correct": 0,
+      "explanation": "Os quatro tipos são short-term, long-term, entity e contextual. Memória quantizada não é um conceito do CrewAI."
+    },
+    {
+      "stage": "check",
+      "question": "O que é inchaço de backstory (backstory bloat) e como a lição recomenda lidar com ele?",
+      "options": [
+        "Backstories de 2000 palavras consomem o orçamento de contexto; mantenha-os enxutos",
+        "Armazenar crews demais em uma mesma pasta do projeto; arquive as antigas",
+        "Chamadas lentas ao Bedrock vindas de uma região distante; troque para uma região mais próxima",
+        "Ferramentas demais anexadas a cada agente; remova as que não são usadas"
+      ],
+      "correct": 0,
+      "explanation": "Backstories moldam o tom e o julgamento, mas consomem contexto se ficarem extensos demais."
+    },
+    {
+      "stage": "post",
+      "question": "Quando vale a pena escolher o processo Hierarchical em vez do Sequential?",
+      "options": [
+        "Quando a crew tem uma tarefa e um agente que consegue executá-la sozinho",
+        "Sempre, porque um agente gerente ajuda toda crew de qualquer tamanho",
+        "Quando você não tem ferramentas e os agentes respondem pela memória do modelo",
+        "Quando 4 ou mais especialistas precisam de um agente gerente para rotear entre eles"
+      ],
+      "correct": 3,
+      "explanation": "Hierarchical adiciona um Agent gerente; só compensa quando vários especialistas precisam de roteamento dinâmico."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a lição alerta contra usar uma Crew livre em produção?",
+      "options": [
+        "A saída varia muito e a depuração fica difícil sem um Flow envolvendo a execução",
+        "Crews não têm suporte em produção e não recebem correções de segurança",
+        "Crews custam mais que Flows porque cada agente roda em um modelo maior",
+        "Crews não têm memória, impedindo que agentes consultem saídas de tarefas anteriores"
+      ],
+      "correct": 0,
+      "explanation": "A autonomia da Crew dificulta replay e auditoria em produção; envolva-a com um Flow ao publicar."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "lesson": "31-mcp-conformance-versioning-and-operations",
+  "title": "Engenharia de Conformidade MCP: Versionamento, Evidências e Operações",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que uma única chamada bem-sucedida de tools/list via SDK é evidência insuficiente de conformidade?",
+      "options": [
+        "O valor normalizado pode ocultar campos de rede, comportamento de versão e respostas inválidas",
+        "SDKs não conseguem chamar ferramentas MCP diretamente, então seus resultados não contam como evidência",
+        "Uma chamada bem-sucedida seleciona a era legada, deixando o comportamento moderno sem teste",
+        "Conformidade aplica-se apenas a publicadores do Registry, não a gateways ou clientes aqui"
+      ],
+      "correct": 0,
+      "explanation": "A conformidade precisa inspecionar requisição e resposta brutas, a era de versão selecionada, intermediários e a transformação feita pelo SDK."
+    },
+    {
+      "stage": "check",
+      "question": "Uma sondagem moderna retorna o erro JSON-RPC -32021. O que um cliente com suporte a fallback deve fazer?",
+      "options": [
+        "Enviar imediatamente initialize para a era legada e repetir a requisição",
+        "Tratar o peer como offline e removê-lo da lista configurada de servidores",
+        "Manter a era moderna e corrigir ou reportar a declaração de capacidade ausente",
+        "Ignorar o erro e tentar novamente sem capacidades nos metadados da requisição"
+      ],
+      "correct": 2,
+      "explanation": "Um erro moderno reconhecido comprova comportamento moderno. Trata-se de evidência para correção, não de permissão para downgrade."
+    },
+    {
+      "stage": "check",
+      "question": "Como um cliente moderno deve lidar com um resultado com resultType complete e um campo aditivo desconhecido?",
+      "options": [
+        "Alterar resultType para input_required",
+        "Rejeitar todo resultado com chave desconhecida, porque parsing estrito é obrigatório",
+        "Aceitar o tipo de resultado conhecido e manter ou ignorar deliberadamente o campo extra conforme o papel",
+        "Tratar o campo desconhecido como handshake legado e alternar para a era legada"
+      ],
+      "correct": 2,
+      "explanation": "Campos aditivos dão suporte à compatibilidade futura (forward compatibility). Eles são diferentes de um discriminador de ciclo de vida desconhecido."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a resposta JSON-RPC exigida para uma notificação sem id?",
+      "options": [
+        "Um resultado de server/discover",
+        "Nenhuma resposta JSON-RPC",
+        "Um resultado complete com conteúdo nulo",
+        "Um erro com id null"
+      ],
+      "correct": 1,
+      "explanation": "Notificações são unidirecionais. O serializador final de transporte não deve emitir sucesso nem erro JSON-RPC."
+    },
+    {
+      "stage": "post",
+      "question": "Qual evidência comprova melhor que um proxy preservou um erro de protocolo da origem?",
+      "options": [
+        "Evidências higienizadas de status e corpo na entrada, na origem e na saída com digests",
+        "Uma captura de tela do dashboard do gateway tirada enquanto o erro era retornado",
+        "Apenas a classe de exceção do SDK capturada pelo código da aplicação cliente",
+        "O uptime do processo do proxy, mostrando que ele permaneceu ativo durante a requisição"
+      ],
+      "correct": 0,
+      "explanation": "Evidências nas três fronteiras revelam colapso de status, reescrita de corpo e o salto exato onde o comportamento mudou."
+    },
+    {
+      "stage": "post",
+      "question": "Uma candidata falha nas suas transcrições negativas e a versão anterior não possui evidência de admissão nem de saúde. O que o gate de liberação deve fazer?",
+      "options": [
+        "Selecionar a versão mais recente do Registry como alvo de rollback e liberá-la",
+        "Promover porque as transcrições golden passaram e adiar as falhas negativas",
+        "Fazer rollback para o pacote marcado como latest, pois é o mais recente publicado",
+        "Segurar a liberação até que um alvo de rollback ou candidata corrigida seja comprovado"
+      ],
+      "correct": 3,
+      "explanation": "Um rollback sem evidências exatas de admissão e saúde é outra liberação não verificada, portanto a ação segura é segurar a liberação."
+    }
+  ]
+}

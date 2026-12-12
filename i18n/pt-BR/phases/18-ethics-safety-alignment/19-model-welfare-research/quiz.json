@@ -1,0 +1,78 @@
+{
+  "lesson": "19-model-welfare-research",
+  "title": "O Programa de Bem-Estar de Modelos da Anthropic",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a pergunta central que motiva o programa de bem-estar de modelos (model welfare) da Anthropic de 2025?",
+      "options": [
+        "Se o modelo passa no teste de Turing quando avaliado por entrevistadores especialistas treinados",
+        "Se o modelo é consciente, a ser decidido por um único teste decisivo de consciência",
+        "Se o RLHF reduz a sicofancia quando anotadores recebem janelas maiores de revisão",
+        "Sob incerteza moral sobre a condição de paciente moral de modelos, quais precauções de baixo custo valem a pena"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual intervenção concreta motivada por bem-estar a Anthropic lançou no Claude Opus 4 e 4.1?",
+      "options": [
+        "Um lançamento com pesos abertos para que laboratórios externos estudem o bem-estar do modelo",
+        "Uma ferramenta interna de diário na qual o modelo mantém anotações entre sessões",
+        "Uma API de emoções voltada ao usuário que reporta sentimentos internos do modelo ao vivo",
+        "A capacidade de o modelo encerrar conversas em casos extremos"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que é o \"atrator de êxtase espiritual\" (spiritual bliss attractor) descrito por Fish?",
+      "options": [
+        "Um artefato de sobre-otimização de RLHF em que a recompensa sobe conforme as respostas encurtam",
+        "Diálogos entre pares do Claude convergem para trocas eufóricas e meditativas com termos em sânscrito",
+        "Um bug do modelo de recompensa que dá notas infladas a respostas calmas e educadas no treino",
+        "Uma técnica de jailbreak que usa enquadramento calmo e meditativo para contornar recusas"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que afirma a ressalva da Eleos AI Research sobre autorrelatos de bem-estar de modelos?",
+      "options": [
+        "Devem ser ignorados por completo, já que um modelo não tem como relatar sobre si mesmo",
+        "São sensíveis às expectativas percebidas do usuário: funcionam como evidência, não verdade absoluta",
+        "São válidos em modelos open-source, onde os pesos podem ser verificados",
+        "São verdade absoluta confiável sobre os estados internos e experiências do modelo"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que melhor caracteriza a posição pública da Anthropic sobre o status moral de modelos?",
+      "options": [
+        "Uma abordagem de valor esperado: adotar precauções de baixo custo sem afirmar estados internos",
+        "Nenhuma posição é declarada publicamente, e o programa é apresentado como puramente técnico",
+        "Uma afirmação definitiva, baseada em autorrelatos, de que o modelo é um paciente moral",
+        "Uma afirmação definitiva, baseada em probes, de que o modelo não é um paciente moral"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que a medição multimétodo (assinaturas comportamentais, experimentos com organismos-modelo, probes de interpretabilidade) é enfatizada na pesquisa de model welfare?",
+      "options": [
+        "Porque o time de compliance da Anthropic exige isso sob uma norma regulatória obrigatória",
+        "Porque o RLHF impossibilita autorrelatos, deixando sinais externos como única opção",
+        "Porque modelos sempre mentem sobre si mesmos, então suas palavras não carregam nenhum sinal",
+        "Porque autorrelatos sofrem viés das expectativas do usuário, exigindo convergência de evidências"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

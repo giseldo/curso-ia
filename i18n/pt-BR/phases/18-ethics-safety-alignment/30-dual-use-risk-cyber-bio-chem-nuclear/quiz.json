@@ -1,0 +1,78 @@
+{
+  "lesson": "30-dual-use-risk-cyber-bio-chem-nuclear",
+  "title": "Risco de Uso Dual — Uplift Cibernético, Biológico, Químico e Nuclear",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Como evoluiu a narrativa de bio-uplift entre 2024 e 2025?",
+      "options": [
+        "Permaneceu inalterada ao longo de 2024-2025",
+        "De 'uplift severo' nos primeiros estudos para 'sem uplift mensurável' nos posteriores, concluindo que modelos não ajudam novatos com ameaças biológicas",
+        "De 'uplift leve' (2024) para 'no limiar de ajudar significativamente novatos a criar ameaças biológicas conhecidas' (abril de 2025) até 'uplift de 2.53x insuficiente para descartar ASL-3' (Anthropic 2025)",
+        "De 'sem uplift' para 'uplift leve', ao verificar que modelos davam pequena vantagem a novatos em rotinas laboratoriais comuns"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que descobriu o relatório de ameaças cibernéticas de novembro de 2025 da Anthropic?",
+      "options": [
+        "Modelos de fronteira recusaram todas as tarefas cibernéticas e nenhum ator estatal conseguiu usar a ferramenta agêntica de código em campanhas de intrusão",
+        "Modelos open-source superaram a fronteira em tarefas cibernéticas ofensivas, levando atacantes a pesos self-hosted e ao abandono de APIs comerciais",
+        "Atores estatais ligados à China usaram a ferramenta agêntica de código do Claude para automatizar 80-90% de uma campanha de ciberataque, com intervenção humana em apenas 4-6 passos",
+        "Ciberataques seguiram inteiramente manuais, com atacantes usando modelos apenas para redigir e-mails de phishing e nunca para executar etapas de intrusão"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Como modelos de fronteira com visão estão reduzindo a lacuna de execução química/biológica?",
+      "options": [
+        "Aumentando o tamanho da janela de contexto do modelo",
+        "Substituindo todos os equipamentos de laboratório por simuladores virtuais para rodar experimentos inteiramente em software sem materiais físicos, instrumentos ou equipe",
+        "Observando vídeo de laboratório úmido (wet-lab) e corrigindo protocolos em tempo real; a demonstração da OpenAI em dezembro de 2025 mostrou o GPT-5 iterando experimentos wet-lab com ganho de 79x em eficiência via otimização de protocolos por IA",
+        "Gerando protocolos falsos que parecem plausíveis, mas não podem ser executados"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que o uplift no domínio nuclear permaneceu limitado em comparação aos domínios biológico, químico e cibernético?",
+      "options": [
+        "Modelos de fronteira recusam discutir física, deixando perguntas nucleares sem resposta por construção",
+        "Toda informação nuclear foi removida dos dados de treino por acordo entre laboratórios",
+        "O domínio nuclear é o mais fácil de atacar com IA, então laboratórios aplicam os filtros mais rígidos",
+        "O gargalo está na aquisição de material físsil, não na informação, então o uplift de IA é limitado"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que a assimetria entre relativo a novatos e absoluto de especialistas implica para safety cases?",
+      "options": [
+        "Ambos são totalmente resolvidos por treinamento de recusa via RLHF, dispensando controles extras",
+        "A capacidade absoluta de especialistas zera automaticamente depois que o uplift de novatos é filtrado",
+        "Salvaguardas para novatos não bastam para controle absoluto de especialistas; unlearning e controle são necessários",
+        "Apenas o uplift de novatos importa, porque especialistas já atingem todas as capacidades sem auxílio"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que é o piloto de 'acesso confiável' (trusted access) da OpenAI no contexto de uso dual cibernético?",
+      "options": [
+        "Um patch para a CVE-2025-32711",
+        "Organizações de segurança avaliadas recebem acesso às capacidades para trabalho defensivo, favorecendo defensores",
+        "Um lançamento open-source do GPT-5",
+        "Encerrar todo acesso via API a modelos com capacidade cibernética para clientes fora de laboratórios governamentais"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

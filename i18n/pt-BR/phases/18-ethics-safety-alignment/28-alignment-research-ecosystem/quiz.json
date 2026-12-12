@@ -1,0 +1,78 @@
+{
+  "lesson": "28-alignment-research-ecosystem",
+  "title": "Ecossistema de Pesquisa em Alinhamento — MATS, Redwood, Apollo, METR",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que faz o MATS e qual é sua escala aproximada?",
+      "options": [
+        "ML Alignment & Theory Scholars: um programa de mentoria em pesquisa com mais de 527 bolsistas desde 2021, mais de 180 artigos e cerca de 80% dos ex-alunos pré-2025 atuando em segurança",
+        "Um serviço de treinamento de modelos de recompensa que vende pipelines hospedados de rotulagem de preferências e fine-tuning para laboratórios sem time interno de anotação",
+        "Um instituto de segurança de fronteira pertencente à UE, financiado pelo AI Office, que executa avaliações pré-implantação de modelos de propósito geral para cada estado-membro",
+        "Um órgão regulador que emite licenças de exportação de IA, revisa pesos de modelos de fronteira antes de envio ao exterior e publica auditorias anuais de conformidade"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual agenda a Redwood Research introduziu?",
+      "options": [
+        "Privacidade diferencial para LLMs, por meio de treino com gradientes ruidosos e contabilidade",
+        "Watermarking via SynthID: viés de tokens de lista verde aplicado durante a decodificação",
+        "Constitutional AI: treinamento com feedback de IA contra uma lista escrita de princípios",
+        "AI Control (Aula 10): segurança apesar de subversão via protocolos U / T / H"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual organização publicou o artigo de In-Context Scheming e o framework 'Towards Safety Cases for AI Scheming'?",
+      "options": [
+        "Eleos AI",
+        "METR",
+        "Apollo Research",
+        "MATS"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o estilo metodológico distintivo do METR no ecossistema de alinhamento?",
+      "options": [
+        "Treinamento adversarial de modelos base contra conjuntos curados de prompts de red-team",
+        "Inferência verificável atestada por hardware executada dentro de enclaves de execução confiáveis",
+        "Apenas red-teaming fechado, sem publicações abertas sobre seus métodos",
+        "Avaliações de capacidade baseadas em tarefas e estudos de horizonte temporal em tarefas autônomas"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que coautoria entre múltiplas organizações importa para alegações de segurança?",
+      "options": [
+        "Laboratórios avaliando os próprios modelos têm conflito de interesse; avaliadores externos verificam falhas",
+        "Aumenta a contagem de citações, que financiadores usam para ranquear e renovar organizações de segurança",
+        "É obrigatória sob o EU AI Act para qualquer laboratório que lance um modelo de propósito geral na Europa",
+        "Acelera a publicação porque artigos conjuntos pulam a etapa usual de revisão por pares em conferências"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual é a principal contribuição da Eleos AI Research para o ecossistema?",
+      "options": [
+        "Redação da lei de dados de treino da Califórnia, incluindo requisitos de transparência para desenvolvedores de IA generativa",
+        "Padrões de marca d'água para mídia gerada por IA, incluindo sinais de proveniência embutidos na geração",
+        "Avaliações pré-implantação de bem-estar de modelos (Aula 19), incluindo a avaliação externa de bem-estar no system card do Claude Opus 4",
+        "Benchmarks de AI Control que medem o quanto monitores confiáveis detectam subversão por modelos não confiáveis"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

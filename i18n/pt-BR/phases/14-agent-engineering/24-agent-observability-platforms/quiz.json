@@ -1,0 +1,90 @@
+{
+  "lesson": "24-agent-observability-platforms",
+  "title": "Observabilidade de Agentes: Langfuse, Phoenix e Opik",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Sob qual licença o Langfuse é distribuído após a abertura de código em junho de 2025 dos módulos antes comerciais?",
+      "options": [
+        "Apache 2.0",
+        "GPLv3",
+        "Elastic License 2.0",
+        "MIT"
+      ],
+      "correct": 3,
+      "explanation": "O Langfuse usa licença MIT, incluindo LLM-as-a-judge, filas de anotação, experimentos de prompt e Playground após junho de 2025."
+    },
+    {
+      "stage": "pre",
+      "question": "Em que o Arize Phoenix se destaca mais segundo a lição?",
+      "options": [
+        "Loop automático de otimização que reescreve prompts e reexecuta testes até as notas pararem de subir",
+        "Avaliação de agentes: agrupamento de traces, detecção de anomalias, relevância de RAG e OpenInference",
+        "Versionamento de prompts com registro hospedado, diffs, tags de release por ambiente e rollbacks",
+        "Análise estática de código de agentes para detectar chamadas de ferramentas inseguras antes do deploy e no CI"
+      ],
+      "correct": 1,
+      "explanation": "O Phoenix foca em desvio comportamental e avaliação de RAG com autoinstrumentação OpenInference."
+    },
+    {
+      "stage": "check",
+      "question": "Qual plataforma combina otimização automatizada de prompts com guardrails (mascaramento de PII, restrições de tópico) e detecção de alucinações por LLM juiz?",
+      "options": [
+        "Langfuse",
+        "Phoenix",
+        "Jaeger",
+        "Opik"
+      ],
+      "correct": 3,
+      "explanation": "O Opik gira em torno do loop de otimização + guardrails."
+    },
+    {
+      "stage": "check",
+      "question": "Qual plataforma a lição recomenda como solução completa (all-in-one) com gerenciamento de prompts?",
+      "options": [
+        "Opik",
+        "Datadog APM",
+        "Phoenix",
+        "Langfuse"
+      ],
+      "correct": 3,
+      "explanation": "O Langfuse cobre tracing + gerenciamento de prompts + avaliações + replay de sessão de ponta a ponta."
+    },
+    {
+      "stage": "check",
+      "question": "O que a lição diz sobre benchmarks de plataformas publicados pelos próprios fornecedores?",
+      "options": [
+        "São definitivos; dispense sua própria avaliação",
+        "Trate-os como direcionais; meça no seu próprio corpus",
+        "Apenas os do Opik são confiáveis, pois ele publica o método",
+        "São proibidos pela especificação do OpenTelemetry"
+      ],
+      "correct": 1,
+      "explanation": "Mesmo a diferença citada de 14x entre Opik e Langfuse deve ser medida nos seus próprios dados antes de decidir."
+    },
+    {
+      "stage": "post",
+      "question": "Por que fazer tracing sem avaliação é considerado apenas logging caro?",
+      "options": [
+        "Os provedores cobram por cada span, então traces que ninguém pontua desperdiçam orçamento",
+        "Você enxerga execuções mas não pontua nenhuma, deixando regressões invisíveis e impedindo bisseção",
+        "Disco custa mais que CPU, fazendo o armazenamento de traces superar qualquer ganho de computação",
+        "Spans não podem ser reproduzidos, então um trace salvo não consegue recriar uma falha"
+      ],
+      "correct": 1,
+      "explanation": "Avaliações (evals) são o que transforma traces em sinais acionáveis de qualidade."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é o alerta da lição sobre criar seus próprios LLM-judges?",
+      "options": [
+        "O princípio do CRITIC se aplica: juízes precisam de ancoragem externa para fatos ou acabam aprovando tudo",
+        "Eles precisam rodar em GPUs, pois modelos juízes não podem ser servidos a partir de CPUs",
+        "Eles são proibidos pela licença Apache 2.0",
+        "Eles funcionam apenas em TypeScript, pois o SDK de juiz não possui bindings para Python"
+      ],
+      "correct": 0,
+      "explanation": "Sem verificação externa ancorada em ferramentas, LLM-judges tendem a aprovar tudo sem rigor (CRITIC, Lição 5)."
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "lesson": "02-rewoo-plan-and-execute",
+  "title": "ReWOO e Plan-and-Execute: Planejamento Desacoplado",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o prompt do ReAct cresce quadraticamente com a profundidade?",
+      "options": [
+        "Cada passo carrega todo o contexto anterior, incluindo cada pensamento e observação prévios",
+        "O modelo retokeniza toda a sua saída anterior do zero a cada único passo executado",
+        "Os schemas das ferramentas são duplicados por inteiro a cada chamada, multiplicando o tamanho do prompt",
+        "O provedor cobra por byte em vez de por token, fazendo prompts longos custarem mais a cada passo"
+      ],
+      "correct": 0,
+      "explanation": "O ReAct inclui novamente os pensamentos e observações anteriores a cada passo, fazendo o comprimento total dos prompts crescer com o quadrado da profundidade."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é a divisão em três papéis que define o ReWOO?",
+      "options": [
+        "Planner, Workers, Solver",
+        "Reader, Writer, Reviewer",
+        "Generator, Critic, Optimizer",
+        "Actor, Evaluator, Reflector"
+      ],
+      "correct": 0,
+      "explanation": "O ReWOO separa um Planner que gera um DAG, Workers que buscam evidências e um Solver que compõe a resposta final."
+    },
+    {
+      "stage": "check",
+      "question": "Quais números de destaque o artigo reporta para ReWOO vs ReAct no HotpotQA?",
+      "options": [
+        "10x menos tokens e -2 de acurácia",
+        "~5x menos tokens e +4 pontos absolutos de acurácia",
+        "Mesmo número de tokens e +1 de acurácia",
+        "~2x mais tokens e +10 de acurácia"
+      ],
+      "correct": 1,
+      "explanation": "O ReWOO reporta cerca de 5x de redução em tokens e +4 pontos absolutos de acurácia no HotpotQA em comparação ao ReAct."
+    },
+    {
+      "stage": "check",
+      "question": "O que significa um placeholder como #E1 dentro de um nó de plano do ReWOO?",
+      "options": [
+        "Uma referência substituída no momento do despacho pela saída de um nó worker anterior",
+        "Um identificador de versão do planejador que informa aos workers qual revisão do plano executar",
+        "Um código de erro retornado pelo worker 1 quando sua chamada de ferramenta falha",
+        "Um contador de retentativas que limita as tentativas de busca de evidências do primeiro nó"
+      ],
+      "correct": 0,
+      "explanation": "Os nós do plano usam referências de evidência como #E1 e #E2, que o executor substitui pela saída dos workers anteriores."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o ReWOO isola falhas melhor do que o ReAct?",
+      "options": [
+        "O Planner gera um novo DAG do zero após cada erro de worker e descarta todas as evidências anteriores",
+        "Os workers derrubam toda a execução em qualquer erro, deixando o nó com falha evidente no stack trace",
+        "O ReWOO repete cada chamada com falha até dez vezes com um modelo mais forte antes de acionar o Solver",
+        "Um erro de worker vira uma string que o Solver vê ao lado do plano, degradando por nó e não por passo"
+      ],
+      "correct": 3,
+      "explanation": "A falha por nó com o plano original no contexto permite que o Solver degrade de forma controlada, em vez de tentar raciocinar no meio do fluxo a partir de um erro."
+    },
+    {
+      "stage": "post",
+      "question": "Qual formato de tarefa se encaixa melhor no Plan-and-Act do que no ReWOO puro?",
+      "options": [
+        "Uma pergunta aritmética pura com uma única resposta numérica",
+        "Uma trajetória de navegação web ou mobile com 40 passos",
+        "Uma consulta factual de dois passos em uma única página de busca",
+        "Uma classificação em turno único de uma mensagem curta"
+      ],
+      "correct": 1,
+      "explanation": "O Plan-and-Act foi criado para agentes web e mobile de longo horizonte (mais de 30 passos), nos quais uma única trajetória ReAct perde coerência."
+    },
+    {
+      "stage": "post",
+      "question": "O que o resultado de destilação do planejador do ReWOO implica para agentes em produção?",
+      "options": [
+        "Modelos de fronteira precisam ser usados em todos os passos, inclusive na síntese final da resposta",
+        "Um planejador pequeno (em torno de 7B) pode igualar um professor grande porque nunca vê observações",
+        "A qualidade do planejamento cai drasticamente assim que o planejador fica abaixo de 7B parâmetros",
+        "A destilação exige dados de RL baseados em gradiente coletados de chamadas de ferramentas em produção"
+      ],
+      "correct": 1,
+      "explanation": "Como o planejador não vê observações, traces de planos de um modelo professor grande são transferidos com facilidade para um planejador pequeno ajustado por fine-tuning."
+    }
+  ]
+}

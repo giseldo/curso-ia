@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Qual é a maior lacuna entre uma demo de LLM e uma aplicação de LLM em produção?",
+    "options": [
+      "A qualidade do modelo: demos rodam em modelos mais fracos do que produção exige",
+      "Infraestrutura: tratamento de erros, streaming, rastreamento de custos, rate limits, fallbacks e observabilidade",
+      "A escolha do provedor de API; contas de demonstração não podem chamar os mesmos fornecedores",
+      "A qualidade do prompt, já que demos usam prompts simples que o tráfego de produção não tolera"
+    ],
+    "correct": 1,
+    "explanation": "Uma demo chama uma API e imprime a resposta. Produção precisa lidar com timeouts, indisponibilidade de provedores, usuários simultâneos, orçamentos de custo, entrega em streaming, logging e degradação graciosa. O modelo é a parte fácil.",
+    "stage": "pre"
+  },
+  {
+    "question": "Por que a entrega de tokens por streaming é importante em aplicações de LLM em produção?",
+    "options": [
+      "Melhora a acurácia do modelo verificando cada token posterior contra a saída anterior",
+      "Usa menos memória porque o servidor não precisa manter a resposta inteira em um buffer",
+      "Usuários percebem um primeiro token rápido como responsividade, mesmo que o tempo total de geração seja igual",
+      "Reduz custos: provedores cobram tokens enviados via streaming com desconto"
+    ],
+    "correct": 2,
+    "explanation": "Sem streaming, os usuários esperam de 3 a 10 segundos sem ver nada até a resposta completa aparecer. Com streaming, o primeiro token chega em ~200ms e o texto flui continuamente, tornando a experiência muito mais responsiva.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que deve acontecer quando o seu provedor de API de LLM sofre uma indisponibilidade?",
+    "options": [
+      "Fazer fallback automático para outro provedor ou retornar uma resposta degradada de forma graciosa",
+      "Tentar novamente indefinidamente até o provedor se recuperar, mantendo a requisição do usuário aberta",
+      "Trocar para um modelo local e descartar as requisições enfileiradas do usuário sem avisá-lo",
+      "Exibir uma página de erro pedindo aos usuários para tentarem novamente após alguns minutos"
+    ],
+    "correct": 0,
+    "explanation": "Sistemas de produção precisam de estratégias de fallback: tentar o Provedor B se o Provedor A falhar, servir respostas em cache para consultas comuns ou retornar uma mensagem útil de 'temporariamente indisponível'. Nunca deixe uma queda do provedor derrubar sua aplicação.",
+    "stage": "post"
+  },
+  {
+    "question": "Quais métricas de observabilidade uma aplicação de LLM em produção deve acompanhar?",
+    "options": [
+      "Contagem de erros e uptime por endpoint",
+      "Percentis de latência, custo por requisição, taxa de erro, uso de tokens, taxa de acerto de cache e pontuações de avaliação de qualidade",
+      "Apenas o custo mensal, já que o time financeiro acompanha os gastos e nenhuma outra métrica precisa ser rastreada",
+      "Acurácia e F1 do modelo em um benchmark público"
+    ],
+    "correct": 1,
+    "explanation": "Uma observabilidade abrangente cobre: percentis de latência (para cumprimento de SLA), rastreamento de custos (para gestão de orçamento), taxas de erro (para confiabilidade), uso de tokens (para otimização) e métricas de qualidade (para detecção de regressões).",
+    "stage": "post"
+  },
+  {
+    "question": "Por que você deve implementar rate limiting na sua aplicação de LLM?",
+    "options": [
+      "Para fazer a aplicação parecer exclusiva, o que aumenta o quanto os usuários valorizam cada requisição",
+      "Para reduzir a acurácia do modelo de propósito e fazer o provedor cobrar menos por chamada",
+      "Para impedir que usuários isolados esgotem seu orçamento de API e para proteger contra abuso",
+      "Rate limiting só é necessário em planos gratuitos, onde abuso e scraping são mais prováveis"
+    ],
+    "correct": 2,
+    "explanation": "Sem rate limiting, um único usuário (ou bot) pode esgotar seu orçamento diário de API em minutos. O rate limiting protege seus custos, previne abusos e garante que todos os usuários tenham tempos de resposta razoáveis em horários de pico.",
+    "stage": "post"
+  }
+]

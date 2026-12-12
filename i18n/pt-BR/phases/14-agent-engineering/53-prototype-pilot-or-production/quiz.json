@@ -1,0 +1,78 @@
+{
+  "lesson": "53-prototype-pilot-or-production",
+  "title": "Protótipo, Piloto ou Produção",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que distingue principalmente protótipo, piloto e produção?",
+      "options": [
+        "Linguagem de programação, framework e runtime da implementação",
+        "Acabamento visual da interface, suas animações e ícones",
+        "Tamanho do modelo, contagem de parâmetros e janela de contexto do agente",
+        "A pergunta de aprendizado, exposição real, consequência e responsabilidade"
+      ],
+      "correct": 3,
+      "explanation": "Os estágios são ambientes distintos de evidência e responsabilidade."
+    },
+    {
+      "stage": "check",
+      "question": "Quando o estágio de protótipo é adequado?",
+      "options": [
+        "Apenas para mockups de UI que nenhum usuário real verá ou clicará",
+        "Quando a incógnita pode ser respondida sem usuários reais nem dados reais",
+        "Sempre que produção for difícil de acessar ou lenta demais para mudar",
+        "Após o lançamento público, quando usuários reais encontrarem os primeiros bugs"
+      ],
+      "correct": 1,
+      "explanation": "Um protótipo deve responder à pergunta sobre o mecanismo com consequência mínima."
+    },
+    {
+      "stage": "check",
+      "question": "O que um piloto precisa incluir?",
+      "options": [
+        "Nenhuma regra de parada, rodando até a equipe esquecer que ele existe",
+        "Autoridade automática para gravar em produção sem portão humano",
+        "Público delimitado, responsável, rollback, auditoria, métricas e critérios de saída",
+        "Público ilimitado, inscrevendo todos os funcionários já no primeiro dia"
+      ],
+      "correct": 2,
+      "explanation": "Um piloto expõe condições realistas dentro de limites explícitos."
+    },
+    {
+      "stage": "check",
+      "question": "Quando uma construção implantada se torna produção de verdade?",
+      "options": [
+        "Quando a organização assume confiabilidade contínua, risco e responsabilidade",
+        "Quando passa a ter uma URL pública que qualquer pessoa pode abrir no navegador",
+        "Quando o protótipo fica polido o suficiente para mostrar aos clientes",
+        "No primeiro commit na branch main do repositório do produto"
+      ],
+      "correct": 0,
+      "explanation": "Produção é uma responsabilidade contínua, não apenas um estado de hospedagem."
+    },
+    {
+      "stage": "post",
+      "question": "O que significa desvio de estágio (stage drift)?",
+      "options": [
+        "Um piloto termina e seu público volta ao processo antigo pelo responsável",
+        "Um protótipo ganha usuários, dados ou autoridade sem ganhar controles nem responsabilidade",
+        "Uma métrica muda de significado quando sua fonte ou janela é editada depois",
+        "Uma branch é renomeada e os hooks de deploy param de disparar para a equipe"
+      ],
+      "correct": 1,
+      "explanation": "Exposição sem controle transforma um artefato de aprendizado em um serviço inseguro."
+    },
+    {
+      "stage": "post",
+      "question": "Por que os limites de estágio precisam ser impostos tecnicamente?",
+      "options": [
+        "Um banner de aviso não consegue impedir acesso nem autoridade",
+        "Documentação é proibida para sistemas de alto risco",
+        "Substitui a responsabilidade, permitindo que o dono deixe o projeto",
+        "Melhora o contraste de cores nos banners de estágio"
+      ],
+      "correct": 0,
+      "explanation": "Configuração, controle de acesso e telemetria tornam o estágio observável e aplicável."
+    }
+  ]
+}

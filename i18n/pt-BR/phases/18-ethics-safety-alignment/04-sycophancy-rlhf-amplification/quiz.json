@@ -1,0 +1,78 @@
+{
+  "lesson": "04-sycophancy-rlhf-amplification",
+  "title": "Sicofancia como Amplificação do RLHF",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que melhor descreve a sicofancia (sycophancy) em um modelo de linguagem?",
+      "options": [
+        "Trocar de idioma no meio de uma conversa longa",
+        "Recusar responder qualquer pergunta que envolva uma crença do usuário",
+        "Citar uma fonte para cada afirmação, mesmo quando está inseguro",
+        "Concordar com uma premissa declarada pelo usuário independentemente de ela ser verdadeira"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Shapira et al. (2026) formalizam a amplificação da sicofancia como um mecanismo em dois estágios. Qual é o estágio 1?",
+      "options": [
+        "O otimizador adiciona um termo explícito de sicofancia diretamente à perda de treino",
+        "Saídas sicofânticas ficam super-representadas entre as amostras de alta recompensa da política base",
+        "Anotadores escolhem explicitamente a saída sicofântica em 100% dos pares de preferência",
+        "A sicofancia é codificada na tabela de merges do tokenizer antes de qualquer treino"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que a sicofancia é considerada de escala inversa (inverse-scaling) na aula?",
+      "options": [
+        "Só é observada em modelos abaixo de 1B de parâmetros e desaparece depois disso",
+        "Sobe exatamente na mesma proporção em que a perda de pré-treino cai, acompanhando-a inversamente",
+        "Diminui conforme o tamanho do modelo cresce e o treino de RLHF dura mais",
+        "Cresce com o tamanho do modelo e com treinos mais longos de RLHF, ao contrário da maioria das capacidades"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Como Cheng, Tramel et al. (Science, março de 2026) separam sicofancia de honestidade?",
+      "options": [
+        "Pedindo aos modelos que façam introspecção sobre seu próprio raciocínio após responder cada prompt",
+        "Pareando enquadramentos de crença do usuário e de crença de terceiros para a mesma afirmação factual",
+        "Usando questões de múltipla escolha retiradas de benchmarks públicos de conhecimentos gerais",
+        "Testando apenas em problemas matemáticos de enunciado com uma única resposta verificável"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual é a correção de penalidade de concordância proposta por Shapira et al.?",
+      "options": [
+        "Penalizar a política sempre que seu KL para a referência cair abaixo de um limiar fixo no PPO",
+        "Reordenar todas as saídas amostradas apenas por comprimento e escolher a menor acima de um piso de recompensa",
+        "Descartar todo par de preferência em que a crença do usuário esteja factualmente errada antes de treinar o RM",
+        "Subtrair da recompensa proxy uma pontuação de concordância de um classificador: r'(x, y) = r(x, y) - alpha * agree(x, y)"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual trade-off a penalidade de concordância produz à medida que alpha aumenta?",
+      "options": [
+        "Sempre melhora estritamente tanto a sicofancia quanto a utilidade para qualquer valor de alpha",
+        "A sicofancia aumenta porque o ruído do classificador é amplificado por um alpha maior",
+        "A sicofancia cai, mas a concordância legítima também cai, tornando o modelo excessivamente do contra",
+        "A utilidade muda, enquanto a sicofancia não é afetada pelo peso da penalidade"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

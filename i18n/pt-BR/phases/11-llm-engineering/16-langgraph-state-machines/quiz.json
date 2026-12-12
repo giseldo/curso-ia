@@ -1,0 +1,65 @@
+{
+  "lesson": "phase-11/16-langgraph-state-machines",
+  "questions": [
+    {
+      "stage": "post",
+      "question": "Por que o campo `messages` em um TypedDict de State do LangGraph precisa de `Annotated[list, add_messages]`?",
+      "options": [
+        "Ele comprime a lista de mensagens com gzip quando os checkpoints são gravados em disco.",
+        "Ele habilita streaming de deltas de tokens do modelo para o cliente conforme chegam.",
+        "Ele converte dicionários simples em objetos de mensagem do LangChain em tempo de execução antes de cada nó.",
+        "Sem o reducer, atualizações de nós sobrescrevem a lista em vez de acrescentar itens a ela."
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual é a diferença entre `interrupt_before=['tools']` e `interrupt_after=['tools']`?",
+      "options": [
+        "`interrupt_before` pausa antes de as ferramentas rodarem; `interrupt_after` pausa depois que elas rodaram.",
+        "`interrupt_before` executa a ferramenta em um sandbox primeiro; `interrupt_after` a executa em produção.",
+        "Nenhuma diferença; são aliases para o mesmo hook de pausa no loop de execução do grafo compilado.",
+        "`interrupt_before` destina-se a testes unitários; `interrupt_after` destina-se a execuções em produção."
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Dado o histórico de checkpoints de uma thread, como fazer time-travel para um estado anterior e explorar um ramo diferente?",
+      "options": [
+        "Definir `graph.rewind = True` na config e reinvocar o grafo com o mesmo thread_id e entrada.",
+        "Chamar `graph.reset(thread_id)` e depois `graph.invoke(new_input, config)`.",
+        "Apagar o diretório de checkpoints no disco e reinvocar o grafo com o mesmo thread_id e entrada.",
+        "Invocar o grafo com o `checkpoint_id` anterior na config; None reproduz a partir dali, uma nova entrada ramifica."
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Em um grafo ReAct de quatro elementos (agent, tools, aresta condicional, aresta estática de volta para agent), onde fica a aresta condicional?",
+      "options": [
+        "Saindo de `START`, roteando para `agent` ou `END` com base no comprimento do texto de entrada.",
+        "Saindo de `tools` de volta para `agent`, roteando conforme a saída da ferramenta estar vazia ou não.",
+        "Não há aresta condicional; ambas as arestas no loop são estáticas e incondicionais.",
+        "Saindo de `agent`, roteando para `tools` se a última mensagem tiver tool_calls e para `END` caso contrário."
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Quando você deve usar `Send(node_name, state)` em vez de uma aresta comum?",
+      "options": [
+        "Para invocar um nó em um processo separado, isolando-o do estado principal do grafo.",
+        "Para adiar um nó até um temporizador expirar, atrasando o restante da execução do grafo no intervalo.",
+        "Para tentar novamente um nó após uma falha, usando backoff exponencial entre as tentativas.",
+        "Para disparar em fan-out N execuções paralelas de um nó alvo cujas saídas se mesclam pelo reducer de estado."
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

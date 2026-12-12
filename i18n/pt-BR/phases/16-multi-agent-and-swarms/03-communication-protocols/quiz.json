@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual problema o MCP (Model Context Protocol) resolve para agentes de IA?",
+      "options": [
+        "Comprime janelas de contexto longas para caberem nos limites de modelos menores",
+        "Um padrão para agentes descobrirem e chamarem ferramentas em servidores externos",
+        "Define um formato padrão de arquivo para armazenar e compartilhar dados de treino",
+        "Criptografa o tráfego entre agentes para que mensagens não possam ser lidas em trânsito"
+      ],
+      "correct": 1,
+      "explanation": "O MCP padroniza o acesso a ferramentas: um servidor expõe ferramentas com JSON schemas, e qualquer agente compatível com MCP consegue descobri-las e chamá-las. Isso desacopla a implementação da ferramenta do código do agente."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é a diferença entre MCP e A2A?",
+      "options": [
+        "MCP é um protocolo síncrono enquanto A2A é um protocolo assíncrono de fila de mensagens",
+        "MCP é para agentes em Python e A2A para agentes em JavaScript, conforme as linguagens dos SDKs",
+        "MCP conecta agentes a ferramentas, enquanto A2A conecta agentes a outros agentes para delegação de tarefas",
+        "MCP é open-source enquanto A2A é um protocolo proprietário licenciado mediante taxa por um fornecedor"
+      ],
+      "correct": 2,
+      "explanation": "MCP é o protocolo para acesso a ferramentas (um agente chama uma ferramenta). A2A é o protocolo para colaboração entre agentes (um agente delega uma tarefa a outro agente). Eles resolvem camadas diferentes do problema de comunicação."
+    },
+    {
+      "stage": "post",
+      "question": "No A2A, o que é um 'agent card' e por que ele é importante?",
+      "options": [
+        "Uma credencial de segurança assinada que autentica a identidade do agente em cada requisição",
+        "Um arquivo de configuração que define o system prompt do agente e o modelo padrão",
+        "Um painel visual que mostra latência, custo e taxa de sucesso de cada agente ao longo do tempo",
+        "Um arquivo JSON em uma URL padronizada listando as skills e o endpoint do agente para descoberta"
+      ],
+      "correct": 3,
+      "explanation": "O agent card (hospedado em /.well-known/agent-card.json) é como os agentes se anunciam. Ele lista skills, formatos de entrada/saída suportados e o endpoint de tarefas. Outros agentes leem esse cartão para decidir se e como delegar trabalho."
+    },
+    {
+      "stage": "post",
+      "question": "Por que sistemas multiagente precisam de protocolos de comunicação estruturados em vez de apenas trocar strings?",
+      "options": [
+        "Fazer parse de strings consome computação extra do LLM, deixando toda chamada de agente mais lenta",
+        "Eles adicionam segurança de tipos, descoberta e tratamento de erros entre equipes e frameworks",
+        "Strings puras são grandes demais para trafegar via HTTP, exigindo payloads em formato binário",
+        "Protocolos estruturados são exigidos por todos os provedores de nuvem antes de publicar agentes"
+      ],
+      "correct": 1,
+      "explanation": "Sem contratos estruturados, agentes de equipes diferentes interpretam mal as saídas uns dos outros, o tratamento de erros vira improviso e não há como descobrir o que outro agente faz. Protocolos fornecem a linguagem comum que torna sistemas multiagente confiáveis."
+    },
+    {
+      "stage": "post",
+      "question": "Como o ACP (Agent Communication Protocol) difere do A2A em seus objetivos de design?",
+      "options": [
+        "ACP usa conexões WebSocket persistentes enquanto A2A usa chamadas HTTP request-response simples",
+        "ACP funciona apenas dentro de uma organização, enquanto A2A foi feito para cruzar organizações",
+        "ACP prioriza auditabilidade e histórico de mensagens, enquanto A2A prioriza delegação leve de tarefas",
+        "ACP é mais rápido que A2A para tempo real porque pula a validação de schema nas mensagens"
+      ],
+      "correct": 2,
+      "explanation": "O ACP foi projetado para ambientes corporativos em que toda interação de agente precisa ser auditável, rastreável e em conformidade. O A2A é mais simples e foca em concluir tarefas. O ACP adiciona a camada de governança exigida por setores regulados."
+    }
+  ]
+}

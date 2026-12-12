@@ -1,0 +1,78 @@
+{
+  "lesson": "01-instruction-following-alignment-signal",
+  "title": "Seguimento de Instruções como Sinal de Alinhamento",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que um modelo de linguagem pré-treinado puro frequentemente responde a 'escreva uma função Python que inverte uma lista' com outro prompt em vez de código?",
+      "options": [
+        "Sua temperatura padrão igual a zero faz com que ele repita o prompt literalmente",
+        "Seu vocabulário não tem tokens para palavras-chave do Python como def e return",
+        "Suas camadas de atenção não conseguem representar assinaturas de função antes do fine-tuning",
+        "Ele completa texto no estilo da web, onde prompts costumam ser seguidos por mais prompts"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual função de perda o modelo de recompensa do InstructGPT usa sobre rótulos de preferência em pares?",
+      "options": [
+        "Entropia cruzada entre a recompensa prevista e a verdadeira",
+        "Erro quadrático médio sobre as notas dos avaliadores",
+        "Hinge loss com margem fixa",
+        "Bradley-Terry: -log sigmoid(r(x, y_w) - r(x, y_l))"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Contra o que a penalidade KL no estágio 3 do InstructGPT protege principalmente?",
+      "options": [
+        "Esquecimento catastrófico das estatísticas de merge do tokenizer durante atualizações PPO",
+        "A política encontrar saídas estranhas de alta recompensa que exploram o modelo de recompensa",
+        "Estouro da janela de contexto quando respostas amostradas ficam longas demais no PPO",
+        "Instabilidade numérica nos gradientes do PPO causada por valores grandes de vantagem"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual problema o PPO-ptx mistura ao objetivo de RL para mitigar?",
+      "options": [
+        "A taxa de alinhamento (alignment tax): regressão em benchmarks que o RLHF não mirou",
+        "Incompatibilidade de tokenizer entre o SFT e o vocabulário do modelo de recompensa",
+        "O termo KL ficar negativo conforme a política se afasta do SFT",
+        "Os pesos do modelo de recompensa derivarem conforme o PPO o atualiza a cada passo"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Um InstructGPT de 1.3B foi preferido ao GPT-3 base de 175B cerca de 70% das vezes. O que isso indica sobre alinhamento e capacidade?",
+      "options": [
+        "Alinhamento é um eixo separado de capacidade; o modelo base define um piso de capacidade",
+        "Taxas de preferência acima de 50% provam que a recompensa proxy equivale aos valores humanos",
+        "Capacidade e alinhamento se tornam o mesmo eixo quando os modelos atingem grande escala",
+        "Modelos base maiores sempre perdem para modelos alinhados menores em toda tarefa"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "A partir de qual modelo o reward model do InstructGPT é inicializado?",
+      "options": [
+        "O modelo base pré-treinado mantendo a cabeça de LM intacta",
+        "O modelo SFT com a cabeça de LM substituída por uma cabeça escalar",
+        "Um transformer separado apenas encoder",
+        "Um regressor escalar aleatório sem pré-treinamento"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

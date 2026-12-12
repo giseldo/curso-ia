@@ -1,0 +1,90 @@
+{
+  "lesson": "21-computer-use-agents",
+  "title": "Computer Use: Claude, OpenAI CUA e Gemini",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual entrada o Claude computer use recebe e o que ele emite?",
+      "options": [
+        "Capturas de tela na entrada (baseado em visão), comandos de teclado/mouse na saída",
+        "Árvore de acessibilidade na entrada, comandos de teclado/mouse na saída",
+        "XML do DOM na entrada, JavaScript na saída",
+        "JSON na entrada, SQL na saída"
+      ],
+      "correct": 0,
+      "explanation": "O Claude lê pixels e emite ações de teclado/mouse; nenhuma API de acessibilidade do SO é usada."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é o recurso de segurança distintivo do Gemini 2.5 Computer Use?",
+      "options": [
+        "Um serviço de segurança por passo que avalia cada ação e rejeita ações inseguras",
+        "Modo somente leitura por padrão, impedindo o agente de clicar em botões que enviam formulários",
+        "Regras de WAF fixas no código que bloqueiam domínios maliciosos antes de qualquer requisição",
+        "CAPTCHAs obrigatórios que o agente precisa resolver antes de cada interação na página"
+      ],
+      "correct": 0,
+      "explanation": "O Gemini 2.5 Computer Use inclui um classificador de segurança por passo como recurso central."
+    },
+    {
+      "stage": "check",
+      "question": "O que a lição identifica como entrada não confiável nos três modelos?",
+      "options": [
+        "Respostas HTTPS obtidas de sites fora da allowlist",
+        "Nada; tudo o que o agente enxerga na tela é igualmente confiável",
+        "Capturas de tela, texto do DOM, saídas de ferramentas, conteúdo de PDF e qualquer dado recuperado",
+        "Apenas conteúdo de PDF, porque outros formatos não podem carregar instruções"
+      ],
+      "correct": 2,
+      "explanation": "Apenas instruções diretas do usuário contam como permissão; todo o restante é não confiável."
+    },
+    {
+      "stage": "check",
+      "question": "Quais números de OSWorld / WebArena a lição cita para o OpenAI CUA no lançamento?",
+      "options": [
+        "Nenhum número divulgado no lançamento, apenas um vídeo de demonstração",
+        "OSWorld 99%, WebArena 99%",
+        "OSWorld 0%, WebArena 0%",
+        "OSWorld 38,1%, WebArena 58,1%, WebVoyager 87%"
+      ],
+      "correct": 3,
+      "explanation": "Esses foram os números de lançamento citados."
+    },
+    {
+      "stage": "check",
+      "question": "Qual padrão de defesa NÃO está na lista de convergência de 2026?",
+      "options": [
+        "Allowlist/blocklist de destinos de navegação",
+        "Classificador de segurança por passo",
+        "Human-in-the-loop para ações sensíveis",
+        "Clicar automaticamente em caixas de diálogo para ganhar tempo"
+      ],
+      "correct": 3,
+      "explanation": "Clicar automaticamente em diálogos é o oposto de segurança; a lição recomenda confirmação explícita."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é o principal ataque destacado na lição contra agentes de computer use?",
+      "options": [
+        "Quedas de rede que cortam a conexão do agente no meio de uma tarefa longa",
+        "Atraso de atualização do SO, expondo a imagem de desktop antiga a exploits conhecidos",
+        "Renderização lenta, fazendo páginas carregarem tarde demais para o modelo ler a captura",
+        "Uma página maliciosa ou PDF embutindo instruções que o modelo trata como intenção do usuário"
+      ],
+      "correct": 3,
+      "explanation": "Confiar em capturas de tela ou texto do DOM como permissão é a falha canônica de injeção indireta de prompt."
+    },
+    {
+      "stage": "post",
+      "question": "Quando a confirmação human-in-the-loop é recomendada especificamente?",
+      "options": [
+        "Nunca; prompts de confirmação apenas deixam o agente mais lento",
+        "Em ações sensíveis como login, compras e exclusão de arquivos",
+        "Apenas quando o próprio modelo pede uma confirmação",
+        "Em navegação rotineira como rolagem e leitura de páginas"
+      ],
+      "correct": 1,
+      "explanation": "Ações sensíveis (dinheiro, exposição de dados, novos logins) exigem confirmação humana explícita."
+    }
+  ]
+}

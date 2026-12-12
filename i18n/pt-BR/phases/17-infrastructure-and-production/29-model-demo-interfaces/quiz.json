@@ -1,0 +1,78 @@
+{
+  "lesson": "29-model-demo-interfaces",
+  "title": "Interfaces de Demo de Modelos — De uma Função a um App Compartilhável",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "A página já limita o campo de texto com maxlength. Por que o servidor verifica o tamanho novamente?",
+      "options": [
+        "Navegadores ignoram maxlength em um campo de texto a menos que JavaScript esteja desligado",
+        "Qualquer cliente pode enviar uma requisição sem passar pela página",
+        "O navegador aplica maxlength somente depois que a chamada ao modelo termina",
+        "O atributo maxlength conta bytes, permitindo caracteres demais"
+      ],
+      "correct": 1,
+      "explanation": "A validação no navegador ajuda apenas usuários honestos. Um script ou curl pode enviar qualquer corpo, então o servidor repete todas as validações."
+    },
+    {
+      "stage": "check",
+      "question": "Quais são as três partes do contrato de demo nesta aula?",
+      "options": [
+        "O prompt, os pesos do modelo e o servidor de GPU",
+        "A entrada, a chamada ao modelo e a saída",
+        "O frontend, o backend e a camada de banco de dados",
+        "A página de login, a página de pagamento e a página de resultado"
+      ],
+      "correct": 1,
+      "explanation": "O contrato tem uma entrada, uma chamada ao modelo e uma saída. A demo coloca um limite em cada parte, e erros fazem parte da saída."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a página de demo envia uma requisição POST e lê o stream com fetch() em vez de usar EventSource?",
+      "options": [
+        "EventSource não consegue fazer parse do formato text/event-stream retornado pelo servidor",
+        "fetch() reduz o tempo até o primeiro token porque pula os cabeçalhos da resposta",
+        "Um handler http.server em Python só pode enviar stream em resposta a uma requisição POST",
+        "EventSource envia apenas requisições GET, colocando a entrada na URL"
+      ],
+      "correct": 3,
+      "explanation": "EventSource só envia GET. Uma requisição GET leva a entrada na URL, e servidores e proxies gravam URLs em seus logs de acesso."
+    },
+    {
+      "stage": "check",
+      "question": "O que a demo grava no seu log de requisições?",
+      "options": [
+        "A linha completa da requisição com a query string e o endereço IP bruto do cliente",
+        "A rota, o status, a latência, o tamanho da entrada e um hash com chave do cliente",
+        "O stack trace de cada requisição com falha, com caminhos de arquivos e números de linha",
+        "O texto de entrada e a resposta do modelo para que um revisor possa reproduzir cada requisição"
+      ],
+      "correct": 1,
+      "explanation": "O log não guarda texto de entrada nem endereço do cliente. O hash com chave conta requisições por cliente sem armazenar o endereço."
+    },
+    {
+      "stage": "post",
+      "question": "O modelo falha depois que o servidor enviou status 200 e três eventos de token. O que a demo faz?",
+      "options": [
+        "Altera a linha de status para 500 e reenvia os cabeçalhos da resposta",
+        "Executa o modelo novamente em segundo plano e envia novos tokens sem aviso",
+        "Envia um evento de erro no stream, e a página exibe esse erro",
+        "Fecha a conexão sem mensagem e deixa o navegador dar timeout depois"
+      ],
+      "correct": 2,
+      "explanation": "A linha de status já foi enviada, então o servidor não pode alterá-la. O stream leva um evento de erro com código, mensagem e dica."
+    },
+    {
+      "stage": "post",
+      "question": "Cem clientes ficam cada um abaixo do rate limit por cliente. Qual controle impede que consumam todo o orçamento do modelo?",
+      "options": [
+        "Um valor menor de maxlength no campo de texto do formulário HTML da página",
+        "Um token bucket com maior capacidade e recarga mais rápida para cada cliente",
+        "Um cabeçalho Content-Security-Policy que permite apenas um script inline com hash",
+        "Um teto diário de uso que contabiliza chamadas de todos os clientes"
+      ],
+      "correct": 3,
+      "explanation": "Um rate limit controla cada cliente individualmente, mas não o total. O teto de uso conta cada chamada ao modelo no dia e recusa novas chamadas após um limite fixo."
+    }
+  ]
+}

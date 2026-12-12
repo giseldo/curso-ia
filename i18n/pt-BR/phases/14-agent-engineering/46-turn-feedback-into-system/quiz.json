@@ -1,0 +1,78 @@
+{
+  "lesson": "46-turn-feedback-into-system",
+  "title": "Transforme Feedback em Sistema",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que uma correção repetida feita ao agente revela?",
+      "options": [
+        "Um controle ausente ou fraco no sistema de trabalho",
+        "Um motivo para pular testes na próxima execução",
+        "A necessidade de colocar mais histórico de chat no prompt",
+        "Apenas um modelo fraco que deveria ser trocado"
+      ],
+      "correct": 0,
+      "explanation": "Correções são observações sobre testes, limites, exemplos, ferramentas ou decisões ausentes."
+    },
+    {
+      "stage": "check",
+      "question": "Onde uma correção de regressão deve se tornar durável?",
+      "options": [
+        "Em um prompt mais longo",
+        "Em um teste ou avaliação",
+        "Em um novo modelo",
+        "Em uma ata de reunião"
+      ],
+      "correct": 1,
+      "explanation": "Provas executáveis impedem que o mesmo resultado errado volte silenciosamente."
+    },
+    {
+      "stage": "check",
+      "question": "Por que descobrir a causa raiz antes de escrever uma regra?",
+      "options": [
+        "Elimina a necessidade de evidências por trás da regra",
+        "Regras exigem citação a um relatório de incidente anterior",
+        "Evita toda complexidade no conjunto de regras construído",
+        "Sintomas podem surgir de diferentes controles ausentes"
+      ],
+      "correct": 3,
+      "explanation": "Uma regra focada apenas no sintoma falha quando a mesma causa reaparece sob outra forma."
+    },
+    {
+      "stage": "check",
+      "question": "Quando uma correção pontual justifica um controle permanente?",
+      "options": [
+        "Após o lançamento, quando a mudança já chegou aos usuários",
+        "Nunca, pois um ajuste pontual não pertence a um conjunto de regras",
+        "Sempre que aparecer, pois toda correção merece sua própria regra permanente",
+        "Quando a recorrência ou a consequência justificar a complexidade duradoura"
+      ],
+      "correct": 3,
+      "explanation": "A catraca de melhoria deve preservar julgamento relevante sem acumular cada preferência isolada."
+    },
+    {
+      "stage": "post",
+      "question": "Por que gerar assinatura (fingerprint) para controles promovidos?",
+      "options": [
+        "Para esconder do restante da equipe quem é o dono de cada controle",
+        "Pelo visual do arquivo de regras no visualizador do repositório",
+        "Para substituir a verificação por uma comparação de hash no texto da regra",
+        "Para consolidar lições repetidas sem perder causas distintas"
+      ],
+      "correct": 3,
+      "explanation": "Uma identidade estável impede que o mesmo controle seja adicionado repetidamente."
+    },
+    {
+      "stage": "post",
+      "question": "Por que todo controle precisa de uma checagem de aposentadoria?",
+      "options": [
+        "Controles podem ficar obsoletos, contraditórios ou superados",
+        "Agentes não gostam de instruções que permanecem no prompt",
+        "Testes não conseguem persistir entre sessões do agente",
+        "Todas as regras expiram diariamente, então nenhuma dura muito"
+      ],
+      "correct": 0,
+      "explanation": "O sistema de trabalho deve permanecer mínimo e atual, em vez de apenas acumular políticas."
+    }
+  ]
+}

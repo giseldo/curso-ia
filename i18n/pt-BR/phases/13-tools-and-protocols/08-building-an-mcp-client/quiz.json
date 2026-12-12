@@ -1,0 +1,78 @@
+{
+  "lesson": "08-building-an-mcp-client",
+  "title": "Construindo um Cliente MCP: Descoberta, Roteamento e Fallback Dual-Era",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que um cliente stdio dual-era deve enviar primeiro?",
+      "options": [
+        "Mcp-Session-Id",
+        "server/discover",
+        "initialize",
+        "HTTP GET"
+      ],
+      "correct": 1,
+      "explanation": "A sondagem de descoberta cria uma fronteira clara entre metadados modernos por requisição e inicialização legada."
+    },
+    {
+      "stage": "check",
+      "question": "Uma sondagem de descoberta retorna -32022 com uma versão mutuamente suportada. O que o cliente deve fazer?",
+      "options": [
+        "Tentar novamente a descoberta na versão suportada",
+        "Enviar initialize e fazer fallback para legado",
+        "Abrir um stream HTTP GET para o servidor",
+        "Ignorar o servidor e marcá-lo como falho"
+      ],
+      "correct": 0,
+      "explanation": "-32022 é evidência moderna reconhecida, portanto o cliente permanece no modo moderno e tenta novamente."
+    },
+    {
+      "stage": "check",
+      "question": "Qual condição é suficiente para selecionar a era legada?",
+      "options": [
+        "Qualquer erro -32601",
+        "O peer está na allowlist e uma sondagem initialize limitada retorna um resultado legado válido",
+        "O peer aparece em uma allowlist legada, sem precisar de sondagem initialize para confirmar",
+        "Um timeout de descoberta por si só, já que servidores lentos são assumidos como legados"
+      ],
+      "correct": 1,
+      "explanation": "A allowlist permite a sondagem, mas apenas um resultado positivo e estruturalmente válido de initialize para uma revisão legada configurada comprova a era legada."
+    },
+    {
+      "stage": "check",
+      "question": "Como um cliente deve lidar com duas ferramentas chamadas search?",
+      "options": [
+        "Sobrescrever silenciosamente uma pela outra",
+        "Confiar na ordem de inicialização para escolher a vencedora",
+        "Adicionar prefixo ou rejeitar conforme a política declarada",
+        "Criar uma sessão de protocolo por ferramenta"
+      ],
+      "correct": 2,
+      "explanation": "Prefixação explícita ou rejeição mantém o roteamento visível e determinístico."
+    },
+    {
+      "stage": "post",
+      "question": "Um resultado legado omite resultType após o cliente negociar uma era legada. Como ele é interpretado?",
+      "options": [
+        "Como input_required",
+        "Como complete",
+        "Como erro de transporte",
+        "Como server/discover"
+      ],
+      "correct": 1,
+      "explanation": "Clientes tratam a ausência de resultType em versões anteriores do protocolo como complete."
+    },
+    {
+      "stage": "post",
+      "question": "O que deve acontecer após uma perda de transporte moderno antes de o roteamento ser retomado?",
+      "options": [
+        "Reconectar, redescobrir e relistar",
+        "Retomar com Last-Event-ID",
+        "Ecoar Mcp-Session-Id",
+        "Reutilizar metadados da conexão antiga"
+      ],
+      "correct": 0,
+      "explanation": "O cliente reconstrói o controle de estado dos peers e tenta novamente apenas operações seguras com novos IDs de requisição."
+    }
+  ]
+}

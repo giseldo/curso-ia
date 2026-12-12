@@ -1,0 +1,90 @@
+{
+  "lesson": "30-eval-driven-agent-development",
+  "title": "Desenvolvimento de Agentes Orientado a Avaliações",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quais são as três camadas de avaliação citadas pela lição?",
+      "options": [
+        "Testes unitários, testes de integração e testes ponta a ponta de ferramentas",
+        "Testes de fumaça, testes de regressão e testes de aceitação de releases",
+        "Checagens pré-deploy, checagens em voo e revisão pós-deploy",
+        "Benchmarks estáticos, avaliações offline customizadas e avaliações online em produção"
+      ],
+      "correct": 3,
+      "explanation": "Estáticos (SWE-bench, GAIA), offline customizados (LLM-judge, execução, trajetória) e online (replays, alertas, custo/latência)."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é o ponto de partida recomendado pela Anthropic?",
+      "options": [
+        "Começar com debate multiagente em toda tarefa e podar debatedores quando o custo subir",
+        "Começar com prompts simples, otimizar com avaliação e adicionar sistemas agênticos só quando necessário",
+        "Começar apenas com um modelo de fronteira, pois modelos menores não atingem qualidade de produção",
+        "Começar com orquestração hierárquica e um supervisor por equipe, simplificando mais tarde"
+      ],
+      "correct": 1,
+      "explanation": "A Anthropic afirma explicitamente que a avaliação é o loop externo que guia todas as outras decisões."
+    },
+    {
+      "stage": "check",
+      "question": "O que é o loop fechado evaluator-optimizer?",
+      "options": [
+        "Fazer cache de cada resultado, repetir em caso de erro e falhar a execução após três tentativas",
+        "Amostrar várias saídas, ordenar por pontuação e deduplicar as saídas quase idênticas",
+        "Um proponente gera o rascunho, um avaliador julga e o loop refina até o avaliador aprovar",
+        "Treinar com dados novos, avaliar em um conjunto reservado e fazer deploy assim que a nota subir"
+      ],
+      "correct": 2,
+      "explanation": "É o Self-Refine generalizado: qualquer fluxo pode ser envolvido em propor-julgar-refinar."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a melhor prática de 2026 sobre onde as avaliações (evals) devem ficar?",
+      "options": [
+        "Executadas trimestralmente como um relatório compartilhado com o time de produto",
+        "De responsabilidade exclusiva do time de QA, executadas manualmente antes de cada release",
+        "Ao lado do código, executadas no CI em cada PR, condicionando o merge às notas de avaliação",
+        "Em um painel separado do fornecedor, revisadas apenas depois de cada deploy"
+      ],
+      "correct": 2,
+      "explanation": "Co-localizadas com o código, bloqueando merges no CI e rastreando regressões é o padrão atual."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a lição alerta contra um LLM-judge sem ancoragem (grounding)?",
+      "options": [
+        "Viola a licença Apache 2.0",
+        "Juízes também alucinam; ancore seus vereditos em ferramentas externas, como no CRITIC",
+        "É lento demais, porque cada saída julgada exige uma chamada extra completa ao modelo",
+        "Só funciona em GPUs, pois modelos juízes exigem aceleradores para pontuar saídas"
+      ],
+      "correct": 1,
+      "explanation": "O princípio do CRITIC (Lição 5) se aplica: verificação ancorada em ferramentas mantém o juiz honesto."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é o perigo de sofrer overfitting ao conjunto de avaliações?",
+      "options": [
+        "Índices vetoriais se fragmentam quando o conjunto de avaliação passa de um único shard",
+        "O custo computacional sobe porque cada rodada reexecuta todos os casos de teste antigos",
+        "A latência cai demais, fazendo o agente responder antes de ler o prompt",
+        "Otimizar para o conjunto de avaliação se distancia da utilidade real; rotacione os casos"
+      ],
+      "correct": 3,
+      "explanation": "Rotacionar o conjunto de avaliação mantém a otimização alinhada com a realidade de produção."
+    },
+    {
+      "stage": "post",
+      "question": "Por que avaliações instáveis (flaky evals) causam problemas?",
+      "options": [
+        "Elas estouram a janela de contexto porque cada reexecução adiciona todo o histórico anterior",
+        "Elas não conseguem acessar o banco de dados de dentro da sandbox do runner de CI",
+        "Elas dobram o custo de inferência, pois cada caso instável é reexecutado até passar",
+        "Casos não determinísticos geram falsos alarmes; fixe seeds e faça snapshot do estado"
+      ],
+      "correct": 3,
+      "explanation": "Instabilidade torna regressões ilegíveis; determinismo (seeds, snapshots de estado) é obrigatório."
+    }
+  ]
+}

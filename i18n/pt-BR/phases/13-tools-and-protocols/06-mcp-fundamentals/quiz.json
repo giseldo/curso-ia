@@ -1,0 +1,78 @@
+{
+  "lesson": "06-mcp-fundamentals",
+  "title": "Fundamentos do MCP: Requisições Stateless e JSON-RPC",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que cria estado de protocolo entre duas requisições do MCP 2026-07-28?",
+      "options": [
+        "A conexão HTTP",
+        "Nada no núcleo do protocolo",
+        "Mcp-Session-Id",
+        "O processo stdio"
+      ],
+      "correct": 1,
+      "explanation": "O núcleo do protocolo moderno é stateless. Cada requisição carrega sua própria versão e capacidades."
+    },
+    {
+      "stage": "check",
+      "question": "Quais dois campos de params._meta são obrigatórios em toda requisição moderna?",
+      "options": [
+        "clientInfo e requestedCacheScope",
+        "protocolVersion e clientCapabilities",
+        "sessionId e serverCapabilities",
+        "serverInfo e supportedVersions"
+      ],
+      "correct": 1,
+      "explanation": "A versão do protocolo e as capacidades do cliente são obrigatórias. A identidade do cliente é recomendada."
+    },
+    {
+      "stage": "check",
+      "question": "Qual método todo servidor MCP moderno deve implementar para descoberta prévia?",
+      "options": [
+        "tools/list",
+        "initialize",
+        "server/discover",
+        "notifications/initialized"
+      ],
+      "correct": 2,
+      "explanation": "server/discover anuncia versões suportadas, capacidades, instruções e identidade do servidor."
+    },
+    {
+      "stage": "check",
+      "question": "O que significa o código de erro -32022?",
+      "options": [
+        "Método não encontrado no servidor",
+        "Erro interno do servidor",
+        "Incompatibilidade de cabeçalho na requisição",
+        "Versão de protocolo não suportada"
+      ],
+      "correct": 3,
+      "explanation": "UnsupportedProtocolVersionError inclui a versão solicitada e as versões que o servidor suporta."
+    },
+    {
+      "stage": "post",
+      "question": "Qual resultado exige ttlMs e cacheScope no MCP 2026-07-28?",
+      "options": [
+        "Um erro JSON-RPC",
+        "Um resultado de tools/list",
+        "Um resultado de tools/call",
+        "Uma notificação de cancelamento"
+      ],
+      "correct": 1,
+      "explanation": "Resultados de listagem e resources/read são resultados armazenáveis em cache com dicas de cache obrigatórias."
+    },
+    {
+      "stage": "post",
+      "question": "Como um servidor deve escolher as capacidades para a requisição atual?",
+      "options": [
+        "Lendo-as a partir de Mcp-Session-Id",
+        "Inferindo-as a partir do processo",
+        "Reutilizando a declaração da primeira requisição",
+        "Lendo-as nos metadados da requisição atual"
+      ],
+      "correct": 3,
+      "explanation": "Um servidor não deve inferir capacidades modernas a partir do estado da conexão ou de requisições anteriores."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "lesson": "11-multi-region-kv-locality",
+  "title": "Serving Multi-Região de LLMs e Localidade de KV Cache",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o balanceamento de carga round-robin é ativamente prejudicial para inferência de LLM com cache?",
+      "options": [
+        "O round-robin quebra o reuso de sessão TLS, fazendo cada requisição pagar um novo handshake em cada nó",
+        "O round-robin só é válido para bancos de dados stateful, não para serviços de inferência stateless",
+        "O round-robin exige sticky sessions, fixando todo cliente em um único nó sobrecarregado",
+        "Uma requisição que erra o nó que guarda seu prefixo paga prefill completo em vez de aproveitar o cache hit"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Quais duas entradas um roteador ciente de cache consome?",
+      "options": [
+        "Apenas os campos user_id e tenant_id vindos dos cabeçalhos da requisição",
+        "Contadores round-robin e chaves de sessão TLS de cada nó réplica",
+        "Eventos de KV cache vindos das réplicas e um hash de prefixo na requisição de entrada",
+        "Embaralhamentos aleatórios da lista de réplicas e o tamanho do corpo da requisição em bytes"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Aproximadamente qual é a diferença de TTFT entre um cache hit e um prefill frio em um prompt de 2K tokens para Llama 3.3 70B FP8?",
+      "options": [
+        "Cerca de 1000x",
+        "Cerca de 10x (~80 ms vs ~800 ms)",
+        "Cerca de 1.1x",
+        "Idêntica dentro do ruído (~800 ms em ambos)"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que o roteamento entre regiões nem sempre supera o roteamento regional para cache hits?",
+      "options": [
+        "Roteamento ciente de cache é impossível entre regiões porque hashes de prefixo diferem por região",
+        "O roteamento entre regiões é proibido por todos os hyperscalers para tráfego de inferência em fabric compartilhado",
+        "Pesquisas do GORGO mostraram que cache hits não ajudam a latência quando prompts passam de alguns milhares de tokens",
+        "O RTT de rede consome grande parte do prefill economizado, por exemplo, 220 ms de RTT reduz 720 ms de ganho para ~500 ms"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que a aula cita como causa de 32% das falhas de recuperação de desastres (DR) em LLMs?",
+      "options": [
+        "Backups que incluem os pesos mas esquecem arquivos do tokenizer ou configurações de quantização",
+        "Esgotamento de cota regional que bloqueia nova capacidade de GPU durante a janela de failover",
+        "Load balancers mal configurados que continuam roteando tráfego para a região com falha",
+        "Backups sem criptografia que falham na revisão de conformidade antes de o failover começar"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que a aula diz sobre ofertas comerciais de inferência cross-region como o Bedrock CRI?",
+      "options": [
+        "Elas otimizam disponibilidade, não TTFT, então você ainda precisa de um roteador ciente de cache na camada de aplicação",
+        "Elas são proibidas sob o GDPR porque as requisições deixam a região de origem do cliente",
+        "Elas são cientes de KV cache e substituem completamente qualquer roteamento ciente de cache na aplicação",
+        "Elas só funcionam em us-east-1 e não conseguem rotear para nenhuma outra região"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "lesson": "15-mcp-security-tool-poisoning",
+  "title": "Segurança MCP: Metadados Envenenados, Roteamento e Estado MRTR",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual campo do MCP é seguro usar como identidade autenticada do cliente?",
+      "options": [
+        "Nenhum dos campos autodeclarados de clientInfo",
+        "clientInfo.name",
+        "clientInfo.version",
+        "clientCapabilities enviado em toda requisição"
+      ],
+      "correct": 0,
+      "explanation": "Informações e capacidades do cliente são metadados de protocolo, não evidências de autenticação."
+    },
+    {
+      "stage": "check",
+      "question": "Do que um gateway deve calcular o hash após aprovar uma ferramenta?",
+      "options": [
+        "Do nome de exibição do servidor e da data em que a ferramenta foi aprovada",
+        "Do identificador de sessão atual e do horário da solicitação de aprovação",
+        "Do descritor completo canônico, com descrição, schema e anotações",
+        "Do nome da ferramenta e do nome de exibição do servidor mostrados no catálogo"
+      ],
+      "correct": 2,
+      "explanation": "A fixação (pinning) do descritor completo detecta alterações de schema e anotações que um hash apenas da descrição deixaria passar."
+    },
+    {
+      "stage": "check",
+      "question": "Como um gateway deve expor duas ferramentas de backend chamadas search?",
+      "options": [
+        "Pedir ao modelo que infira o servidor correto a partir da descrição da ferramenta",
+        "Escolher aleatoriamente um backend a cada chamada e colocar essa escolha em cache",
+        "Usar nomes qualificados estáveis, como notes.search e issues.search",
+        "Manter a última ferramenta descoberta e descartar a duplicata anterior"
+      ],
+      "correct": 2,
+      "explanation": "Nomes qualificados fazem com que roteamento, aprovação, auditoria e validação de cabeçalhos apontem para uma única ferramenta estável."
+    },
+    {
+      "stage": "check",
+      "question": "Quais declarações de capacidade do cliente dão suporte a uma elicitation de formulário no MCP?",
+      "options": [
+        "Tanto elicitation: {} implicitamente quanto elicitation: {form: {}} explicitamente",
+        "Qualquer objeto extensions não vazio, independentemente das chaves de extensão que contenha",
+        "Apenas uma sessão de protocolo que o cliente abriu com modo formulário habilitado",
+        "elicitation: {url: {}} explicitamente"
+      ],
+      "correct": 0,
+      "explanation": "Um objeto elicitation vazio implica suporte a formulários, enquanto form: {} o declara explicitamente. Suporte apenas a URL não basta para uma requisição de formulário."
+    },
+    {
+      "stage": "post",
+      "question": "Por que requestState precisa ter integridade protegida e estar vinculado aos argumentos exatos?",
+      "options": [
+        "Para selecionar um escopo de cache para a resposta enviada de volta ao cliente",
+        "Para substituir o OAuth comprovando quem é o usuário em requisições posteriores",
+        "Para impedir que um cliente altere ou reutilize uma confirmação para outra ação",
+        "Para tornar o JSON menor de modo que a requisição de retry fique mais barata de enviar"
+      ],
+      "correct": 2,
+      "explanation": "requestState faz ida e volta por um peer não confiável, então o servidor precisa detectar adulteração e mudanças de contexto. Uma reivindicação atômica compartilhada de nonce impede a reutilização entre instâncias do handler."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é a ordem correta para um gateway moderno?",
+      "options": [
+        "Confiar em clientInfo, executar a chamada, auditar depois e revogar em caso de falha",
+        "Aceitar capacidades declaradas como permissão, autenticar e então executar a chamada",
+        "Autenticar, validar a requisição, verificar capacidades, autorizar e então executar",
+        "Criar uma sessão, rotear pela ordem de descoberta, autorizar e então auditar e executar"
+      ],
+      "correct": 2,
+      "explanation": "Ambiguidades na rede e identidade precisam ser resolvidas antes da autorização e execução."
+    }
+  ]
+}

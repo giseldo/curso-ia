@@ -1,0 +1,90 @@
+{
+  "lesson": "29-production-runtimes",
+  "title": "Runtimes de Produção: Fila, Evento e Cron",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quais são os seis formatos de runtime listados pela lição?",
+      "options": [
+        "Map, filter, reduce, fold, scan e group, como em um pipeline funcional",
+        "Request-response, streaming, durável, baseado em fila, orientado a eventos e agendado",
+        "REST, gRPC, GraphQL, WebSocket, SSE e MQTT, como protocolos de transporte de API",
+        "Read, write, exec, fork, exit e wait, como primitivas de processo do SO"
+      ],
+      "correct": 1,
+      "explanation": "Esses são os seis formatos de runtime; escolha o formato antes de escolher o framework."
+    },
+    {
+      "stage": "pre",
+      "question": "Quando request-response é uma escolha inadequada?",
+      "options": [
+        "Em serviços internos chamados por outras equipes por uma rede privada",
+        "Quando tarefas passam de cerca de 30 segundos, usuários desconectam e workers acumulam",
+        "Em APIs REST, porque HTTP não consegue transportar um corpo de resposta de um agente",
+        "Em uma classificação que leva 1 segundo"
+      ],
+      "correct": 1,
+      "explanation": "HTTP síncrono só funciona bem para tarefas curtas; tarefas longas exigem formatos baseados em fila, duráveis ou orientados a eventos."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a propriedade central da execução durável (durable execution)?",
+      "options": [
+        "Menor custo de tokens, pois execuções com checkpoint pulam chamadas repetidas em retentativas",
+        "Inferência mais rápida, pois execuções com checkpoint reutilizam o cache de atenção entre passos",
+        "Suporte nativo a voz, pois checkpoints guardam o stream de áudio de cada turno",
+        "O estado recebe checkpoint após cada passo, permitindo retomar do último passo bom em caso de falha"
+      ],
+      "correct": 3,
+      "explanation": "Checkpoint-and-resume é o diferencial; o LangGraph é a referência usada na lição."
+    },
+    {
+      "stage": "check",
+      "question": "Qual observação da Anthropic justifica runtimes baseados em fila para agentes de longo horizonte?",
+      "options": [
+        "Tarefas precisam rodar de forma síncrona dentro de um único handler de requisição web",
+        "Tarefas sempre terminam em 5 segundos, dispensando qualquer fila",
+        "O anúncio de computer use: dezenas a centenas de passos por tarefa",
+        "Cron resolve tudo, portanto uma fila de workers não acrescenta nada"
+      ],
+      "correct": 2,
+      "explanation": "A Anthropic destacou dezenas a centenas de passos por tarefa como algo normal; essa carga exige filas ou runtimes duráveis."
+    },
+    {
+      "stage": "check",
+      "question": "O que a lição quer dizer com 'observabilidade é estruturalmente crítica' (load-bearing)?",
+      "options": [
+        "Os provedores exigem isso para cobrança, medindo tokens a partir do stream de spans enviado",
+        "Logs ficam bonitos de ler e uma visualização polida de traces é o que torna um agente confiável",
+        "O disco lota porque dados de trace de execuções longas preenchem o volume de logs em um dia",
+        "Sem spans OTel GenAI e um backend Langfuse/Phoenix/Opik você não consegue depurar uma falha no passo 40"
+      ],
+      "correct": 3,
+      "explanation": "Observabilidade não é opcional em agentes multipasso; é a diferença entre depurar e precisar reexecutar tudo do zero."
+    },
+    {
+      "stage": "post",
+      "question": "Por que workers de fila precisam de uma dead-letter queue (DLQ)?",
+      "options": [
+        "A DLQ faz jobs reexecutados rodarem muito mais rápido",
+        "Sem DLQ, jobs que falham desaparecem silenciosamente",
+        "A DLQ vem criptografada em repouso por padrão",
+        "A DLQ é exigida pela AWS em absolutamente toda fila"
+      ],
+      "correct": 1,
+      "explanation": "Jobs com falha sem DLQ somem; a DLQ é o estacionamento seguro para jobs que falharam."
+    },
+    {
+      "stage": "post",
+      "question": "Com o que a lição recomenda combinar agentes agendados via cron?",
+      "options": [
+        "Execução durável para que uma execução noturna falha retome no próximo ciclo",
+        "WebRTC para que uma execução noturna falha envie áudio ao vivo para um usuário",
+        "Autoscalers de GPU para que uma execução noturna falha receba mais computação",
+        "Streaming SSE para que uma execução noturna reporte cada token em tempo real"
+      ],
+      "correct": 0,
+      "explanation": "Cron + execução durável se recupera de forma limpa de execuções agendadas que falham."
+    }
+  ]
+}

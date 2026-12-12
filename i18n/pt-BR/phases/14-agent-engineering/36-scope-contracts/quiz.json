@@ -1,0 +1,90 @@
+{
+  "lesson": "36-scope-contracts",
+  "title": "Contratos de Escopo e Limites de Tarefa",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o aumento descontrolado de escopo (scope creep) é chamado de modo de falha menos monitorado?",
+      "options": [
+        "É raro demais para justificar um monitor dedicado",
+        "Os testes já o detectam automaticamente no CI antes da revisão",
+        "Ele derruba o agente com erro visível, sendo logo percebido nos logs e corrigido",
+        "Cada alteração tinha um motivo plausível; juntas, formam uma mudança diferente da que foi revisada"
+      ],
+      "correct": 3,
+      "explanation": "Agentes justificam cada passo de boa-fé; o acumulado silencioso é que constitui o desvio de escopo."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual campo do contrato a lição chama de metade do contrato?",
+      "options": [
+        "approvals_required",
+        "forbidden_files (o espaço negativo)",
+        "goal (o que o agente deve fazer)",
+        "task_id"
+      ],
+      "correct": 1,
+      "explanation": "Um contrato sem forbidden_files está incompleto; o espaço negativo é metade do contrato."
+    },
+    {
+      "stage": "check",
+      "question": "Por que fixar arquivos permitidos/proibidos com globs em vez de caminhos literais?",
+      "options": [
+        "Globs criptografam melhor, pois padrões ocultam os nomes reais dos arquivos",
+        "Globs são mais rápidos de comparar do que caminhos literais em repositórios grandes",
+        "Caminhos literais não são serializáveis em JSON entre diferentes sistemas operacionais",
+        "Repositórios reais movem arquivos; globs sobrevivem a refatorações entre sessões"
+      ],
+      "correct": 3,
+      "explanation": "Globs (app/**/*.py) mantêm o contrato válido ao longo de refatorações."
+    },
+    {
+      "stage": "check",
+      "question": "O que o padrão de 'orçamento de violações' (violation budget) faz?",
+      "options": [
+        "Deslizes menores dentro do orçamento viram avisos; só excessos bloqueiam o merge, mantendo o portão ativo",
+        "Cobra uma taxa da equipe por violação, somada mensalmente à fatura de uso do modelo",
+        "Reduz a velocidade das chamadas de modelo quando o agente registra muitas violações em uma sessão",
+        "Define um orçamento mensal em dólares para o agente e o interrompe quando o valor acaba"
+      ],
+      "correct": 0,
+      "explanation": "O agent-guardrails usa violationBudget para manter o portão utilizável no fluxo diário."
+    },
+    {
+      "stage": "check",
+      "question": "O que o relato prático de specsmaxxing reportou?",
+      "options": [
+        "A latência caiu 90%",
+        "O custo subiu 5x",
+        "A taxa de desvios (rabbit-hole) caiu de 52% para 21% sem mudar o agente",
+        "Os testes ficaram lentos porque checagens de contrato rodavam a cada commit"
+      ],
+      "correct": 2,
+      "explanation": "Contratos de escopo em YAML antes de invocar o agente reduziram pela metade a taxa de desvios sem alterar o modelo."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é a semântica de mesclagem de múltiplos contratos (menor privilégio)?",
+      "options": [
+        "O último contrato vence e todos os contratos anteriores são descartados ao carregar um novo",
+        "Interseção de allowed_files, união de forbidden_files, mínimo de time_budget e soma de aprovações",
+        "Desempate aleatório, escolhendo um contrato no início da sessão e mantendo-o até o fim",
+        "O primeiro contrato vence e todos os contratos carregados depois são ignorados"
+      ],
+      "correct": 1,
+      "explanation": "Mesclagem de menor privilégio: interseção nas permissões, união nas proibições, menor tempo permitido e acúmulo de aprovações."
+    },
+    {
+      "stage": "post",
+      "question": "Por que orçamentos de tempo e rede também pertencem ao contrato?",
+      "options": [
+        "Os provedores os exigem e rejeitam qualquer requisição que chegue sem orçamento de tempo",
+        "Tempo de relógio e acesso a hosts externos são dimensões de escopo; globs de arquivos não bastam",
+        "Eles deixam o JSON menor, já que campos numéricos comprimem melhor do que listas de globs",
+        "Eles são exigidos pela Apache 2.0, que limita o tempo de execução de software licenciado"
+      ],
+      "correct": 1,
+      "explanation": "time_budget_minutes e allowlists de network_egress são dimensões de escopo complementares aos globs de arquivos."
+    }
+  ]
+}

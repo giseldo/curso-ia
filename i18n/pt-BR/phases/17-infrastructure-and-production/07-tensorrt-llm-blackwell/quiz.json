@@ -1,0 +1,78 @@
+{
+  "lesson": "07-tensorrt-llm-blackwell",
+  "title": "Compilação de Inferência Especializada em Hardware — FP8 e NVFP4 em Blackwell",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Aproximadamente qual diferença de custo por milhão de tokens a aula relata entre Blackwell + TRT-LLM + Dynamo e H100 + vLLM em um workload comparável da classe 120B?",
+      "options": [
+        "Cerca de 2x",
+        "Cerca de 7x",
+        "Cerca de 1.1x",
+        "Cerca de 100x"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que a aula recomenda manter o KV cache em FP8 em vez de NVFP4 em Blackwell?",
+      "options": [
+        "Kernels de KV cache em NVFP4 ainda não existem em nenhum motor de inferência de produção",
+        "Os valores do KV cache cobrem uma faixa ampla, então quantizar em FP4 degrada a precisão da atenção",
+        "FP8 usa menos memória que FP4 porque Blackwell empacota oito valores por registrador",
+        "FP8 é a única precisão que o NVLink 5 consegue transportar entre GPUs no all-reduce"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual recurso da geração Blackwell o TRT-LLM explora para carregar modelos sem uma etapa de conversão pós-treinamento?",
+      "options": [
+        "KV cache em BF16",
+        "Atenção em FP64",
+        "Pesos INT2 quantizados no carregamento via bitsandbytes",
+        "Pesos FP4 Day-0 distribuídos pelos provedores de modelos"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o trade-off dominante ao escolher a stack TRT-LLM segundo a aula?",
+      "options": [
+        "Exige recompilar cada engine toda noite em um cluster de build",
+        "Não consegue servir modelos MoE, deixando modelos densos como única opção",
+        "Só funciona em pequena escala, falhando além de um nó de oito GPUs",
+        "Prende você ao hardware NVIDIA, sem caminho para AMD ou Intel"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual combinação de precisões a aula descreve como a configuração típica em Blackwell?",
+      "options": [
+        "Tudo em BF16",
+        "Pesos NVFP4, ativações NVFP4, KV cache FP8, acumulador de atenção FP32",
+        "Pesos INT8, ativações FP32, KV cache INT4, acumulador de atenção FP16",
+        "Pesos FP4, ativações FP4, KV cache FP4, acumulador de atenção INT8"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Para workloads intensivos em raciocínio em que a conversão de pesos para NVFP4 derruba alguns pontos no MATH, o que a aula recomenda?",
+      "options": [
+        "Migrar para AMD MI300X",
+        "Desabilitar speculative decoding, pois rejeições do draft reduzem a acurácia de raciocínio",
+        "Validar no seu conjunto de avaliação por modelo; alguns times usam pesos FP8 ou ficam em H200 com FP8",
+        "Colocar NVFP4 em produção mesmo assim porque a economia compensa alguns pontos perdidos no MATH"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

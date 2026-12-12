@@ -1,0 +1,90 @@
+{
+  "lesson": "41-workbench-for-real-repos",
+  "title": "O Workbench em um Repositório Real",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é o objetivo de rodar a mesma tarefa em pipelines apenas com prompt e guiados pelo workbench?",
+      "options": [
+        "Fazer benchmark de GPUs comparando a vazão de tokens entre os dois pipelines",
+        "Comparar modelos executando os dois pipelines nas APIs de diferentes fornecedores",
+        "Produzir um relatório de antes/depois verificável por um cético, com números e não argumentos",
+        "Escolher um fornecedor usando o pipeline mais rápido como critério vencedor em contrato"
+      ],
+      "correct": 2,
+      "explanation": "Os números fazem o argumento; a prova é construída em uma tarefa com cara real, não em um exemplo de brinquedo."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual destes NÃO é um dos cinco resultados medidos?",
+      "options": [
+        "files_outside_scope",
+        "model_perplexity",
+        "acceptance_met",
+        "tests_actually_run"
+      ],
+      "correct": 1,
+      "explanation": "Os cinco são tests_actually_run, acceptance_met, files_outside_scope, handoff_quality e reviewer_total."
+    },
+    {
+      "stage": "check",
+      "question": "O que o estudo Anatomy of an Agent Harness do LangChain mediu no Terminal Bench 2.0?",
+      "options": [
+        "O modelo líder perdeu 25 posições no ranking depois que seu harness foi simplificado",
+        "Mudanças de harness não alteraram a posição de nenhum modelo no leaderboard",
+        "Todos os modelos convergiram para as três primeiras posições quando os harnesses foram igualados",
+        "Um mesmo modelo saiu de fora do top 30 para o quinto lugar apenas mudando o harness"
+      ],
+      "correct": 3,
+      "explanation": "Uma diferença de mais de 25 posições no mesmo modelo é a principal evidência de harness vs modelo."
+    },
+    {
+      "stage": "check",
+      "question": "Qual taxa de falha o artigo do preprints.org cita para projetos corporativos de agentes?",
+      "options": [
+        "8%",
+        "Cerca de 88% falham em chegar à produção; as falhas se concentram no runtime",
+        "Cerca de 50%",
+        "Nenhum falha em chegar à produção quando há um portão de verificação ativo"
+      ],
+      "correct": 1,
+      "explanation": "O preprint Harness Engineering for Language Agents rastreia as falhas a problemas de runtime (estado obsoleto, retentativas frágeis, contexto inflado)."
+    },
+    {
+      "stage": "check",
+      "question": "O que acontece com a acurácia baseline do WebAgent em condições de contexto longo?",
+      "options": [
+        "Permanece estável, dentro de um ponto da nota em contexto curto",
+        "Cai de 40-50% para menos de 10%, principalmente por loops e perda de objetivo",
+        "Sobe 30%",
+        "Cai pela metade mas fica acima de 30%, mesmo nos contextos mais longos"
+      ],
+      "correct": 1,
+      "explanation": "O colapso em contexto longo é exatamente o que o Ralph Loop e o pacote de handoff existem para absorver."
+    },
+    {
+      "stage": "post",
+      "question": "O que a lição diz sobre falsos negativos (casos em que apenas prompt é mais rápido)?",
+      "options": [
+        "Fatos de passo único, lints de uma linha e formatadores são mais rápidos só com prompt; liste-os com honestidade",
+        "Eles provam que o workbench falha em tarefas pequenas",
+        "Eles não existem, pois o workbench é mais rápido que prompt puro em absolutamente toda tarefa",
+        "Eles invalidam a tese do harness"
+      ],
+      "correct": 0,
+      "explanation": "Enumerar honestamente os casos em que apenas prompt vence mantém o argumento do harness crível."
+    },
+    {
+      "stage": "post",
+      "question": "Onde você deve citar o relatório gerado nesta lição?",
+      "options": [
+        "Em hackathons, onde equipes demonstram produtos de agentes para concorrer a prêmios",
+        "Em uma avaliação interna de RH sobre quais engenheiros usam mais orçamento de agentes",
+        "Quando alguém quiser remover o portão de verificação 'só nesta sprint'",
+        "Apenas em apresentações comerciais, como prova de que o produto economiza tempo"
+      ],
+      "correct": 2,
+      "explanation": "Números viajam mais longe do que explicações; cite o relatório quando a pressão tentar contornar as superfícies."
+    }
+  ]
+}

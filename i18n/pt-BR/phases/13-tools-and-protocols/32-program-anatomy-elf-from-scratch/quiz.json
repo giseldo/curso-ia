@@ -1,0 +1,78 @@
+{
+  "lesson": "32-program-anatomy-elf-from-scratch",
+  "title": "Anatomia de Programas: Um Leitor ELF do Zero",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual regra se aplica a todo alvo de análise nas aulas 32 a 36?",
+      "options": [
+        "O alvo é um programa que você mesmo escreveu e compilou",
+        "O alvo é um programa com um source map publicado",
+        "O alvo é um programa menor que um megabyte",
+        "O alvo é qualquer programa instalado na sua máquina"
+      ],
+      "correct": 0,
+      "explanation": "A trilha analisa apenas código que pertence a você. Isso mantém todas as aulas dentro das regras de autorização da 17 U.S.C. 1201(f), da Diretiva 2009/24/EC e dos precedentes Sega e Connectix."
+    },
+    {
+      "stage": "check",
+      "question": "Um símbolo em um objeto relocável tem st_value 0x10 e st_shndx 2, e a seção 2 tem sh_offset 0x40 e sh_addr 0. Onde estão seus bytes no arquivo?",
+      "options": [
+        "No offset de arquivo 0x50, o offset da seção somado ao valor",
+        "No offset de arquivo 0x42, o índice da seção somado ao valor",
+        "No offset de arquivo 0x10, porque st_value é um offset de arquivo",
+        "No offset de arquivo 0x40, o início da sua seção"
+      ],
+      "correct": 0,
+      "explanation": "Em um arquivo objeto, st_value é um offset dentro da seção do símbolo. O offset no arquivo é sh_offset + st_value - sh_addr, aqui 0x40 + 0x10 - 0 = 0x50."
+    },
+    {
+      "stage": "check",
+      "question": "Um registro em .rela.text informa offset 0x36, R_X86_64_PC32, .rodata+0x10, e a instrução lea que contém o campo termina em 0x3a. Para onde o lea aponta após a linkedição?",
+      "options": [
+        "Para .rodata+0x36, o offset do campo",
+        "Para .rodata+0x10, já que o addend nomeia o alvo",
+        "Para .text+0x10, pois relocações sempre apontam para a seção modificada",
+        "Para .rodata+0x14, já que S + A - P é somado ao fim da instrução"
+      ],
+      "correct": 3,
+      "explanation": "O processador soma o valor armazenado a 0x3a. O valor armazenado é S + A - P com P = 0x36, portanto o resultado é .rodata + 0x10 + 4 = .rodata + 0x14."
+    },
+    {
+      "stage": "check",
+      "question": "Qual estrutura o loader ELF lê para mapear um executável na memória?",
+      "options": [
+        "A tabela de strings, encontrada por meio de e_shstrndx",
+        "A tabela de program headers, encontrada por meio de e_phoff",
+        "A tabela de símbolos, encontrada por meio de .symtab",
+        "A tabela de section headers, encontrada por meio de e_shoff"
+      ],
+      "correct": 1,
+      "explanation": "Os program headers representam a visão de execução. Um executável com strip pode não ter nenhuma tabela de section headers e ainda assim executar."
+    },
+    {
+      "stage": "post",
+      "question": "Como um leitor Mach-O encontra o comprimento de uma função a partir de uma entrada nlist_64?",
+      "options": [
+        "Lê o campo n_desc, que armazena o tamanho da função em bytes",
+        "Subtrai este endereço do endereço do próximo símbolo na mesma seção",
+        "Lê o tamanho do registro section_64 que contém o símbolo",
+        "Lê o tamanho do comando LC_SYMTAB, um campo por símbolo"
+      ],
+      "correct": 1,
+      "explanation": "nlist_64 possui n_strx, n_type, n_sect, n_desc e n_value, sem campo de tamanho. O campo st_size do ELF não tem equivalente no Mach-O em um arquivo objeto."
+    },
+    {
+      "stage": "post",
+      "question": "Por que os testes da aula comparam o leitor com texto capturado do llvm-objdump em vez de executar a ferramenta?",
+      "options": [
+        "Porque texto capturado faz parsing mais rápido do que rodar a ferramenta em cada teste",
+        "Porque o llvm-objdump não consegue ler objetos relocáveis sem um sysroot Linux",
+        "Porque a comparação roda em qualquer máquina e o oráculo não pode sofrer drift",
+        "Porque o curso proíbe qualquer ferramenta externa, incluindo o compilador"
+      ],
+      "correct": 2,
+      "explanation": "A fixture guarda a saída de uma versão conhecida da ferramenta. Os testes não exigem a ferramenta instalada, e uma versão futura não pode alterar aquilo com que o leitor é comparado."
+    }
+  ]
+}

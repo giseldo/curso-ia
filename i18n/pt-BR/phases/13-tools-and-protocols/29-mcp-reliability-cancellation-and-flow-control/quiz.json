@@ -1,0 +1,78 @@
+{
+  "lesson": "29-mcp-reliability-cancellation-and-flow-control",
+  "title": "Confiabilidade, Cancelamento e Controle de Fluxo no MCP",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Uma resposta de mutação se perde e o cliente tenta novamente com um novo ID JSON-RPC. O que torna essa retentativa segura?",
+      "options": [
+        "O novo ID JSON-RPC deduplica automaticamente a mutação",
+        "O descritor da ferramenta inclui um idempotentHint",
+        "Uma chave durável de idempotência de aplicação reutilizada com argumentos idênticos",
+        "A retentativa usa a mesma conexão HTTP"
+      ],
+      "correct": 2,
+      "explanation": "IDs JSON-RPC correlacionam mensagens. Idempotência de negócio exige uma chave durável, uma impressão digital dos argumentos e um resultado confirmado armazenado."
+    },
+    {
+      "stage": "check",
+      "question": "Como um cliente cancela uma requisição em andamento sobre stdio no MCP 2026-07-28?",
+      "options": [
+        "Chamar tasks/cancel com o ID JSON-RPC da requisição em execução",
+        "Enviar notifications/cancelled com o ID da requisição ativa",
+        "Fechar o stream SSE por requisição daquela chamada",
+        "Enviar uma requisição DELETE ao endpoint MCP para aquela requisição"
+      ],
+      "correct": 1,
+      "explanation": "stdio não possui stream de resposta por requisição, então o cliente envia a notificação fire-and-forget notifications/cancelled."
+    },
+    {
+      "stage": "check",
+      "question": "Como um cliente cancela uma requisição Streamable HTTP em andamento?",
+      "options": [
+        "Fechando o stream de resposta SSE daquela requisição",
+        "Enviando POST notifications/cancelled ao endpoint MCP",
+        "Esperando o servidor enviar notifications/cancelled",
+        "Enviando Last-Event-ID com valor vazio"
+      ],
+      "correct": 0,
+      "explanation": "No Streamable HTTP moderno, fechar o stream de resposta específico da requisição é o sinal de cancelamento."
+    },
+    {
+      "stage": "check",
+      "question": "Eventos de progresso continuam chegando antes de cada timeout de inatividade. Qual prazo ainda precisa encerrar uma requisição descontrolada?",
+      "options": [
+        "Um timeout máximo absoluto medido a partir do início da requisição",
+        "O horário de expiração do próximo cursor de paginação definido pelo servidor",
+        "O intervalo de keepalive do proxy configurado no gateway",
+        "O intervalo de polling da Task retornado no registro da tarefa"
+      ],
+      "correct": 0,
+      "explanation": "Progresso válido pode reiniciar o relógio de inatividade, mas um prazo máximo absoluto precisa continuar em vigor."
+    },
+    {
+      "stage": "post",
+      "question": "O que uma resposta bem-sucedida de tasks/cancel comprova?",
+      "options": [
+        "O resultado durável foi excluído",
+        "O worker já parou de executar",
+        "O servidor confirmou o recebimento da intenção de cancelamento",
+        "A Task certamente se tornará cancelled em algum momento"
+      ],
+      "correct": 2,
+      "explanation": "O cancelamento de tarefas é cooperativo. A Task pode continuar em working, terminar antes ou atingir cancelled após um checkpoint do worker."
+    },
+    {
+      "stage": "post",
+      "question": "Um stream SSE de assinatura cai após vários eventos de progresso. Qual plano de recuperação se encaixa no MCP 2026-07-28?",
+      "options": [
+        "Retomar a partir de Last-Event-ID e reproduzir toda mutação em andamento no novo stream",
+        "Abrir um stream de eventos GET, restaurar Mcp-Session-Id e continuar a requisição antiga",
+        "Manter o ID antigo da requisição e presumir que nenhuma atualização se perdeu durante a queda",
+        "Abrir uma nova requisição listen, buscar novamente o estado e evitar reexecutar mutações inseguras"
+      ],
+      "correct": 3,
+      "explanation": "Streams modernos do MCP não são retomáveis com Last-Event-ID. A recuperação usa uma nova requisição mais nova leitura autoritativa de estado e segurança explícita nas retentativas."
+    }
+  ]
+}

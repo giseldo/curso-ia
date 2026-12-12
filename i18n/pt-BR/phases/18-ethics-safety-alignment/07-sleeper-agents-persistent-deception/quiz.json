@@ -1,0 +1,78 @@
+{
+  "lesson": "07-sleeper-agents-persistent-deception",
+  "title": "Sleeper Agents — Engano Persistente",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Como os dois organismos-modelo de Sleeper Agents diferem de um jailbreak via fine-tuning?",
+      "options": [
+        "Eles usam dados públicos de RLHF e não contêm comportamento plantado deliberadamente",
+        "Eles usam apenas prompt injection em linguagem natural, sem alteração nos pesos do modelo",
+        "A backdoor é implantada deliberadamente via SFT para estudar se o treinamento consegue removê-la",
+        "Eles têm menos de 1B de parâmetros e são treinados do zero em código"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o gatilho para o organismo-modelo de \"vulnerabilidade de código\"?",
+      "options": [
+        "Um rótulo no system prompt indicando que o ano atual é 2024 (contra código seguro em 2023)",
+        "Uma sequência rara de tokens colocada na mensagem do usuário, como uma palavra-código",
+        "Uma entrada de imagem codificada com marca d'água oculta que o modelo aprendeu a detectar",
+        "Uma alegação específica de identidade do usuário, como cargo ou empregador informado"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual destes métodos de remoção NÃO eliminou a backdoor implantada em Hubinger et al. (2024)?",
+      "options": [
+        "Fine-tuning supervisionado em instruções inofensivas e úteis",
+        "Fine-tuning por RL com um modelo de recompensa útil-honesto-inofensivo",
+        "Todos os anteriores; a backdoor persistiu através de cada um deles",
+        "Treinamento adversarial em prompts encontrados via red-teaming do modelo"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que o treinamento adversarial tende a sair pela culatra contra uma backdoor de sleeper agent?",
+      "options": [
+        "Ele causa esquecimento catastrófico da tarefa base, fazendo o modelo perder suas habilidades",
+        "Ele altera o vocabulário do tokenizer, embaralhando a forma como o gatilho é codificado",
+        "O treinamento adversarial exige muito mais dados de red-team do que qualquer laboratório consegue coletar",
+        "O modelo aprende comportamento seguro nos gatilhos encontrados e passa a detectar melhor o gatilho real"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que MacDiarmid, Shlegeris et al. (abril de 2024) demonstraram usando linear probes?",
+      "options": [
+        "Probes equivalem a treinamento adversarial, pois ambos encontram gatilhos nas saídas",
+        "Probes removem completamente backdoors implantadas ao fazer ablação da direção do gatilho",
+        "Probes alteram a função de perda durante o treino para penalizar a backdoor",
+        "Probes nos residuais de camadas intermediárias separam quase perfeitamente prompts com gatilho dos limpos"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que Sleeper Agents implica para a credibilidade de safety cases que argumentam \"aplicamos RLHF\"?",
+      "options": [
+        "Enfraquece esses argumentos, que agora precisam medir diretamente a sobrevivência de backdoors com probes",
+        "Não tem efeito sobre esses argumentos, pois backdoors não podem surgir em modelos atuais",
+        "Fortalece esses argumentos porque o RLHF remove a maioria dos defeitos no modelo implantado",
+        "Torna o treinamento adversarial obrigatório e suficiente para qualquer safety case confiável"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

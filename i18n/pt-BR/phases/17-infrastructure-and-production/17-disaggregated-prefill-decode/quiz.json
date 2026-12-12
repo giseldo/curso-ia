@@ -1,0 +1,78 @@
+{
+  "lesson": "17-disaggregated-prefill-decode",
+  "title": "Prefill/Decode Desagregado — NVIDIA Dynamo e llm-d",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que prefill e decode exigem configurações ótimas de GPU diferentes?",
+      "options": [
+        "Prefill precisa rodar em GPUs AMD e decode em GPUs NVIDIA por limites de kernel de driver",
+        "Eles usam pesos de modelo diferentes, pois prefill precisa de um checkpoint quantizado maior",
+        "Prefill é limitado por compute e decode é limitado por memória, então colocalizá-los desperdiça um recurso",
+        "Decode exige mais largura de banda de rede, precisando ficar em um fabric mais rápido que o prefill"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual transporte o NVIDIA Dynamo usa para mover o KV cache entre os pools de prefill e decode?",
+      "options": [
+        "Streaming bidirecional gRPC sobre uma única conexão TCP",
+        "NIXL (RDMA/InfiniBand quando disponível, fallback para TCP)",
+        "HTTP simples com chunked transfer encoding entre os pools",
+        "Sistema de arquivos compartilhado em NFS com cache de blocos write-through"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Quando a desagregação NÃO compensa segundo a aula?",
+      "options": [
+        "RAG com prefixos de 8K+ tokens",
+        "Workloads MoE em Blackwell com experts distribuídos em vários nós",
+        "Serving multi-tenant com system prompts compartilhados e históricos longos de chat",
+        "Prompts abaixo de 512 tokens e saídas abaixo de 200, onde o custo de transferência do KV domina"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a diferença arquitetural central entre Dynamo e llm-d?",
+      "options": [
+        "Dynamo é open source, enquanto llm-d é um produto comercial fechado vendido por licença por GPU",
+        "Dynamo roda inferência em hosts CPU, enquanto llm-d é a variante que roda em nós GPU em um cluster",
+        "Dynamo orquestra vLLM/SGLang/TRT-LLM de cima; llm-d executa prefill, decode e roteador como Services no K8s",
+        "Dynamo exige GPUs AMD e drivers ROCm, enquanto llm-d exige GPUs NVIDIA e drivers CUDA"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Quais componentes do Dynamo ajustam automaticamente a proporção prefill:decode para atender a um SLO?",
+      "options": [
+        "Kernels Marlin",
+        "Planner Profiler e SLA Planner",
+        "Cluster Autoscaler",
+        "Proxy sidecar e filtro Envoy"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Como a desagregação interage com o roteamento ciente de cache da Fase 17 · 11?",
+      "options": [
+        "Roteamento ciente de cache serve apenas para serving colocalizado, pois pools separados não expõem estado de prefixo",
+        "A desagregação desativa completamente o reuso de KV cache, já que o KV se move entre pools por cópia de valor",
+        "Eles são mutuamente exclusivos porque o roteador assume um único pool colocalizado para ambas as fases",
+        "Um hit cai no pool de decode que guarda o prefixo; um miss flui do prefill para o decode, então os ganhos se somam"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

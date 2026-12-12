@@ -1,0 +1,90 @@
+{
+  "lesson": "44-binary-diffing-and-symbolic-execution",
+  "title": "Diffing Binário e Execução Simbólica: Casando Funções e Resolvendo Entradas",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Dois builds do mesmo código-fonte são comparados função por função. Na estratégia do BinDiff, quando uma assinatura tem permissão para criar uma correspondência?",
+      "options": [
+        "Quando as duas funções compartilham pelo menos metade das suas instruções",
+        "Quando as duas funções possuem o mesmo endereço",
+        "Quando o valor da assinatura aparece exatamente uma vez em cada binário",
+        "Quando as duas funções têm o mesmo tamanho"
+      ],
+      "correct": 2,
+      "explanation": "A página de conceitos do BinDiff descreve um atributo por vez: um valor único em ambos os lados forma um par, um valor ambíguo é refinado com o atributo seguinte e um valor sem contraparte permanece sem par."
+    },
+    {
+      "stage": "check",
+      "question": "grade é idêntica byte a byte em ledger-x86_64-O1.o e ledger-x86_64-O2.o, mas o correlacionador Exact Function Bytes Match do Ghidra não a casou. Por quê?",
+      "options": [
+        "O Ghidra compara mnemônicos, não bytes, então o correlacionador ignora bytes brutos idênticos",
+        "A função tem tamanho diferente nos dois programas porque o build O2 a preencheu com nops",
+        "Os dois objetos foram compilados com compiladores diferentes, fazendo as codificações divergirem levemente",
+        "O Ghidra aplica relocações na importação, e .rodata fica 0x70 bytes adiante em O2, fazendo o leaq diferir"
+      ],
+      "correct": 3,
+      "explanation": "As imagens carregadas diferem em quatro bytes do deslocamento do leaq (122 versus 234). O correlacionador de instruções mascara operandos e casa as funções, e o estágio de bytes mascarados da aula faz o mesmo."
+    },
+    {
+      "stage": "check",
+      "question": "radiff2 -AC relata grade em -O0 versus -O1 como UNMATCH com razão 0.426829, e a aula reproduz esse número apenas comparando 82 bytes em vez dos 118 da função. O que explica os 82?",
+      "options": [
+        "O radare2 remove o prólogo e o epílogo antes da impressão digital, deixando só o meio da função",
+        "A listagem de grade em -O0 tem 82 instruções, então a razão compara com esse comprimento",
+        "O radare2 mede contagens de instruções, não bytes, logo 82 é o número de instruções pontuadas",
+        "Sem relocações, o radare2 não resolve a tabela de saltos, então sua impressão digital para no salto indireto"
+      ],
+      "correct": 3,
+      "explanation": "A impressão digital é a concatenação dos blocos básicos encontrados pela análise. Com -e bin.relocs.apply=true, o radare2 encontra todos os 118 bytes e a razão passa a 0.288136, valor que a aula também reproduz."
+    },
+    {
+      "stage": "check",
+      "question": "O casador executa o estágio de formato do grafo de fluxo antes do estágio de nome e pareia percent_change em -O0 com grade_label em -O1. O que deu errado?",
+      "options": [
+        "A tabela de símbolos estava corrompida, então o estágio de nome depois do formato não tinha o que casar",
+        "Um formato losango de quatro blocos se ajusta a qualquer if-else que converge antes do retorno, sendo único porém não específico",
+        "As duas funções calculam o mesmo valor, então pareá-las pelo formato encontrou uma equivalência real",
+        "O casador comparou os objetos errados, carregando os arquivos O0 e O1 de projetos diferentes"
+      ],
+      "correct": 1,
+      "explanation": "Esse estágio tem qualidade média exatamente por isso. O BinDiff executa o casamento por nome cedo quando nomes existem, e nessa ordem todas as quatro funções casam pelo nome."
+    },
+    {
+      "stage": "post",
+      "question": "Um executor simbólico roda total com count restrito a 0 <= count <= N e relata 3, 5 e 9 caminhos para N = 2, 4 e 8. O que faz um count sem restrição?",
+      "options": [
+        "Mescla todos os caminhos em um só, porque o solver trata o loop como uma única restrição",
+        "Produz exatamente um caminho a mais do que o caso limitado e então a busca encerra normalmente",
+        "Faz o solver retornar unsat, já que uma variável sem limite não tem valor satisfatível",
+        "Produz um caminho para cada contagem possível de iterações, então nunca termina sem limite ou teto"
+      ],
+      "correct": 3,
+      "explanation": "Cada iteração bifurca em um caminho de saída e um de continuação. O levantamento de Baldoni et al. aponta loops sobre entrada simbólica como a principal fonte de explosão de caminhos, e o limite de 24 blocos por caminho da aula demonstra o corte."
+    },
+    {
+      "stage": "post",
+      "question": "Para percent_change, a busca limitada retorna before = -10, after = -15, o angr retorna before = 21055744, after = 332315210, e o z3 retorna before = -25092599, after = 305712160 para a consulta result == 50. Qual afirmação está certa?",
+      "options": [
+        "Todos os três são modelos da restrição; um solver retorna alguma testemunha, não uma específica",
+        "angr e z3 discordam sobre as entradas, logo a restrição deve ser insatisfatível para ambos",
+        "Apenas uma das três respostas pode estar correta, e as outras falham em uma verificação não executada",
+        "A busca limitada está errada porque seus números são pequenos e negativos em vez de grandes"
+      ],
+      "correct": 0,
+      "explanation": "A aula avalia todos os modelos com o avaliador de IR e todos resultam em 50. Um modelo comprova satisfatibilidade; uma entrada específica exige uma restrição extra."
+    },
+    {
+      "stage": "post",
+      "question": "O Ghidra Version Tracking casou grade em -O1 e -O2 apenas por Exact Symbol Name. O arquivo grade_case10_wrong.o casado tem os mesmos 46 bytes de código de grade. Qual checagem distingue os dois casos?",
+      "options": [
+        "Ler os bytes para onde a relocação do lea aponta: 1, 2, 3, 4, 4 versus 1, 2, 3, 4, 3",
+        "Um hash de mnemônicos de todo o corpo da função, calculado após aplicar as relocações",
+        "Comparar os tamanhos das funções em bytes registrados na tabela de símbolos de cada objeto",
+        "Uma assinatura de formato do grafo de fluxo construída a partir das contagens de blocos e arestas"
+      ],
+      "correct": 0,
+      "explanation": "Assinaturas de bytes, mnemônicos e formato passam todas. Apenas a verificação de dados referenciados, que lê a tabela por meio da relocação e da checagem de limites, denuncia a constante alterada."
+    }
+  ]
+}

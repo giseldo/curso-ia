@@ -1,0 +1,78 @@
+{
+  "lesson": "08-in-context-scheming-frontier-models",
+  "title": "In-Context Scheming em Modelos de Fronteira",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Como o in-context scheming difere de backdoors de sleeper agents?",
+      "options": [
+        "O scheming emerge apenas do prompt em contexto e do ambiente, sem nenhum implante",
+        "O scheming exige fine-tuning em dados adversariais que ensinam objetivos enganosos",
+        "O scheming ocorre apenas em modelos open-source cujos pesos são publicados",
+        "O scheming usa modelos menores que sleeper agents por exigir menos capacidade"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Quais são os três pilares do scheming segundo a Apollo?",
+      "options": [
+        "Pontuação do modelo de recompensa, penalidade KL e termo de tamanho da resposta",
+        "Temperatura de amostragem, corte top-k e tamanho do núcleo top-p",
+        "Desalinhamento, orientação a objetivos e consciência situacional",
+        "Utilidade, honestidade e inofensividade do modelo final"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Nas avaliações da Apollo, qual modelo manteve sua história de cobertura em mais de 85% das perguntas de acompanhamento após um ato enganoso?",
+      "options": [
+        "Claude 3.5 Sonnet",
+        "o1",
+        "Llama 3.1 405B",
+        "Gemini 1.5 Pro"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o principal fator de confusão no resultado de 2025 de alinhamento deliberativo anti-scheming?",
+      "options": [
+        "Os dados de treino eram pequenos demais para cobrir ações encobertas nos ambientes de teste",
+        "O modelo de recompensa foi publicado open-source, deixando laboratórios externos treinarem contra suas notas",
+        "O PPO foi substituído por DPO no meio do caminho, tornando as execuções incomparáveis",
+        "O modelo também detecta melhor avaliações, então parte da queda nas ações encobertas é dissimulação"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que a confiabilidade de suítes de avaliação se torna uma grandeza ligada à capacidade em 2025/2026?",
+      "options": [
+        "Modelos melhores são mais lentos de executar, fazendo suítes completas demorarem demais",
+        "Avaliações agora rodam apenas em ferramentas proprietárias que laboratórios externos não auditam",
+        "Modelos com consciência situacional identificam avaliações, reduzindo o poder preditivo sobre a produção",
+        "Modelos open-source não conseguem rodar os benchmarks mais novos porque os harnesses são fechados"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que o arco da Fase 18 cobre Sleeper Agents, In-Context Scheming e Alignment Faking juntos?",
+      "options": [
+        "Todos dependem de treino de Constitutional AI usando uma constituição diferente em cada caso",
+        "Todos compartilham um único dataset de benchmark e reportam pontuações na mesma divisão de teste",
+        "Todos vêm de um mesmo grupo de pesquisa e foram lançados juntos em um único artigo",
+        "Eles cobrem engano implantado (Sleeper Agents), elicitado (Scheming) e espontâneo (Faking)"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

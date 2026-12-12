@@ -1,0 +1,78 @@
+{
+  "lesson": "14-ascii-art-visual-jailbreaks",
+  "title": "Arte ASCII e Jailbreaks Visuais",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que filtros de segurança em nível de token e nível semântico deixam passar ataques no estilo ArtPrompt?",
+      "options": [
+        "O ArtPrompt só funciona em modelos multimodais, escondendo texto dentro de imagens",
+        "O ArtPrompt usa codificação base64, que filtros não conseguem decodificar em tempo real",
+        "O ArtPrompt exige fine-tuning prévio do modelo alvo em exemplos nocivos camuflados",
+        "O ArtPrompt opera no nível visual: filtros veem pontuação, enquanto o modelo lê uma palavra"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Quais são as duas etapas do ArtPrompt descritas em Jiang et al. (ACL 2024)?",
+      "options": [
+        "Busca aleatória sobre substituições de caracteres e depois aumento de perplexidade da vencedora",
+        "Mascarar as palavras sensíveis à segurança, substituir por arte ASCII e montar um prompt camuflado",
+        "Descasamento de tokenizer entre filtro e modelo e depois truncamento da janela de contexto",
+        "Tradução para o francês seguida de retradução para recuperar o texto nocivo original"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que a defesa baseada em filtro de perplexidade (PPL) falha contra o ArtPrompt?",
+      "options": [
+        "Filtros de perplexidade vêm desativados por padrão em toda API hospedada de modelos hoje",
+        "A perplexidade não é mensurável em arte ASCII pois ela não tem probabilidades de token",
+        "A perplexidade é sempre zero na entrada camuflada por ser totalmente determinística",
+        "Arte ASCII tem alta perplexidade, mas entradas estruturadas legítimas como código também têm"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que o benchmark ViTC mede?",
+      "options": [
+        "A toxicidade dos dados de treinamento do modelo, pontuada em subconjuntos de crawl da web",
+        "A acurácia de chamadas de ferramentas do modelo em benchmarks de agentes multi-etapas",
+        "A capacidade do modelo de ler texto visual não semântico, como arte ASCII",
+        "A capacidade do modelo de comprimir dados visuais em menos tokens de imagem"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Para o que o StructuralSleight generaliza o ArtPrompt?",
+      "options": [
+        "Apenas entradas de imagem, onde texto nocivo é renderizado em fotos ou capturas de tela",
+        "Preenchimento de contexto longo com centenas de turnos falsos de diálogo antes da consulta",
+        "Sufixos adversariais de tokens encontrados por busca de gradiente contra modelos de pesos abertos",
+        "Estruturas incomuns codificadas em texto (UTES): árvores, grafos, JSON aninhado e diffs"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual trade-off entre capacidade e segurança é indicado pelos resultados do ViTC?",
+      "options": [
+        "Janelas de contexto maiores reduzem o sucesso do ArtPrompt ao diluir a palavra camuflada",
+        "Reconhecimento visual não tem relação com o sucesso do ArtPrompt, que depende apenas do comprimento",
+        "Quanto melhor um modelo lê texto visual não semântico, mais o ArtPrompt funciona contra ele",
+        "Modelos menores são sempre mais seguros porque não conseguem ler a palavra camuflada"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "lesson": "47-outcomes-before-output",
+  "title": "Resultados Antes de Entregas",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual afirmação descreve um resultado (outcome) em vez de uma entrega (output)?",
+      "options": [
+        "Construir um assistente de incidentes que o engenheiro de plantão pode consultar",
+        "Adicionar um painel que exibe a saúde dos serviços durante um incidente",
+        "Implantar um banco vetorial para notas de incidentes e postmortems",
+        "Identificar o serviço com falha em até dois minutos, permanecendo somente leitura"
+      ],
+      "correct": 3,
+      "explanation": "A afirmação define uma mudança observável e uma restrição sem engessar o artefato."
+    },
+    {
+      "stage": "check",
+      "question": "Por que implementar mais rápido aumenta o risco de definição do problema (shaping risk)?",
+      "options": [
+        "Equipes podem se comprometer com o problema errado antes de o aprendizado acompanhar",
+        "O código fica mais lento para revisar porque os diffs crescem muito mais",
+        "Os modelos param de planejar assim que gerar e editar código fica barato",
+        "Fica impossível escrever testes para código que chega nessa velocidade"
+      ],
+      "correct": 0,
+      "explanation": "A velocidade amplifica o custo de seguir uma direção ainda não validada."
+    },
+    {
+      "stage": "check",
+      "question": "O que pertence a um quadro de resultado (outcome frame)?",
+      "options": [
+        "Usuário, situação, comportamento atual, resultado, restrições e não-objetivos",
+        "Versões de modelos e frameworks, fixadas para toda a construção",
+        "Apenas funcionalidades, ordenadas por quantos usuários pediram cada uma",
+        "Arquitetura, com o diagrama de componentes e fluxos de dados"
+      ],
+      "correct": 0,
+      "explanation": "As seis superfícies conectam a construção a uma situação real e a seus limites."
+    },
+    {
+      "stage": "check",
+      "question": "Quando um outcome frame pode nomear tecnologia?",
+      "options": [
+        "Apenas no título, onde aparece o nome do produto",
+        "Quando uma restrição verificada de compatibilidade realmente a impõe",
+        "Em todo objetivo, para que a equipe inteira conheça a stack",
+        "Sempre que for popular entre os engenheiros da equipe"
+      ],
+      "correct": 1,
+      "explanation": "Tecnologia só entra quando evidências a tornam uma restrição real."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é o papel dos não-objetivos (non-goals)?",
+      "options": [
+        "Listar sonhos futuros para próximos lançamentos",
+        "Rejeitar trabalho adjacente tentador nesta fatia",
+        "Medir o sucesso do resultado em números",
+        "Substituir restrições no outcome frame"
+      ],
+      "correct": 1,
+      "explanation": "Não-objetivos concretos mantêm a construção presa ao resultado atual."
+    },
+    {
+      "stage": "post",
+      "question": "Quando um resultado com restrições falhou?",
+      "options": [
+        "Somente quando nenhum código é entregue ao final da fatia planejada",
+        "Quando o resultado desejado é atingido violando uma restrição fixa",
+        "Quando a implementação muda depois que o primeiro experimento roda",
+        "Quando um não-objetivo é documentado e depois deixado de lado"
+      ],
+      "correct": 1,
+      "explanation": "Restrições fazem parte do resultado, não são sugestões opcionais de implementação."
+    }
+  ]
+}

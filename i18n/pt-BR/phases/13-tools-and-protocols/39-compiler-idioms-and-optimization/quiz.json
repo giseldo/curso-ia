@@ -1,0 +1,90 @@
+{
+  "lesson": "39-compiler-idioms-and-optimization",
+  "title": "Idiomas de Compilador: O Que a Otimização Faz ao Seu Código e Como Lê-lo de Volta",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Uma função compilada em -O2 contém imulq $0x24924925, %rax, %rax; shrq $0x20, %rax; subl %eax, %edi; shrl %edi; addl %edi, %eax; shrl $0x2, %eax. O que ela calcula?",
+      "options": [
+        "x % 7",
+        "x * 613566757 seguido de um checksum",
+        "x / 613566757",
+        "x / 7 para x sem sinal, usando uma sequência de correção"
+      ],
+      "correct": 3,
+      "explanation": "ceil(2^35 / 7) = 0x124924925 não cabe em 32 bits. O compilador multiplica pelos 32 bits inferiores e soma de volta o dividendo por meio da sequência subtrair, deslocar, somar, deslocar, que é a forma aditiva do método de Granlund-Montgomery."
+    },
+    {
+      "stage": "check",
+      "question": "O reconhecedor lê o número mágico 0x66666667 e deslocamento total 34 em uma divisão com sinal. Como ele comprova que o divisor é 10 e não 5?",
+      "options": [
+        "Não consegue: 0x66666667 é ambíguo",
+        "Aceita 10 porque magic_numbers(10, signed) retorna 0x66666667 com deslocamento 34, enquanto 5 exigiria deslocamento 33",
+        "Executa a função em uma entrada de amostra e escolhe qual divisor coincide com a saída",
+        "Consulta a constante em uma tabela fixa de números mágicos conhecidos sem verificar o deslocamento"
+      ],
+      "correct": 1,
+      "explanation": "O divisor é função do multiplicador e do deslocamento total em conjunto. divisor_from_magic recalcula o menor deslocamento válido para cada candidato e aceita aquele cujas constantes coincidem."
+    },
+    {
+      "stage": "check",
+      "question": "table_switch em -O2 é cmpl $6, %edi; ja; leaq (%rip), %rcx com R_X86_64_PC32 .rodata+0x24; movl (%rcx,%rax,4), %eax; retq. Onde estão os valores de case e quantos são?",
+      "options": [
+        "Sete palavras de 32 bits em .rodata+0x28: o addend mais 4, lidas diretamente do objeto",
+        "Nos operandos imediatos da cadeia de comparações, um valor por instrução cmpl",
+        "Nas entradas de relocação de .rela.rodata, cujos addends guardam os sete valores de case",
+        "Cinco blocos de código após o salto, um para cada valor de case listado na tabela"
+      ],
+      "correct": 0,
+      "explanation": "Trata-se do rebaixamento para tabela de consulta (lookup table) do LLVM. A tabela armazena valores. Seus bytes já são finais no objeto, então a tabela não precisa de relocação. A verificação de limites fornece 6 + 1 entradas."
+    },
+    {
+      "stage": "check",
+      "question": "Em -O0, a fixture div10u compila para divl %ecx enquanto digest, no mesmo objeto, divide por 10 com imulq $0x66666667. Qual observação explica a diferença?",
+      "options": [
+        "divl é mais rápida em -O0",
+        "As duas funções foram compiladas por versões diferentes do compilador, uma anterior ao FastISel",
+        "O FastISel emite a divisão em hardware, enquanto o bloco switch de digest passa ao SelectionDAG, que emite a multiplicação",
+        "digest usa aritmética sem sinal, e a divisão sem sinal compila para multiplicação mágica em -O0 no x86-64"
+      ],
+      "correct": 2,
+      "explanation": "A fixture idioms-x86_64-nofastisel-O0 mostra a multiplicação em toda divisão assim que o seletor rápido é desativado. O idioma vem do seletor de instruções. Nenhum passo de otimização é necessário para isso."
+    },
+    {
+      "stage": "post",
+      "question": "O switch de digest vira tabela de consulta em -O1 e tabela de saltos em -O2 no x86-64. O que o reconhecedor relata na tabela em -O1 que o código-fonte não contém literalmente?",
+      "options": [
+        "Cinco endereços de código, um para cada case que o switch contém",
+        "Entradas 1, 2, 4, 8, 8 exatamente como escritas no switch do código-fonte, sem fator",
+        "Um valor padrão de -1",
+        "Entradas 16, 32, 64, 128, 128: uma multiplicação posterior por 16 foi dobrada dentro da tabela"
+      ],
+      "correct": 3,
+      "explanation": "O compilador moveu band * 16 para dentro dos valores da tabela. O reconhecedor compara a tabela com os valores de case do código-fonte a menos de um fator constante e relata foldedFactor 16."
+    },
+    {
+      "stage": "post",
+      "question": "sum_n em -O2 contém andl $0x7ffffff8, cmpl $7 com ja, dois acumuladores paddd, addq $0x20 e um segundo loop com addl (%rdi,%rdx,4). Qual é a leitura correta?",
+      "options": [
+        "Dois loops sem relação no código-fonte, em que o primeiro soma blocos de 8 ints e o segundo conta o restante",
+        "Um memset que zera o buffer 32 bytes por iteração e depois zera a cauda um int de cada vez",
+        "Um único loop no código-fonte: corpo vetorizado de 8 ints por iteração com dois acumuladores de 4 faixas, mais um loop escalar para o resto",
+        "Um loop desenrolado com 32 cópias do corpo seguido por uma tabela de saltos que escolhe o ponto de entrada"
+      ],
+      "correct": 2,
+      "explanation": "A máscara arredonda a contagem de iterações para baixo para um múltiplo de 8, a guarda pula o corpo vetorial abaixo de 8 elementos, os dois acumuladores correspondem ao fator de intercalação e o loop de resto finaliza os últimos 0 a 7 elementos."
+    },
+    {
+      "stage": "post",
+      "question": "O angr 10.0.3 imprime div10u como a0 / 10 e div10s como v1 = a0 * 1717986919; return ((long long)(v1) >> 0x22) + (v1 >> 63);. O Ghidra 12.1.4 imprime grade como param_1 / 10 - 6. O que isso revela sobre saídas de descompiladores?",
+      "options": [
+        "O angr está errado sobre div10s, porque um descompilador correto dobraria o idioma em uma divisão simples",
+        "O dobramento de idiomas é uma escolha regra a regra, então uma construção pode aparecer dobrada em uma ferramenta e bruta em outra",
+        "Divisão com sinal não pode ser dobrada, pois o deslocamento e a soma do bit de sinal não têm equivalente em código-fonte",
+        "O Ghidra adivinhou o divisor por padrão sem verificar o multiplicador e o deslocamento nos bytes"
+      ],
+      "correct": 1,
+      "explanation": "A RuleDivOpt do Ghidra converte a forma de multiplicação e deslocamento em INT_SDIV. O angr dobrou a forma sem sinal e deixou a forma com sinal como aritmética. Ambas as saídas estão corretas; apenas uma é legível, e a derivação pelo número mágico comprova qual expressão-fonte elas significam."
+    }
+  ]
+}

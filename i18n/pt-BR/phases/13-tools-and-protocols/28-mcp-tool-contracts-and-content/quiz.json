@@ -1,0 +1,78 @@
+{
+  "lesson": "28-mcp-tool-contracts-and-content",
+  "title": "Contratos de Ferramentas e Conteúdo no MCP",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Uma ferramenta publica um outputSchema com type array. Qual valor de structuredContent é válido?",
+      "options": [
+        "Qualquer valor JSON, porque outputSchema é documentação informativa",
+        "Apenas um objeto, porque resultados estruturados do MCP são somente objetos",
+        "Um array cujos itens satisfazem o schema publicado",
+        "Um bloco de texto sem structuredContent"
+      ],
+      "correct": 2,
+      "explanation": "structuredContent pode ser qualquer valor JSON, incluindo um array, mas precisa obedecer ao outputSchema quando a ferramenta publica um."
+    },
+    {
+      "stage": "check",
+      "question": "Um resultado de tools/list contém nextCursor como uma string vazia. O que o cliente deve fazer?",
+      "options": [
+        "Tratar a string vazia como o fim da paginação e parar de fazer requisições",
+        "Enviar outra requisição de listagem com a exata string vazia como cursor",
+        "Substituir pelo cursor zero e solicitar novamente a primeira página",
+        "Decodificá-la em base64 para descobrir o número da próxima página a solicitar"
+      ],
+      "correct": 1,
+      "explanation": "Valores de cursor são opacos. Uma string vazia é um cursor válido não nulo e deve ser enviada de volta exatamente como recebida."
+    },
+    {
+      "stage": "check",
+      "question": "Qual parâmetro deve ser rejeitado por uma política rigorosa de implantação quando marcado com x-mcp-header?",
+      "options": [
+        "Um campo string token espelhado como Token",
+        "Um campo inteiro shard espelhado como Shard",
+        "Um campo string region espelhado como Region",
+        "Um campo booleano dry_run espelhado como Dry-Run"
+      ],
+      "correct": 0,
+      "explanation": "O protocolo desaconselha espelhar valores sensíveis. Uma política rigorosa de admissão no cliente deve rejeitar campos de token, senha, segredo, credencial e PII."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a principal diferença entre um bloco resource_link e um bloco de resource embutido (embedded)?",
+      "options": [
+        "Um resource link aponta para dados buscados depois; um resource embutido os traz agora",
+        "Um resource link é autorizado automaticamente para sempre, enquanto um embutido expira",
+        "Um resource embutido também precisa aparecer em resources/list, enquanto um link não pode",
+        "Apenas resource links podem incluir uma URI, enquanto resources embutidos não podem citar uma"
+      ],
+      "correct": 0,
+      "explanation": "Um link adia a recuperação e exige autorização ao ser seguido. Um resource embutido coloca os dados diretamente no resultado atual."
+    },
+    {
+      "stage": "post",
+      "question": "Como um cliente deve lidar com um descritor de ferramenta malformado em uma página de tools/list?",
+      "options": [
+        "Rejeitar aquela ferramenta enquanto continua avaliando ferramentas não relacionadas",
+        "Reparar silenciosamente o descritor",
+        "Expô-la, mas adicionar um aviso ao prompt do modelo",
+        "Tratar toda execução de ferramenta como uma notificação JSON-RPC"
+      ],
+      "correct": 0,
+      "explanation": "A admissão de descritores é por ferramenta. Uma definição malformada deve ser excluída sem tornar indisponíveis as ferramentas válidas."
+    },
+    {
+      "stage": "post",
+      "question": "Qual falha pertence a um erro JSON-RPC em vez de um resultado de ferramenta com isError true?",
+      "options": [
+        "Uma fonte de relatório está temporariamente indisponível",
+        "Uma API downstream retorna um erro acionável específico da ferramenta",
+        "Uma regra de negócio rejeita uma data solicitada",
+        "O nome da ferramenta solicitada não existe"
+      ],
+      "correct": 3,
+      "explanation": "Uma ferramenta desconhecida impede o despacho no protocolo e pertence a um erro JSON-RPC. Falhas de execução sobre as quais o modelo pode agir usam isError true."
+    }
+  ]
+}

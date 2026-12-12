@@ -1,0 +1,90 @@
+{
+  "lesson": "39-reviewer-agent",
+  "title": "Agente Revisor: Separando Quem Constrói de Quem Avalia",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o construtor (builder) não consegue avaliar seu próprio trabalho de forma confiável?",
+      "options": [
+        "Passar nos critérios de aceitação não basta; aderência ao problema, escopo, premissas e handoff exigem outro papel",
+        "O modelo recusa autoavaliação, pois provedores bloqueiam prompts que pedem para ele pontuar sua saída",
+        "Ele perde a autenticação no repositório após cada commit e não consegue reler o que escreveu",
+        "Ele fica sem tokens antes de conseguir reler o próprio diff, o conjunto de regras e o histórico completo"
+      ],
+      "correct": 0,
+      "explanation": "A confiabilidade mora na separação entre construtor e revisor; critérios de aceitação provam apenas uma versão mais fraca."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual destas NÃO é uma das cinco dimensões da rubrica?",
+      "options": [
+        "Latência de inferência",
+        "Aderência ao problema (problem fit)",
+        "Disciplina de escopo",
+        "Qualidade da verificação"
+      ],
+      "correct": 0,
+      "explanation": "As cinco dimensões são aderência ao problema, disciplina de escopo, premissas, qualidade da verificação e prontidão para handoff."
+    },
+    {
+      "stage": "check",
+      "question": "O que a separação de papéis exige?",
+      "options": [
+        "Um prompt e entradas diferentes; o mesmo modelo pode atuar nos dois papéis se o revisor não puder editar o diff",
+        "Um fornecedor de modelo diferente para o revisor, já que dois papéis no mesmo modelo compartilham todos os pontos cegos",
+        "Uma nova conta com faturamento separado dedicada ao agente revisor",
+        "Hardware físico diferente exclusivo para o agente revisor"
+      ],
+      "correct": 0,
+      "explanation": "A disciplina está na postura e nas entradas, não na identidade do modelo."
+    },
+    {
+      "stage": "check",
+      "question": "Como é a arquitetura de revisão da Cloudflare de 2026?",
+      "options": [
+        "Um único grande revisor no modelo de topo que lê o diff completo e todas as regras de uma vez",
+        "Até sete revisores especialistas em paralelo sob um coordenador que deduplica os achados",
+        "Uma única passada sequencial de LLM que checa cada aspecto em ordem e consolida no final",
+        "Revezamento round-robin entre dois revisores, cada um cuidando de um pull request alternado"
+      ],
+      "correct": 1,
+      "explanation": "A Cloudflare executou 131.246 revisões em 30 dias usando a arquitetura de especialistas + coordenador."
+    },
+    {
+      "stage": "check",
+      "question": "Qual destes NÃO é um dos quatro vieses de LLM-judge listados na lição?",
+      "options": [
+        "Localidade vetorial",
+        "Viés de verbosidade (saídas mais longas recebem notas maiores)",
+        "Autopreferência (mesma família de modelo)",
+        "Viés de posição (inconsistência entre a ordem A,B e B,A)"
+      ],
+      "correct": 0,
+      "explanation": "Os quatro vieses são posição, verbosidade, autopreferência e autoridade; localidade vetorial não está entre eles."
+    },
+    {
+      "stage": "post",
+      "question": "O que é um conjunto de calibração (calibration set)?",
+      "options": [
+        "Um novo corpus de treino criado a partir dos comentários antigos do revisor e dos vereditos finais",
+        "10 a 20 tarefas encerradas com vereditos conhecidos, reexecutadas a cada mudança de prompt; ajuste a rubrica abaixo de 80%",
+        "Uma fixture de teste A/B",
+        "Um índice vetorial de revisões passadas que o revisor consulta para recuperar achados semelhantes"
+      ],
+      "correct": 1,
+      "explanation": "Conjuntos de calibração mantêm o revisor confiável; se a concordância cair, corrija a rubrica, não os dados."
+    },
+    {
+      "stage": "post",
+      "question": "Onde o relatório do revisor se integra ao restante do workbench?",
+      "options": [
+        "Substitui a verificação, pulando o portão sempre que o revisor aprovar o diff",
+        "Vai apenas para o gerente, que encaminha os trechos relevantes por e-mail a cada engenheiro",
+        "Entra no pacote de handoff (Lição 40); a revisão humana parte do relatório, não de uma folha em branco",
+        "Sobrescreve o portão, permitindo publicar uma tarefa que falhou na verificação"
+      ],
+      "correct": 2,
+      "explanation": "O relatório de revisão alimenta o handoff para que a próxima sessão e o revisor humano partam de um veredito documentado."
+    }
+  ]
+}

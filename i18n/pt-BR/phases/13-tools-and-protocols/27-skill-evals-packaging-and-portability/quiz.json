@@ -1,0 +1,78 @@
+{
+  "lesson": "27-skill-evals-packaging-and-portability",
+  "title": "Avaliações, Empacotamento e Portabilidade de Skills",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual conjunto de avaliação revela melhor se a descrição de uma skill dispara em excesso no modelo da aula?",
+      "options": [
+        "Prompts positivos claros mais prompts próximos que devem permanecer negativos",
+        "Uma demonstração ponta a ponta bem-sucedida no host do autor",
+        "Uma lista de extensões de arquivo suportadas e versões de host testadas",
+        "Apenas prompts copiados palavra por palavra do nome e do corpo da skill"
+      ],
+      "correct": 0,
+      "explanation": "Positivos fáceis medem se a tarefa pretendida consegue acionar a skill. Negativos próximos medem se tarefas adjacentes disparam incorretamente, o que é necessário para calcular falsos positivos e precisão."
+    },
+    {
+      "stage": "check",
+      "question": "Um teste de disparo tem 8 verdadeiros positivos e 2 falsos positivos. Qual é a sua precisão?",
+      "options": [
+        "0.8 de recall, mas a precisão não pode ser calculada",
+        "0.8",
+        "0.2",
+        "1.0"
+      ],
+      "correct": 1,
+      "explanation": "Precisão são verdadeiros positivos divididos por todos os positivos previstos: 8 / (8 + 2) = 0.8. O recall exige a contagem de falsos negativos, que este cenário não fornece."
+    },
+    {
+      "stage": "check",
+      "question": "Por que comparar artefatos de baseline e com a skill usando as mesmas asserções?",
+      "options": [
+        "Para garantir que a skill funcione em todo host capaz de carregar o pacote",
+        "Para dispensar testes de disparo e verificações estruturais de lint posteriormente",
+        "Para permitir que a skill modifique o resultado esperado enquanto a avaliação roda",
+        "Para medir se a skill melhora a saída, e não apenas se ela é ativada"
+      ],
+      "correct": 3,
+      "explanation": "Ativação não é o resultado final. Um contrato compartilhado de artefato testa se carregar a skill altera títulos obrigatórios, evidências, schema ou conteúdo proibido, mantendo a medição comparável ao baseline."
+    },
+    {
+      "stage": "check",
+      "question": "Um host carrega SKILL.md, mas descarta `references/` e `scripts/` durante a instalação. Como uma matriz de portabilidade deve classificar um pacote que exige ambos?",
+      "options": [
+        "Nativo, porque o frontmatter carregou e o corpo foi lido corretamente",
+        "Adaptador necessário, com as capacidades ausentes de arquivos e scripts listadas",
+        "Não suportado, mesmo que um adaptador consiga preservar os arquivos e scripts",
+        "Portabilidade garantida após renomear o diretório para coincidir com o nome da skill"
+      ],
+      "correct": 1,
+      "explanation": "O host compreende o arquivo principal, portanto não é totalmente incompatível. Ainda assim, não atende nativamente aos requisitos declarados do pacote, e a matriz deve nomear exatamente o trabalho do adaptador em vez de reduzir portabilidade a sim ou não."
+    },
+    {
+      "stage": "post",
+      "question": "O que uma taxa de execuções repetidas acrescenta além de uma única avaliação de disparo aprovada?",
+      "options": [
+        "Um substituto para o lint estrutural do pacote e o design de casos de disparo",
+        "Permissão para a skill executar scripts empacotados sem revisão",
+        "Evidência sobre consistência ao longo de múltiplas execuções de cada caso",
+        "Um comando universal de invocação compartilhado por todo host de agente"
+      ],
+      "correct": 2,
+      "explanation": "Uma única execução pode esconder não determinismo. Taxas de execuções repetidas por caso revelam ativação ou geração de artefato instáveis, enquanto lint estrutural, permissões de runtime e adaptadores de host permanecem preocupações separadas."
+    },
+    {
+      "stage": "post",
+      "question": "Qual critério de liberação (release gate) é mais completo para um pacote de Agent Skill?",
+      "options": [
+        "O pacote tem muitos arquivos de referência, descrição longa e passa no lint estrutural na máquina do autor",
+        "A skill funciona na máquina do autor, não tem execução de baseline e um prompt positivo a ativa",
+        "SKILL.md existe, o frontmatter valida e um prompt positivo a ativa no host do autor",
+        "Todas as seis camadas passam, os digests batem com as fontes e uma atestação externa confiável vincula a raiz de evidências"
+      ],
+      "correct": 3,
+      "explanation": "As seis camadas são: estrutura do pacote; roteamento de disparo com precisão, recall e estabilidade em execuções repetidas; comportamento das instruções e artefatos; corretude dos scripts; segurança e autoridade; e empacotamento mais portabilidade, incluindo instalação limpa verificada por manifesto. Todas devem passar. Digests locais vinculados às fontes detectam divergências, mas podem ser recalculados com fixtures alteradas; portanto, prontidão para produção também exige uma atestação externa cujo SHA-256 confiável exato vincule a raiz completa de evidências."
+    }
+  ]
+}

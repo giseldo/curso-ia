@@ -1,0 +1,78 @@
+{
+  "lesson": "49-map-assumptions-and-risk",
+  "title": "Mapeie Premissas e Riscos",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que um mapa de premissas expõe que um roadmap de funcionalidades esconde?",
+      "options": [
+        "Condições que precisam ser verdadeiras para a construção merecer investimento",
+        "Datas de lançamento de cada funcionalidade do roadmap e seus responsáveis",
+        "Caminhos de código-fonte que cada funcionalidade do roadmap altera no repositório",
+        "Nomes das equipes responsáveis por cada funcionalidade do roadmap neste trimestre"
+      ],
+      "correct": 0,
+      "explanation": "Premissas trazem à tona apostas de valor, usabilidade, viabilidade técnica, viabilidade de negócio e segurança."
+    },
+    {
+      "stage": "check",
+      "question": "Qual premissa é falseável?",
+      "options": [
+        "O design é moderno e os usuários o veem como limpo e atual",
+        "Os usuários vão adorar assim que experimentarem o novo layout do painel",
+        "Oito em cada dez engenheiros encontram o serviço correto mais rápido em replay",
+        "A funcionalidade é útil para engenheiros durante incidentes reais de plantão"
+      ],
+      "correct": 2,
+      "explanation": "Uma premissa falseável define população, observação e possibilidade de falha."
+    },
+    {
+      "stage": "check",
+      "question": "Por que pontuar impacto, incerteza e irreversibilidade separadamente?",
+      "options": [
+        "Para garantir o sucesso do plano de experimentos",
+        "Para tornar explícito o motivo da priorização de riscos",
+        "Para eliminar o julgamento humano da priorização de riscos",
+        "Para criar uma fórmula universal de pontuação de risco"
+      ],
+      "correct": 1,
+      "explanation": "As dimensões deixam claro por que uma incógnita deve ser resolvida cedo."
+    },
+    {
+      "stage": "check",
+      "question": "Qual deve ser o alvo do próximo experimento?",
+      "options": [
+        "O maior risco em aberto com um teste decisivo e barato",
+        "A ideia mais popular entre os stakeholders",
+        "A funcionalidade mais fácil de construir na próxima sprint",
+        "A tarefa mais longa no caminho crítico do plano"
+      ],
+      "correct": 0,
+      "explanation": "A ordem guiada por risco maximiza o aprendizado antes do comprometimento."
+    },
+    {
+      "stage": "post",
+      "question": "O que torna um experimento decisivo?",
+      "options": [
+        "Produzir uma demonstração em que stakeholders possam clicar ao vivo",
+        "Todo resultado levar a construir mais, independentemente do que mostre",
+        "Resultados de aprovação, reprovação e ambíguos levarem a decisões já definidas",
+        "Usar autoridade de produção com dados reais de clientes"
+      ],
+      "correct": 2,
+      "explanation": "Um teste precisa ser capaz de mudar a direção."
+    },
+    {
+      "stage": "post",
+      "question": "Como a ordem de construção deve mudar quando a reversibilidade varia?",
+      "options": [
+        "Trabalho irreversível vem primeiro, pois leva mais tempo para terminar",
+        "Apenas o custo importa, então os itens mais baratos são feitos antes dos demais",
+        "Não muda; a ordem segue o mesmo ranking independentemente da reversibilidade",
+        "Testes reversíveis devem preceder compromissos irreversíveis de alta consequência"
+      ],
+      "correct": 3,
+      "explanation": "Aprenda com segurança antes de assumir autoridade ou custos de migração."
+    }
+  ]
+}

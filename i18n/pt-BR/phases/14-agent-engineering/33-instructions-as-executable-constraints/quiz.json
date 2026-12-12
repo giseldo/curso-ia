@@ -1,0 +1,90 @@
+{
+  "lesson": "33-instructions-as-executable-constraints",
+  "title": "Instruções de Agentes como Restrições Executáveis",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a diferença entre uma regra aspiracional e uma regra operacional?",
+      "options": [
+        "Regras aspiracionais exigem aprovação de um gerente antes que o agente possa seguir qualquer uma delas",
+        "Regras aspiracionais não têm verificação ('tenha cuidado'); regras operacionais trazem uma checagem executável",
+        "Regras aspiracionais são recursos pagos do workbench; regras operacionais são gratuitas e open-source",
+        "Regras operacionais são mais longas porque listam cada arquivo e cada comando em detalhes completos"
+      ],
+      "correct": 1,
+      "explanation": "Regras operacionais são testáveis; regras aspiracionais são apenas desejos."
+    },
+    {
+      "stage": "pre",
+      "question": "Quais cinco categorias cobrem a maioria das regras segundo a lição?",
+      "options": [
+        "Planejar, agir, refletir, refinar e publicar, como as etapas de um loop de agente",
+        "Read, write, exec, fork e exit, como chamadas de sistema de um processo",
+        "Baixa, média, alta, crítica e fatal, como níveis de severidade de uma regra",
+        "Inicialização, proibidas, definição de pronto, incerteza e aprovação"
+      ],
+      "correct": 3,
+      "explanation": "Inicialização, ações proibidas, definição de pronto, tratamento de incerteza e limites de aprovação são as cinco categorias."
+    },
+    {
+      "stage": "check",
+      "question": "Qual tag de severidade interrompe a execução e exige sobrescrita (override) de um operador?",
+      "options": [
+        "soft",
+        "warn",
+        "block",
+        "info"
+      ],
+      "correct": 2,
+      "explanation": "block é a falha bloqueante; warn anota; info apenas reporta."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a lição recomenda definir a severidade no momento em que a regra é escrita?",
+      "options": [
+        "Linters exigem isso e rejeitam qualquer arquivo de regras sem um campo de severidade definido",
+        "Equipes afrouxam a severidade sob pressão de prazo; defini-la na escrita força calibração",
+        "Fica mais bonito em Markdown, facilitando a leitura rápida de arquivos longos de regras",
+        "Economiza tokens, pois regras com severidade são comprimidas antes de o modelo lê-las"
+      ],
+      "correct": 1,
+      "explanation": "A calibração de severidade precisa ser deliberada, não improvisada sob pressão."
+    },
+    {
+      "stage": "check",
+      "question": "O que o padrão Markdown como fonte e JSON como cache faz?",
+      "options": [
+        "Substitui Markdown por JSON, deletando o arquivo Markdown após o primeiro commit bem-sucedido",
+        "Criptografa as regras no arquivo Markdown e guarda a chave de descriptografia no cache JSON",
+        "Desativa a revisão do arquivo Markdown assim que o cache JSON é regenerado em cada merge request",
+        "agent-rules.md é editado; agent-rules.lock.json é um cache de caminho quente reconstruído por hook pre-commit"
+      ],
+      "correct": 3,
+      "explanation": "O Markdown continua revisável; o parsing de JSON fica fora do caminho crítico."
+    },
+    {
+      "stage": "post",
+      "question": "O que é expiração de regras como função de disciplina (forcing function)?",
+      "options": [
+        "Regras com mais de 24 horas falham fechadas e bloqueiam toda ação do agente até serem renovadas",
+        "Cada regra tem um expires_at (padrão de 90 dias); regras não acionadas vão para revisão trimestral",
+        "Regras expiram automaticamente por temporizador sem exigir nenhuma revisão humana depois",
+        "Regras expiram quando o cache enche, removendo primeiro as regras mais antigas"
+      ],
+      "correct": 1,
+      "explanation": "Dados da Cloudflare mostraram que conjuntos com expiração ficaram abaixo de 30 regras, enquanto conjuntos sem expiração cresceram para mais de 80 sem uso."
+    },
+    {
+      "stage": "post",
+      "question": "Como as regras se relacionam com os guardrails de frameworks?",
+      "options": [
+        "Regras substituem guardrails assim que o agente entra em produção",
+        "Apenas um deles é necessário, então a equipe deve escolher o que custa menos manter",
+        "Guardrails impõem regras em tempo de execução; o conjunto de regras é o contrato legível que implementam",
+        "Guardrails são uma alternativa às regras"
+      ],
+      "correct": 2,
+      "explanation": "Ambos são necessários: o runtime captura violações; o conjunto de regras prova que o runtime está aplicando o comportamento certo."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "lesson": "11-mcp-sampling",
+  "title": "Entrada de Modelo no MCP: Migração de Sampling e MRTR Stateless",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Um novo servidor MCP precisa de inferência de modelo. Qual é a arquitetura padrão sob o 2026-07-28?",
+      "options": [
+        "Integrar diretamente com um provedor de modelos",
+        "Enviar sampling/createMessage antes de toda chamada de ferramenta",
+        "Armazenar a chave do modelo do cliente em uma sessão de protocolo",
+        "Abrir um stream SSE permanente para Sampling"
+      ],
+      "correct": 0,
+      "explanation": "Sampling está descontinuado para novos projetos. A integração direta com o provedor é o padrão recomendado quando um servidor precisa de inferência de modelo."
+    },
+    {
+      "stage": "check",
+      "question": "Como um servidor 2026-07-28 solicita Sampling de compatibilidade durante tools/call?",
+      "options": [
+        "Escreve o prompt no resultado de server/discover para o cliente ler",
+        "Coloca o prompt em um cabeçalho Mcp-Session-Id na resposta de tools/call",
+        "Retorna resultType input_required com sampling/createMessage em inputRequests",
+        "Envia uma requisição reversa JSON-RPC de sampling na mesma conexão aberta"
+      ],
+      "correct": 2,
+      "explanation": "O MRTR transporta requisições do servidor para o cliente dentro de um resultado input_required, evitando um canal reverso de requisições. A ferramenta anunciada summarize_repo deve primeiro estar disponível via tools/list determinístico com um inputSchema válido."
+    },
+    {
+      "stage": "check",
+      "question": "Qual propriedade comprova que uma retentativa MRTR é uma requisição JSON-RPC independente?",
+      "options": [
+        "Ela omite metadados por requisição e reutiliza estado de sessão armazenado",
+        "Ela usa um novo ID e repete o método e os argumentos originais",
+        "Ela reutiliza o ID da requisição original e adiciona uma flag de retry",
+        "Ela remove os argumentos originais da ferramenta e envia apenas as respostas"
+      ],
+      "correct": 1,
+      "explanation": "O cliente repete a operação original com um novo ID JSON-RPC, os inputResponses atuais e o requestState ecoado."
+    },
+    {
+      "stage": "check",
+      "question": "O que deve proteger requestState quando ele afeta o acesso a recursos?",
+      "options": [
+        "HMAC ou criptografia autenticada vinculada ao principal e à requisição",
+        "Codificação Base64 isolada",
+        "Um nome e versão de clientInfo correspondentes ao principal armazenado",
+        "Uma sessão de transporte de longa duração mantendo o estado no servidor"
+      ],
+      "correct": 0,
+      "explanation": "requestState trafega por um cliente não confiável. Proteção de integridade e vínculo impedem adulteração e replay entre requisições."
+    },
+    {
+      "stage": "post",
+      "question": "O cliente não anunciou Sampling nas suas capacidades por requisição. Qual resposta exata de protocolo o servidor deve usar?",
+      "options": [
+        "Enviar a requisição de sampling embutida mesmo assim e deixar o cliente rejeitá-la",
+        "Retornar -32021 com data.requiredCapabilities, ou usar um caminho sem Sampling",
+        "Adicionar a capacidade aos metadados do cliente antes de enviar a requisição",
+        "Assumir a capacidade a partir de uma requisição anterior no mesmo workflow"
+      ],
+      "correct": 1,
+      "explanation": "Um servidor não deve emitir uma requisição de entrada para a qual o cliente não declarou suporte na requisição atual. O código exato para capacidade ausente é -32021."
+    },
+    {
+      "stage": "post",
+      "question": "Qual migração mantém um loop de compatibilidade de duas rodadas stateless na camada de protocolo?",
+      "options": [
+        "Transportar apenas os inputResponses da rodada atual e estado de fase assinado a cada retentativa",
+        "Armazenar o estado de fase sob Mcp-Session-Id no servidor entre ambas as rodadas",
+        "Reutilizar o ID da requisição original e repetir rodadas anteriores até a conclusão",
+        "Acumular todas as respostas do modelo em uma sessão oculta indexada pelo nome do cliente"
+      ],
+      "correct": 0,
+      "explanation": "Cada retentativa é autocontida. O requestState assinado carrega o estado intermediário validado, e inputResponses contém apenas a rodada atual."
+    }
+  ]
+}

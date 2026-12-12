@@ -1,0 +1,78 @@
+{
+  "lesson": "12-mcp-roots-and-elicitation",
+  "title": "Escopo Explícito e Elicitation Stateless",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual garantia de segurança o MCP Roots fornecia?",
+      "options": [
+        "Orientação informativa de workspace, não autorização nem sandboxing",
+        "Isolamento no sistema operacional para cada processo de servidor iniciado",
+        "Prova de que o chamador é dono de cada arquivo abaixo da raiz declarada",
+        "Bloqueio automático de escapes por links simbólicos para fora da raiz"
+      ],
+      "correct": 0,
+      "explanation": "Roots eram informativos e foram descontinuados em 2026-07-28. Servidores ainda precisam de autorização, contenção e sandboxing."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a substituição moderna mais clara quando o escopo de workspace muda a cada chamada de ferramenta?",
+      "options": [
+        "Um valor oculto de workspace armazenado sob um ID de sessão de transporte",
+        "Uma requisição roots/list enviada após cada chamada de ferramenta mutável",
+        "O nome autodeclarado em clientInfo mapeado para um workspace",
+        "Um argumento explícito de URI de workspace que o servidor autoriza"
+      ],
+      "correct": 3,
+      "explanation": "Um handle explícito é visível e reproduzível, mas o servidor ainda deve autorizá-lo para o principal autenticado."
+    },
+    {
+      "stage": "check",
+      "question": "Como a elicitation em modo formulário (form-mode) é entregue sob o MCP 2026-07-28?",
+      "options": [
+        "Como um redirecionamento HTTP a partir de server/discover",
+        "Por meio de notifications/roots/list_changed",
+        "Como uma requisição reversa em um stream Mcp-Session-Id",
+        "Dentro de inputRequests em um resultado input_required"
+      ],
+      "correct": 3,
+      "explanation": "O MRTR embute elicitation/create em inputRequests, e então o cliente tenta novamente a operação original com inputResponses. Elicitation {} e elicitation.form dão suporte ao modo formulário; suporte apenas a URL retorna -32021 com data.requiredCapabilities.elicitation.form."
+    },
+    {
+      "stage": "check",
+      "question": "Qual valor nunca deve ser coletado por meio de elicitation em modo formulário?",
+      "options": [
+        "Uma confirmação booleana de ação destrutiva",
+        "Um ID de nota selecionado de um enum",
+        "Um token de acesso de API",
+        "Uma preferência de exibição não sensível"
+      ],
+      "correct": 2,
+      "explanation": "Segredos e credenciais não devem transitar pelo cliente MCP. Use um fluxo em modo URL cuidadosamente vinculado para interações externas sensíveis."
+    },
+    {
+      "stage": "post",
+      "question": "Um usuário recusa uma elicitation de exclusão. Qual é o resultado seguro?",
+      "options": [
+        "Excluir porque o modelo já selecionou a nota",
+        "Tratar o conteúdo ausente como consentimento implícito para excluir",
+        "Retornar uma recusa completa sem erro e manter a nota",
+        "Repetir o mesmo diálogo até o usuário concordar em excluir"
+      ],
+      "correct": 2,
+      "explanation": "Recusa (decline) é uma negação explícita. Ela não deve ser convertida em consentimento, loop de erro ou mutação."
+    },
+    {
+      "stage": "post",
+      "question": "Qual design vincula com segurança uma confirmação destrutiva ao que o usuário visualizou?",
+      "options": [
+        "Codificar em Base64 o ID da nota escolhida e o resumo dos argumentos, sem verificação de assinatura",
+        "Assinar principal, resumo dos argumentos, IDs candidatos, fase e expiração, e reverificar o alvo",
+        "Usar clientInfo como identidade autoritativa do usuário e guardar a confirmação em cache por cliente",
+        "Confiar em qualquer ID de nota retornado com ação accept, já que o usuário viu o diálogo"
+      ],
+      "correct": 1,
+      "explanation": "Estado protegido por integridade impede adulteração. Uma reivindicação atômica compartilhada de nonce de uso único impede replay, enquanto verificações finais ao vivo lidam com condições de corrida antes da mutação."
+    }
+  ]
+}

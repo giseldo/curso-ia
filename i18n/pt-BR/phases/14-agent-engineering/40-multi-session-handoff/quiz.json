@@ -1,0 +1,90 @@
+{
+  "lesson": "40-multi-session-handoff",
+  "title": "Handoff entre Múltiplas Sessões",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual campo é estruturalmente essencial em um pacote de handoff?",
+      "options": [
+        "next_action (sem ele, vira apenas um relatório de status)",
+        "verdict_pointer",
+        "summary (um resumo de um parágrafo da sessão)",
+        "commands_run"
+      ],
+      "correct": 0,
+      "explanation": "Um handoff com tudo exceto next_action é apenas um relatório de status; o próximo passo concreto é o que torna a próxima sessão produtiva."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que handoffs são gerados automaticamente, e não escritos à mão?",
+      "options": [
+        "Handoffs escritos à mão são pulados em dias corridos; um gerador lê os artefatos e emite o pacote",
+        "A licença Apache 2.0 exige isso",
+        "Geradores escrevem prosa mais rápido do que agentes, produzindo o pacote em segundos",
+        "Geradores criptografam melhor, assinando o pacote antes de gravá-lo"
+      ],
+      "correct": 0,
+      "explanation": "A automação fecha a lacuna entre intenção e consistência."
+    },
+    {
+      "stage": "check",
+      "question": "Em quais dois formatos o pacote é entregue?",
+      "options": [
+        "E-mail e Slack, enviados pelo gerador ao responsável pelo próximo agente ao fim da sessão",
+        "PDF e PNG, renderizados pelo gerador para leitura em celular ou tablet",
+        "YAML e TOML, gravados pelo gerador para loaders de configuração de duas linguagens",
+        "handoff.md (legível por humanos) e handoff.json (legível por máquina), ambos dos mesmos artefatos"
+      ],
+      "correct": 3,
+      "explanation": "Markdown para humanos e JSON para o próximo agente; ambos vêm do mesmo gerador."
+    },
+    {
+      "stage": "check",
+      "question": "Como a lição distingue compactação (compaction) de handoff?",
+      "options": [
+        "São a mesma coisa, pois ambos reduzem o contexto mantendo a mesma sessão rodando até o fim",
+        "Compactação é paga e handoff é gratuito",
+        "Handoff exige capacidade de GPU porque a próxima sessão precisa carregar outra cópia do modelo",
+        "Compactação estende uma sessão; handoff encerra uma de forma limpa e inicia a próxima em contexto novo"
+      ],
+      "correct": 3,
+      "explanation": "Na visão da Issue 20372 do Hermes: gere um handoff compacto antes que a compressão no local degrade a qualidade e retome em uma sessão limpa."
+    },
+    {
+      "stage": "check",
+      "question": "O que a lição recomenda sobre quando encerrar uma sessão?",
+      "options": [
+        "Ao atingir 100% do orçamento de contexto, escrevendo o pacote às pressas de memória",
+        "Depois de um merge, assim que o diff final for aceito pelo agente revisor",
+        "Antes de 50-75% do orçamento de contexto, enquanto ainda é barato gerar e o contexto não está poluído",
+        "Somente à meia-noite, quando um job agendado encerra todas as sessões abertas de uma vez"
+      ],
+      "correct": 2,
+      "explanation": "Encerrar mais cedo mantém limpas as entradas do gerador."
+    },
+    {
+      "stage": "post",
+      "question": "Como a lição recomenda aparar o log de feedback dentro do pacote?",
+      "options": [
+        "Últimas K entradas mais toda saída diferente de zero, preservando falhas em um pacote enxuto",
+        "N entradas aleatórias, amostradas com semente fixa para manter o pacote estável entre execuções",
+        "Primeiras K entradas, pois as entradas iniciais explicam como a tarefa começou",
+        "Apenas a entrada mais recente, já que registros antigos estão no histórico do git"
+      ],
+      "correct": 0,
+      "explanation": "Corte assimétrico: falhas precisam sobreviver; detalhes triviais do final são baratos de manter."
+    },
+    {
+      "stage": "post",
+      "question": "Quais metadados fazem funcionar a coordenação entre sessões multiagente?",
+      "options": [
+        "branch, last_known_good_commit e status (active | superseded | archived); um handoff ativo por branch",
+        "Um canal compartilhado no Slack onde cada agente posta uma linha de status após cada tarefa",
+        "Uma fila central que atribui cada branch a um agente e acompanha o progresso por tarefa",
+        "Criptografia sigilosa de cada arquivo de handoff, com uma chave distinta por dono de branch"
+      ],
+      "correct": 0,
+      "explanation": "Handoffs desatualizados são a falha dominante em multiagente; status + branch + LKG mantêm o conjunto ativo pequeno."
+    }
+  ]
+}

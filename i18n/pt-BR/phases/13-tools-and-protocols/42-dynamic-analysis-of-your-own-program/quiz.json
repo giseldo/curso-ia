@@ -1,0 +1,90 @@
+{
+  "lesson": "42-dynamic-analysis-of-your-own-program",
+  "title": "Análise Dinâmica do Seu Próprio Programa: Depuradores, Traces e Confirmação de Afirmações Estáticas",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Você define breakpoints em bump, classify e sum_balances em um build do seu próprio programa, executa até o fim e todo breakpoint relata hit count = 0. O que essa execução comprova?",
+      "options": [
+        "Que o programa não possui funções com esses nomes em nenhum build do código-fonte",
+        "Que nenhuma cópia out-of-line das três funções foi executada para essa entrada nesse build",
+        "Que os breakpoints foram definidos nos endereços errados dentro da seção de código",
+        "Que as três funções são código morto e podem ser removidas sem alterar nenhum comportamento"
+      ],
+      "correct": 1,
+      "explanation": "Uma contagem de acertos (hit count) é uma observação sobre uma execução de um build. Em -O2, o compilador fez inline das três funções e dobrou os resultados em constantes, então as cópias exportadas nunca rodaram. As funções ainda estão na tabela de símbolos."
+    },
+    {
+      "stage": "check",
+      "question": "No breakpoint de bump, o lldb imprime x0 = 0x16fdfe008, x1 = 0x5, e memory read -s4 -fx -c8 $x0 imprime 0x00000073 0x000000fa 0x00000009 0x00000000 0x00000000 0x3ff40000 0x00000719 0x00000001. Qual afirmação estática a segunda palavra confirma?",
+      "options": [
+        "Que balance está no offset 4 e guarda 250, como afirma DW_AT_data_member_location 0x04",
+        "Que rate é um float porque sua palavra alta 0x3ff40000 parece um float de 32 bits",
+        "Que x1 guarda o ponteiro da struct e x0 guarda a contagem, seguindo a ordem da chamada",
+        "Que a struct tem 16 bytes de comprimento, porque a leitura imprimiu oito palavras"
+      ],
+      "correct": 0,
+      "explanation": "As palavras são os bytes da struct a partir de a. A palavra 1 fica no offset 4, guarda 0xfa = 250 e coincide com frame variable a->balance. As palavras 4 e 5 são o double IEEE-754 1.25 no offset 16, e as palavras 6 e 7 são o ponteiro label no offset 24."
+    },
+    {
+      "stage": "check",
+      "question": "Em classify a -O0, o primeiro desvio condicional é tbz w8, #0x1f, 0x100000504 com fall-through em 0x1000004f4. A execução para em 0x1000004f4 para uma conta com balance -40. A afirmação de aresta da aula 33 foi confirmada ou refutada?",
+      "options": [
+        "Refutada, porque o desvio para 0x100000504 não foi tomado para esse saldo de -40",
+        "Confirmada: tbz desvia quando o bit 31 é zero, então um saldo negativo segue pelo fall-through",
+        "Não observada, porque tbz não é um desvio condicional e sim um simples teste de bit",
+        "Refutada, porque -40 é menor que 200 e o primeiro teste compara com 200"
+      ],
+      "correct": 1,
+      "explanation": "tbz significa test bit and branch if zero. O bit 31 de -40 está ligado, então o desvio não é tomado e a execução segue em fall-through. A afirmação estática diz que a aresta tomada corresponde a balance >= 0 e o fall-through a balance < 0, exatamente o que a parada demonstra."
+    },
+    {
+      "stage": "check",
+      "question": "watchpoint set variable a->balance relata size = 4, type = m, e watchpoint list imprime Number of supported hardware watchpoints: 4. Por que o lldb informa uma contagem?",
+      "options": [
+        "Porque a contagem é o número de bytes observados, que são quatro para um membro int da struct",
+        "Porque o macOS permite apenas quatro depuradores simultâneos, cada um com um único watchpoint",
+        "Porque watchpoints usam registradores de depuração por núcleo, como DR0 a DR3 em x86-64, existindo um número fixo deles",
+        "Porque watchpoints são implementados em software e o lldb os limita para manter o processo rápido"
+      ],
+      "correct": 2,
+      "explanation": "Watchpoints de hardware comparam cada acesso à memória com um pequeno conjunto de registradores de endereço. x86-64 tem quatro, implementações arm64 têm entre 2 e 64, e essa máquina relata 4. Quando os slots acabam, o lldb recusa o próximo watchpoint."
+    },
+    {
+      "stage": "post",
+      "question": "Você salvou um core com process save-core --style stack no breakpoint de bump. Carregá-lo com lldb -c mostra balance = 250 mas label = \"\" com o ponteiro 0x100000719 intacto. O que aconteceu?",
+      "options": [
+        "O lldb não consegue imprimir strings de arquivos core, então qualquer ponteiro char aparece como string vazia",
+        "O core está corrompido, de modo que o lldb leu corretamente os campos inteiros mas perdeu os bytes da string",
+        "O programa nunca definiu label antes do breakpoint, então o lldb imprimiu uma string vazia",
+        "A string reside em __TEXT, que um core do tipo stack omite; assim o ponteiro sobrevive mas seus bytes não"
+      ],
+      "correct": 3,
+      "explanation": "Um core no estilo stack salva a pilha e memória modificada, 49.152 bytes aqui. O literal \"savings\" é dado somente leitura no binário. O lldb avisa que esse core pode não exibir binários, e --style full inclui toda a memória do processo."
+    },
+    {
+      "stage": "post",
+      "question": "No Apple silicon, por que clang -g -o account account.c produz um binário que o lldb consegue depurar sem nenhuma etapa extra de assinatura?",
+      "options": [
+        "Porque as Command Line Tools desativam o System Integrity Protection para qualquer binário compilado pelo clang",
+        "Porque o linker aplica assinatura ad-hoc à saída arm64, o binário não tem hardened runtime nem entitlements bloqueando depuração",
+        "Porque o lldb ignora assinaturas de código e se anexa usando a permissão task_for_pid do usuário root",
+        "Porque o binário carrega o entitlement com.apple.security.cs.debugger adicionado automaticamente pelo linker"
+      ],
+      "correct": 1,
+      "explanation": "codesign -dvvv mostra Signature=adhoc e flags=0x20002(adhoc,linker-signed) sem entitlements. O lado do depurador é coberto pelo debugserver, que a Apple assinou com seus próprios entitlements privados. Apenas um binário hardened sem get-task-allow recusa a porta de tarefa."
+    },
+    {
+      "stage": "post",
+      "question": "Qual afirmação sobre gravação e reprodução (record-and-replay) com rr está correta para um estudante em um Mac com Apple silicon?",
+      "options": [
+        "rr funciona dentro do Docker no macOS porque o Docker roda um kernel Linux em uma VM leve lá",
+        "rr substitui o lldb no macOS desde a versão 5.9.0 e grava pela API da interface de depuração do sistema",
+        "rr roda no macOS e grava com dtrace, reproduzindo o trace pelo próprio motor do lldb",
+        "rr é exclusivo de Linux e exige contadores de desempenho em hardware, que nenhuma virtualização no macOS expõe"
+      ],
+      "correct": 3,
+      "explanation": "O rr grava no Linux com contadores perf em núcleos Intel, AMD Zen ou certos núcleos AArch64, incluindo Apple série M sob Linux. Sua própria wiki informa que nenhuma virtualização no macOS suporta virtualização de contadores de desempenho, descartando VMs Docker e Colima nessa máquina."
+    }
+  ]
+}

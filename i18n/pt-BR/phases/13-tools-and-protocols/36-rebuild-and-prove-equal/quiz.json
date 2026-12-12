@@ -1,0 +1,78 @@
+{
+  "lesson": "36-rebuild-and-prove-equal",
+  "title": "Reconstruir e Provar Igualdade: Testes Diferenciais, Comparação de Bytes e o Loop de Evidências",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Uma função percent_change reconstruída passa em quatro testes escritos à mão. O que isso comprova?",
+      "options": [
+        "A reconstrução concorda com o original nessas quatro entradas e nada mais",
+        "A reconstrução compila para os mesmos bytes do original no mesmo compilador",
+        "A saída do descompilador estava correta para todos os caminhos na função",
+        "A reconstrução é igual ao original para toda entrada, incluindo casos de overflow"
+      ],
+      "correct": 0,
+      "explanation": "Um conjunto de testes comprova concordância apenas nas entradas que contém. Casos de zero, negativos, arredondamento e overflow são onde reconstruções divergem."
+    },
+    {
+      "stage": "check",
+      "question": "O original calcula (after - before) * 100 / before em int de 32 bits. A reconstrução usa um intermediário de 64 bits. Onde eles diferem?",
+      "options": [
+        "Nunca, porque o cast de volta para int remove a diferença",
+        "Em entradas onde o produto em 32 bits sofre wrap e before não é 1 nem -1",
+        "Em toda entrada com before negativo",
+        "Quando before é zero"
+      ],
+      "correct": 1,
+      "explanation": "O original divide o produto de 32 bits já com wrap. A reconstrução divide o produto exato de 64 bits e trunca depois. Para before igual a 1 ou -1, ambos coincidem após o truncamento."
+    },
+    {
+      "stage": "check",
+      "question": "Dois objetos ELF x86-64 contêm os mesmos 46 bytes de código para grade, incluindo bytes zero no campo de relocação. Por que a comparação de bytes ainda não basta?",
+      "options": [
+        "O addend fica no registro .rela.text, e a tabela para onde ele aponta pode diferir",
+        "Bytes zero nunca aparecem em código de máquina, então a comparação certamente os ignorou",
+        "O tamanho da função fica armazenado em .rodata, onde os dois objetos podem divergir",
+        "Objetos RELA não podem ser comparados byte a byte porque suas seções não são ordenadas"
+      ],
+      "correct": 0,
+      "explanation": "Em um objeto RELA, os bytes do campo são zero e o addend fica no registro de relocação. Mascare o campo, compare o formato do registro e depois leia e compare as constantes no destino."
+    },
+    {
+      "stage": "check",
+      "question": "A grade contém before = -1 e after = 536870911. O original compilado em x86-64 executa idiv com INT_MIN / -1. O que acontece?",
+      "options": [
+        "Retorna INT_MIN",
+        "Dispara um erro de divisão e o processo recebe SIGFPE",
+        "Retorna 0 porque a guarda do compilador trata esse caso",
+        "Retorna INT_MAX"
+      ],
+      "correct": 1,
+      "explanation": "Em x86-64, idiv dispara #DE quando o quociente não cabe. Em AArch64, sdiv retorna INT_MIN para os mesmos operandos; portanto o oráculo depende da arquitetura."
+    },
+    {
+      "stage": "post",
+      "question": "O que o estudo de 2026 sobre refinamento de descompilador com LLMs mediu quando a taxa de compilação subiu de 75% para 90%?",
+      "options": [
+        "A equivalência comportamental subiu na mesma proporção",
+        "O estudo não mediu equivalência comportamental",
+        "A legibilidade caiu e o comportamento não mudou",
+        "A equivalência comportamental caiu de 74% para 62%"
+      ],
+      "correct": 3,
+      "explanation": "Liu, Raff e Micinski (arXiv 2609.05370) descobriram que tipos, funções chamadas e guardas inventados fizeram mais candidatos compilar, enquanto menos correspondiam ao original sob entradas de fuzzing."
+    },
+    {
+      "stage": "post",
+      "question": "A etapa um não pôde rodar porque o host não tem compilador C. A etapa dois passou para ambas as funções. Qual é o status da prova?",
+      "options": [
+        "unknown, porque uma afirmação não verificada nunca agrega para pass",
+        "pass, porque toda afirmação executada passou",
+        "pass, porque igualdade de bytes implica igualdade de comportamento",
+        "fail, porque uma etapa não foi executada"
+      ],
+      "correct": 0,
+      "explanation": "fail prevalece, seguido de unknown. Uma afirmação não verificada permanece unknown, e unknown nunca se torna pass."
+    }
+  ]
+}

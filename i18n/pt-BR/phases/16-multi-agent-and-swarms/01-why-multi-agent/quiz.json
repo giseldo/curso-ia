@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que é o 'teto de agente único' (single-agent ceiling)?",
+      "options": [
+        "Quando uma tarefa ultrapassa a janela de contexto, a especialização ou a capacidade paralela de um único agente",
+        "O limite de quantas chamadas de API um agente pode fazer por minuto antes de sofrer rate limit",
+        "O número máximo de ferramentas que um agente consegue usar antes de sua seleção ficar aleatória",
+        "O maior tamanho de modelo que cabe em uma única GPU antes de acabar a memória e travar o treino"
+      ],
+      "correct": 0,
+      "explanation": "Um agente único tem uma janela de contexto, um system prompt e processa em sequência. Quando a tarefa exige ler 50 arquivos (estouro de contexto), alternar entre pesquisa e código (especialidades misturadas) ou fazer trabalho independente ao mesmo tempo (paralelismo), um único agente deixa de dar conta."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que usar múltiplos agentes especializados em vez de um único agente generalista poderoso?",
+      "options": [
+        "Cada agente tem um prompt focado, contexto menor e ferramentas especializadas para sua subtarefa",
+        "Múltiplos agentes são sempre mais baratos do que um único modelo grande",
+        "Agentes generalistas não podem usar ferramentas, exigindo agentes especializados para chamar APIs",
+        "Múltiplos agentes conseguem compartilhar exatamente a mesma janela de contexto"
+      ],
+      "correct": 0,
+      "explanation": "Um agente pesquisador otimizado para busca, um agente programador otimizado para implementação e um agente revisor otimizado para qualidade de código executam melhor seus papéis do que um único agente tentando fazer os três ao mesmo tempo."
+    },
+    {
+      "stage": "post",
+      "question": "Quando um padrão multiagente em pipeline (sequencial) é melhor do que um padrão fan-out paralelo?",
+      "options": [
+        "Quando cada estágio depende da saída do anterior, como pesquisa, depois código e depois revisão",
+        "Quando há mais GPUs do que tarefas, permitindo rodar cada estágio em seu próprio dispositivo ao mesmo tempo",
+        "Quando você quer minimizar a latência total entre estágios que podem rodar simultaneamente",
+        "Quando todas as subtarefas são independentes entre si e seus resultados são combinados ao final"
+      ],
+      "correct": 0,
+      "explanation": "Padrões de pipeline são ideais quando o trabalho é inerentemente sequencial: o programador precisa da saída do pesquisador e o revisor precisa da saída do programador. Fan-out paralelo é melhor quando as subtarefas são independentes."
+    },
+    {
+      "stage": "post",
+      "question": "O que é o padrão supervisor em sistemas multiagente?",
+      "options": [
+        "Um humano atribui tarefas manualmente a cada agente e revisa cada resultado antes de avançar",
+        "Um padrão em que agentes pares respondem à tarefa e votam na melhor resposta",
+        "Um agente central que divide a tarefa, delega aos workers e coleta seus resultados",
+        "Uma camada de monitoramento que registra toda ação e chamada de ferramenta para depuração posterior"
+      ],
+      "correct": 2,
+      "explanation": "O agente supervisor atua como gerente de projeto: divide a tarefa em subtarefas, atribui a workers especializados, revisa suas saídas e decide se deve iterar ou finalizar. Isso oferece controle centralizado sobre o fluxo."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é o principal trade-off dos sistemas multiagente em comparação a agentes únicos?",
+      "options": [
+        "Sistemas multiagente sempre produzem resultados de pior qualidade do que um único agente em qualquer tarefa",
+        "Sistemas multiagente não podem usar ferramentas externas, pois cada agente trabalha apenas com seu prompt",
+        "Sistemas multiagente exigem mais dados de treino, pois cada agente é treinado separadamente",
+        "Mais complexidade, latência e custo por chamadas extras de LLM, em troca de lidar com tarefas complexas"
+      ],
+      "correct": 3,
+      "explanation": "Cada agente adicional traz mais chamadas de LLM (custo), mais idas e voltas (latência) e mais modos de falha (complexidade de depuração). Multiagente só compensa quando a tarefa realmente excede o que um único agente consegue resolver."
+    }
+  ]
+}

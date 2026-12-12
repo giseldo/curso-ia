@@ -1,0 +1,78 @@
+{
+  "lesson": "23-capstone-tool-ecosystem",
+  "title": "Projeto Final: Ecossistema de Ferramentas Stateless",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que uma execução bem-sucedida da suíte em stdlib desta aula comprova?",
+      "options": [
+        "A política em processo e o fluxo de dados se comportaram como verificado",
+        "Um transporte MCP real concluiu a inicialização",
+        "Um servidor de autorização OAuth emitiu um token válido",
+        "Um coletor recebeu cada span do OpenTelemetry"
+      ],
+      "correct": 0,
+      "explanation": "A suíte usa funções Python, tokens estáticos, fixtures e spans em memória. Ela valida essas fronteiras locais enquanto deixa a integração de protocolo, autorização, exportação, navegador e sandbox para testes posteriores."
+    },
+    {
+      "stage": "check",
+      "question": "Qual fluxo corresponde à revisão MCP 2026-07-28 para descobrir um servidor e acompanhar trabalho de longa duração?",
+      "options": [
+        "server/connect, tools/poll, tasks/status",
+        "server/discover, tools/call, tasks/get",
+        "initialize, tools/call, tasks/result",
+        "GET /mcp, tools/call, tasks/list"
+      ],
+      "correct": 1,
+      "explanation": "A revisão stateless usa `server/discover` obrigatório. A extensão opcional `io.modelcontextprotocol/tasks` retorna um handle de tarefa e usa `tasks/get`; uma tarefa terminal traz seu resultado final. O handshake antigo, o endpoint GET, `tasks/result` e `tasks/list` não fazem parte desse fluxo."
+    },
+    {
+      "stage": "check",
+      "question": "Como o A2A v1 nomeia a operação de envio de mensagem em seus bindings gRPC e JSON-RPC?",
+      "options": [
+        "AgentMessage",
+        "message/create",
+        "tasks/send",
+        "SendMessage"
+      ],
+      "correct": 3,
+      "explanation": "O A2A v1 usa `SendMessage` para gRPC e JSON-RPC. Seu binding HTTP+JSON expõe `POST /message:send`."
+    },
+    {
+      "stage": "check",
+      "question": "Qual chamada do MCP Apps SDK permite que um App solicite uma ferramenta no seu servidor de origem?",
+      "options": [
+        "host.callTool(name, args)",
+        "app.callServerTool({ name, arguments })",
+        "app.invoke(name, args)",
+        "server.tools.call(args)"
+      ],
+      "correct": 1,
+      "explanation": "A instância de App chama `callServerTool` com um objeto contendo `name` e `arguments` opcionais; o host faz proxy da requisição `tools/call` subjacente."
+    },
+    {
+      "stage": "post",
+      "question": "Qual autoridade a Agent Skill do projeto final concede sobre ferramentas MCP e o sandbox?",
+      "options": [
+        "Ela dispensa aprovação assim que o usuário a invoca explicitamente",
+        "Ela concede todas as ferramentas citadas no corpo do arquivo SKILL.md",
+        "Ela concede acesso somente leitura à rede dentro do sandbox para documentação",
+        "Nenhuma; adaptadores do host e políticas ainda autorizam cada capacidade"
+      ],
+      "correct": 3,
+      "explanation": "Uma skill fornece procedimento. Descoberta, invocação, exposição de ferramentas, autorização, credenciais e isolamento são aplicados pelo host e pelas fronteiras externas de runtime."
+    },
+    {
+      "stage": "post",
+      "question": "Qual evidência comprova melhor que a telemetria cruzou a fronteira de exportação em produção?",
+      "options": [
+        "Uma instrução da skill dizendo para emitir spans em toda chamada de ferramenta",
+        "Um dicionário local contendo uma chave traceId e um ID de span pai",
+        "Um diagrama da hierarquia pretendida de spans vindo da revisão de design",
+        "Dados no coletor receptor com asserções de trace e span pai"
+      ],
+      "correct": 3,
+      "explanation": "Uma observação no lado receptor comprova que SDK, propagador, exportador, transporte e caminho do coletor funcionaram. Dados locais e diagramas provam apenas construção local ou intenção."
+    }
+  ]
+}

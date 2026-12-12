@@ -1,0 +1,90 @@
+{
+  "lesson": "34-repo-memory-and-state",
+  "title": "Memória de Repositório e Estado Durável",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é o teste de durabilidade que decide se uma informação pertence à memória do repositório?",
+      "options": [
+        "Se o usuário a marcou como importante no chat antes de encerrar a sessão",
+        "Se é JSON válido que faz parse sem erros no próximo carregamento",
+        "Se ajuda uma reexecução de CI daqui a três meses; se sim, vai para o repo; se não, telemetria",
+        "Se cabe em 4 kB"
+      ],
+      "correct": 2,
+      "explanation": "A memória do repositório guarda estado durável útil daqui a três meses; dados transitórios pertencem à telemetria."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual campo do schema carrega a versão de contrato do agente?",
+      "options": [
+        "schema_version",
+        "model_id",
+        "session_uuid",
+        "build_hash"
+      ],
+      "correct": 0,
+      "explanation": "schema_version é o inteiro do contrato; o gerenciador recusa carregar uma versão desconhecida."
+    },
+    {
+      "stage": "check",
+      "question": "Como funciona a escrita atômica (atomic write)?",
+      "options": [
+        "tempfile.mkstemp no mesmo diretório, grava, executa fsync e faz os.replace sobre o alvo",
+        "Gravações somente de adição (append-only) com checagem CRC em cada registro ao carregar",
+        "Criptografar o novo estado e sobrescrever o arquivo-alvo em uma única chamada write",
+        "Truncar o arquivo-alvo, gravar o novo estado diretamente nele e fechar o descritor"
+      ],
+      "correct": 0,
+      "explanation": "A renomeação atômica em POSIX e Windows é o que impede corrupção por gravação parcial."
+    },
+    {
+      "stage": "check",
+      "question": "Por que chaves de idempotência são necessárias para chamadas de ferramentas não idempotentes?",
+      "options": [
+        "Para faturamento, já que provedores medem cada chamada pela chave de idempotência e cobram por chave",
+        "Para encurtar a saída, permitindo que o modelo evite repetir argumentos de chamadas anteriores",
+        "Uma falha após a chamada e antes do checkpoint precisa repetir com segurança; registre o ID antes e pule no retry",
+        "Para deduplicar logs, evitando que a mesma chamada seja gravada duas vezes na trilha de auditoria"
+      ],
+      "correct": 2,
+      "explanation": "pending_calls.jsonl guarda os IDs das chamadas; a recuperação verifica e pula o trabalho já executado."
+    },
+    {
+      "stage": "check",
+      "question": "Onde artefatos grandes (CSVs, transcrições longas, arquivos gerados) devem ficar em relação ao estado?",
+      "options": [
+        "Concatenados em um único log gigante que cada checkpoint acrescenta e reescreve inteiro",
+        "Em variáveis de ambiente definidas no início de cada sessão para toda ferramenta ler",
+        "Inline dentro de agent_state.json",
+        "Como arquivos separados (ou object storage) com o caminho salvo no estado, mantendo checkpoints pequenos"
+      ],
+      "correct": 3,
+      "explanation": "Artefatos separados crescem de forma independente do estado; checkpoints permanecem baratos para ler e gravar."
+    },
+    {
+      "stage": "post",
+      "question": "O que event sourcing para auditoria + snapshots para retomada entrega?",
+      "options": [
+        "Reproduzir decisões fielmente: ler o snapshot e reexecutar eventos posteriores (como um WAL do Postgres)",
+        "Inferência mais rápida, já que o modelo lê um log compacto de eventos",
+        "Menor uso de disco: snapshots substituem o log de eventos, que é excluído em seguida",
+        "Suporte nativo a voz, pois cada evento armazena o áudio bruto de um turno de conversa"
+      ],
+      "correct": 0,
+      "explanation": "Grave em state.events.jsonl a cada mutação, gere snapshots periódicos em state.json e reproduza eventos após o timestamp do snapshot."
+    },
+    {
+      "stage": "post",
+      "question": "O que a lição afirma que acontece quando há incompatibilidade de schema_version?",
+      "options": [
+        "O gerenciador atualiza o arquivo silenciosamente e continua carregando os campos antigos",
+        "O estado é excluído e o agente recomeça a partir de um arquivo vazio",
+        "O agente tenta carregar três vezes e depois inicia com valores padrão",
+        "O gerenciador recusa carregar até que tools/migrate_state.py migre o arquivo"
+      ],
+      "correct": 3,
+      "explanation": "Migrações explícitas de schema ou recusa de carregamento; nunca atualização silenciosa."
+    }
+  ]
+}

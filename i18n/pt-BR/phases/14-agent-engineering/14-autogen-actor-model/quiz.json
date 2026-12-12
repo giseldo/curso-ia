@@ -1,0 +1,90 @@
+{
+  "lesson": "14-autogen-actor-model",
+  "title": "O Modelo de Atores para Agentes — Mensagens Assíncronas e Runtimes Tipados",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a única maneira permitida para atores interagirem no AutoGen v0.4?",
+      "options": [
+        "Acesso direto a um dicionário compartilhado mantido pelo processo do runtime",
+        "Alterando os prompts uns dos outros por meio de um arquivo de configuração compartilhado",
+        "Transações SQL compartilhadas contra um mesmo banco de dados subjacente",
+        "Mensagens assíncronas por caixas de entrada (inboxes); sem memória compartilhada"
+      ],
+      "correct": 3,
+      "explanation": "Atores possuem estado privado e uma caixa de entrada; mensagens são a única forma de interação."
+    },
+    {
+      "stage": "pre",
+      "question": "Quais são as três camadas de API do AutoGen v0.4?",
+      "options": [
+        "Core, AgentChat, Extensions",
+        "Frontend, Backend, Database",
+        "Tools, Models, Memory",
+        "Plan, Act, Reflect"
+      ],
+      "correct": 0,
+      "explanation": "Core é o framework de atores de baixo nível, AgentChat é a API de alto nível orientada a tarefas e Extensions são integrações."
+    },
+    {
+      "stage": "check",
+      "question": "Por que desacoplar entrega de processamento proporciona isolamento de falhas?",
+      "options": [
+        "O runtime captura falhas no handler de B sem derrubar A; o send() de A já retornou na hora",
+        "Cada ator executa em uma máquina separada",
+        "Handlers são funções puras, então não podem lançar erros que cheguem ao remetente",
+        "O runtime reinicia o sistema operacional inteiro quando ocorre uma falha"
+      ],
+      "correct": 0,
+      "explanation": "send() coloca a mensagem na inbox do destinatário e retorna; uma falha no handler fica restrita àquele ator."
+    },
+    {
+      "stage": "check",
+      "question": "Qual topologia do AgentChat alterna os agentes em uma ordem fixa?",
+      "options": [
+        "SelectorGroupChat",
+        "Magentic-One",
+        "RoundRobinGroupChat",
+        "Supervisor"
+      ],
+      "correct": 2,
+      "explanation": "RoundRobinGroupChat faz rotação fixa; SelectorGroupChat usa um seletor para escolher o próximo."
+    },
+    {
+      "stage": "check",
+      "question": "O que é o Magentic-One nesta lição?",
+      "options": [
+        "Uma equipe multiagente de referência para tarefas web, código e arquivos construída sobre AgentChat",
+        "Um exportador OTel que envia spans do AutoGen para um backend de tracing criar painéis",
+        "Um novo LLM da Microsoft treinado especificamente para planejamento multiagente",
+        "Um formato de serialização para salvar o estado do agente e histórico de mensagens em disco"
+      ],
+      "correct": 0,
+      "explanation": "Magentic-One é a equipe de referência da Microsoft que demonstra a API AgentChat."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é o status declarado na lição para o AutoGen v0.4 no início de 2026?",
+      "options": [
+        "Descontinuado e removido do PyPI, sem mais correções de segurança",
+        "Substituído pelo LangGraph, que a Microsoft adotou como novo padrão",
+        "Recém-anunciado como preview sem versão estável nem guia de migração",
+        "Estável, em modo de manutenção; o Microsoft Agent Framework é o sucessor"
+      ],
+      "correct": 3,
+      "explanation": "O AutoGen v0.7.x é estável para pesquisa; o desenvolvimento ativo migrou para o Microsoft Agent Framework."
+    },
+    {
+      "stage": "post",
+      "question": "Qual padrão de observabilidade o AutoGen v0.4 emite por padrão?",
+      "options": [
+        "Traces do Datadog APM enviados por um agente proprietário instalado em cada host",
+        "Apenas métricas Prometheus, coletadas de um endpoint /metrics em cada runtime",
+        "Spans OpenTelemetry com atributos gen_ai.* (convenções semânticas de GenAI)",
+        "Contadores e timers StatsD enviados via UDP para um daemon agregador local"
+      ],
+      "correct": 2,
+      "explanation": "Cada mensagem emite um span; chamadas de ferramentas carregam atributos gen_ai.* seguindo as convenções OTel GenAI."
+    }
+  ]
+}

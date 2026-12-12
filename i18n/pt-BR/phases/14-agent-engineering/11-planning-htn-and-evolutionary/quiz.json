@@ -1,0 +1,90 @@
+{
+  "lesson": "11-planning-htn-and-evolutionary",
+  "title": "Planejamento com HTN e Busca Evolucionária",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que uma HTN adiciona em relação a um plano livre gerado por LLM?",
+      "options": [
+        "Embeddings melhores para recuperar descrições de subtarefas semelhantes rapidamente",
+        "Inferência mais barata porque o modelo planeja usando muito menos tokens",
+        "Corretude comprovável por meio de pré-condições e efeitos impostos aos operadores",
+        "Prompts mais curtos porque o plano fica armazenado fora do contexto"
+      ],
+      "correct": 2,
+      "explanation": "Os operadores simbólicos da HTN com pré-condições e efeitos garantem solidez por construção."
+    },
+    {
+      "stage": "pre",
+      "question": "Para qual classe de problemas o AlphaEvolve foi criado?",
+      "options": [
+        "Memória de chat multiturno para assistentes de consumo de longa duração",
+        "Geração de prosa livre, como redações e textos de marketing",
+        "Ranqueamento de busca vetorial para recuperação em larga escala sobre muitos documentos",
+        "Problemas com uma função de aptidão determinística e verificável por máquina"
+      ],
+      "correct": 3,
+      "explanation": "A busca evolucionária exige um avaliador determinístico; o AlphaEvolve mira domínios onde existe um."
+    },
+    {
+      "stage": "check",
+      "question": "Como o ChatHTN preserva a solidez do plano enquanto usa um LLM?",
+      "options": [
+        "Usa um banco vetorial para recuperar planos passados semelhantes e reproduzi-los sem alteração",
+        "Sugestões do LLM entram apenas como decomposições candidatas validadas contra o schema de operadores",
+        "Ele não preserva solidez; cada plano do LLM é aceito no modo melhor esforço por padrão",
+        "Faz fine-tuning do LLM em vários traces de HTN até suas decomposições satisfazerem os operadores"
+      ],
+      "correct": 1,
+      "explanation": "O LLM expande a biblioteca de métodos, mas não pode contornar pré-condições e efeitos dos operadores."
+    },
+    {
+      "stage": "check",
+      "question": "Qual resultado do AlphaEvolve a lição cita?",
+      "options": [
+        "Primeiro ganho sobre Strassen na multiplicação de matrizes complexas 4x4 em 56 anos",
+        "Primeira demonstração de P=NP",
+        "Superar o GPT-4 no HumanEval",
+        "Uma aceleração de 10x na inferência do Gemini com um kernel de atenção reescrito"
+      ],
+      "correct": 0,
+      "explanation": "O AlphaEvolve encontrou 48 multiplicações escalares para multiplicação de matrizes complexas 4x4, o primeiro avanço sobre Strassen em 56 anos."
+    },
+    {
+      "stage": "check",
+      "question": "Qual elemento de uma HTN é uma ação primitiva executável diretamente, com pré-condições e efeitos?",
+      "options": [
+        "Estado",
+        "Tarefa",
+        "Método",
+        "Operador"
+      ],
+      "correct": 3,
+      "explanation": "Operadores são as primitivas; métodos decompõem tarefas compostas; estado é um conjunto de fatos."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é o alerta da lição sobre usar AlphaEvolve sem um avaliador real?",
+      "options": [
+        "Viola a licença Apache 2.0",
+        "Fica lento porque cada programa candidato exige uma chamada completa de modelo para mutação",
+        "Não pode rodar em GPUs, obrigando que cada candidato seja avaliado em máquinas com CPU",
+        "A opinião de um LLM não é uma função de aptidão; o avaliador precisa ser determinístico e rápido"
+      ],
+      "correct": 3,
+      "explanation": "Sem um avaliador determinístico, a busca não tem um sinal confiável para convergir."
+    },
+    {
+      "stage": "post",
+      "question": "Quando você deve escolher ReAct ou ReWOO em vez de HTN ou AlphaEvolve?",
+      "options": [
+        "Nunca; HTN é estritamente superior e deve substituir ReAct em toda tarefa de agente",
+        "Quando solidez formal e aptidão verificável não são necessárias; a maioria das tarefas se encaixa aqui",
+        "Quando você dispõe de um cluster de GPUs para rodar várias chamadas de planejador em paralelo",
+        "Quando a latência ponta a ponta precisa ficar abaixo de 100 ms e não há chamadas de ferramentas"
+      ],
+      "correct": 1,
+      "explanation": "A lição alerta explicitamente contra engenharia excessiva: a maioria das tarefas não precisa de planejamento formal nem de busca evolucionária."
+    }
+  ]
+}

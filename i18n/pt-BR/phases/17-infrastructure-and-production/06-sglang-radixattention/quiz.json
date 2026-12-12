@@ -1,0 +1,78 @@
+{
+  "lesson": "06-sglang-radixattention",
+  "title": "Serving com Cache de Prefixo — RadixAttention e Reuso de KV",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual estrutura de dados central sustenta o reuso de KV cache no SGLang?",
+      "options": [
+        "Uma radix tree em que cada nó mantém um intervalo de tokens e seus blocos KV",
+        "Uma skip list indexada por id da requisição, com uma entrada KV por requisição",
+        "Uma hash table indexada pela string inteira do prompt, com uma entrada KV cada",
+        "Uma B-tree de pontuações de atenção cujas folhas guardam linhas de softmax em cache"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que o escalonamento FCFS é inadequado para tráfego intenso em prefixos no SGLang?",
+      "options": [
+        "FCFS causa starvation em prompts longos porque o scheduler escolhe a menor requisição a cada passo",
+        "FCFS é incompatível com PagedAttention",
+        "Ele pode despejar um ramo de prefixo quente antes da próxima requisição de prefixo longo acertá-lo, quebrando o reuso",
+        "FCFS exige filas ordenadas de streams ROCm"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual granularidade de despejo o scheduler ciente de cache do SGLang usa para acompanhar o formato da radix tree?",
+      "options": [
+        "Por requisição, descartando a requisição concluída mais antiga",
+        "Despejo aleatório de blocos em cache pela árvore",
+        "Tokens individuais, começando pelos mais antigos em cache",
+        "Ramos inteiros, começando pelas folhas menos usadas"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a alavanca mais direta do engenheiro para manter o prefixo compartilhado na radix tree encontrável?",
+      "options": [
+        "Desabilitar continuous batching para cada requisição isolar seu próprio cache de prefixo",
+        "Ordenar o template de prompt para que conteúdo imutável (sistema, ferramentas, schemas) venha primeiro",
+        "Usar static batching para que todas as requisições do batch compartilhem um prefixo fixo com padding",
+        "Reduzir o parâmetro de utilização de memória de GPU para dar mais folga à radix tree"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Em qual padrão de workload a aula NÃO espera que o RadixAttention leve vantagem?",
+      "options": [
+        "Agentes que reutilizam schemas de ferramentas compartilhados em cada turno de uma sessão",
+        "Geração single-shot com prompts únicos e sem system prompt compartilhado",
+        "Pipelines de RAG que antepõem um preâmbulo de recuperação compartilhado a cada consulta",
+        "Workloads de voz que repetem o mesmo preâmbulo no início de cada chamada"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "A implantação da ProjectDiscovery subiu a taxa de acerto do cache de prefixo de 7% para 74% fazendo o quê?",
+      "options": [
+        "Aumentando a contagem de GPUs de 8 para 16",
+        "Desabilitando o continuous batching",
+        "Movendo conteúdo dinâmico para fora do prefixo cacheável",
+        "Trocando vLLM por SGLang sem mudar os prompts"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

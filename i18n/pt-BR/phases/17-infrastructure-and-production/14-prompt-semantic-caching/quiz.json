@@ -1,0 +1,78 @@
+{
+  "lesson": "14-prompt-semantic-caching",
+  "title": "Economia de Prompt Caching e Cache Semântico",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a diferença entre cache semântico L1 e prompt/prefix caching L2?",
+      "options": [
+        "L2 armazena embeddings de prompts anteriores, enquanto L1 armazena KV de atenção para prefixos repetidos",
+        "L1 fica do lado do provedor e L2 fica do lado do cliente",
+        "L1 e L2 são o mesmo mecanismo com nomes diferentes, e ambos pulam a chamada ao LLM",
+        "L1 pula o LLM em acertos por similaridade de embeddings; L2 reutiliza KV de atenção em prefixos repetidos"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual mecanismo da Anthropic marca blocos como cacheáveis para prompt caching L2?",
+      "options": [
+        "Atributo explícito cache_control nos blocos da requisição",
+        "Sufixos de nome de arquivo nas definições de ferramentas, como _cached",
+        "Um limiar implícito de tamanho de prompt definido pelo tier da conta",
+        "Um endpoint separado /caches"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Como o antipadrão de paralelização infla a fatura?",
+      "options": [
+        "A paralelização aciona uma cobrança de guardrail por requisição quando a concorrência passa de dez chamadas",
+        "Requisições com o mesmo prefixo chegam antes da primeira gravação no cache terminar, então cada uma paga o acréscimo de escrita",
+        "Todas as requisições paralelas compartilham uma entrada automaticamente, mas essa entrada cobra armazenamento por chamador",
+        "Requisições paralelas ignoram o batching, então o provedor cobra cada uma pela tarifa cheia síncrona"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o antipadrão de conteúdo dinâmico em prefixos cacheáveis?",
+      "options": [
+        "Colocar conteúdo por requisição como timestamps ou IDs de requisição no prefixo cacheável, destruindo a taxa de acerto",
+        "Usar um system prompt curto demais",
+        "Usar sempre streaming de respostas, fazendo o provedor pular a escrita em cache em toda requisição",
+        "Colocar schemas estáveis de ferramentas no prefixo, que o provedor se recusa a manter em cache por muito tempo"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Como batch + entrada em cache podem se combinar durante a noite para reduzir custos?",
+      "options": [
+        "Batch é incompatível com cache porque os workers não compartilham armazenamento de prefixo entre jobs",
+        "O cache desabilita elegibilidade a batch, então um prompt em cache é rejeitado pelo endpoint de batch",
+        "Batch só economiza custo de saída, e tokens de entrada continuam cobrados na tarifa cheia",
+        "Batch dá 50% de desconto e entrada em cache reduz ~10x, então pipelines noturnos custam ~10% do modo síncrono sem cache"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que a aula diz sobre promessas de \"95% de acurácia\" em cache semântico?",
+      "options": [
+        "95% é a taxa padrão de cache hit que a OpenAI reporta para prompts acima de 1024 tokens em produção",
+        "95% é precisão de correspondência, não hit rate; em produção o hit rate varia de ~10% (chat aberto) a ~70% (FAQ)",
+        "95% é a linha de base de hit rate documentada pelos fornecedores",
+        "95% significa que você deve esperar 95% de cache hits assim que o índice aquecer em produção"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

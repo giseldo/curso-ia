@@ -1,0 +1,78 @@
+{
+  "lesson": "16-model-routing",
+  "title": "Roteamento de Modelos como Primitiva de Redução de Custos",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a ideia central do model cascading?",
+      "options": [
+        "Rotear sempre por peso aleatório, enviando uma parcela fixa das requisições para cada nível de modelo",
+        "Rodar dois modelos em paralelo e tirar a média das saídas para reduzir erros por token",
+        "Rodar toda requisição primeiro no modelo mais caro e fazer fallback para um modelo barato",
+        "Rodar um modelo barato primeiro e escalar para um modelo de fronteira em baixa confiança ou recusa"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Quais quatro sinais a aula lista para decisões de roteamento?",
+      "options": [
+        "Plano do usuário, mapeando cada nível de assinatura para um modelo fixo sem outra entrada",
+        "Apenas contagem de tokens, com um limiar fixo que envia prompts longos ao maior modelo",
+        "Classe da tarefa, tamanho do prompt, similaridade com um conjunto sabidamente difícil e autoconfiança na primeira passagem",
+        "Temperatura da GPU, rotação da ventoinha, umidade da sala, hora do dia e posição no rack"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o perfil de latência esperado de um roteador em cascata?",
+      "options": [
+        "Sempre mais rápido que pré-roteamento porque o modelo barato dispensa o classificador",
+        "Cerca de 1.2x a latência mediana e cerca de 2x nas requisições escaladas (~10% do tráfego)",
+        "Idêntico ao modelo de fronteira, pois a verificação não adiciona atraso mensurável",
+        "10x mais lento em todas as requisições"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual padrão de roteamento adiciona 5-10ms de latência inicial e é o mais rápido no geral?",
+      "options": [
+        "Cascata",
+        "Rota em ensemble",
+        "Round-robin aleatório",
+        "Pré-roteamento com classificador"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que é cheap-model drift no roteamento?",
+      "options": [
+        "O tráfego muda, mas o roteador treinado continua escolhendo o modelo barato, degradando a qualidade silenciosamente",
+        "A cascata cai para o modelo de fronteira 100% das vezes",
+        "Um desvio de latência no modelo barato que empurra gradualmente as respostas além do timeout",
+        "O modelo barato fica mais caro quando o provedor sobe o preço por token após um lançamento"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual proteção a aula recomenda para detectar drift no roteamento?",
+      "options": [
+        "Métricas de qualidade online: feedback por rota, LLM-juiz em amostras e taxas de escalonamento e recusa",
+        "Revisão trimestral de engenharia comparando o custo por modelo no painel financeiro",
+        "Apenas conjuntos de avaliação offline reexecutados mensalmente sobre um snapshot congelado do trimestre anterior",
+        "Desabilitar o roteamento em produção e enviar todo o tráfego ao modelo de fronteira como referência"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

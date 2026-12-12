@@ -1,0 +1,78 @@
+{
+  "lesson": "54-build-the-feedback-ratchet",
+  "title": "Construa a Catraca de Feedback",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quando o feedback se torna infraestrutura?",
+      "options": [
+        "Quando é resumido em um relatório semanal para toda a equipe",
+        "Quando aparece em um painel que toda a equipe pode abrir",
+        "Quando é coletado de cada execução do agente e salvo em um log",
+        "Quando tem um caminho para uma mudança durável com responsável e verificação"
+      ],
+      "correct": 3,
+      "explanation": "Promoção e responsabilidade transformam observação em aprendizado do sistema."
+    },
+    {
+      "stage": "check",
+      "question": "Para onde uma tentativa de escrita em produção deve ser direcionada?",
+      "options": [
+        "Um comitê de revisão de design visual",
+        "Camada de política ou limite de permissão",
+        "Apenas documentação, em uma wiki",
+        "A fila geral de backlog da equipe"
+      ],
+      "correct": 1,
+      "explanation": "Autoridade insegura pertence a uma camada de política aplicável."
+    },
+    {
+      "stage": "check",
+      "question": "O que um falso positivo deve alterar primeiro?",
+      "options": [
+        "O cargo do líder da equipe",
+        "Avaliação ou cobertura de testes",
+        "A faixa de preço do plano",
+        "A configuração de região de deploy"
+      ],
+      "correct": 1,
+      "explanation": "A camada de avaliação deve preservar a falha como um caso reproduzível."
+    },
+    {
+      "stage": "check",
+      "question": "Por que um responsável (owner) faz parte do controle?",
+      "options": [
+        "Melhorias sem dono não mudam de forma confiável nem se mantêm atualizadas",
+        "Para aumentar reuniões entre a equipe e a plataforma",
+        "Para esconder o sinal das pessoas que deveriam agir sobre ele",
+        "Para remover provas do processo e acelerar revisões"
+      ],
+      "correct": 0,
+      "explanation": "Alguém precisa implementar, verificar, revisar e aposentar a ação."
+    },
+    {
+      "stage": "post",
+      "question": "Quando um controle deve ser aposentado?",
+      "options": [
+        "Nunca, pois um controle adicionado uma vez deve permanecer por toda a vida do repositório",
+        "Quando evidências mostram que foi superado, ficou obsoleto ou gera mais atrito do que remove risco",
+        "Quando parece antigo para as pessoas que trabalham com ele há mais tempo na equipe",
+        "Logo após ser adicionado, assim que o primeiro incidente for encerrado e arquivado"
+      ],
+      "correct": 1,
+      "explanation": "A aposentadoria deve ser baseada em evidências tanto quanto a promoção."
+    },
+    {
+      "stage": "post",
+      "question": "Como se conectam o feedback de definição de produto (shaping) e o de agentes de código?",
+      "options": [
+        "Evidências de produto mudam resultado e escopo, correções de agente mudam o workbench; incidentes podem mudar ambos",
+        "Só métricas importam, pois correções de agente não alteram escopo de produto nem o outcome frame",
+        "Prompts importam mais, já que o comportamento do agente é definido apenas pela redação do prompt",
+        "Não se conectam; shaping é trabalho de produto e feedback de agente é um assunto separado de engenharia"
+      ],
+      "correct": 0,
+      "explanation": "Ambas as trilhas usam a mesma catraca que leva de evidências a mudanças duráveis no sistema."
+    }
+  ]
+}

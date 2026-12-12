@@ -1,0 +1,90 @@
+{
+  "lesson": "10-skill-libraries-voyager",
+  "title": "Bibliotecas de Skills e Aprendizado Contínuo (Voyager)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que o Voyager trata como espaço de ações?",
+      "options": [
+        "Comandos primitivos do Minecraft como mover, minerar e posicionar",
+        "Valores Q de aprendizado por reforço atualizados após cada episódio",
+        "Apenas prompts de texto, reescritos pelo modelo após cada tentativa falha",
+        "Funções JavaScript executáveis armazenadas, recuperadas e compostas"
+      ],
+      "correct": 3,
+      "explanation": "A contribuição do Voyager é transformar código em ação: skills são programas, não comandos brutos."
+    },
+    {
+      "stage": "pre",
+      "question": "Quais três componentes definem um agente Voyager?",
+      "options": [
+        "Recuperador, gerador, ranqueador, além de um índice vetorial compartilhado",
+        "Codificador, decodificador e uma cabeça de valor treinada com PPO",
+        "Currículo automático, biblioteca de skills e prompting iterativo",
+        "Planejador, executor, juiz, além de um barramento de mensagens compartilhado"
+      ],
+      "correct": 2,
+      "explanation": "O Voyager estrutura o agente em torno de currículo automático, biblioteca de skills e prompting iterativo."
+    },
+    {
+      "stage": "check",
+      "question": "Quais três sinais podem retornar de uma tentativa de execução de skill?",
+      "options": [
+        "Sucesso, erro com trace, falha de autoverificação",
+        "Aprovado, reprovado ou retentativa, conforme reportado pelo executor de testes",
+        "Heartbeat, ack, nack, como em um protocolo de fila de mensagens",
+        "Verde, amarelo, vermelho, como exibido em um painel de status"
+      ],
+      "correct": 0,
+      "explanation": "O mecanismo de prompting iterativo do Voyager é guiado por esses três sinais realimentados na próxima versão."
+    },
+    {
+      "stage": "check",
+      "question": "Como o currículo automático escolhe a próxima tarefa?",
+      "options": [
+        "Amostragem uniforme aleatória sobre o espaço de ações, ignorando o progresso atual",
+        "Logo acima da capacidade atual, com base no estado do ambiente e no inventário de skills",
+        "Sempre a tarefa mais difícil disponível, para fazer a biblioteca crescer o mais rápido possível",
+        "Uma lista fornecida pelo usuário, ordenada da tarefa mais fácil para a mais difícil"
+      ],
+      "correct": 1,
+      "explanation": "O proponente mira tarefas logo acima da capacidade atual para garantir progresso contínuo."
+    },
+    {
+      "stage": "check",
+      "question": "Qual produto de 2026 é a correspondência mais clara da lição para a skill do Voyager?",
+      "options": [
+        "Skills do Claude Agent SDK: código nomeado com instruções carregadas sob demanda",
+        "Camadas do AWS Lambda que empacotam bibliotecas compartilhadas para várias funções",
+        "Índices do Pinecone que armazenam embeddings vetoriais para busca por similaridade",
+        "Jobs de fine-tuning da OpenAI que ajustam pesos do modelo com dados de exemplo"
+      ],
+      "correct": 0,
+      "explanation": "As skills do Agent SDK correspondem ao padrão do Voyager de código nomeado, recuperável e componível."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a lição recomenda deduplicação na escrita (dedup on write) para a biblioteca de skills?",
+      "options": [
+        "Sem deduplicação a mesma skill é adicionada várias vezes; a busca deve retornar uma cópia canônica",
+        "Os provedores rejeitam definições duplicadas de ferramentas, quebrando a chamada de API",
+        "O Git bloqueia arquivos duplicados, impedindo o commit da skill repetida no repositório",
+        "Disco é caro e arquivos duplicados de skills esgotam rapidamente o armazenamento do host"
+      ],
+      "correct": 0,
+      "explanation": "Descrições quase idênticas colapsam em uma única skill canônica para manter a recuperação limpa."
+    },
+    {
+      "stage": "post",
+      "question": "Qual problema o desvio em skills compostas (composed-skill drift) descreve?",
+      "options": [
+        "Uma skill para de compilar após atualizar o Python; congele a versão do interpretador na imagem",
+        "Uma skill pai passa a usar silenciosamente uma skill filha refinada sem testes; fixe versões de skills",
+        "Skills ficam criptografadas no armazenamento e falham ao carregar; rotacione as chaves e reinicie",
+        "A busca não retorna skills para consultas compostas; reduza o limiar de similaridade para 0,2"
+      ],
+      "correct": 1,
+      "explanation": "Sem fixação de versão, um refinamento na skill filha altera silenciosamente o comportamento da skill pai."
+    }
+  ]
+}

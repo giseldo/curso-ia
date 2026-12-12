@@ -1,0 +1,78 @@
+{
+  "lesson": "26-model-system-dataset-cards",
+  "title": "Model Cards, System Cards e Dataset Cards",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual opção melhor descreve o Model Card original de Mitchell et al. (2019)?",
+      "options": [
+        "Apenas um manifesto de checkpoint listando shards de pesos, tamanhos de arquivos e checksums",
+        "Um contrato legal regulatório que obriga o laboratório a revelar os dados de treino a auditores",
+        "Uma \"tabela nutricional\" para modelos de ML: dados, uso pretendido, métricas e considerações éticas",
+        "Uma especificação OpenAPI descrevendo os endpoints de inferência e seus schemas de requisição"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que Oreamuno et al. (2023) descobriram sobre a adoção da seção de considerações éticas nos model cards do Hugging Face?",
+      "options": [
+        "Nenhum model card contém qualquer texto",
+        "Aproximadamente 0.3% documentam considerações éticas",
+        "Aproximadamente 80% documentam considerações éticas",
+        "Todos os model cards documentam isso"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que oferece a estrutura em camadas telescópica / periscópica / microscópica dos Data Cards de Pushkarna et al. (Google 2022)?",
+      "options": [
+        "Uma interface de consulta com preservação de privacidade que retorna respostas com ruído sobre o dataset",
+        "Um único documento atendendo não especialistas, praticantes e auditores em três níveis de profundidade",
+        "Um checklist de auditoria pré-RLHF preenchido por auditores antes do treino do modelo de recompensa",
+        "Uma biblioteca de visualização temática de telescópio para plotar clusters de embeddings em notebooks"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual escopo um System Card cobre que Model Cards não cobrem?",
+      "options": [
+        "O tokenizer, incluindo vocabulário, regras de merge e tratamento de tokens especiais",
+        "Apenas o template de prompt, incluindo mensagem de sistema, exemplos few-shot e regras de parada",
+        "O sistema ponta a ponta: modelo, stack de segurança, contexto de implantação e resposta a incidentes",
+        "O dataset, incluindo suas fontes, licenças e notas de metodologia de coleta"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que Liang et al. (2024) relataram sobre o nível de detalhe de model cards e a taxa de downloads no Hugging Face?",
+      "options": [
+        "Apenas seções de considerações éticas afetaram downloads, enquanto dados de treino e métricas não tiveram efeito mensurável nas contagens semanais dos modelos analisados",
+        "Mais detalhes reduziram a taxa de downloads porque cards longos deixaram a página lenta e levaram usuários a páginas de modelos concorrentes mais curtas",
+        "Model cards detalhados geram alta de +29.0% nos downloads semanais no HF no grupo tratado vs controle (diff-in-diff); a pressão por adoção hoje vem do mercado, não só de compliance",
+        "O nível de detalhe não teve efeito nos downloads, pois usuários escolhem modelos pelo ranking de leaderboards e raramente leem o card antes de usar os pesos"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que o Laminator (Duddu et al., 2024) agrega à documentação?",
+      "options": [
+        "Um harness automatizado de benchmarks que preenche a seção de avaliação de cada card",
+        "Atestados verificáveis via TEEs de hardware e assinaturas, fazendo os cards carregarem prova das alegações",
+        "Um gerador de resumos baseado em LLM que redige a seção de uso pretendido a partir do repositório",
+        "Um substituto para o padrão Datasheets com um questionário mais curto para datasets"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

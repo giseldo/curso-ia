@@ -1,0 +1,90 @@
+{
+  "lesson": "18-agno-and-mastra-runtimes",
+  "title": "Runtimes de Agentes em Produção",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual pareamento de linguagens a lição recomenda para cada runtime?",
+      "options": [
+        "Agno para TypeScript, Mastra para Python",
+        "Ambos são focados em Go",
+        "Agno para Python, Mastra para TypeScript",
+        "Ambos são focados em Rust"
+      ],
+      "correct": 2,
+      "explanation": "Agno é Python (no estilo FastAPI); Mastra é TypeScript (no estilo Vercel AI SDK)."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é o formato de deploy em produção recomendado pelo Agno?",
+      "options": [
+        "Um daemon stateful de longa duração que mantém cada agente e sessão em memória entre requisições",
+        "Um worker cron serverless, rodado por agendamento, que salva resultados em um bucket S3",
+        "Um backend FastAPI stateless com escopo por sessão; cada requisição cria um agente novo e o estado fica no banco",
+        "Um servidor exclusivo de WebSocket que mantém um agente por conexão aberta até o socket fechar"
+      ],
+      "correct": 2,
+      "explanation": "FastAPI stateless por requisição, com o estado da sessão externalizado em um banco de dados."
+    },
+    {
+      "stage": "check",
+      "question": "Quais são as três primitivas do Mastra?",
+      "options": [
+        "Node, Edge, State",
+        "Plan, Worker, Solver",
+        "Agents, Tools, Workflows",
+        "Actor, Message, Inbox"
+      ],
+      "correct": 2,
+      "explanation": "Agents (LLM + papel), Tools (tipadas com Zod) e Workflows são as três primitivas do Mastra."
+    },
+    {
+      "stage": "check",
+      "question": "Aproximadamente qual custo de instanciação de agente o Agno almeja segundo sua documentação?",
+      "options": [
+        "Cerca de 1 segundo e 1 GiB por agente",
+        "Cerca de 2 microssegundos e cerca de 3,75 KiB por agente",
+        "Cerca de 200 milissegundos e 100 MiB por agente",
+        "Cerca de 10 minutos e 4 GiB por agente"
+      ],
+      "correct": 1,
+      "explanation": "A documentação do Agno cita cerca de 2 microssegundos e aproximadamente 3,75 KiB por agente."
+    },
+    {
+      "stage": "check",
+      "question": "O que o Unified Model Router do Mastra oferece?",
+      "options": [
+        "Uma única interface cliente para milhares de modelos em dezenas de provedores",
+        "Uma camada de banco vetorial para armazenar e buscar entradas de memória de agentes",
+        "Um checkpointer de grafos que salva o estado do workflow entre passos",
+        "Uma fila para chamadas de ferramentas que repete requisições falhas em ordem"
+      ],
+      "correct": 0,
+      "explanation": "O Unified Model Router do Mastra cita mais de 3.300 modelos distribuídos em 94 provedores."
+    },
+    {
+      "stage": "post",
+      "question": "Quando buscar performance pela performance é o motivo errado para escolher o Agno?",
+      "options": [
+        "Quando estiver usando o Langfuse para tracing",
+        "Quando uma única chamada lenta de agente por requisição domina e o overhead não é o gargalo",
+        "Quando estiver usando Python 3.13, porque o novo interpretador elimina o overhead do Agno",
+        "Quando fizer deploy na AWS, porque cold starts do Lambda ocultam qualquer overhead de framework"
+      ],
+      "correct": 1,
+      "explanation": "2 microssegundos fazem diferença em alta concorrência de chat, não em uma única chamada lenta por requisição."
+    },
+    {
+      "stage": "post",
+      "question": "Qual aspecto de licenciamento você deve ler com cuidado antes de fazer fork do Mastra?",
+      "options": [
+        "Não existe arquivo de licença, portanto o código não é licenciado e não pode receber fork",
+        "Os diretórios ee/ são source-available, não Apache 2.0, e restringem uso comercial",
+        "Todo o Mastra é GPL, então qualquer fork também precisa ser distribuído sob GPL",
+        "O Mastra exige um CLA assinado, mas nenhuma revisão de licença antes de fazer fork"
+      ],
+      "correct": 1,
+      "explanation": "O Mastra é Apache 2.0 exceto pelos diretórios ee/, que são source-available; verifique as restrições antes de fazer fork."
+    }
+  ]
+}

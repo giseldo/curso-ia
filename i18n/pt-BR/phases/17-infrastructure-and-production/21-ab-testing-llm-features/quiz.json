@@ -1,0 +1,78 @@
+{
+  "lesson": "21-ab-testing-llm-features",
+  "title": "Testes A/B para Recursos de LLM — GrowthBook, Statsig e o Problema das \"Vibes\"",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a distinção precisa entre evals e testes A/B segundo a aula?",
+      "options": [
+        "Apenas testes A/B são necessários, porque tráfego real randomizado expõe toda falha que evals encontram",
+        "Evals são voltados ao usuário em tráfego real randomizado, enquanto testes A/B são conjuntos offline rotulados",
+        "Evals perguntam \"o modelo faz o trabalho?\" offline; testes A/B perguntam \"os usuários se importam?\" no tráfego real",
+        "Eles são intercambiáveis, pois ambos medem se o modelo executa a tarefa para os usuários"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que o CUPED faz em um experimento?",
+      "options": [
+        "Desabilita a correção para múltiplas comparações para que várias métricas sejam lidas com um único nível alpha",
+        "Remove por regressão a variância do período anterior antes de comparar o pós-período, reduzindo a variância em 30-70%",
+        "Aumenta o tamanho da amostra trazendo mais usuários do período anterior para cada braço do teste",
+        "Substitui completamente o teste sequencial, fazendo experimentos rodarem até um horizonte fixo sem peeking"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que você precisa de correções para múltiplas comparações (Bonferroni ou Benjamini-Hochberg) ao rodar muitos testes A/B?",
+      "options": [
+        "Elas aceleram os experimentos permitindo encerrar cada braço assim que o p-valor cair abaixo de 0.05",
+        "Elas só são necessárias em testes sequenciais, onde espiar repetidamente infla a taxa de erro",
+        "Elas são exigidas pelo GDPR sempre que experimentos atribuem usuários a mais de duas variantes",
+        "20 testes com 95% de confiança geram um falso positivo por acaso; as correções controlam FWER ou FDR"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que o SRM (sample ratio mismatch) detecta?",
+      "options": [
+        "Desempenho lento do tokenizer que distorce a latência de uma variante em relação ao outro braço",
+        "Vazamento de PII de identificadores de usuários nos logs de atribuição de um dos braços do experimento",
+        "Um bug de atribuição gerando uma divisão entregue diferente da planejada (ex.: 47/53 em vez de 50/50)",
+        "Vazamentos de memória na plataforma de experimentos que fazem o heap crescer ao longo de vários dias"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que o não-determinismo dos LLMs exige aumentar a margem do tamanho de amostra?",
+      "options": [
+        "O não-determinismo reduz as amostras necessárias porque saídas ruidosas tornam cada ensaio mais informativo",
+        "Ele viola premissas IID, reduzindo o tamanho efetivo da amostra; multiplique o tamanho necessário por cerca de 1.3-1.5x",
+        "Ele é irrelevante para cálculos de poder estatístico, já que a variância é igual à de código determinístico",
+        "Ele só importa offline, onde evals repetem prompts, e não em tráfego real randomizado"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Como a aula contrasta Statsig e GrowthBook?",
+      "options": [
+        "GrowthBook é código fechado licenciado por assento, enquanto Statsig é a opção open-source sob licença MIT",
+        "Conjuntos de recursos idênticos, pois ambos são ferramentas open-source warehouse-native sob licença MIT",
+        "Statsig é apenas warehouse-native, enquanto GrowthBook é o SaaS hospedado tudo-em-um sem opção self-host",
+        "Statsig é SaaS tudo-em-um (adquirido pela OpenAI em set. 2025); GrowthBook é open-source MIT e warehouse-native"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

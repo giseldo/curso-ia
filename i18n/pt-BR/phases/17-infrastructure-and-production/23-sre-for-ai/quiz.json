@@ -1,0 +1,78 @@
+{
+  "lesson": "23-sre-for-ai",
+  "title": "SRE para IA — Resposta a Incidentes Multi-Agente, Runbooks e Detecção Preditiva",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual topologia multi-agente a aula recomenda para AI SRE?",
+      "options": [
+        "Seleção aleatória de um entre três agentes especialistas por incidente, sem etapa de síntese ou revisão",
+        "Um supervisor divide o incidente entre agentes de logs, métricas e runbooks e sintetiza para um humano",
+        "Um único agente monolítico cuidando de busca em logs, consultas de métricas, runbooks e remediação em um prompt",
+        "Dois agentes em série sem supervisor, com o primeiro passando sua saída bruta diretamente para o segundo"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual conjunto de auto-remediação a aula considera seguro?",
+      "options": [
+        "Modificar políticas IAM para conceder ao agente qualquer acesso extra que um incidente pareça precisar",
+        "Alterar bancos de dados executando correções de schema e reparos de dados propostos pelo agente na triagem",
+        "Rearquitetar a topologia de serviços movendo serviços entre clusters para aliviar carga",
+        "Reiniciar um pod, reverter um deploy específico, escalar um pool dentro de limites e ativar uma flag pré-aprovada"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Como o NeuBird Hawkeye usa avaliação adversarial para filtrar causas-raiz alucinadas?",
+      "options": [
+        "Escolhe sempre a resposta do modelo com maior confiança e descarta completamente a análise do outro modelo",
+        "Executa o mesmo modelo duas vezes na mesma entrada e mantém a causa-raiz que ambas as execuções repetirem",
+        "Dois modelos analisam de forma independente; concordância dá alta confiança, discordância escala para um humano",
+        "Usa treinamento estilo GAN, com um modelo gerador que aprende a enganar um discriminador de causas-raiz"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que a memória operacional resolve em AI SRE?",
+      "options": [
+        "Perda de conhecimento tribal na rotatividade: runbooks e post-mortems ficam em um banco vetorial consultado pelos agentes",
+        "Filtragem de saída de rede, lembrando quais domínios externos cada incidente anterior precisou acessar",
+        "Cold start de pods de inferência, mantendo pesos de modelos aquecidos em memória entre incidentes distintos",
+        "Atribuição de custo de tokens, lembrando a qual time cada chamada de modelo deve ser cobrada entre sessões"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual resultado do MIT de 2025 a aula cita para predição pré-incidente?",
+      "options": [
+        "Predições seguem sem solução, sem nenhum modelo superando um alerta simples de limiar",
+        "100% de predição com 1 segundo de antecedência",
+        "89% das indisponibilidades previstas 10-15 minutos antes a partir de logs, temperaturas de GPU e erros de API",
+        "10% sem tempo de antecedência"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual restrição operacional a aula enfatiza sobre detecção preditiva?",
+      "options": [
+        "Predições substituem runbooks, pois uma falha prevista não precisa mais de procedimento escrito",
+        "Predições sem atuação são apenas dashboards; a questão central é qual ação elas disparam",
+        "Predições nunca devem ser conectadas a nenhuma ação",
+        "Predições são sempre precisas, bastando um humano confirmar cada alerta antes do acionamento"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

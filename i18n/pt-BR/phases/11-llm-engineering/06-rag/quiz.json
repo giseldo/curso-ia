@@ -1,0 +1,62 @@
+[
+  {
+    "question": "O que significa RAG e qual problema ele resolve?",
+    "options": [
+      "Recurrent Attention Generation: aprimorar os mecanismos de atenção dentro das camadas de transformers",
+      "Retrieval-Augmented Generation: fornecer aos LLMs conhecimento externo no qual não foram treinados",
+      "Reduced Architecture Generation: tornar modelos menores por meio de poda e destilação",
+      "Random Augmented Generation: gerar saídas aleatórias para aumentar a diversidade das respostas"
+    ],
+    "correct": 1,
+    "explanation": "O RAG recupera documentos relevantes de uma base de conhecimento externa e os adiciona ao prompt. Isso dá ao LLM acesso a informações atualizadas e específicas de domínio sem precisar retreinar o modelo.",
+    "stage": "pre"
+  },
+  {
+    "question": "Por que o RAG é preferido em relação ao fine-tuning na maioria das aplicações baseadas em conhecimento?",
+    "options": [
+      "É mais barato, atualiza quando os documentos mudam e cita fontes; fine-tuning é caro e fica desatualizado",
+      "O RAG produz modelos melhores porque os fatos recuperados são gravados nos pesos do modelo ao longo do tempo",
+      "Fine-tuning não funciona em tarefas de conhecimento",
+      "O RAG usa menos memória, já que os pesos do modelo não precisam mais ser carregados na inferência"
+    ],
+    "correct": 0,
+    "explanation": "O fine-tuning custa milhares de dólares, gera um modelo estático que fica obsoleto conforme os documentos mudam e não oferece atribuição de fontes. O RAG atualiza instantaneamente (basta atualizar o repositório de documentos), custa apenas embeddings + armazenamento e pode citar suas fontes.",
+    "stage": "pre"
+  },
+  {
+    "question": "Qual é a ordem correta das etapas em um pipeline básico de RAG?",
+    "options": [
+      "Dividir em chunks, gerar embeddings dos chunks, armazenar no banco vetorial, gerar embedding da consulta, recuperar chunks similares, gerar resposta",
+      "Gerar uma resposta, recuperar documentos, gerar embeddings dos resultados, dividir a saída em chunks e armazenar",
+      "Gerar embedding da consulta, gerar uma resposta, recuperar documentos para conferi-la e depois dividir e armazenar",
+      "Armazenar documentos, consultar o LLM e depois adicionar os documentos correspondentes ao texto da resposta final"
+    ],
+    "correct": 0,
+    "explanation": "Ingestão: dividir documentos em chunks -> gerar embeddings dos chunks -> armazenar no banco vetorial. Em tempo de consulta: gerar embedding da consulta do usuário -> recuperar os top-K chunks similares -> adicionar os chunks ao prompt -> gerar resposta fundamentada no contexto recuperado.",
+    "stage": "post"
+  },
+  {
+    "question": "Qual é um modo de falha comum em sistemas básicos de RAG?",
+    "options": [
+      "O LLM se recusa a responder porque o texto recuperado é maior do que seu limite máximo de entrada",
+      "O banco de dados vetorial trava sob carga concorrente",
+      "Os embeddings são grandes demais para serem armazenados",
+      "Os chunks recuperados lembram a consulta mas não contêm a resposta, ex.: 'estratégia de receita' para 'números de receita do Q3'"
+    ],
+    "correct": 3,
+    "explanation": "A busca semântica encontra texto que 'soa parecido' com a consulta, não necessariamente o texto que a 'responde'. Uma consulta sobre receita pode recuperar chunks sobre estratégia de receita em vez do chunk com o número real.",
+    "stage": "post"
+  },
+  {
+    "question": "Como você avalia a qualidade de um sistema RAG?",
+    "options": [
+      "Verificando se o LLM produz alguma saída para cada pergunta de teste em um conjunto de amostras",
+      "Métricas de recuperação (vieram os chunks certos?) mais métricas de geração (a resposta é fiel ao contexto?)",
+      "Medindo apenas o tempo de resposta, já que respostas mais lentas indicam pior qualidade de recuperação",
+      "Contando o número de documentos recuperados por consulta, já que mais documentos significam melhor recall"
+    ],
+    "correct": 1,
+    "explanation": "A avaliação de RAG tem duas partes: qualidade da recuperação (precisão/recall dos chunks recuperados em relação ao ground truth) e qualidade da geração (fidelidade ao contexto, relevância para a consulta e ausência de alucinação além das informações recuperadas).",
+    "stage": "post"
+  }
+]

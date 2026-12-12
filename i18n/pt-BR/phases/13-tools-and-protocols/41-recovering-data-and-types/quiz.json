@@ -1,0 +1,102 @@
+{
+  "lesson": "41-recovering-data-and-types",
+  "title": "Recuperando Dados e Tipos: Structs, Arrays, Objetos C++ e DWARF",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Uma listagem mostra addl 0x4(%rax), %ecx onde %rax guarda o primeiro parâmetro. O que essa instrução comprova sobre o tipo do parâmetro?",
+      "options": [
+        "Que aponta para um objeto com um campo de 4 bytes no offset 4, sem nome e sem tamanho da struct",
+        "Que o parâmetro é um int, porque a instrução addl lê quatro bytes do seu endereço",
+        "Que aponta para uma struct cujo campo no offset 4 é um inteiro de 4 bytes chamado balance",
+        "Que o objeto tem 8 bytes de comprimento, já que o campo no offset 4 corresponde aos últimos quatro bytes"
+      ],
+      "correct": 0,
+      "explanation": "O deslocamento fornece o offset e o sufixo l fornece a largura. Nomes, o tamanho da struct e os demais membros não estão nesses bytes."
+    },
+    {
+      "stage": "check",
+      "question": "Aplique as regras da System V a struct account { char kind; int balance; short code; double rate; const char *label; }. Quais são os offsets dos membros e o tamanho total?",
+      "options": [
+        "0, 8, 16, 24, 32 e tamanho 40, com todos os membros alinhados em 8",
+        "0, 1, 5, 7, 15 e tamanho 23, com os membros compactados",
+        "0, 4, 8, 12, 16 e tamanho 24, porque cada membro fica alinhado em 4",
+        "0, 4, 8, 16, 24 e tamanho 32, cada membro no menor offset válido"
+      ],
+      "correct": 3,
+      "explanation": "int precisa de alinhamento 4 e vai para 4; double precisa de 8 e vai para 16; o ponteiro segue em 24; e 32 já é múltiplo de 8. Nove bytes são padding."
+    },
+    {
+      "stage": "check",
+      "question": "Em -O2, um loop lê valores de 4 bytes nos offsets 4, 36, 68, 100, 132, 164, 196 e 228 de um ponteiro e avança o ponteiro em 256 a cada iteração. O que o passo deve relatar?",
+      "options": [
+        "Oito campos de 4 bytes em uma struct de pelo menos 232 bytes sem array",
+        "Um stride de 4, o máximo divisor comum dos offsets, e um campo",
+        "Um campo de 4 bytes no offset 4 com stride 32; o loop foi desenrolado 8 vezes",
+        "Um stride de 256 e um campo no offset 4, sem desenrolamento no loop"
+      ],
+      "correct": 2,
+      "explanation": "Acessos da mesma largura espaçados de d bytes com passo de loop igual a k vezes d e k offsets distintos são k cópias de um único acesso a elemento. Dobrá-los produz um campo e stride 32."
+    },
+    {
+      "stage": "check",
+      "question": "No objeto relocável com -g, toda entrada de .debug_str_offsets é zero no arquivo. Como um leitor encontra a string de DW_AT_name com forma DW_FORM_strx1?",
+      "options": [
+        "Lê a string de .debug_line_str no offset de byte guardado no próprio atributo",
+        "Aplica as relocações e depois lê a entrada str_offsets_base + 4 * index, um offset em .debug_str",
+        "Lê o índice como um offset direto de bytes em .debug_str, sem consulta intermediária à tabela",
+        "Pesquisa em .debug_str pelo nome do membro e pega a primeira string correspondente"
+      ],
+      "correct": 1,
+      "explanation": "Em um objeto relocável, a tabela de offsets de strings contém placeholders. Os addends das relocações carregam os offsets reais, e str_offsets_base, que vale 8, pula o cabeçalho da tabela."
+    },
+    {
+      "stage": "check",
+      "question": "describe contém movq (%rdi), %rax seguido de callq *0x10(%rax). Qual função virtual essa chamada alcança em um Rect?",
+      "options": [
+        "O destrutor, porque o slot 0 é a primeira entrada e 0x10 é lido como a variante de exclusão",
+        "Não pode ser sabido sem executar o programa, já que a vtable é escolhida em tempo de execução",
+        "Rect::area(), porque 0x10 dividido por 8 é o slot 2, que as relocações da vtable atribuem a area",
+        "Rect::name(), porque 0x10 é a segunda entrada após o ponteiro de typeinfo na vtable"
+      ],
+      "correct": 2,
+      "explanation": "O vptr guarda o ponto de endereço, 16 bytes além do símbolo, depois do offset-to-top e do ponteiro de typeinfo. Os slots 0 e 1 são os dois destrutores, o slot 2 é area e o slot 3 é name."
+    },
+    {
+      "stage": "post",
+      "question": "O que o nome mangled no padrão Itanium _ZNK4Rect4areaEv codifica?",
+      "options": [
+        "Rect::area() const: nome aninhado, K para const, nomes prefixados por comprimento e v para sem parâmetros",
+        "Uma vtable para Rect com area como primeiro slot virtual, nomeada pelo prefixo aninhado",
+        "Rect::area(void*)",
+        "area(Rect) com um parâmetro, onde K marca o argumento Rect como valor const"
+      ],
+      "correct": 0,
+      "explanation": "Seção 5.1 da Itanium C++ ABI: os nomes especiais _ZTV, _ZTI e _ZTS são vtable, typeinfo e nome do typeinfo; uma função comum codifica seu nome aninhado e depois os tipos dos parâmetros."
+    },
+    {
+      "stage": "post",
+      "question": "O Ghidra sem DWARF imprimiu *(int *)(param_1 + 4) para bump. Qual única mudança faz com que ele imprima a->balance?",
+      "options": [
+        "Executar novamente a autoanálise com o localizador agressivo de instruções habilitado",
+        "Um tipo struct com um membro int no offset 4 aplicado ao parâmetro",
+        "Trocar o descompilador para outra convenção de chamada em bump",
+        "Renomear param_1 para a"
+      ],
+      "correct": 1,
+      "explanation": "As instruções são idênticas em ambos os objetos. A saída do descompilador muda quando um tipo de dado está disponível para o parâmetro, venha ele do DWARF ou do analista."
+    },
+    {
+      "stage": "post",
+      "question": "O passo recupera cinco campos e tamanho 32 para struct account a partir de três builds. Qual destes itens ele ainda não consegue recuperar das instruções?",
+      "options": [
+        "A largura de cada campo, que as instruções de carregamento e escrita não revelam",
+        "O stride de elemento do array, que o escalonamento de índice oculta completamente",
+        "Os nomes dos membros, o qualificador const e o tipo apontado no offset 24",
+        "Qual campo armazena um valor de ponto flutuante, apesar dos movimentos de registradores SSE"
+      ],
+      "correct": 2,
+      "explanation": "Larguras vêm dos mnemônicos, o stride vem dos loops e o float vem das instruções escalares SSE. Nomes e qualificadores existem apenas no código-fonte e no DWARF, e do tipo apontado sabe-se apenas que os elementos distam 1 byte."
+    }
+  ]
+}

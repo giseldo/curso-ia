@@ -1,0 +1,78 @@
+{
+  "lesson": "48-discover-the-real-workflow",
+  "title": "Descubra o Fluxo de Trabalho Real",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que começar pelo comportamento atual em vez das funcionalidades pedidas?",
+      "options": [
+        "O fluxo real expõe gambiarras, handoffs, estado oculto e restrições",
+        "Funcionalidades nunca são úteis, pois usuários não sabem dizer o que precisam",
+        "Garante prontidão para produção assim que o fluxo é mapeado",
+        "Evita falar com usuários, já que entrevistas demoram muito para agendar e conduzir"
+      ],
+      "correct": 0,
+      "explanation": "Os requisitos emergem de como o trabalho realmente acontece, não apenas do que as pessoas pedem."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a evidência direta mais forte?",
+      "options": [
+        "Um usuário contando o que normalmente acontece",
+        "Um roadmap",
+        "Um trace de sistema da ação executada",
+        "Um palpite da equipe"
+      ],
+      "correct": 2,
+      "explanation": "Um trace observa o comportamento diretamente, em vez de relatá-lo ou inferi-lo."
+    },
+    {
+      "stage": "check",
+      "question": "Quais quatro superfícies do fluxo de trabalho merecem atenção especial?",
+      "options": [
+        "Branches, commits, tags, releases e filas de merge",
+        "Atrito, estado oculto, autoridade e exceções",
+        "Cor, fonte, layout, animação e iconografia",
+        "Modelo, tokens, temperatura, prompt e amostragem"
+      ],
+      "correct": 1,
+      "explanation": "Essas superfícies geralmente concentram o problema real e o risco."
+    },
+    {
+      "stage": "check",
+      "question": "Por que preservar variantes do fluxo de trabalho?",
+      "options": [
+        "Uma média pode não descrever ninguém e ocultar diferenças válidas de papel",
+        "Variantes são mais fáceis de programar do que um único fluxo unificado",
+        "Todos os usuários são idênticos, então uma variante cobre todos os papéis",
+        "Elimina a necessidade de evidências, pois variantes compartilham uma fonte"
+      ],
+      "correct": 0,
+      "explanation": "Diferenças podem refletir papéis, políticas, experiência ou estado legado."
+    },
+    {
+      "stage": "post",
+      "question": "O que a taxa de evidência direta (direct-evidence ratio) comunica?",
+      "options": [
+        "Custo de deploy por fluxo, somado entre todas as equipes observadas por mês",
+        "Acurácia do modelo nas tarefas do fluxo, medida em um conjunto rotulado",
+        "Completude de funcionalidades do produto frente à lista original de pedidos",
+        "Quanto do fluxo se apoia em observação direta em vez de relato ou inferência"
+      ],
+      "correct": 3,
+      "explanation": "Ela mantém visível a força das evidências."
+    },
+    {
+      "stage": "post",
+      "question": "O que é uma etapa oculta de fluxo de trabalho?",
+      "options": [
+        "Uma API pública que expõe o fluxo para outras equipes e ferramentas",
+        "Um teste unitário que verifica a etapa do fluxo no build contínuo",
+        "Uma transição CSS que revela uma etapa na tela ao passar o mouse",
+        "Trabalho mantido na memória, no chat ou em anotações pessoais fora do processo formal"
+      ],
+      "correct": 3,
+      "explanation": "O estado oculto muitas vezes explica por que o processo visível está incompleto."
+    }
+  ]
+}

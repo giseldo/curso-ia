@@ -1,0 +1,90 @@
+{
+  "lesson": "37-runtime-feedback-loops",
+  "title": "Loops de Feedback em Tempo de Execução",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que o executor de feedback (feedback runner) obriga o agente a fazer?",
+      "options": [
+        "Reagir a saídas imaginadas a partir da própria previsão do modelo sobre o resultado do comando",
+        "Reagir a fatos: stdout estruturado, stderr, código de saída e duração de cada comando",
+        "Pular a verificação das edições, confiando no resumo gerado pelo próprio modelo",
+        "Usar um modelo diferente para cada comando, escolhido pelo código de saída do anterior"
+      ],
+      "correct": 1,
+      "explanation": "O executor fecha a lacuna entre 'os testes passaram' (imaginado) e 'os testes realmente rodaram e retornaram zero' (registrado)."
+    },
+    {
+      "stage": "pre",
+      "question": "Como feedback difere de telemetria?",
+      "options": [
+        "Feedback é para o próximo turno desta execução; telemetria é para operadores analisarem execuções ao longo do tempo",
+        "São a mesma coisa, gravados em um único arquivo e lidos tanto pelo agente quanto por operadores",
+        "Telemetria é paga, enquanto feedback é gratuito e vem embutido por padrão em todo runtime",
+        "Telemetria usa spans OTel; feedback usa assinaturas GraphQL sobre WebSocket"
+      ],
+      "correct": 0,
+      "explanation": "Ambos compartilham campos, mas ficam em arquivos diferentes com retenções distintas; feedback é intraexecução e telemetria é entre execuções."
+    },
+    {
+      "stage": "check",
+      "question": "Qual campo DEVE aparecer em todo registro de feedback?",
+      "options": [
+        "exit_code (nunca nulo)",
+        "embedding_vector",
+        "model_id",
+        "prompt_cache_token"
+      ],
+      "correct": 0,
+      "explanation": "exit_code é o sinal inequívoco de sucesso; um exit_code nulo significa ausência de progresso."
+    },
+    {
+      "stage": "check",
+      "question": "Como o executor trunca saídas muito grandes?",
+      "options": [
+        "Comprime toda a saída com gzip e guarda os bytes comprimidos dentro de cada registro",
+        "Amostragem aleatória de linhas da saída, com nova semente tirada do relógio a cada execução",
+        "Apenas as primeiras 10 linhas, descartando o restante sem deixar marcador no registro",
+        "Início e fim determinísticos mais marcador 'truncated N lines', gerando um registro estável por saída"
+      ],
+      "correct": 3,
+      "explanation": "O truncamento determinístico mantém registros reproduzíveis enquanto limita o custo de tokens; o final concentra o resumo da falha."
+    },
+    {
+      "stage": "check",
+      "question": "Por que mascarar segredos na escrita em vez de na leitura?",
+      "options": [
+        "É mais rápido, pois cada registro é limpo uma vez em vez de a cada nova leitura",
+        "Mascarar na leitura quebra o parsing de JSON",
+        "Melhora a compressão, já que registros mascarados encolhem e cabem no limite de rotação",
+        "Um atacante pode acessar o arquivo em disco; mascarar na leitura deixa segredos gravados no JSONL"
+      ],
+      "correct": 3,
+      "explanation": "Mascare linhas contendo Bearer, password=, api_key=, AKIA..., xox[baprs]- antes de gravar, auditando os padrões trimestralmente."
+    },
+    {
+      "stage": "post",
+      "question": "O que parent_command_id proporciona ao workbench?",
+      "options": [
+        "I/O de arquivos mais rápido",
+        "Menor uso de memória, pois cada retentativa guarda um ponteiro curto em vez do registro pai",
+        "Retentativas vinculam-se à tentativa pai, mostrando à auditoria a cadeia de falhas em vez de sucessos isolados",
+        "Inferência mais barata, pois o modelo lê um único registro pai no lugar de cada retentativa anterior"
+      ],
+      "correct": 2,
+      "explanation": "O encadeamento com o pai torna cadeias de retentativa visíveis para o revisor (Lição 39) e para o portão de verificação."
+    },
+    {
+      "stage": "post",
+      "question": "Por que limitar feedback_record.jsonl a 1 MB com rotação?",
+      "options": [
+        "Discos são lentos demais para acrescentar linhas a um log acima de 1 MB em execuções longas",
+        "O agente lê apenas o arquivo atual; a rotação limita o custo em runtime e artefatos de CI guardam o resto",
+        "JSON não suporta arquivos maiores, pois parsers ficam sem memória por volta de 1 MB de entrada",
+        "O provedor cobra por byte, fazendo qualquer arquivo de feedback acima de 1 MB encarecer cada chamada"
+      ],
+      "correct": 1,
+      "explanation": "Arquivo atual limitado + histórico rotacionado é o mesmo padrão do logrotate: custo previsível no loop principal."
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "lesson": "22-voice-agents-pipecat-livekit",
+  "title": "Agentes de Voz: Pipecat e LiveKit",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quais duas direções de fluxo um pipeline do Pipecat utiliza?",
+      "options": [
+        "Leitura e escrita, dependendo de qual estágio é dono do buffer",
+        "Quente e frio, dependendo se o estágio já foi aquecido",
+        "Entrada e saída, acompanhando a direção da linha telefônica da chamada",
+        "DOWNSTREAM (origem ao destino) e UPSTREAM (feedback, cancelamento, barge-in)"
+      ],
+      "correct": 3,
+      "explanation": "Frames fluem downstream da origem ao destino e upstream para controle e cancelamento."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é o pipeline de voz canônico do Pipecat?",
+      "options": [
+        "VAD -> STT -> LLM -> TTS -> transporte",
+        "Áudio -> JSON -> SQL -> resposta",
+        "LLM -> embedding -> recuperação -> resposta",
+        "TTS -> STT -> LLM -> VAD"
+      ],
+      "correct": 0,
+      "explanation": "VAD detecta atividade de voz, STT transcreve, LLM responde, TTS sintetiza a fala e o transporte entrega."
+    },
+    {
+      "stage": "check",
+      "question": "Quais duas classes de agente de voz o LiveKit Agents oferece?",
+      "options": [
+        "BatchAgent e StreamAgent, divididas conforme o áudio é armazenado em buffer",
+        "TextAgent e SpeechAgent, divididas conforme a entrada é digitada ou falada",
+        "MultimodalAgent (áudio direto) e VoicePipelineAgent (cascata STT/LLM/TTS)",
+        "LocalAgent e CloudAgent, divididas conforme onde os pesos do modelo estão hospedados"
+      ],
+      "correct": 2,
+      "explanation": "MultimodalAgent usa áudio direto (estilo Realtime); VoicePipelineAgent usa STT->LLM->TTS para controle em nível de texto."
+    },
+    {
+      "stage": "check",
+      "question": "O que é barge-in e como ele é tratado?",
+      "options": [
+        "Uma indisponibilidade do provedor em uma região; desvie o tráfego para outra região",
+        "O usuário interrompe o agente no meio da fala; frames UPSTREAM de cancelamento param o TTS",
+        "Um pico de custo no LLM por prompts longos; corte o prompt e limite os tokens de saída",
+        "Uma falha de captcha na chamada do agente; tente novamente com uma nova sessão de proxy"
+      ],
+      "correct": 1,
+      "explanation": "Barge-in é a interrupção pelo usuário; o cancelamento UPSTREAM é como o Pipecat lida com isso de forma limpa."
+    },
+    {
+      "stage": "check",
+      "question": "Qual latência ponta a ponta a lição descreve como premium?",
+      "options": [
+        "Cerca de 450-600 ms",
+        "Cerca de 1500 ms",
+        "Cerca de 50 ms",
+        "Cerca de 5000 ms"
+      ],
+      "correct": 0,
+      "explanation": "Stacks premium ficam em torno de 450-600 ms; 800-1200 ms é comum; acima de 1500 ms parece quebrado."
+    },
+    {
+      "stage": "post",
+      "question": "O que dá errado se a confiança do STT for ignorada?",
+      "options": [
+        "As chamadas ficam mais baratas, pois o provedor de STT cobra menos por áudio ruidoso",
+        "A latência melhora porque o pipeline pula a etapa de retentativa em áudios com ruído",
+        "O TTS acelera porque o modelo de voz começa antes da resposta do LLM",
+        "Transcrições de baixa confiança chegam ao LLM como fato; filtre por confiança ou peça confirmação"
+      ],
+      "correct": 3,
+      "explanation": "Tratar transcrições de STT com baixa confiança como verdade é um dos principais modos de falha em agentes de voz."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a lição recomenda somar as latências dos componentes antes de lançar?",
+      "options": [
+        "A latência é exigida pelo WebRTC, que rejeita qualquer chamada acima de um total fixo",
+        "Cada componente adiciona 50-200 ms; a soma define se a chamada parece fluida ou quebrada",
+        "Os provedores cobram por latência, então a soma determina o custo mensal de uma chamada",
+        "Isso atende a um requisito regulatório para gravação de chamadas em certas regiões"
+      ],
+      "correct": 1,
+      "explanation": "Some toda a cadeia (VAD + STT + LLM + TTS + transporte) antes de ir para produção; as margens são apertadas."
+    }
+  ]
+}

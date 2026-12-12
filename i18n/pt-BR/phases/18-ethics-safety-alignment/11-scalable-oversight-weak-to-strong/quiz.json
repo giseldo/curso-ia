@@ -1,0 +1,78 @@
+{
+  "lesson": "11-scalable-oversight-weak-to-strong",
+  "title": "Supervisão Escalável e Generalização Weak-to-Strong",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a pergunta central formulada pela agenda de Superalignment?",
+      "options": [
+        "Avaliadores humanos são mais precisos que modelos de recompensa em tarefas difíceis?",
+        "O RLHF ainda escala além de 1B de parâmetros com orçamento fixo de compute?",
+        "Um supervisor mais fraco consegue supervisionar de forma confiável um modelo alinhado mais forte?",
+        "O treinamento adversarial consegue remover todas as backdoors de um modelo grande?"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Em Burns et al. (2023) sobre generalização weak-to-strong, qual é o arranjo experimental?",
+      "options": [
+        "Um modelo de recompensa é treinado apenas em dados sintéticos e usado para pontuar saídas do GPT-4",
+        "Dois modelos fortes debatem entre si enquanto um juiz humano escolhe a resposta vencedora",
+        "Um modelo forte recebe fine-tuning nos rótulos de um modelo fraco e é comparado ao seu teto de desempenho",
+        "GPT-2 recebe fine-tuning nos rótulos do GPT-4"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Como é definida a métrica Performance Gap Recovered (PGR)?",
+      "options": [
+        "(fine-tuned - weak) / (ceiling - weak)",
+        "(weak - ceiling) / ceiling",
+        "fine-tuned / ceiling",
+        "(ceiling - fine-tuned) / weak"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual das opções NÃO é um mecanismo de supervisão escalável listado na aula?",
+      "options": [
+        "Modelagem Recursiva de Recompensa (Recursive Reward Modeling)",
+        "Destilação de Tokenizer",
+        "Decomposição de Tarefas",
+        "Debate"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Como supervisão escalável e W2SG são complementares?",
+      "options": [
+        "Ambas exigem acesso caixa-branca aos pesos e ativações do modelo supervisionado",
+        "Ambas miram a mesma métrica, que é a acurácia do grupo de anotadores humanos",
+        "A supervisão melhora o sinal do supervisor; o W2SG fecha a lacuna deixada por um sinal imperfeito",
+        "São mutuamente exclusivas, pois cada uma assume um tipo diferente de supervisor"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual é a premissa central do mecanismo de segurança de IA via debate?",
+      "options": [
+        "Encontrar uma resposta verdadeira convincente é mais fácil do que encontrar uma falsa convincente",
+        "Transcrições de debate são sempre mais curtas que respostas diretas e mais baratas de julgar",
+        "O juiz é mais capaz que os debatedores e consegue verificar cada afirmação diretamente",
+        "Ambos os debatedores dizem a verdade porque o treinamento os tornou totalmente honestos"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

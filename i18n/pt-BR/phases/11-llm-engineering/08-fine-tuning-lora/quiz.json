@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Qual é a ideia central por trás do LoRA (Low-Rank Adaptation)?",
+    "options": [
+      "A maioria dos pesos não importa, então podem ser podados antes do início do fine-tuning na tarefa",
+      "Modelos menores são melhores que os grandes depois de passarem por fine-tuning nos dados da tarefa",
+      "As atualizações de pesos no fine-tuning têm baixo posto intrínseco, então duas matrizes pequenas podem aproximá-las",
+      "O fine-tuning só precisa da última camada, então as camadas anteriores podem ficar fora do treinamento"
+    ],
+    "correct": 2,
+    "explanation": "Aghajanyan et al. mostraram que atualizações de fine-tuning ocupam um subespaço de baixa dimensão. O LoRA explora isso representando a atualização como W + BA, onde B (d x r) e A (r x d) têm posto pequeno r, tipicamente entre 8 e 64.",
+    "stage": "pre"
+  },
+  {
+    "question": "Quanta memória o LoRA economiza em comparação ao fine-tuning completo de um modelo de 8B?",
+    "options": [
+      "De ~56GB para ~6GB, treinando <1% dos parâmetros com os pesos base congelados",
+      "Economiza apenas espaço em disco, enquanto a memória necessária para o treinamento continua igual",
+      "Nenhuma economia, porque os gradientes ainda são armazenados para todas as matrizes de pesos completas",
+      "Redução de 50%"
+    ],
+    "correct": 0,
+    "explanation": "O fine-tuning completo precisa de gradientes e estados do otimizador para todos os 8B parâmetros (~56GB). O LoRA congela os pesos base e treina apenas as matrizes adaptadoras (~80M parâmetros no posto 16), precisando de ~6GB no total.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que é QLoRA?",
+    "options": [
+      "Um algoritmo de fine-tuning diferente que substitui atualizações de baixo posto por máscaras esparsas",
+      "LoRA aplicado a ativações quantizadas em vez dos pesos, economizando memória de cache",
+      "Quantized LoRA: o modelo base é carregado em 4 bits enquanto os adaptadores treinam em 16 bits",
+      "Uma versão mais rápida do LoRA que pula o backward pass pelas matrizes adaptadoras"
+    ],
+    "correct": 2,
+    "explanation": "O QLoRA (Dettmers et al.) carrega o modelo base congelado em 4 bits (quantização NF4) enquanto treina os adaptadores LoRA em FP16/BF16. Isso permite fazer fine-tuning de um modelo de 7B em uma única GPU de consumidor com 6GB de VRAM.",
+    "stage": "post"
+  },
+  {
+    "question": "O que o parâmetro 'rank' (r) no LoRA controla?",
+    "options": [
+      "A taxa de aprendizado usada ao atualizar as matrizes adaptadoras, escalada pelo valor de alpha",
+      "O número de camadas transformer a receber fine-tuning, contado de cima para baixo na rede",
+      "A capacidade do adaptador: rank mais alto ajusta mudanças mais complexas ao custo de mais parâmetros",
+      "O número de épocas de treinamento que o adaptador executa antes de ser mesclado de volta à base"
+    ],
+    "correct": 2,
+    "explanation": "O rank r determina o tamanho das matrizes adaptadoras A (r x d) e B (d x r). Rank 4 treina pouquíssimos parâmetros (rápido e barato). Rank 64 treina mais parâmetros (mais expressivo). A maioria das tarefas funciona bem com rank entre 8 e 32.",
+    "stage": "post"
+  },
+  {
+    "question": "O que acontece quando você mescla (merge) os pesos do LoRA de volta no modelo base?",
+    "options": [
+      "B*A é somado aos pesos base (W_merged = W_base + B*A), então a inferência não tem overhead",
+      "O modelo fica maior, já que as matrizes adaptadoras são armazenadas ao lado dos pesos base",
+      "O modelo precisa ser retreinado, pois a mesclagem redefine os pesos base para valores aleatórios",
+      "A mesclagem não é possível porque os pesos do adaptador e da base têm formatos incompatíveis"
+    ],
+    "correct": 0,
+    "explanation": "Como o LoRA soma W_base + B*A, você pode calcular B*A uma vez e adicioná-lo permanentemente a W_base. O modelo mesclado tem a mesma arquitetura e velocidade de inferência do original, sem overhead do adaptador.",
+    "stage": "post"
+  }
+]

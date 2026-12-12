@@ -1,0 +1,78 @@
+{
+  "lesson": "50-choose-the-smallest-testable-slice",
+  "title": "Escolha a Menor Fatia Testável",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que torna uma fatia pequena útil?",
+      "options": [
+        "Ter pouco código",
+        "Evitar incerteza real",
+        "Ser capaz de alterar uma decisão importante",
+        "Ter uma interface polida"
+      ],
+      "correct": 2,
+      "explanation": "O tamanho só importa em relação à evidência decisiva."
+    },
+    {
+      "stage": "check",
+      "question": "O que precisa ser definido antes de comparar fatias candidatas?",
+      "options": [
+        "Um nome de lançamento",
+        "Um framework",
+        "Uma arquitetura final",
+        "O conjunto de provas obrigatório"
+      ],
+      "correct": 3,
+      "explanation": "A elegibilidade depende de cobrir as premissas arriscadas que precisam de evidência."
+    },
+    {
+      "stage": "check",
+      "question": "Por que um protótipo barato de painel pode ser o mínimo errado?",
+      "options": [
+        "É reversível demais para ensinar algo sobre risco à equipe",
+        "Tem usuários que vão compará-lo com a ferramenta atual",
+        "Pode remover a incerteza de dados e operação do teste",
+        "Painéis são sempre ruins, pois escondem os dados reais"
+      ],
+      "correct": 2,
+      "explanation": "Uma fatia que contorna o mecanismo arriscado não consegue responder à decisão."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a resposta correta para uma fatia com boa pontuação que não cobre uma prova obrigatória?",
+      "options": [
+        "Rejeitá-la como inelegível",
+        "Aumentar sua pontuação",
+        "Selecioná-la",
+        "Chamá-la de produção"
+      ],
+      "correct": 0,
+      "explanation": "A cobertura de provas é um portão anterior à otimização."
+    },
+    {
+      "stage": "post",
+      "question": "Por que adicionar uma regra de parada (stop rule)?",
+      "options": [
+        "Para evitar medições, já que resultados antes do lançamento não são confiáveis",
+        "Para especificar qual evidência levará a reenquadrar, revisar ou abandonar",
+        "Para limitar a documentação a uma única página por fatia de experimento",
+        "Para fazer todo resultado apoiar a ideia, independentemente dos dados"
+      ],
+      "correct": 1,
+      "explanation": "Um experimento precisa ser capaz de mudar a decisão."
+    },
+    {
+      "stage": "post",
+      "question": "Qual fatia costuma ser mais segura para testar diagnóstico?",
+      "options": [
+        "Autocorreção em produção sobre incidentes ao vivo",
+        "Um replay somente leitura sobre incidentes representativos",
+        "Uma migração dos dados de incidentes para um novo banco",
+        "Uma plataforma completa com alertas e remediação"
+      ],
+      "correct": 1,
+      "explanation": "O replay testa a incógnita central com menor consequência e alta reversibilidade."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "lesson": "15-batch-apis",
+  "title": "APIs de Batch — o Desconto de 50% como Padrão de Mercado",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a oferta comum de API de batch entre OpenAI, Anthropic e Google em 2026?",
+      "options": [
+        "90% de desconto com prazo de 7 dias",
+        "50% de desconto com prazo de 24 horas",
+        "10% de desconto com prazo de 1 hora",
+        "Gratuito abaixo de 1k tokens"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que o \"prazo de 24 horas\" realmente garante na formulação da aula?",
+      "options": [
+        "24h é o TTL do cache",
+        "O provedor promete retorno em até 24 horas, com P50 típico em torno de 2-6 horas",
+        "O batch sempre leva exatamente 24 horas, então os resultados chegam no limite do prazo",
+        "Apenas batches abaixo de 1k requisições se qualificam, e os maiores ficam sem promessa de 24 horas"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Como empilhar batch com entrada em cache altera a fatura versus modo síncrono sem cache em um workload com system prompt compartilhado?",
+      "options": [
+        "Só ajuda se o modelo rodar no Vertex, único provedor que combina os dois",
+        "Pode cair para aproximadamente 10% da linha de base síncrona sem cache",
+        "Aumenta o custo em 50%",
+        "Não tem efeito porque o cache já é automático na precificação de batch"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual faixa de triagem de workload é errada como padrão em 2026 para pipelines de conteúdo e rotulagem offline?",
+      "options": [
+        "Híbrida batch-e-cache",
+        "Interativa, só porque parece urgente",
+        "Batch, porque o usuário não percebe um atraso de 24h",
+        "Semi-interativa com fila assíncrona"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual é a armadilha de schema de saída entre diferentes provedores?",
+      "options": [
+        "Todos os provedores usam o mesmo formato JSONL da OpenAI, mas os resultados chegam em ordem diferente",
+        "Os formatos de arquivo de batch diferem por provedor, exigindo adaptadores por provedor em um cliente portável",
+        "O Vertex exige apenas entrada em Parquet e rejeita arquivos JSONL de qualquer outro cliente",
+        "JSONL não é suportado pela Anthropic, cuja API de batch aceita uploads em CSV compactado"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Segundo a aula, qual é a regra de decisão mais simples para direcionar um workload para batch?",
+      "options": [
+        "Se o prompt tiver menos de 1k tokens, use batch para evitar o acréscimo de escrita em cache",
+        "Se o usuário não perceberia um atraso de 24 horas, envie para batch e combine com cache",
+        "Use batch apenas quando o gateway exigir ou o provedor aplicar rate limit",
+        "Se usar ferramentas, envie para batch porque chamadas de ferramentas são gratuitas em jobs de batch"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

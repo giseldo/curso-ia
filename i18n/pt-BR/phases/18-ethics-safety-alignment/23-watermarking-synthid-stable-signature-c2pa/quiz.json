@@ -1,0 +1,78 @@
+{
+  "lesson": "23-watermarking-synthid-stable-signature-c2pa",
+  "title": "Marcas d'Água — SynthID, Stable Signature, C2PA",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Como o watermarking de tokens no estilo Kirchenbauer (SynthID-text) embute um sinal?",
+      "options": [
+        "Inserindo um comentário HTML oculto em cada resposta contendo um hash assinado",
+        "Criptografando cada saída com uma chave pública mantida pelo dono do modelo para detecção",
+        "Modificando o template de prompt para que o modelo anexe uma frase secreta fixa",
+        "Fazendo hash dos tokens anteriores em listas verde/vermelha do vocabulário, enviesando para a verde e detectando por z-score"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a principal limitação de marcas d'água em texto contra paráfrase?",
+      "options": [
+        "Paráfrase afeta apenas marcas d'água em imagem, já que texto não tem sinal a destruir",
+        "Elas sobrevivem à paráfrase porque o sinal reside no significado do texto",
+        "A paráfrase fortalece a marca d'água ao adicionar mais tokens verdes ao texto",
+        "Reescrever ou parafrasear o texto destrói o sinal estatístico dos tokens verdes"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que o Stable Signature (Fernandez et al., ICCV 2023) faz?",
+      "options": [
+        "Adiciona uma marca d'água visível no canto de cada imagem após o fim da geração",
+        "Assina os metadados da imagem com uma chave privada e grava a assinatura no EXIF",
+        "Usa C2PA para assinar a imagem no upload e anexar um manifesto ao arquivo hospedado",
+        "Faz fine-tuning do decodificador de difusão latente para que cada imagem carregue uma mensagem oculta fixa"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que o resultado de maio de 2024 'Stable Signature is Unstable' demonstra?",
+      "options": [
+        "A marca d'água é comprovadamente infalsificável, pois forjá-la exige a chave secreta do modelo",
+        "A marca d'água depende do C2PA para funcionar, pois a mensagem fica nos metadados do arquivo",
+        "A marca d'água falha apenas em compressão JPEG e sobrevive a todas as outras edições testadas",
+        "Fazer fine-tuning no decodificador após o lançamento pode remover a marca d'água mantendo a qualidade da imagem"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Como metadados C2PA e marcas d'água são complementares?",
+      "options": [
+        "O C2PA substitui totalmente marcas d'água, pois manifestos assinados sobrevivem a qualquer recodificação",
+        "Metadados podem ser removidos mas são ricos; marcas d'água sobrevivem a edições mas carregam poucos bits",
+        "Marcas d'água são assinadas pelas mesmas chaves do C2PA",
+        "São intercambiáveis, pois qualquer um deles sozinho fornece a cadeia completa de proveniência"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que \"ausência de sinal SynthID\" NÃO é prova de autenticidade (origem humana)?",
+      "options": [
+        "Porque o SynthID é fechado, impedindo auditores externos de rodar qualquer detector em texto",
+        "Porque o SynthID sempre gera falsos positivos em texto humano curto ou citado",
+        "Porque o SynthID marca apenas saídas de modelos com SynthID ativado; outros modelos não carregam marca",
+        "Porque o SynthID funciona apenas em saídas do Gemini em inglês e em nenhum outro idioma"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

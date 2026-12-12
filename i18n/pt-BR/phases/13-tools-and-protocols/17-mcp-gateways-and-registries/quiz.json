@@ -1,0 +1,78 @@
+{
+  "lesson": "17-mcp-gateways-and-registries",
+  "title": "Gateways MCP Stateless e Admissão em Registros",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que um gateway MCP atual deve preservar entre requisições comuns de clientes?",
+      "options": [
+        "Um Mcp-Session-Id por backend, mapeado para a sessão do cliente pelo gateway",
+        "A última conexão HTTP para cada cliente, reutilizada em todas as requisições daquele cliente",
+        "Um stream de eventos GET avulso por cliente que carrega o contexto entre chamadas",
+        "Nenhuma sessão de protocolo; cada requisição carrega o necessário para validá-la e roteá-la"
+      ],
+      "correct": 3,
+      "explanation": "Requisições comuns no MCP 2026-07-28 são autocontidas e podem chegar a qualquer instância saudável do gateway."
+    },
+    {
+      "stage": "check",
+      "question": "Um resultado de tools/list filtrado por principal geralmente deve usar qual escopo de cache?",
+      "options": [
+        "public",
+        "global",
+        "private",
+        "session"
+      ],
+      "correct": 2,
+      "explanation": "Uma lista de ferramentas específica de usuário não deve ser compartilhada entre contextos de autorização."
+    },
+    {
+      "stage": "check",
+      "question": "Como um gateway deve encaminhar uma chamada de ferramenta para um backend atual?",
+      "options": [
+        "Abrir primeiro um stream GET avulso e encaminhar o corpo original da requisição por ele",
+        "Copiar o bearer token externo e o session id sem alterações para a requisição ao backend",
+        "Reutilizar o ID JSON-RPC externo como estado durável para consultas de tarefas futuras no backend",
+        "Criar uma nova requisição autocontida com metadados do gateway e capacidades mediadas"
+      ],
+      "correct": 3,
+      "explanation": "O gateway atua como cliente do backend e cria uma nova requisição válida de forma independente."
+    },
+    {
+      "stage": "check",
+      "question": "Como um gateway deve usar um registro oficial server.json do Registry durante a admissão?",
+      "options": [
+        "Validar seu formato e depois cruzar dados separados de publicador, proveniência, política e estado de aprovação",
+        "Tratar a publicação no Registry como uma revisão de segurança concluída e pular checagens de aprovação",
+        "Copiar declarações de verificação de campos arbitrários do registro para o estado de aprovação do gateway",
+        "Confiar em qualquer registro cujo nome pareça familiar à equipe e marcá-lo aprovado para roteamento"
+      ],
+      "correct": 0,
+      "explanation": "server.json carrega metadados de publicação. Proveniência verificada e a decisão de aprovação do gateway permanecem evidências externas de admissão."
+    },
+    {
+      "stage": "post",
+      "question": "Como notificações de alteração de lista de longa duração são abertas no Streamable HTTP moderno?",
+      "options": [
+        "Por meio de POST subscriptions/listen, respondido por SSE",
+        "Por meio de resources/subscribe",
+        "Por meio de um GET avulso usando Last-Event-ID para retomar",
+        "Por meio de notifications/initialized"
+      ],
+      "correct": 0,
+      "explanation": "subscriptions/listen substitui o antigo modelo de GET não solicitado e assinatura de recursos."
+    },
+    {
+      "stage": "post",
+      "question": "Qual regra de roteamento da extensão Tasks é a atual?",
+      "options": [
+        "Usar tasks/result para a saída final e tasks/status para polling do job",
+        "Usar tasks/list para recuperar todas as tarefas de uma sessão após reconectar",
+        "Rotear tasks/get, tasks/update e tasks/cancel com taskId em Mcp-Name",
+        "Armazenar a tarefa em Mcp-Session-Id e rotear cada chamada por esse cabeçalho"
+      ],
+      "correct": 2,
+      "explanation": "A extensão oficial usa get, update e cancel; os IDs das tarefas fornecem o handle de roteamento sem sessões de protocolo."
+    }
+  ]
+}
