@@ -90,7 +90,8 @@ function createServer({ localLinks = false, cdn = false } = {}) {
         const rel = decodeURIComponent(url.pathname.slice('/local-i18n/'.length));
         const filename = path.resolve(I18N_DIR, rel);
         if (filename.startsWith(I18N_DIR + path.sep) && fs.existsSync(filename) && fs.statSync(filename).isFile()) {
-          res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+          const ext = path.extname(filename);
+          res.setHeader('Content-Type', TYPES[ext] || 'text/markdown; charset=utf-8');
           res.setHeader('Cache-Control', 'no-store');
           if (req.method === 'HEAD') return res.end();
           return fs.createReadStream(filename).pipe(res);

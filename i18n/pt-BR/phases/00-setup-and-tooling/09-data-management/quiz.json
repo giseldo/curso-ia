@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que é importante separar os dados em conjuntos de treino, validação e teste em aprendizado de máquina?",
+      "options": [
+        "Para medir o desempenho em dados nunca vistos e detectar overfitting",
+        "Para distribuir os dados igualmente entre várias GPUs no treinamento",
+        "Para dar a cada divisão um formato de arquivo e local de armazenamento próprio",
+        "Para diminuir o dataset e acelerar cada época de treinamento"
+      ],
+      "correct": 0,
+      "explanation": "O conjunto de treino ensina o modelo, o de validação ajusta hiperparâmetros durante o treino e o de teste fornece uma avaliação final imparcial em dados inéditos."
+    },
+    {
+      "stage": "pre",
+      "question": "Para que o Hugging Face Hub é usado principalmente em fluxos de trabalho de IA/ML?",
+      "options": [
+        "Gerenciar ambientes virtuais Python",
+        "Fazer controle de versão de código-fonte como o GitHub",
+        "Executar jobs de treinamento em GPU na nuvem",
+        "Hospedar e compartilhar modelos e datasets"
+      ],
+      "correct": 3,
+      "explanation": "O Hugging Face Hub é uma plataforma para hospedar e compartilhar modelos pré-treinados, datasets e demos de ML. A biblioteca 'datasets' oferece uma forma padrão de carregar dados de lá."
+    },
+    {
+      "stage": "post",
+      "question": "Qual vantagem o formato Parquet tem sobre o CSV para armazenar datasets de ML?",
+      "options": [
+        "Arquivos Parquet são legíveis por humanos em qualquer editor de texto",
+        "O armazenamento colunar gera arquivos menores e leituras mais rápidas",
+        "Arquivos Parquet podem ser editados em aplicativos de planilha",
+        "Adiciona uma camada JSON sem esquema sobre linhas CSV"
+      ],
+      "correct": 1,
+      "explanation": "Parquet é um formato binário colunar que comprime melhor que CSV e permite leituras muito rápidas por coluna, sendo o formato preferido para datasets de ML."
+    },
+    {
+      "stage": "post",
+      "question": "O que 'streaming=True' faz ao carregar um dataset com a biblioteca datasets da Hugging Face?",
+      "options": [
+        "Converte o dataset para um formato de vídeo em streaming",
+        "Ativa atualizações em tempo real conforme novos dados chegam ao Hub",
+        "Carrega os dados linha por linha sem baixar o dataset inteiro para o disco",
+        "Baixa o dataset mais rápido usando conexões paralelas"
+      ],
+      "correct": 2,
+      "explanation": "O modo streaming cria um IterableDataset que busca registros sob demanda. O consumo de memória permanece constante, essencial para datasets maiores do que o espaço disponível em disco."
+    },
+    {
+      "stage": "post",
+      "question": "Quando você deve usar DVC (Data Version Control) em vez de apenas .gitignore para arquivos grandes?",
+      "options": [
+        "Quando você está trabalhando sozinho em um projeto pessoal pequeno",
+        "Quando você tem apenas pequenos arquivos CSV no projeto",
+        "Quando todo o seu dataset ocupa menos de 1 MB em disco",
+        "Quando os experimentos precisam ser reproduzíveis com dados versionados"
+      ],
+      "correct": 3,
+      "explanation": "O DVC rastreia versões de dados com pequenos arquivos ponteiro no Git enquanto guarda os dados reais em armazenamento remoto (S3, GCS), garantindo reprodutibilidade exata."
+    }
+  ]
+}

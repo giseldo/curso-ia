@@ -3328,8 +3328,10 @@
       });
 
       // lang-picker.js renders the switcher into #langPicker; when the reader
-      // chooses a language, re-fetch the current lesson in it (quiz stays English).
+      // chooses a language, re-fetch the current lesson and its quiz in it.
       window.AIFS_onLangChange = function () {
+        lessonQuizPromise = null;
+        lessonQuizLang = null;
         if (typeof lessonPath !== 'undefined' && lessonPath) fetchLesson(lessonPath);
       };
 
@@ -4104,6 +4106,7 @@
       }
 
       var lessonQuizPromise = null;
+      var lessonQuizLang = null;
       var lessonQuizCorrectAnswers = Object.create(null);
 
       // language state (current lang + RTL direction) is owned by lang-picker.js
@@ -4213,6 +4216,21 @@
         ]);
       }
 
+      function fetchLessonQuiz(path, lang) {
+        var englishQuiz = function () {
+          return fetchRepositoryFile(path + '/quiz.json')
+            .then(function (res) { return res.json(); })
+            .catch(function () { return null; });
+        };
+        if (!lang || lang === 'en') return englishQuiz();
+        return fetch('/local-i18n/' + lang + '/' + path + '/quiz.json', { cache: 'no-store' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('local-quiz-missing');
+            return res.json();
+          })
+          .catch(englishQuiz);
+      }
+
       var lessonFetchSequence = 0;
 
       function fetchLesson(path, retried, requestSequence) {
@@ -4250,10 +4268,9 @@
           ? '/local-i18n/' + lang + '/' + path + '/docs/' + lang + '.md'
           : '';
 
-        if (!retried || !lessonQuizPromise) {
-          lessonQuizPromise = fetchRepositoryFile(path + '/quiz.json')
-            .then(function (res) { return res.json(); })
-            .catch(function () { return null; });
+        if (!retried || !lessonQuizPromise || lessonQuizLang !== lang) {
+          lessonQuizLang = lang;
+          lessonQuizPromise = fetchLessonQuiz(path, lang);
         }
         var quizPromiseForRequest = lessonQuizPromise;
         var embeddedMarkdown = embeddedLessonMarkdown(path, lang);

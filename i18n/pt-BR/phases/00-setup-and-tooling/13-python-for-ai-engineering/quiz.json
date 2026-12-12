@@ -1,0 +1,78 @@
+{
+  "lesson": "13-python-for-ai-engineering",
+  "title": "Python para Engenharia de IA",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Você executa um script de treinamento duas vezes e obtém uma pontuação de teste diferente em cada vez. Qual mudança garante a mesma divisão treino/teste em todas as execuções?",
+      "options": [
+        "Usar uma fração de teste maior na divisão",
+        "Embaralhar os índices com random.Random(42)",
+        "Chamar random.shuffle duas vezes em vez de uma",
+        "Converter a lista do dataset em tupla antes"
+      ],
+      "correct": 1,
+      "explanation": "Um gerador com semente fixa produz a mesma sequência em toda execução, mantendo a ordem embaralhada e a divisão idênticas. As demais opções continuam aleatórias ou não alteram a ordem."
+    },
+    {
+      "stage": "check",
+      "question": "O que a chamada de uma função geradora (generator) retorna?",
+      "options": [
+        "Um objeto gerador que executa o corpo a cada chamada de next()",
+        "Uma lista contendo todos os valores que a função produz com yield",
+        "O primeiro valor produzido com yield, parando em seguida",
+        "None, porque o corpo da função não tem instrução return"
+      ],
+      "correct": 0,
+      "explanation": "A chamada não executa nada do corpo; ela retorna um objeto gerador. Cada chamada de next() executa o corpo até o próximo yield e pausa ali."
+    },
+    {
+      "stage": "check",
+      "question": "A chamada batches(range(10), 4) usa o padrão drop_last=False. Quais tamanhos de batch ela produz?",
+      "options": [
+        "2, 4, 4",
+        "4, 4, 2",
+        "4, 4, 4",
+        "4, 4"
+      ],
+      "correct": 1,
+      "explanation": "islice captura até quatro itens por vez. Dez itens geram dois batches cheios e um último batch com dois itens. Com drop_last=True, o último batch incompleto é descartado."
+    },
+    {
+      "stage": "check",
+      "question": "Por que um produto escalar em Python puro sobre um milhão de floats é muito mais lento que o produto escalar do NumPy?",
+      "options": [
+        "Floats do Python têm menos precisão que valores float64 do NumPy",
+        "O laço for faz uma cópia completa da lista a cada iteração",
+        "O interpretador faz checagens de tipo e cria objetos para cada elemento",
+        "A função zip() ordena ambas as listas antes de parear os itens"
+      ],
+      "correct": 2,
+      "explanation": "Ambas as versões fazem a mesma aritmética em floats de 64 bits. O laço Python executa cerca de dez instruções de bytecode por elemento e aloca um objeto float a cada passo, enquanto o NumPy roda um único laço compilado sobre valores brutos de 8 bytes."
+    },
+    {
+      "stage": "post",
+      "question": "A função def add(item, bucket=[]) adiciona item em bucket e retorna bucket. Você chama add(1) e depois add(2). O que a segunda chamada retorna?",
+      "options": [
+        "[1]",
+        "[2, 1]",
+        "[2]",
+        "[1, 2]"
+      ],
+      "correct": 3,
+      "explanation": "O Python avalia a lista padrão uma única vez ao executar o def. Ambas as chamadas adicionam elementos na mesma lista. Use None como padrão e crie a lista dentro da função."
+    },
+    {
+      "stage": "post",
+      "question": "Você padroniza as features antes de treinar um modelo. De onde devem vir as médias e os desvios padrão?",
+      "options": [
+        "Apenas da divisão de treino",
+        "Apenas da divisão de teste",
+        "De cada mini-batch isoladamente",
+        "Das divisões de treino e teste somadas"
+      ],
+      "correct": 0,
+      "explanation": "Calcular estatísticas usando o conjunto de teste vaza informação do teste para o treino e infla artificialmente a métrica. Calcule no treino e aplique os mesmos valores ao teste."
+    }
+  ]
+}

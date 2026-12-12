@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que o símbolo '~' representa em um caminho de arquivo no Linux?",
+      "options": [
+        "O diretório raiz do sistema de arquivos",
+        "O diretório de arquivos temporários",
+        "O diretório pessoal (home) do usuário atual",
+        "O diretório onde os programas do sistema ficam instalados"
+      ],
+      "correct": 2,
+      "explanation": "O til (~) é um atalho para o diretório home do usuário atual, normalmente /home/usuario no Linux. 'cd ~' leva você para lá de qualquer lugar."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é o objetivo do 'sudo' antes de um comando?",
+      "options": [
+        "Executa o comando com privilégios de administrador (root)",
+        "Executa o comando em um ambiente isolado (sandbox)",
+        "Acelera o comando pulando verificações do sistema",
+        "Registra a saída do comando em um arquivo de log do sistema"
+      ],
+      "correct": 0,
+      "explanation": "sudo (superuser do) eleva temporariamente seus privilégios para root em um único comando — necessário para tarefas do sistema, como instalar pacotes com apt."
+    },
+    {
+      "stage": "post",
+      "question": "Você recebe 'Permission denied' ao tentar executar um shell script. Qual comando corrige isso?",
+      "options": [
+        "chown root script.sh",
+        "mv script.sh /usr/bin/",
+        "chmod +x script.sh",
+        "sudo rm script.sh"
+      ],
+      "correct": 2,
+      "explanation": "chmod +x adiciona permissão de execução ao arquivo. Sem o bit de execução, o shell recusa rodar o script mesmo que ele pertença a você."
+    },
+    {
+      "stage": "post",
+      "question": "Em um servidor remoto com GPU, seus dados de treino lotaram o disco. Qual comando mostra os maiores diretórios consumindo espaço?",
+      "options": [
+        "ls -la /",
+        "cat /proc/meminfo",
+        "df -h --output=source,used / | head -20",
+        "du -h --max-depth=1 / | sort -hr | head -20"
+      ],
+      "correct": 3,
+      "explanation": "du -h mostra o uso de disco por diretório, --max-depth=1 limita ao primeiro nível e sort -hr ordena do maior para o menor, revelando o que mais consome espaço."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é uma diferença importante entre as versões GNU (Linux) e BSD do comando 'sed -i'?",
+      "options": [
+        "O sed do Linux é sempre mais rápido em arquivos grandes",
+        "O sed do Linux não suporta expressões regulares estendidas",
+        "O sed BSD não consegue modificar arquivos no lugar (in-place)",
+        "O sed BSD exige um sufixo vazio após -i ('sed -i \"\"')"
+      ],
+      "correct": 3,
+      "explanation": "O sed BSD exige 'sed -i \"\" padrao arquivo', enquanto o GNU sed (Linux) aceita 'sed -i padrao arquivo'. Essa diferença costuma quebrar scripts portados entre sistemas."
+    }
+  ]
+}

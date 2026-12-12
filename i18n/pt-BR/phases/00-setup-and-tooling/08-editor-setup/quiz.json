@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que é o Language Server Protocol (LSP)?",
+      "options": [
+        "Um protocolo para transferir arquivos entre editores e servidores remotos",
+        "Um formato de compressão que reduz arquivos-fonte para carregar mais rápido",
+        "Um protocolo de rede para programação em par remota em um editor compartilhado",
+        "Um padrão que permite aos editores obter autocompletar e checagem de tipos de um servidor"
+      ],
+      "correct": 3,
+      "explanation": "LSP é um protocolo padronizado que permite que editores se comuniquem com servidores de linguagem para recursos como autocompletar, verificação de tipos e diagnósticos de erro, independentemente do editor."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que formatar ao salvar (format-on-save) é útil em projetos em equipe?",
+      "options": [
+        "Mantém o estilo do código consistente para todos sem esforço manual",
+        "Comprime os arquivos-fonte para que git push e pull fiquem mais rápidos",
+        "Reduz o tamanho dos arquivos removendo espaços e comentários",
+        "Detecta bugs em tempo de execução antes mesmo de o código rodar"
+      ],
+      "correct": 0,
+      "explanation": "O format-on-save executa um formatador (como Black ou Ruff) toda vez que você salva, garantindo que todo o código siga as mesmas convenções de estilo."
+    },
+    {
+      "stage": "post",
+      "question": "Qual extensão do VS Code permite editar código em uma máquina remota com GPU como se fosse local?",
+      "options": [
+        "Pylance",
+        "Debugpy",
+        "GitLens",
+        "Remote SSH"
+      ],
+      "correct": 3,
+      "explanation": "O Remote SSH instala um servidor leve do VS Code na máquina remota e transmite a interface para o seu editor local, permitindo editar arquivos, usar o terminal e depurar remotamente."
+    },
+    {
+      "stage": "post",
+      "question": "Por que ativar 'notebook.output.scrolling' nas configurações do VS Code para projetos de IA?",
+      "options": [
+        "Ativa animações suaves de rolagem no editor",
+        "Permite rolar entre células do notebook com a roda do mouse",
+        "Ativa rolagem horizontal para dataframes muito largos",
+        "Evita que logs longos de treinamento inundem o painel de saída"
+      ],
+      "correct": 3,
+      "explanation": "Loops de treinamento podem imprimir milhares de linhas. Sem a rolagem da saída, o painel cresce sem limite e torna o notebook difícil de usar."
+    },
+    {
+      "stage": "post",
+      "question": "O que faz definir 'python.analysis.typeCheckingMode' como 'basic' no VS Code?",
+      "options": [
+        "Formata o código Python de acordo com o padrão PEP 8",
+        "Ativa recursos da linguagem Python 3.12 no editor",
+        "Sinaliza tipos de argumentos incorretos antes de o código executar",
+        "Ativa o destaque de sintaxe para arquivos Python"
+      ],
+      "correct": 2,
+      "explanation": "A verificação básica de tipos com o Pylance aponta incompatibilidades de tipo e argumentos incorretos ainda na edição, evitando erros antes de rodar um treinamento demorado."
+    }
+  ]
+}

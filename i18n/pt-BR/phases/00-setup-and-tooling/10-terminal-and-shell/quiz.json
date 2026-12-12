@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que o operador pipe '|' faz em um comando de shell?",
+      "options": [
+        "Envia a saída padrão (stdout) de um comando para a entrada padrão (stdin) do próximo",
+        "Concatena dois arquivos em um só e imprime o resultado",
+        "Grava a saída de um comando em um arquivo, substituindo seu conteúdo",
+        "Executa dois comandos em paralelo e mescla suas saídas"
+      ],
+      "correct": 0,
+      "explanation": "O operador pipe encadeia comandos em um pipeline. Por exemplo, 'cat log.txt | grep error' envia o conteúdo de log.txt para o grep filtrar apenas as linhas com 'error'."
+    },
+    {
+      "stage": "pre",
+      "question": "O que acontece com um processo em execução quando você fecha o terminal que o iniciou?",
+      "options": [
+        "Ele fica pausado até você abrir uma nova sessão de terminal",
+        "Ele é movido automaticamente para um serviço do sistema",
+        "Ele recebe SIGHUP e é encerrado por padrão",
+        "Ele continua rodando em segundo plano normalmente"
+      ],
+      "correct": 2,
+      "explanation": "Fechar o terminal envia o sinal SIGHUP aos processos filhos, encerrando-os por padrão. Ferramentas como tmux, nohup ou screen evitam isso."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é a principal vantagem do tmux sobre 'nohup command &' em treinamentos longos?",
+      "options": [
+        "O tmux comprime a saída do processo para economizar disco",
+        "O tmux usa menos CPU e memória que o nohup durante a execução",
+        "O tmux reinicia automaticamente o treinamento se ele travar",
+        "O tmux permite desconectar, reconectar e acompanhar a saída ao vivo"
+      ],
+      "correct": 3,
+      "explanation": "O tmux cria sessões persistentes das quais você pode se desconectar e voltar depois, acompanhando a saída ao vivo em vários painéis. O nohup apenas grava em arquivo, sem interação."
+    },
+    {
+      "stage": "post",
+      "question": "O que o comando 'python train.py > output.log 2>&1' realiza?",
+      "options": [
+        "Executa train.py duas vezes e grava a segunda execução em output.log",
+        "Redireciona tanto stdout quanto stderr de train.py para output.log",
+        "Executa train.py com o dobro da alocação padrão de memória",
+        "Executa train.py e salva apenas os erros em output.log"
+      ],
+      "correct": 1,
+      "explanation": "'> output.log' redireciona stdout para o arquivo, e '2>&1' envia stderr para o mesmo destino. Assim, saída normal e erros ficam registrados juntos no mesmo arquivo."
+    },
+    {
+      "stage": "post",
+      "question": "Qual comando permite acessar no seu navegador local um Jupyter notebook rodando na porta 8888 de um servidor remoto com GPU?",
+      "options": [
+        "ssh -L 8888:localhost:8888 user@gpu-box",
+        "ssh user@gpu-box --forward-port 8888",
+        "scp -P 8888 user@gpu-box:~/notebook.ipynb",
+        "rsync -avz user@gpu-box:8888 localhost:8888"
+      ],
+      "correct": 0,
+      "explanation": "O redirecionamento local de porta do SSH (-L) mapeia a porta remota para a sua máquina local. Depois disso, basta abrir localhost:8888 no navegador."
+    }
+  ]
+}

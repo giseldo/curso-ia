@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que uma GPU é mais rápida que uma CPU para treinar redes neurais?",
+      "options": [
+        "GPUs têm mais RAM que CPUs, então os batches cabem de uma só vez",
+        "GPUs executam uma linguagem de programação mais eficiente",
+        "GPUs executam milhares de operações matriciais em paralelo",
+        "GPUs operam com clocks muito mais altos do que CPUs"
+      ],
+      "correct": 2,
+      "explanation": "GPUs possuem milhares de núcleos otimizados para computação paralela, o que as torna ideais para as multiplicações de matrizes que dominam o treinamento de redes neurais."
+    },
+    {
+      "stage": "pre",
+      "question": "A que se refere o termo VRAM?",
+      "options": [
+        "À RAM total disponível somando todos os dispositivos",
+        "A um tipo de memória cache da CPU",
+        "À memória de vídeo dedicada na GPU, separada da RAM do sistema",
+        "À RAM virtual usada pelo sistema operacional como swap"
+      ],
+      "correct": 2,
+      "explanation": "VRAM (Video RAM) é a memória dedicada da GPU. Ela limita o tamanho dos modelos e dos batches usados durante o treinamento, independentemente da RAM principal do computador."
+    },
+    {
+      "stage": "post",
+      "question": "Qual comando verifica se sua GPU NVIDIA foi detectada e mostra o status atual dela?",
+      "options": [
+        "torch.cuda.list_devices()",
+        "nvidia-smi",
+        "lspci | grep gpu",
+        "gpu --status"
+      ],
+      "correct": 1,
+      "explanation": "O nvidia-smi (NVIDIA System Management Interface) exibe utilização da GPU, uso de memória, temperatura e processos em execução. É a ferramenta padrão para confirmar a disponibilidade da GPU."
+    },
+    {
+      "stage": "post",
+      "question": "Ao comparar o desempenho de multiplicação de matrizes entre GPU e CPU, por que é preciso chamar torch.cuda.synchronize() antes de medir o tempo da GPU?",
+      "options": [
+        "Para aguardar o término de todo trabalho enfileirado na GPU antes de marcar o tempo",
+        "Para copiar os tensores de entrada da memória da CPU para a GPU",
+        "Para liberar memória em cache na GPU deixada por execuções anteriores",
+        "Para redefinir o clock da GPU para sua frequência base"
+      ],
+      "correct": 0,
+      "explanation": "As operações na GPU são assíncronas — o Python retorna imediatamente enquanto a GPU ainda calcula. synchronize() bloqueia até todas as operações da GPU terminarem, garantindo uma medição precisa."
+    },
+    {
+      "stage": "post",
+      "question": "Pela regra prática em fp16, aproximadamente quantos parâmetros cabem em 24 GB de VRAM?",
+      "options": [
+        "6 bilhões de parâmetros",
+        "24 bilhões de parâmetros",
+        "12 bilhões de parâmetros",
+        "48 bilhões de parâmetros"
+      ],
+      "correct": 2,
+      "explanation": "Em fp16, cada parâmetro ocupa 2 bytes. 24 GB / 2 bytes = 12 bilhões de parâmetros. É uma estimativa aproximada; o uso real inclui ativações, gradientes e estados do otimizador."
+    }
+  ]
+}

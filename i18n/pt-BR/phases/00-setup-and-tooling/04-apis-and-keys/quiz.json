@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Para que serve uma chave de API (API key) ao chamar um serviço de LLM?",
+      "options": [
+        "Criptografar os dados enviados ao servidor",
+        "Autenticar sua identidade e autorizar as requisições",
+        "Comprimir requisições para reduzir o consumo de banda",
+        "Escolher qual linguagem de programação o servidor usa"
+      ],
+      "correct": 1,
+      "explanation": "Uma chave de API é uma credencial única que identifica sua conta, autoriza suas requisições e permite que o provedor contabilize uso e cobrança."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que chaves de API nunca devem ser escritas diretamente no código-fonte?",
+      "options": [
+        "O Python não consegue ler strings literais com mais de 50 caracteres",
+        "Os provedores bloqueiam chaves que aparecem em arquivos-fonte",
+        "Chaves fixas no código deixam a execução mais lenta",
+        "Elas podem ser commitadas por engano no Git e expostas publicamente"
+      ],
+      "correct": 3,
+      "explanation": "Chaves colocadas direto no código-fonte correm o risco de ir para o controle de versão e para repositórios públicos, onde podem ser coletadas e usadas indevidamente."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é a forma recomendada de armazenar chaves de API no desenvolvimento local?",
+      "options": [
+        "Em um arquivo .env listado no .gitignore",
+        "No README.md para facilitar o acesso",
+        "Em uma variável Python no topo do script",
+        "No requirements.txt junto com as versões dos pacotes"
+      ],
+      "correct": 0,
+      "explanation": "Um arquivo .env guarda as chaves como variáveis de ambiente e deve ficar no .gitignore para nunca ir ao Git. Os SDKs leem as variáveis de ambiente automaticamente."
+    },
+    {
+      "stage": "post",
+      "question": "Em uma chamada HTTP direta à API da Anthropic, qual cabeçalho transporta a chave de API?",
+      "options": [
+        "Authorization: Bearer sk-ant-...",
+        "Content-Type: application/json",
+        "anthropic-version: 2023-06-01",
+        "x-api-key: sk-ant-..."
+      ],
+      "correct": 3,
+      "explanation": "A API da Anthropic usa o cabeçalho 'x-api-key' para autenticação, em vez do padrão mais comum 'Authorization: Bearer'."
+    },
+    {
+      "stage": "post",
+      "question": "O que acontece quando você ultrapassa o limite de taxa (rate limit) de uma API?",
+      "options": [
+        "Sua requisição entra na fila e é processada automaticamente depois",
+        "O servidor retorna HTTP 429 e você precisa aguardar para tentar novamente",
+        "Sua chave de API é revogada e você precisa criar outra",
+        "A API descarta a requisição silenciosamente sem resposta"
+      ],
+      "correct": 1,
+      "explanation": "O rate limiting retorna HTTP 429 (Too Many Requests). Você precisa esperar e tentar novamente, normalmente com backoff exponencial."
+    }
+  ]
+}

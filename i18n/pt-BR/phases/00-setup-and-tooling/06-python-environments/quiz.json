@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual problema os ambientes virtuais resolvem?",
+      "options": [
+        "Atualizam todos os pacotes instalados para a versão mais recente",
+        "Isolam os pacotes de cada projeto para que as versões não entrem em conflito",
+        "Fornecem uma interface gráfica para gerenciar scripts Python",
+        "Deixam o Python mais rápido otimizando o interpretador"
+      ],
+      "correct": 1,
+      "explanation": "Ambientes virtuais dão a cada projeto seu próprio conjunto isolado de pacotes. Sem eles, instalar PyTorch 2.4 em um projeto sobrescreveria o PyTorch 2.1 exigido por outro."
+    },
+    {
+      "stage": "pre",
+      "question": "O que é um lockfile no gerenciamento de dependências em Python?",
+      "options": [
+        "Um arquivo que criptografa a lista de dependências do projeto",
+        "Um arquivo que fixa cada pacote em uma versão exata",
+        "Um arquivo que impede outros usuários de editarem seu código",
+        "Um arquivo que trava a versão do interpretador Python"
+      ],
+      "correct": 1,
+      "explanation": "Um lockfile registra a versão exata de cada pacote (incluindo dependências transitivas) para que qualquer pessoa que instale a partir dele obtenha exatamente os mesmos pacotes."
+    },
+    {
+      "stage": "post",
+      "question": "Como verificar se os comandos pip e python estão usando o ambiente virtual e não o Python do sistema?",
+      "options": [
+        "Executar 'python --check-env' e ler o nome do ambiente exibido",
+        "Executar 'pip --version' e checar se a versão é recente",
+        "Executar 'which python' e confirmar que aponta para .venv/bin",
+        "Verificar se a cor de fundo do terminal mudou"
+      ],
+      "correct": 2,
+      "explanation": "'which python' (ou 'where python' no Windows) mostra o caminho completo do interpretador. Se apontar para .venv/bin/python (ou .venv\\Scripts\\python), você está no ambiente virtual."
+    },
+    {
+      "stage": "post",
+      "question": "Por que misturar pip e conda no mesmo ambiente é problemático?",
+      "options": [
+        "Pacotes do pip são compilados para um Python diferente do conda",
+        "O pip ignora o resolvedor do conda, fazendo o conda perder o controle do que está instalado",
+        "Dobra o uso de disco porque cada ferramenta mantém sua própria cópia",
+        "O conda se recusa a instalar pacotes que o pip já instalou"
+      ],
+      "correct": 1,
+      "explanation": "O conda mantém seu próprio resolvedor de dependências. Instalações com pip passam por fora dele, fazendo o conda perder o estado real do ambiente e gerando conflitos difíceis de resolver."
+    },
+    {
+      "stage": "post",
+      "question": "Seu código PyTorch informa 'CUDA not available' mesmo tendo uma GPU NVIDIA. Qual é a causa mais provável?",
+      "options": [
+        "A versão de CUDA do build do PyTorch não combina com o driver da sua GPU",
+        "O modelo da sua GPU é antigo demais para suportar CUDA",
+        "Você esqueceu de importar o módulo torch.cuda antes",
+        "Ambientes virtuais não conseguem enxergar hardware de GPU por padrão"
+      ],
+      "correct": 0,
+      "explanation": "O PyTorch distribui builds compilados para versões específicas do CUDA. Se o CUDA do PyTorch for superior ao suportado pelo driver, o CUDA fica indisponível. Verifique com nvidia-smi e torch.version.cuda."
+    }
+  ]
+}

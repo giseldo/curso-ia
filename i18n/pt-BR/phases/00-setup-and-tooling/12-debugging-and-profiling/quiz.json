@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que torna a depuração de código de IA/ML fundamentalmente diferente de depurar uma aplicação web comum?",
+      "options": [
+        "Código de IA sempre exige uma GPU conectada para ser depurado",
+        "Ferramentas comuns como print não funcionam em código de IA",
+        "Bugs de IA costumam rodar silenciosamente e produzir resultados errados",
+        "Código de IA é escrito em linguagens sem suporte a depuradores"
+      ],
+      "correct": 2,
+      "explanation": "Os piores bugs de IA geram saídas que parecem válidas. Um loop de treino mal configurado pode rodar por horas sem erros enquanto o modelo não aprende nada útil."
+    },
+    {
+      "stage": "pre",
+      "question": "O que um profiler mede?",
+      "options": [
+        "Quanto tempo e memória cada parte do código consome",
+        "Quantos bugs existem em cada módulo da base de código",
+        "Quais linhas de código são cobertas pelos testes unitários",
+        "Se cada função retorna a saída correta"
+      ],
+      "correct": 0,
+      "explanation": "Profilers medem consumo de recursos — tempo de execução por função, alocação de memória e uso de GPU — ajudando a localizar gargalos e otimizar desempenho."
+    },
+    {
+      "stage": "post",
+      "question": "Seu modelo atingiu 99% de acurácia no conjunto de teste. De qual bug específico de IA você deve suspeitar primeiro?",
+      "options": [
+        "O tamanho do batch é grande demais para o dataset",
+        "Vazamento de dados (data leakage) entre treino e teste",
+        "A taxa de aprendizado está alta demais para o otimizador",
+        "O modelo tem parâmetros demais para a quantidade de dados"
+      ],
+      "correct": 1,
+      "explanation": "Acurácia suspeitamente alta costuma indicar data leakage — sobreposição entre dados de treino e teste ou features que contêm o rótulo alvo. Sempre verifique se há sobreposição."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é o achado mais comum ao fazer profiling da distribuição de tempo de um loop de treinamento?",
+      "options": [
+        "A alocação de memória na GPU é o principal gargalo em cada passo",
+        "O backward pass consome cerca de 90% do tempo de cada passo",
+        "O carregamento de dados leva mais tempo que forward e backward somados",
+        "Gravar logs e checkpoints consome a maior parte do tempo"
+      ],
+      "correct": 2,
+      "explanation": "O carregamento de dados frequentemente consome mais de 60% do tempo de treino quando num_workers=0 no DataLoader. A correção é definir num_workers > 0 para carregar dados em paralelo com a GPU."
+    },
+    {
+      "stage": "post",
+      "question": "A loss vira NaN no passo 500. Qual abordagem ajuda a encontrar a causa raiz?",
+      "options": [
+        "Rodar detect_nan nos gradientes e colocar breakpoint() onde falhar",
+        "Reiniciar o treinamento do zero com outra semente aleatória",
+        "Aumentar o batch size para suavizar gradientes ruidosos",
+        "Trocar o otimizador de Adam para SGD para reduzir as atualizações"
+      ],
+      "correct": 0,
+      "explanation": "Primeiro identifique ONDE o NaN surge inspecionando os gradientes de cada parâmetro. Um breakpoint condicional no passo do NaN permite examinar os tensores interativamente."
+    }
+  ]
+}
