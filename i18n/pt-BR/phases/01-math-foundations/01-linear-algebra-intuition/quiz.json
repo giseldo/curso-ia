@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que mede o produto escalar (dot product) de dois vetores?",
+      "options": [
+        "O número de dimensões que os vetores compartilham",
+        "O quanto os dois vetores são semelhantes ou alinhados",
+        "A distância euclidiana entre os dois vetores",
+        "O ângulo entre os dois vetores medido em graus"
+      ],
+      "correct": 1,
+      "explanation": "O produto escalar mede o alinhamento: valores positivos indicam mesma direção (semelhantes), zero indica vetores perpendiculares (sem relação) e negativos indicam direções opostas (dissimilares). Essa é a base da busca por similaridade em IA."
+    },
+    {
+      "stage": "pre",
+      "question": "Em IA, a que se refere o termo 'embedding'?",
+      "options": [
+        "Ao processo de compilar código-fonte em instruções de máquina",
+        "A uma técnica para quantizar pesos do modelo para menor precisão",
+        "Ao aninhamento de um modelo menor dentro das camadas de um modelo maior",
+        "A um vetor que captura o significado de uma palavra, imagem ou usuário"
+      ],
+      "correct": 3,
+      "explanation": "Um embedding mapeia objetos discretos (palavras, imagens, usuários) para vetores contínuos em um espaço de alta dimensão onde itens semelhantes ficam próximos. É a ponte entre conceitos do mundo real e operações matemáticas."
+    },
+    {
+      "stage": "post",
+      "question": "Dados três vetores v1=[1,0,0], v2=[0,1,0] e v3=[2,1,0], eles são linearmente independentes?",
+      "options": [
+        "Não, pois v3 = 2*v1 + v2, sendo uma combinação linear dos outros",
+        "Sim, pois nenhum par de vetores é múltiplo escalar um do outro",
+        "Sim, pois três vetores no espaço 3D geram o espaço inteiro",
+        "Não, pois v1 e v2 são ortogonais, o que torna o conjunto dependente"
+      ],
+      "correct": 0,
+      "explanation": "Como v3 = 2*v1 + v2, o conjunto é linearmente dependente. Todos os três vetores estão no plano xy e não conseguem alcançar [0,0,1]. Apesar de termos 3 vetores em 3D, eles geram apenas um subespaço 2D."
+    },
+    {
+      "stage": "post",
+      "question": "O que o posto (rank) de uma matriz indica no contexto de machine learning?",
+      "options": [
+        "O número de colunas linearmente independentes, mostrando suas dimensões úteis",
+        "A maior entrada em valor absoluto, que define a escala de cada saída",
+        "Quantas multiplicações um produto matriz-vetor exige em tempo de execução",
+        "O número de entradas diferentes de zero contadas em todas as linhas e colunas"
+      ],
+      "correct": 0,
+      "explanation": "O posto (rank) é igual ao número de colunas linearmente independentes. Em ML, uma matriz de features com posto deficiente indica features redundantes, infinitas soluções para os pesos e a necessidade de regularização."
+    },
+    {
+      "stage": "post",
+      "question": "Como o LoRA (Low-Rank Adaptation) usa álgebra linear para fazer fine-tuning eficiente de LLMs?",
+      "options": [
+        "Aprende atualizações de pesos como o produto de duas matrizes pequenas de baixo posto",
+        "Quantiza todos os pesos de float32 para int8 antes de iniciar o fine-tuning",
+        "Poda linhas não utilizadas de cada matriz de pesos para reduzir o tamanho do modelo",
+        "Congela os embeddings e treina apenas a camada final de saída do modelo"
+      ],
+      "correct": 0,
+      "explanation": "O LoRA decompõe uma atualização de pesos 4096x4096 em duas matrizes de tamanho 4096x16 e 16x4096 (posto 16), reduzindo os parâmetros treináveis de 16M para 131K ao assumir que as atualizações vivem em um subespaço de baixa dimensão."
+    }
+  ]
+}

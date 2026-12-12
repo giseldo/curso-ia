@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que a U-Net precisa de skip connections entre o encoder e o decoder?",
+      "options": [
+        "Porque convoluções transpostas exigem entradas extras para definir o tamanho de saída",
+        "Para atender às convenções de formato do PyTorch quando encoder e decoder diferem em profundidade",
+        "O decoder precisa dos mapas de alta resolução do encoder para reconstruir bordas nítidas",
+        "Para acelerar a inferência permitindo ao decoder pular as regiões fáceis da imagem"
+      ],
+      "correct": 2,
+      "explanation": "Sem skip connections, o decoder da U-Net produziria predições H x W a partir de um gargalo de resolução muito baixa, incapaz de recuperar bordas nítidas. As skip connections combinam as features de alta resolução e baixa semântica do encoder com as features de baixa resolução e alta semântica do decoder, disponibilizando contexto e detalhe em cada estágio de saída."
+    },
+    {
+      "stage": "pre",
+      "question": "Uma tarefa de segmentação tem 99% de pixels de fundo e 1% de pixels de tumor. Você treina com entropia cruzada simples e atinge 99% de acurácia por pixel. O que aconteceu?",
+      "options": [
+        "O modelo prevê fundo em toda parte; a acurácia por pixel é dominada pela classe majoritária",
+        "A perda de entropia cruzada foi implementada errado e gera uma pontuação falsamente alta",
+        "O modelo convergiu para uma solução que também segmenta corretamente os pixels de tumor",
+        "O otimizador falhou em atualizar os pesos, deixando as saídas próximas do aleatório"
+      ],
+      "correct": 0,
+      "explanation": "Acurácia por pixel em um dataset desbalanceado é uma métrica inútil. A rede coleta os 99% fáceis prevendo sempre fundo e entrega máscaras de tumor vazias. A correção: combinar entropia cruzada com Dice loss (baseada em sobreposição e independente de escala) e reportar IoU/Dice para cada classe de primeiro plano."
+    },
+    {
+      "stage": "post",
+      "question": "Qual tipo de tarefa separa carros individuais da mesma classe uns dos outros?",
+      "options": [
+        "Ambos produzem a mesma saída",
+        "Segmentação semântica",
+        "Segmentação de instâncias",
+        "Nenhum dos dois — isso exige um modelo de detecção"
+      ],
+      "correct": 2,
+      "explanation": "A segmentação semântica rotula cada pixel com uma classe, mas funde instâncias encostadas da mesma classe em uma única mancha. A segmentação de instâncias mantém IDs por instância, gerando uma máscara separada para cada carro, pessoa ou maçã. A segmentação panóptica unifica ambas: rótulos semânticos para fundo/regiões (stuff) e IDs de instância para objetos contáveis (things)."
+    },
+    {
+      "stage": "post",
+      "question": "Você substitui o upsample bilinear + conv 3x3 da U-Net por uma ConvTranspose2d com kernel_size=2 e stride=2 e nota artefatos em padrão xadrez na saída. Por quê?",
+      "options": [
+        "Pixels de saída recebem contribuições desiguais das entradas, criando um padrão xadrez periódico",
+        "ConvTranspose2d tem um bug no PyTorch que corrompe pixels alternados quando stride=2",
+        "A taxa de aprendizado estava baixa demais, deixando os pesos de upsampling perto da inicialização",
+        "Batch norm precisa ser adicionada antes da convolução transposta para remover o padrão periódico"
+      ],
+      "correct": 0,
+      "explanation": "Artefatos em xadrez (checkerboard) surgem da sobreposição desigual do campo receptivo da convolução transposta entre posições de saída. Usar kernel_size = stride * n (ex.: kernel 4, stride 2) ou trocar a convolução transposta por upsample bilinear + convolução elimina os artefatos. Por isso o padrão moderno é bilinear + conv."
+    },
+    {
+      "stage": "post",
+      "question": "Você reporta mIoU = 0,78 em uma tarefa de segmentação de 10 classes. Por que também deve publicar o IoU por classe?",
+      "options": [
+        "O mIoU esconde falhas por classe; 0,78 pode ser oito classes em 0,9 e duas em 0,3",
+        "O IoU por classe é exigido pela API de métricas do PyTorch antes de reportar qualquer média",
+        "Ele é necessário em imagens médicas, onde estruturas minúsculas são mais comuns",
+        "O IoU por classe é sempre maior que o mIoU, então publicá-lo deixa o resultado mais bonito"
+      ],
+      "correct": 0,
+      "explanation": "Uma média agregada comprime a distribuição dos escores por classe, justamente o que quem avalia precisa ver para decidir se o modelo está pronto para produção. Duas classes fracas em um modelo forte podem inviabilizar o sistema para a tarefa; um perfil uniforme indica necessidade de melhorar os dados de forma geral. Publique sempre as métricas por classe junto da média."
+    }
+  ]
+}

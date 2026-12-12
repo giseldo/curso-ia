@@ -1,0 +1,102 @@
+{
+  "lesson": "10-attention-mechanism",
+  "title": "Mecanismo de Atenção — A Virada",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual problema do seq2seq a atenção de Bahdanau resolveu?",
+      "options": [
+        "Incompatibilidade de tokenização entre origem e destino",
+        "Latência do beam search ao decodificar sequências longas",
+        "O gargalo de um único vetor de contexto de tamanho fixo",
+        "Desaparecimento de gradientes nas camadas recorrentes do encoder"
+      ],
+      "correct": 2,
+      "explanation": "A atenção permite ao decoder consultar todos os estados do encoder, não apenas o último."
+    },
+    {
+      "stage": "pre",
+      "question": "O que é o vetor de contexto de atenção no passo t do decoder?",
+      "options": [
+        "O estado oculto final do encoder, copiado para cada passo",
+        "O embedding de entrada do decoder, mediado com a última saída",
+        "Uma projeção aleatória dos estados do encoder, congelada no início",
+        "Uma média ponderada dos estados do encoder via scores query-key"
+      ],
+      "correct": 3,
+      "explanation": "Contexto = soma de alpha_i * h_i, uma média ponderada dependente do passo sobre os estados do encoder."
+    },
+    {
+      "stage": "check",
+      "question": "Na atenção aditiva de Bahdanau, qual papel o vetor v_a desempenha?",
+      "options": [
+        "Codifica as posições dos tokens de origem no vetor de atenção",
+        "Adiciona um viés aprendido à softmax sobre as posições do encoder",
+        "Controla a taxa de dropout aplicada à saída de cada camada de atenção",
+        "Projeta o estado oculto combinado em um score escalar por posição"
+      ],
+      "correct": 3,
+      "explanation": "v_a faz produto escalar com tanh(W_a s + U_a h) para reduzir um vetor d_attn a um score escalar."
+    },
+    {
+      "stage": "check",
+      "question": "Na variante de atenção 'dot' de Luong, qual restrição precisa valer?",
+      "options": [
+        "Beam search é obrigatório para calcular os scores de produto escalar",
+        "Os estados do decoder e do encoder precisam ter dimensões iguais",
+        "A softmax precisa ser calculada em espaço logarítmico para os scores",
+        "O encoder precisa ser bidirecional para corresponder ao decoder"
+      ],
+      "correct": 1,
+      "explanation": "A variante dot usa s^T h sem projeção, portanto as dimensões precisam coincidir exatamente."
+    },
+    {
+      "stage": "check",
+      "question": "Qual mapeamento Q/K/V descreve a atenção clássica (Bahdanau/Luong)?",
+      "options": [
+        "Q do encoder, K e V do decoder",
+        "Q, K e V são três projeções aprendidas independentes da origem",
+        "Q = estado do decoder; K e V = estados do encoder (mesmo tensor)",
+        "Q é aleatório, K e V são aprendidos"
+      ],
+      "correct": 2,
+      "explanation": "Na atenção clássica, chaves e valores são ambos os estados do encoder; transformers separam K e V por projeções aprendidas."
+    },
+    {
+      "stage": "post",
+      "question": "Por que apresentar pesos brutos de atenção como 'explicação' é considerado frágil?",
+      "options": [
+        "Pesos de atenção vazam rótulos do conjunto de treino para o teste",
+        "A atenção pode ser permutada sem mudar previsões em certas tarefas",
+        "Pesos de atenção não são diferenciáveis em relação às queries e keys",
+        "São pequenos demais para plotar, pois a softmax achata quase tudo a zero"
+      ],
+      "correct": 1,
+      "explanation": "Pesos de atenção se correlacionam com previsões, mas não são explicações fiéis sem testes de ablação ou contrafactuais."
+    },
+    {
+      "stage": "post",
+      "question": "Qual passo faz a ponte entre a atenção de Bahdanau e a self-attention do transformer?",
+      "options": [
+        "Trocar softmax por sigmoide para que os scores não somem mais um",
+        "Abandonar beam search em favor da decodificação gulosa na inferência",
+        "Autoconsulta com projeções separadas Q, K e V em cabeças paralelas",
+        "Empilhar mais camadas RNN para aprofundar os estados do encoder"
+      ],
+      "correct": 2,
+      "explanation": "A self-attention consulta a própria sequência, com projeções K e V separadas e paralelizadas em múltiplas cabeças."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é um caso de uso prático de mascaramento (masking) na atenção?",
+      "options": [
+        "Substituir dropout como regularizador nas camadas de atenção",
+        "Codificar as posições dos tokens dentro dos vetores de query",
+        "Zerar a atenção em tokens de padding para que nada contribuam",
+        "Reduzir o tamanho do modelo podando cabeças de atenção ociosas"
+      ],
+      "correct": 2,
+      "explanation": "Mascarar padding (ou tokens futuros no decoder) impede a softmax de atribuir peso a posições inválidas."
+    }
+  ]
+}

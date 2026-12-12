@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Com o que o modelo de recompensa (reward model) no RLHF aprende?",
+    "options": [
+      "O modelo SFT avaliando as próprias respostas, dispensando rótulos humanos",
+      "Pares de preferência humana: dadas duas respostas, qual humanos preferiram",
+      "Texto bruto da web: respostas parecidas com páginas limpas recebem nota maior",
+      "Notas de benchmark: respostas que pontuariam melhor no MMLU contam como melhores"
+    ],
+    "correct": 1,
+    "explanation": "O modelo de recompensa é treinado com dados de preferência: pares de respostas ao mesmo prompt em que um humano indicou qual é melhor. Ele aprende a atribuir notas maiores a respostas alinhadas às preferências humanas.",
+    "stage": "pre"
+  },
+  {
+    "question": "Por que uma penalidade de divergência KL é usada no treinamento PPO para RLHF?",
+    "options": [
+      "Para acelerar o treino parando o PPO cedo assim que a política afasta-se do SFT",
+      "Para reduzir memória fazendo política e modelo SFT compartilharem quase todos os pesos",
+      "Para incentivar a política a explorar respostas que o SFT jamais daria e achar melhores",
+      "Para impedir a política de se afastar demais do SFT, o que levaria a reward hacking"
+    ],
+    "correct": 3,
+    "explanation": "Sem a penalidade KL, o modelo descobre formas degeneradas de maximizar a recompensa (como texto repetitivo que explora falhas do reward model). O termo KL mantém o modelo próximo da baseline bem-comportada de SFT.",
+    "stage": "pre"
+  },
+  {
+    "question": "Quantos modelos separados são necessários em um pipeline completo de RLHF?",
+    "options": [
+      "Dois: o modelo de recompensa e a política otimizada contra ele",
+      "Quatro: SFT, recompensa e política, além de um gerador de prompts",
+      "Três: modelo SFT, modelo de recompensa e política sendo otimizada",
+      "Um: o modelo SFT otimizado diretamente contra avaliações humanas"
+    ],
+    "correct": 2,
+    "explanation": "O RLHF exige: (1) modelo SFT como ponto de partida e referência KL, (2) modelo de recompensa treinado em preferências e (3) política otimizada com PPO. Essa complexidade motivou o desenvolvimento do DPO (lição 08).",
+    "stage": "post"
+  },
+  {
+    "question": "O que é 'reward hacking' no RLHF?",
+    "options": [
+      "Quando invasores atacam o reward model para dar notas altas a respostas nocivas",
+      "Quando o reward model treina com pares de preferência corrompidos ou mal rotulados",
+      "Quando a taxa de aprendizado alta faz a recompensa oscilar demais entre passos PPO",
+      "Quando a política maximiza a pontuação de recompensa sem melhorar de fato a resposta"
+    ],
+    "correct": 3,
+    "explanation": "O modelo de recompensa é um proxy imperfeito do julgamento humano. A política pode descobrir padrões que pontuam alto (como respostas prolixas ou cautela excessiva) sem ficar mais útil. A penalidade KL limita isso.",
+    "stage": "post"
+  },
+  {
+    "question": "O que o mecanismo de clipping do PPO impede?",
+    "options": [
+      "Que a penalidade KL cresça até superar totalmente a recompensa",
+      "Atualizações excessivamente grandes da política que desestabilizem o treino",
+      "Que o reward model pontue respostas diferentes de tudo que viu no treino",
+      "Gradientes crescendo até sofrer overflow, limitando-os a um teto fixo"
+    ],
+    "correct": 1,
+    "explanation": "O PPO recorta a razão de probabilidades entre a política nova e a antiga para uma faixa como [0.8, 1.2]. Isso evita que uma única atualização mude a política drasticamente, tornando o treino mais estável que policy gradient simples.",
+    "stage": "post"
+  }
+]

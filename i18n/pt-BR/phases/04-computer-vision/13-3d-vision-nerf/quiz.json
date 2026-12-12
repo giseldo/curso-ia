@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que uma CNN simples não consegue processar uma nuvem de pontos (point cloud) diretamente?",
+      "options": [
+        "Nuvens de pontos exigem entradas em quatérnios, que camadas convolucionais não representam",
+        "Uma CNN pressupõe uma grade regular de pixels; uma nuvem de pontos é um conjunto não ordenado e de tamanho variável",
+        "CNNs só funcionam em imagens em escala de cinza, e nuvens de pontos trazem cor e profundidade",
+        "Nuvens de pontos são grandes demais para caber na memória da GPU, mesmo com uma única amostra"
+      ],
+      "correct": 1,
+      "explanation": "Convoluções de CNN precisam de uma vizinhança regular. Uma nuvem de pontos não tem grade nem número fixo de pontos. Voxelizar a nuvem restaura uma grade (usada por CNNs 3D), mas consome muita memória. A PointNet contornou isso com uma arquitetura invariante à permutação que processa cada ponto de forma independente e depois agrega simetricamente."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual truque torna a PointNet invariante à permutação dos pontos de entrada?",
+      "options": [
+        "Ordenar os pontos pela distância até a origem antes do forward pass",
+        "Batch normalization aplicada sobre os pontos, que remove pela média sua ordenação",
+        "Uma função de perda especial que ranqueia os pontos pela distância até o centroide",
+        "Uma MLP compartilhada por ponto seguida de uma agregação simétrica como max pooling"
+      ],
+      "correct": 3,
+      "explanation": "O truque da função simétrica é a base de toda família de redes para nuvens de pontos desde 2017. Roda-se a mesma MLP em cada ponto (mesmos pesos, sem depender da ordem) e depois agrega-se com uma função independente da ordem. Max e soma são as duas escolhas canônicas; max é usada na PointNet e na maioria de suas sucessoras."
+    },
+    {
+      "stage": "post",
+      "question": "Uma MLP de NeRF simples alimentada com coordenadas brutas (x, y, z) produz resultados borrados. O que corrige isso?",
+      "options": [
+        "Adicionar mais dados de treino capturando vistas extras até cada raio ter dezenas de amostras",
+        "Trocar para uma CNN que prevê a cor de cada pixel a partir de uma pilha de vistas de entrada",
+        "Codificação posicional: mapear coordenadas em features sen/cos para a MLP ajustar altas frequências",
+        "Usar precisão de 16 bits"
+      ],
+      "correct": 2,
+      "explanation": "MLPs têm viés espectral: ajustam facilmente funções suaves e têm dificuldade com altas frequências. A codificação posicional projeta cada coordenada em um vetor que já contém sinais de alta frequência. Assim a MLP compõe geometria e textura nítidas com muito mais facilidade. O mesmo truque aparece na codificação posicional de transformers e nos embeddings de tempo de difusão."
+    },
+    {
+      "stage": "post",
+      "question": "Como um pixel renderizado por um NeRF é calculado?",
+      "options": [
+        "Consultando valores de cor em uma grade de voxels pré-calculada e interpolando entre eles",
+        "Lança-se um raio pelo pixel, amostram-se pontos nele e compõem-se densidade e cor da MLP",
+        "Executando uma convolução sobre um mapa de profundidade e lendo a cor na posição do pixel",
+        "Como saída direta de uma camada MLP alimentada com as coordenadas 2D do pixel na imagem"
+      ],
+      "correct": 1,
+      "explanation": "A renderização do NeRF é renderização volumétrica clássica com um campo neural de densidade. Para cada pixel lança-se um raio, amostram-se pontos ao longo dele, consulta-se (sigma, c) em cada amostra e compõe-se usando alphas (1 - exp(-sigma * delta)) e transmitância acumulada. O backprop através dessa renderização treina a MLP a partir de fotos 2D — sem supervisão 3D explícita."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o 3D Gaussian Splatting substituiu amplamente o NeRF em produção?",
+      "options": [
+        "Descobriu-se que NeRFs eram matematicamente incorretos após adicionar cor dependente de vista",
+        "Gaussianas comprimem melhor, fazendo uma cena inteira caber em poucos kilobytes de disco",
+        "Gaussianas explícitas rasterizam em tempo real, treinam em minutos e igualam a qualidade do NeRF",
+        "Produz imagens de qualidade superior ao NeRF em todo benchmark e tipo de cena"
+      ],
+      "correct": 2,
+      "explanation": "O 3D Gaussian Splatting (SIGGRAPH 2023) substitui a cena implícita baseada em MLP por uma nuvem explícita de primitivas gaussianas 3D. A renderização vira rasterização na GPU, ordens de grandeza mais rápida que amostrar raios por pixel através de uma MLP. A maioria dos produtos de 2026 usa Gaussian Splatting ou sucessores; o paradigma NeRF continua inspirando a matemática e os objetivos de treino."
+    }
+  ]
+}

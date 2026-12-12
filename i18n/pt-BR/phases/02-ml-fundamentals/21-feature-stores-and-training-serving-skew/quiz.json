@@ -1,0 +1,78 @@
+{
+  "lesson": "21-feature-stores-and-training-serving-skew",
+  "title": "Feature Stores e Training-Serving Skew",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Uma equipe faz join dos rótulos de churn com uma tabela de features de usuário apenas por user_id, guardando os valores mais recentes. O que dá errado?",
+      "options": [
+        "O join descarta todo usuário que possui mais de um rótulo no conjunto",
+        "As linhas de treino recebem valores de features posteriores ao instante do rótulo",
+        "Nada, pois os valores mais recentes são sempre os mais precisos para o modelo",
+        "O modelo treina mais devagar porque a tabela resultante tem colunas demais"
+      ],
+      "correct": 1,
+      "explanation": "Os valores mais recentes vêm de momentos posteriores à maioria dos rótulos. No churn, eles já refletem o período de inatividade que o rótulo mede, colocando a resposta dentro da própria entrada."
+    },
+    {
+      "stage": "check",
+      "question": "Um rótulo está no dia 20. Existem linhas de feature nos dias 6, 17 e 24, e o TTL é de 7 dias. Qual linha um join point-in-time utiliza?",
+      "options": [
+        "Nenhuma linha, usando o valor padrão",
+        "A linha do dia 6",
+        "A linha do dia 17",
+        "A linha do dia 24"
+      ],
+      "correct": 2,
+      "explanation": "O join mantém linhas iguais ou anteriores ao dia 20, pega a mais recente delas e verifica sua idade. O dia 17 tem 3 dias de idade, dentro do TTL de 7 dias."
+    },
+    {
+      "stage": "check",
+      "question": "O treino preenche um histórico de compras ausente com 365 dias. O serviço em produção preenche com -1. Que tipo de skew é esse?",
+      "options": [
+        "Valores padrão diferentes entre os dois caminhos",
+        "Features defasadas por falha no job de materialização",
+        "Concept drift na relação entre a entrada e o rótulo",
+        "Viagem no tempo por um join ingênuo na chave do usuário"
+      ],
+      "correct": 0,
+      "explanation": "Os dois caminhos divergem justamente quando um valor está ausente. Novos usuários passam a receber uma entrada que o modelo nunca viu durante o treinamento."
+    },
+    {
+      "stage": "check",
+      "question": "Por que um registro de features cria uma nova versão quando uma definição muda, em vez de editar a antiga?",
+      "options": [
+        "Editar uma definição apaga o histórico preenchido na offline store",
+        "Modelos treinados na definição antiga ainda precisam dos valores antigos",
+        "A online store só consegue guardar uma feature por entidade de cada vez",
+        "Versionar faz o join point-in-time rodar mais rápido em tabelas grandes"
+      ],
+      "correct": 1,
+      "explanation": "Um modelo em produção espera a feature exatamente como ela era durante o treinamento. Uma edição silenciosa altera suas entradas sem que o modelo seja retreinado."
+    },
+    {
+      "stage": "post",
+      "question": "Valores registrados no serving batem exatamente com o join de treino, mas valores recalculados na hora divergem em 83% das requisições. O que isso mostra?",
+      "options": [
+        "A online store está quebrada, porque valores recalculados na hora são sempre corretos",
+        "O join point-in-time vaza o futuro, porque os snapshots são mais novos que as requisições",
+        "O modelo treinou em valores de snapshot, então um caminho recalculado adicionaria skew",
+        "O registro tem duas versões de cada feature e o serviço de produção lê a versão errada"
+      ],
+      "correct": 2,
+      "explanation": "A atualidade (freshness) faz parte da definição da feature. Um caminho mais atualizado do que os dados de treino entrega ao modelo entradas vindas de uma distribuição diferente."
+    },
+    {
+      "stage": "post",
+      "question": "Um backfill rodado hoje grava linhas para datas do ano passado usando dados corrigidos mês passado. Como um join point-in-time estrito evita o vazamento?",
+      "options": [
+        "Faz o join apenas pela chave da entidade e pega a linha mais recente para cada rótulo",
+        "Exige também que o timestamp de criação seja anterior ou igual ao instante do rótulo",
+        "Reduz o TTL para que as linhas do ano passado expirem antes de o treinamento começar",
+        "Executa o backfill novamente usando a online store como sua fonte primária de dados"
+      ],
+      "correct": 1,
+      "explanation": "O timestamp de evento informa quando um valor era verdadeiro. O timestamp de criação informa quando o sistema tomou conhecimento dele. Um join estrito verifica ambos."
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Na multiplicação de matrizes (m x n) @ (n x p), o que deve ser verdadeiro sobre as dimensões?",
+      "options": [
+        "As linhas da primeira matriz devem igualar as colunas da segunda",
+        "As dimensões externas m e p precisam ser iguais entre si",
+        "As colunas da primeira matriz devem igualar as linhas da segunda",
+        "Todas as dimensões m, n e p precisam ter o mesmo valor"
+      ],
+      "correct": 2,
+      "explanation": "A multiplicação de matrizes exige que o número de colunas da primeira matriz (n) seja igual ao número de linhas da segunda matriz (n). O resultado tem formato (m x p)."
+    },
+    {
+      "stage": "check",
+      "question": "Como a matriz identidade é definida?",
+      "options": [
+        "Uma matriz cujas linhas e colunas foram trocadas em relação à original",
+        "Uma matriz quadrada com diagonal distinta e elementos não nulos fora dela",
+        "Uma matriz quadrada com 1 na diagonal principal e zeros nas demais posições",
+        "Uma matriz quadrada preenchida inteiramente com 1, tornando todas as linhas iguais"
+      ],
+      "correct": 2,
+      "explanation": "A matriz identidade I tem 1 na diagonal principal e zeros em todas as outras posições. Multiplicar qualquer matriz por I retorna a matriz original inalterada, assim como multiplicar um número por 1."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a principal diferença entre multiplicação elemento a elemento e multiplicação de matrizes?",
+      "options": [
+        "A multiplicação elemento a elemento aplica-se a vetores; a matricial, apenas a matrizes",
+        "A elemento a elemento usa entradas correspondentes; a matricial usa produtos escalares linha-coluna",
+        "A elemento a elemento exige dimensões internas iguais; a matricial exige formatos idênticos",
+        "A elemento a elemento altera o formato da matriz; a matricial sempre preserva o formato"
+      ],
+      "correct": 1,
+      "explanation": "O produto elemento a elemento (Hadamard) multiplica entradas correspondentes e exige formatos idênticos. A multiplicação de matrizes calcula produtos escalares entre linhas e colunas seguindo a regra (m,n)@(n,p)=(m,p)."
+    },
+    {
+      "stage": "check",
+      "question": "Na expressão 'output = relu(W @ x + b)', qual é o papel do broadcasting?",
+      "options": [
+        "Distribui o cálculo automaticamente entre os dispositivos de computação disponíveis",
+        "Converte W e x para utilizarem o mesmo tipo numérico antes da operação",
+        "Aplica a função ReLU separadamente a cada posição da matriz de saída",
+        "Expande b ao longo de dimensões de batch compatíveis antes da adição"
+      ],
+      "correct": 3,
+      "explanation": "Para uma única entrada, W @ x e b devem ter o mesmo formato de saída. Para um batch orientado por colunas com formato (features, batch), usa-se b[:, None] para que o bias tenha formato (outputs, 1) e faça broadcasting ao longo das colunas. Um b unidimensional segue alinhamento pela dimensão final e não faz broadcasting confiável pelo eixo de batch."
+    },
+    {
+      "stage": "post",
+      "question": "Qual propriedade decorre de uma matriz ter determinante igual a zero?",
+      "options": [
+        "A matriz é singular e não pode possuir inversa",
+        "A matriz preserva comprimentos enquanto rotaciona a entrada",
+        "A matriz é uma transformação identidade sem escala",
+        "A matriz contém zero em todas as linhas e colunas"
+      ],
+      "correct": 0,
+      "explanation": "Um determinante igual a zero significa que a transformação colapsa o espaço em pelo menos uma dimensão (por exemplo, mapeando 2D em uma reta). A matriz não tem inversa, e sistemas lineares que a usam não têm solução ou têm infinitas soluções."
+    },
+    {
+      "stage": "post",
+      "question": "Como a operação de transposição altera uma matriz?",
+      "options": [
+        "Substitui todas as entradas fora da diagonal por zero",
+        "Troca as linhas e as colunas da matriz entre si",
+        "Garante que a matriz passe a possuir uma inversa",
+        "Preserva tanto o ângulo quanto o comprimento de cada vetor"
+      ],
+      "correct": 1,
+      "explanation": "A transposição troca linhas por colunas, fazendo com que a entrada na linha i e coluna j passe para a linha j e coluna i."
+    }
+  ]
+}

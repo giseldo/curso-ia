@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a propriedade definidora de uma função convexa?",
+      "options": [
+        "Possui exatamente um ponto crítico, e esse ponto é um mínimo global",
+        "O segmento entre quaisquer dois pontos do gráfico fica sobre ou acima dele",
+        "Sua derivada é sempre positiva, fazendo a função crescer em todo ponto",
+        "Só pode ser definida sobre números reais positivos, nunca em negativos"
+      ],
+      "correct": 1,
+      "explanation": "Uma função é convexa se, para quaisquer dois pontos x, y e qualquer t em [0,1]: f(tx + (1-t)y) <= t*f(x) + (1-t)*f(y). Geometricamente, a corda ligando quaisquer dois pontos do gráfico nunca fica abaixo do próprio gráfico."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual destes problemas de ML possui uma superfície de loss convexa?",
+      "options": [
+        "Treinar uma rede neural de 3 camadas com ativações ReLU",
+        "Fatoração de matrizes para recomendação",
+        "Agrupamento k-means",
+        "Regressão logística com loss de entropia cruzada"
+      ],
+      "correct": 3,
+      "explanation": "A regressão logística tem uma loss convexa (log-loss é convexa nos pesos). Redes neurais, k-means e fatoração de matrizes são todos não convexos. Em problemas convexos, qualquer mínimo local é o mínimo global."
+    },
+    {
+      "stage": "post",
+      "question": "O método de Newton converge para o mínimo de f(x) = 5x^2 + 3x + 1 em quantos passos?",
+      "options": [
+        "Cerca de 100 passos",
+        "1 passo, pois é exato em quadráticas",
+        "Cerca de 10 passos",
+        "Depende da taxa de aprendizado e do ponto inicial"
+      ],
+      "correct": 1,
+      "explanation": "O método de Newton ajusta uma aproximação quadrática local e salta diretamente para seu mínimo. Para uma função que já é quadrática, a aproximação é exata, de modo que o método de Newton converge em um único passo independentemente do ponto inicial."
+    },
+    {
+      "stage": "post",
+      "question": "Nas condições KKT, o que significa 'folga complementar' (complementary slackness, lambda_i * g_i(x) = 0)?",
+      "options": [
+        "Todas as restrições precisam estar ativas no ponto ótimo, com multiplicadores positivos",
+        "Ou a restrição está ativa (g_i = 0) ou seu multiplicador é zero (lambda_i = 0)",
+        "Os gradientes de todas as restrições devem ser ortogonais entre si no ponto ótimo",
+        "A Lagrangiana é sempre igual a zero no ponto ótimo, quaisquer que sejam os multiplicadores"
+      ],
+      "correct": 1,
+      "explanation": "A folga complementar significa que cada restrição ou é ativa (g_i = 0, situada na fronteira) ou é irrelevante (lambda_i = 0, sem afetar a solução). Em SVMs, é por isso que apenas os vetores de suporte (restrições ativas com lambda_i > 0) determinam a fronteira de decisão."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o SGD encontra boas soluções em superfícies não convexas de redes neurais apesar de não haver garantia de convexidade?",
+      "options": [
+        "O SGD sempre encontra o mínimo global porque a loss é convexa perto de toda solução",
+        "A função de loss é irrelevante para o desempenho do modelo, então quaisquer pesos servem",
+        "A maioria dos pontos críticos são pontos de sela, não mínimos locais ruins, e o ruído do SGD escapa deles",
+        "Redes neurais são secretamente convexas em altas dimensões assim que os dados são normalizados"
+      ],
+      "correct": 2,
+      "explanation": "Em espaços de parâmetros de alta dimensão, pontos críticos aleatórios são majoritariamente pontos de sela. Os poucos mínimos locais existentes costumam ter valores de loss próximos ao mínimo global. O ruído estocástico do SGD ajuda a escapar de pontos de sela, e a sobreparametrização suaviza a superfície."
+    }
+  ]
+}

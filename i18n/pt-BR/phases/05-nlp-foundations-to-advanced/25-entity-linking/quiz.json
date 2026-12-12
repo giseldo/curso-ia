@@ -1,0 +1,102 @@
+{
+  "lesson": "25-entity-linking",
+  "title": "Vinculação e Desambiguação de Entidades (Entity Linking)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que a vinculação de entidades (entity linking) adiciona sobre o NER?",
+      "options": [
+        "Polaridade de sentimento para cada menção de entidade no texto",
+        "Tags de classe gramatical para cada menção de entidade na frase",
+        "Mapeia cada menção detectada a uma entrada única na base de conhecimento",
+        "Traduções de cada menção de entidade para diversos outros idiomas"
+      ],
+      "correct": 2,
+      "explanation": "O entity linking transforma uma menção em um ID canônico na base de conhecimento, desambiguando homônimos."
+    },
+    {
+      "stage": "pre",
+      "question": "Quais são as duas subtarefas principais na vinculação de entidades?",
+      "options": [
+        "Geração de candidatos (lista curta) e desambiguação (escolha final)",
+        "Gerar embeddings de cada menção e agrupar os vetores em entidades",
+        "POS tagging e lematização de cada menção antes de consultar a base",
+        "Tokenização e parsing de dependências da frase ao redor da menção"
+      ],
+      "correct": 0,
+      "explanation": "O entity linking se divide em propor candidatos e depois ranqueá-los pela adequação ao contexto."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o recall de menções deve ser reportado junto com a acurácia de desambiguação?",
+      "options": [
+        "A desambiguação não recupera candidatos que a geração deixou de fora",
+        "O recall de menções é obrigatório pela GDPR para dados pessoais",
+        "O recall é exigido pelo spaCy antes de executar seu entity linker",
+        "O recall substitui a precisão como métrica padrão de vinculação"
+      ],
+      "correct": 0,
+      "explanation": "Se os candidatos não incluírem a entidade correta, nenhum desambiguador corrige isso; o recall limita a qualidade do pipeline."
+    },
+    {
+      "stage": "check",
+      "question": "Como o GENRE realiza a vinculação de entidades?",
+      "options": [
+        "Decodifica o nome da entidade token a token sobre uma trie de nomes válidos",
+        "Calculando TF-IDF entre cada menção e descrições da base de conhecimento",
+        "Via BM25",
+        "Por PageRank sobre o grafo de hiperlinks entre entradas da base"
+      ],
+      "correct": 0,
+      "explanation": "O GENRE gera o nome canônico da base com decodificação restrita para garantir um ID válido."
+    },
+    {
+      "stage": "check",
+      "question": "O que é tratamento de NIL em vinculação de entidades?",
+      "options": [
+        "Ignorar toda menção que apresente mais de um candidato possível",
+        "Retornar toda a lista de candidatos para revisão na etapa seguinte",
+        "Converter a entrada para minúsculas para casamento sem distinção de caixa",
+        "Prever 'ausente na base' quando nenhum candidato é correspondência real"
+      ],
+      "correct": 3,
+      "explanation": "A previsão NIL evita chutar IDs errados para entidades que não existem na base de conhecimento."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o viés de popularidade prejudica a vinculação de entidades em domínios especializados?",
+      "options": [
+        "A popularidade ajuda o recall, elevando demais entradas especializadas",
+        "A popularidade remove previsões NIL ao forçar cada menção a vincular",
+        "Cria viés só para entidades antigas, pois as novas não têm páginas",
+        "Modelos treinados na web superestimam entidades frequentes sobre raras"
+      ],
+      "correct": 3,
+      "explanation": "Prioris de popularidade desviam previsões de colisões de nomes menos comuns e específicas do domínio."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é um padrão seguro de entity linking com LLM em 2026?",
+      "options": [
+        "Apenas pedir 'encontre a entidade' e confiar na resposta gerada",
+        "Fornecer candidatos e restringir o JSON de saída a IDs válidos da base",
+        "Geração livre de nomes de entidades com correspondência feita depois",
+        "Pular a geração de candidatos e deixar o LLM lembrar os IDs sozinho"
+      ],
+      "correct": 1,
+      "explanation": "Restringir o LLM a uma lista válida de candidatos evita IDs inventados e mantém a saída consultável."
+    },
+    {
+      "stage": "post",
+      "question": "Por que as fronteiras de menção do NER precisam ser exatas para o entity linking funcionar?",
+      "options": [
+        "Precisão de fronteira afeta só métricas de NER, não a qualidade do link",
+        "Fronteiras quebram buscas na Wikipedia porque títulos ignoram espaços",
+        "Cortar 'Bank of America' para 'Bank' traz o conjunto errado de candidatos",
+        "Fronteiras mudam a tokenização, o que quebra as buscas de ID na base"
+      ],
+      "correct": 2,
+      "explanation": "Menções mal delimitadas recuperam o conjunto errado de apelidos, propagando erros para a desambiguação."
+    }
+  ]
+}

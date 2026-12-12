@@ -1,0 +1,102 @@
+{
+  "lesson": "08-cnns-rnns-for-text",
+  "title": "CNNs e RNNs para Texto",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que um filtro convolucional 1D de largura 3 sobre word embeddings efetivamente aprende?",
+      "options": [
+        "Um detector aprendível de bigramas (n-gramas)",
+        "Um detector aprendível de trigramas (n-gramas)",
+        "Uma tabela aprendida de embeddings posicionais",
+        "Uma contagem bruta de unigramas para cada palavra"
+      ],
+      "correct": 1,
+      "explanation": "Um filtro de largura 3 cobre três tokens consecutivos, atuando como um detector aprendível de trigramas."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que uma LSTM usa um estado de célula com interações majoritariamente aditivas?",
+      "options": [
+        "Gera uma softmax mais rápida reaproveitando o estado da célula como logits",
+        "Para evitar a inversão de matriz exigida na regra de atualização de cada porta",
+        "Atualizações aditivas impedem o desaparecimento de gradientes em sequências longas",
+        "Economiza memória descartando estados ocultos anteriores durante a passagem"
+      ],
+      "correct": 2,
+      "explanation": "A via aditiva do estado de célula mantém os gradientes estáveis por centenas de passos, resolvendo o desaparecimento de gradientes."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a TextCNN usa global max-pooling após a camada convolucional?",
+      "options": [
+        "Para reduzir o vocabulário agrupando palavras raras em um só embedding",
+        "Gera um vetor de tamanho fixo e invariante à posição com o pico de cada filtro",
+        "Para permitir backpropagation pela convolução, que não teria gradiente",
+        "Para remover os pesos da camada de embeddings do modelo após a convolução"
+      ],
+      "correct": 1,
+      "explanation": "O global max-pooling produz um vetor de features de tamanho fixo independente do comprimento da entrada, com invariância à posição."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a principal vantagem de uma RNN bidirecional sobre uma unidirecional em rotulagem de sequências?",
+      "options": [
+        "Menor uso de memória, já que ambas as direções compartilham um estado oculto",
+        "Dispensa a camada de embeddings lendo caracteres brutos diretamente",
+        "A representação de cada token enxerga contexto à esquerda e à direita",
+        "Treinamento mais rápido, pois precisa de metade das épocas para convergir"
+      ],
+      "correct": 2,
+      "explanation": "Redes bidirecionais concatenam estados ocultos forward e backward para que os rótulos usem o contexto completo."
+    },
+    {
+      "stage": "check",
+      "question": "Por que max-pooling sobre as saídas de uma LSTM costuma vencer o uso apenas do último estado oculto em classificação?",
+      "options": [
+        "O último estado é zerado no início de cada nova frase",
+        "O max-pooling remove efeitos de maiúsculas das saídas",
+        "O último estado é dominado pelo final da sequência",
+        "O max-pooling é diferenciável enquanto o último estado não é"
+      ],
+      "correct": 2,
+      "explanation": "O max-pooling agrega o sinal mais forte entre todas as posições; o último estado pode perder evidências iniciais."
+    },
+    {
+      "stage": "post",
+      "question": "Qual limitação de encoder-decoders com LSTM/RNN motivou a atenção?",
+      "options": [
+        "Exigem tokenizadores de subpalavras que falham em frases longas",
+        "O decoder vê um único estado fixo do encoder, perdendo detalhes de entradas longas",
+        "Não conseguem gerar embeddings de tokens com mais que certo número de caracteres",
+        "Não aceitam embeddings pré-treinados na metade decoder do modelo"
+      ],
+      "correct": 1,
+      "explanation": "A compressão em vetor de tamanho fixo e o treinamento serial foram duas limitações removidas pela atenção."
+    },
+    {
+      "stage": "post",
+      "question": "Quando uma TextCNN ou BiLSTM ainda vence um transformer em 2026?",
+      "options": [
+        "Sempre que o dataset é multilíngue, pois filtros compartilham pesos",
+        "Em entradas de imagem, onde filtros convolucionais são o padrão ideal",
+        "Quando requisitos de latência são bem folgados e computação é barata",
+        "Uso no dispositivo, streaming token a token ou baselines com poucos dados"
+      ],
+      "correct": 3,
+      "explanation": "Arquiteturas pequenas ainda vencem em inferência na borda, entradas em streaming e baselines rápidas."
+    },
+    {
+      "stage": "post",
+      "question": "O que é o problema do desaparecimento de gradientes (vanishing gradient) em RNNs simples?",
+      "options": [
+        "As entradas viram zero após a camada de embeddings normalizá-las",
+        "Pesos recorrentes abaixo de 1 encolhem gradientes nos passos iniciais",
+        "A perda fica negativa quando as previsões ultrapassam os rótulos",
+        "A matriz de embeddings fica singular após várias atualizações grandes"
+      ],
+      "correct": 1,
+      "explanation": "Gradientes em produtos longos desaparecem (ou explodem) sem mecanismos de portas; é por isso que existem LSTMs e GRUs."
+    }
+  ]
+}

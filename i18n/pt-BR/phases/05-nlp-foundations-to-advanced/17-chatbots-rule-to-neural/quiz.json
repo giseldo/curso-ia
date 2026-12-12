@@ -1,0 +1,102 @@
+{
+  "lesson": "17-chatbots-rule-to-neural",
+  "title": "Chatbots — De Regras a Redes Neurais e Agentes LLM",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que uma máquina de estados de preenchimento de slots (slot-filling) faz em um chatbot baseado em regras?",
+      "options": [
+        "Escolhe a resposta mais fluente em uma lista ranqueada de candidatas",
+        "Gera embedding da mensagem e retorna a resposta armazenada mais próxima",
+        "Acompanha quais slots obrigatórios ainda faltam e os solicita em turno",
+        "Detecta sarcasmo na mensagem e suaviza a redação da resposta enviada"
+      ],
+      "correct": 2,
+      "explanation": "O slot-filling coleta iterativamente os parâmetros estruturados de que o manipulador da tarefa precisa."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que o chat baseado em recuperação é resistente a alucinações?",
+      "options": [
+        "Ele usa BM25",
+        "Ele usa embeddings que verificam cada resposta em uma base factual",
+        "Ele rejeita todas as consultas fora da distribuição de treinamento",
+        "Ele retorna respostas prontas de um acervo curado em vez de gerar"
+      ],
+      "correct": 3,
+      "explanation": "A recuperação exibe respostas pré-escritas; sem geração de texto livre, não há conteúdo inventado."
+    },
+    {
+      "stage": "check",
+      "question": "O que define um loop de agente LLM em comparação com uma chamada única ao LLM?",
+      "options": [
+        "Uma janela de contexto maior que guarda todo o histórico de ferramentas",
+        "Uso de decodificação gulosa em vez de amostragem nos argumentos de tools",
+        "Uso de uma softmax sobre um vocabulário maior de ações a cada passo",
+        "Um controlador que alterna chamadas ao LLM e ferramentas até a resposta"
+      ],
+      "correct": 3,
+      "explanation": "Agentes adicionam um loop planejar-agir-observar com chamadas a ferramentas e uma condição de parada."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o roteamento híbrido (regras + recuperação + agente LLM) é o padrão de produção em 2026?",
+      "options": [
+        "Evita totalmente embeddings, que custam caro para atualizar em produção",
+        "Nenhum desenho atende tudo, então regras, busca e agentes dividem o trabalho",
+        "É mais barato de manter, pois um só prompt de agente substitui toda regra",
+        "Elimina a necessidade de avaliação porque todo estágio é determinístico"
+      ],
+      "correct": 1,
+      "explanation": "Sistemas híbridos usam regras determinísticas para ações arriscadas e reservam agentes LLM para demandas abertas."
+    },
+    {
+      "stage": "check",
+      "question": "O que é injeção de prompt (prompt injection)?",
+      "options": [
+        "Um ataque ao tokenizador que corrompe IDs no arquivo de vocabulário",
+        "Inserir tokens extras em embeddings para deslocar scores de similaridade",
+        "Uma variante de SQL injection voltada apenas a consultas em bancos vetoriais",
+        "Texto direto ou embutido em documentos que tenta sobrescrever o system prompt"
+      ],
+      "correct": 3,
+      "explanation": "A injeção de prompt reescreve o comportamento do agente via texto não confiável vindo da entrada do usuário ou de ferramentas."
+    },
+    {
+      "stage": "post",
+      "question": "Qual risco do OWASP Top 10 (LLM Apps 2025) ocupa a posição LLM01?",
+      "options": [
+        "Injeção de SQL na camada de consulta ao banco de dados",
+        "Quebra de controle de acesso em endpoints administrativos",
+        "Desserialização insegura de arquivos de modelo",
+        "Injeção de prompt (direta e indireta)"
+      ],
+      "correct": 3,
+      "explanation": "Injeção de prompt é o item LLM01 do OWASP Top 10 para Aplicações de LLM (2025)."
+    },
+    {
+      "stage": "post",
+      "question": "Qual padrão de mitigação reduz injeção indireta de prompt ao separar planejamento de execução?",
+      "options": [
+        "Plan-Verify-Execute: planejar primeiro e validar cada ação contra o plano",
+        "Janelas de contexto menores para truncar texto injetado antes do uso",
+        "Temperatura mais baixa para o agente ignorar instruções fora do plano",
+        "Um modelo maior que resiste a instruções ocultas na saída de ferramentas"
+      ],
+      "correct": 0,
+      "explanation": "O padrão PVE valida cada passo contra o plano aprovado, rejeitando instruções injetadas vindas de saídas de ferramentas."
+    },
+    {
+      "stage": "post",
+      "question": "Por que ações destrutivas (pagamentos, exclusões) precisam passar por um fluxo estruturado mesmo em um sistema de agentes LLM?",
+      "options": [
+        "Ferramentas não podem ser chamadas direto pelo LLM sem um fluxo envoltório",
+        "Beam search é inseguro porque ranqueia pagamentos por probabilidade bruta",
+        "Alucinação e injeção impedem que um LLM autorize sozinho atos irreversíveis",
+        "LLMs são lentos demais e chamadas de pagamento expirariam antes do fim"
+      ],
+      "correct": 2,
+      "explanation": "Alucinações e injeções tornam inseguro autorizar ações irreversíveis apenas via agente LLM; exija fluxos determinísticos de confirmação."
+    }
+  ]
+}

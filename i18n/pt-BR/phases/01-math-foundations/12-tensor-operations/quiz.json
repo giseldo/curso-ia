@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que o 'shape' (formato) de um tensor descreve?",
+      "options": [
+        "Uma tupla listando o tamanho ao longo de cada eixo",
+        "O endereço de memória onde o tensor está alocado",
+        "O número total de elementos contidos no tensor",
+        "O tipo de dado dos elementos do tensor"
+      ],
+      "correct": 0,
+      "explanation": "O shape é uma tupla que lista o tamanho ao longo de cada eixo. Por exemplo, um tensor com shape (2, 3, 4) tem 2 elementos no eixo 0, 3 no eixo 1 e 4 no eixo 2."
+    },
+    {
+      "stage": "pre",
+      "question": "No PyTorch, qual layout um tensor de batch de imagens usa por padrão?",
+      "options": [
+        "CHWN (canais, altura, largura, batch)",
+        "NHWC (batch, altura, largura, canais)",
+        "WHCN (largura, altura, canais, batch)",
+        "NCHW (batch, canais, altura, largura)"
+      ],
+      "correct": 3,
+      "explanation": "O PyTorch usa o layout NCHW (channels-first) por padrão. O TensorFlow usa NHWC (channels-last) por padrão. Layouts incompatíveis causam erros silenciosos ou problemas de desempenho."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é o shape resultante do broadcasting entre tensores de shape (8, 1, 6, 1) e (7, 1, 5)?",
+      "options": [
+        "(8, 7, 6, 5)",
+        "(8, 1, 6, 5)",
+        "(8, 7, 6, 1)",
+        "O broadcasting falha — os shapes são incompatíveis"
+      ],
+      "correct": 0,
+      "explanation": "Alinhe os shapes pela direita: (8,1,6,1) e (1,7,1,5). Dimensões são compatíveis quando são iguais ou quando uma delas é 1. O resultado assume o máximo ao longo de cada eixo: (8, 7, 6, 5)."
+    },
+    {
+      "stage": "post",
+      "question": "Na expressão einsum 'bhtd,bhsd->bhts', o que acontece com o índice 'd'?",
+      "options": [
+        "Ele é transposto entre os dois tensores de entrada antes da multiplicação",
+        "Ele é mantido na saída como um novo eixo final do tensor resultante",
+        "Ele sofre broadcasting nos dois tensores para alinhar seus shapes",
+        "Ele é contraído, pois aparece nas duas entradas mas não na saída"
+      ],
+      "correct": 3,
+      "explanation": "No einsum, qualquer índice que aparece nas entradas, mas não na saída, é somado. O índice 'd' aparece em 'bhtd' e em 'bhsd', mas não na saída 'bhts', portanto ele é contraído (multiplicado e somado)."
+    },
+    {
+      "stage": "post",
+      "question": "Por que chamar .view() falha em um tensor transposto no PyTorch?",
+      "options": [
+        "O tensor transposto fica não contíguo na memória, e view exige dados contíguos",
+        "Tensores transpostos mudam para outro tipo de dado que view não consegue remodelar",
+        "A transposição altera o número total de elementos, invalidando o tamanho do view",
+        "View funciona apenas em tensores 2D e um tensor transposto tem rank maior"
+      ],
+      "correct": 0,
+      "explanation": "A transposição troca os strides sem mover os dados, tornando o tensor não contíguo. A operação .view() exige layout contíguo na memória. Use .reshape() ou chame .contiguous() antes."
+    }
+  ]
+}

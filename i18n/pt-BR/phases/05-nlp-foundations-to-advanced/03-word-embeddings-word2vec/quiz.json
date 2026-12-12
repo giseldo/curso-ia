@@ -1,0 +1,102 @@
+{
+  "lesson": "03-word-embeddings-word2vec",
+  "title": "Word Embeddings — Word2Vec do Zero",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que é a hipótese distribucional?",
+      "options": [
+        "Todas as palavras podem ser representadas em 300 dimensões",
+        "Palavras frequentes carregam a maior parte do significado",
+        "Você conhece uma palavra pela companhia que ela mantém",
+        "As palavras se distribuem uniformemente entre os documentos"
+      ],
+      "correct": 2,
+      "explanation": "Hipótese distribucional de Firth (1957): contextos semelhantes implicam significados semelhantes."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que a softmax completa sobre o vocabulário é impraticável no Word2Vec?",
+      "options": [
+        "As saídas da softmax deixam de somar um quando o vocabulário é grande",
+        "Calcular softmax sobre 100k+ palavras é caro demais em cada passo de treino",
+        "Ela causa gradientes que desaparecem nos pesos da camada oculta compartilhada",
+        "Os gradientes da softmax ficam indefinidos após amostrar a palavra central"
+      ],
+      "correct": 1,
+      "explanation": "A softmax sobre todo o vocabulário é muito custosa; o negative sampling reformula o problema como classificação binária."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a diferença entre skip-gram e CBOW?",
+      "options": [
+        "Skip-gram prevê palavras de contexto pela central; CBOW faz o inverso",
+        "Skip-gram prevê a palavra central pelo contexto; CBOW faz o inverso",
+        "Skip-gram treina uma rede profunda, enquanto CBOW treina uma rasa",
+        "Skip-gram treina com bigramas; CBOW treina com unigramas"
+      ],
+      "correct": 0,
+      "explanation": "Skip-gram: central -> contexto. CBOW: contexto -> central."
+    },
+    {
+      "stage": "check",
+      "question": "No negative sampling, qual é o objetivo para o par positivo (central, contexto)?",
+      "options": [
+        "Empurrar o produto escalar deles para menos infinito",
+        "Forçar os vetores central e de contexto a serem ortogonais",
+        "Empurrar sigmoid(W[central] dot W'[contexto]) para 1",
+        "Descorrelacionar os dois vetores usando um passo de branqueamento"
+      ],
+      "correct": 2,
+      "explanation": "Pares positivos treinam a sigmoide próxima de 1; negativos amostrados treinam a sigmoide próxima de 0."
+    },
+    {
+      "stage": "check",
+      "question": "Após treinar o Word2Vec, qual matriz de pesos se torna os word embeddings?",
+      "options": [
+        "Uma projeção separada aprendida após o fim do treino",
+        "Ambas as matrizes multiplicadas entre si após o treino",
+        "A matriz oculta-saída W' (tabela de palavras de contexto)",
+        "A matriz entrada-oculta W (tabela de palavras centrais)"
+      ],
+      "correct": 3,
+      "explanation": "A tabela de palavras centrais W é a saída padrão de embeddings; W' geralmente é descartada ou combinada por média."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o Word2Vec falha em polissemia (ex.: 'bank')?",
+      "options": [
+        "O negative sampling descarta os sentidos mais raros de palavras ambíguas",
+        "Ele dá um único vetor estático por palavra, então os sentidos de 'bank' o compartilham",
+        "A janela de contexto é curta demais para cobrir uma frase inteira",
+        "Ele filtra toda palavra vista menos de cinco vezes no treinamento"
+      ],
+      "correct": 1,
+      "explanation": "Embeddings estáticos não desambiguam sentidos; embeddings contextuais (ELMo/BERT) resolvem isso."
+    },
+    {
+      "stage": "post",
+      "question": "Quando você ainda escolheria Word2Vec em vez de um transformer em 2026?",
+      "options": [
+        "Quando geração fluente de diálogo em vários turnos é o requisito principal",
+        "Quando é preciso desambiguar palavras como 'bank' conforme a frase",
+        "Busca leve no dispositivo onde uma consulta por linha cabe na latência",
+        "Quando entradas são muito longas e exigem atenção no documento inteiro"
+      ],
+      "correct": 2,
+      "explanation": "Word2Vec vence em orçamentos rígidos de latência, inferência no dispositivo ou treinamento rápido específico de domínio."
+    },
+    {
+      "stage": "post",
+      "question": "O que viabiliza a famosa analogia 'king - man + woman ~ queen'?",
+      "options": [
+        "Direções lineares como realeza e gênero são codificadas em deslocamentos vetoriais",
+        "O modelo reserva uma dimensão indicadora que marca realeza em cada palavra",
+        "O skip-gram é treinado em um corpus dedicado de listas de vocabulário real",
+        "A similaridade de cosseno ignora gênero ao normalizar o comprimento do vetor"
+      ],
+      "correct": 0,
+      "explanation": "Direções no espaço de embeddings codificam relações semânticas, de modo que somas e subtrações deslocam vetores sistematicamente."
+    }
+  ]
+}

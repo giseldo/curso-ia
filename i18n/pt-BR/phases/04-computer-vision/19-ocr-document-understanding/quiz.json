@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que sistemas de OCR usam perda CTC em vez de entropia cruzada simples?",
+      "options": [
+        "A CTC é exigida pelo PyTorch em qualquer modelo que gere sequência de tamanho variável",
+        "A entropia cruzada sofre overflow em sequências longas quando os logits passam de 1000 caracteres",
+        "A CTC marginaliza sobre todos os alinhamentos, dispensando rótulos de posição por caractere no treino",
+        "A CTC é mais rápida porque pula a softmax sobre o vocabulário em cada passo"
+      ],
+      "correct": 2,
+      "explanation": "O reconhecimento gera uma distribuição por passo de tempo, mas o texto alvo não tem alinhamento passo a passo. A CTC resolve isso somando sobre todo alinhamento que se reduz ao alvo via fusão de repetições e remoção de blanks. Por isso CRNNs podem ser treinadas apenas com pares (imagem, texto), sem saber onde cada caractere começa e termina na imagem."
+    },
+    {
+      "stage": "pre",
+      "question": "Na decodificação CTC, o que o token blank faz?",
+      "options": [
+        "Indica fim de sequência, após o qual o decodificador ignora todas as saídas seguintes",
+        "Preenche a sequência até um tamanho fixo para empilhar batches em um único tensor",
+        "Mascara regiões ruidosas da imagem para que as features ignorem borrões e manchas",
+        "Separa caracteres idênticos adjacentes, evitando que um 'l' duplo seja colapsado em um só"
+      ],
+      "correct": 3,
+      "explanation": "O token blank é o mecanismo que permite à CTC codificar caracteres repetidos. 'll' precisa de um blank entre os dois 'l' para que a etapa de fundir repetições os mantenha separados: 'l _ l' sobrevive à fusão, 'l l' não. Sem o blank, a CTC não consegue representar nenhuma palavra com caracteres iguais lado a lado."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a decodificação CTC gulosa (greedy) às vezes é melhor que beam search em datasets simples?",
+      "options": [
+        "Greedy é mais fácil de implementar e produz exatamente a mesma transcrição em toda entrada",
+        "Beam search exige um modelo de linguagem externo, que datasets simples não fornecem",
+        "Greedy é sempre melhor porque explora os mesmos caminhos de alinhamento que o beam search",
+        "Quando o modelo está confiante, o greedy iguala o vencedor do beam e o beam só adiciona latência"
+      ],
+      "correct": 3,
+      "explanation": "O beam search só vence quando o argmax por passo é incerto — caracteres ambíguos, letras sobrepostas, digitalizações degradadas. Em texto impresso limpo, o modelo tem alta confiança em cada passo e o greedy fica a menos de 1% de CER do beam. Faça sempre benchmark dos dois; o custo de latência é real."
+    },
+    {
+      "stage": "post",
+      "question": "O Donut pula a detecção explícita de texto e o reconhecimento de caracteres. Como?",
+      "options": [
+        "Um encoder ViT com um decoder de texto treinado para emitir a string de saída diretamente da imagem",
+        "Pré-processa imagens com um detector CNN de texto e depois passa cada recorte a um reconhecedor",
+        "Limita-se a categorias de documentos com layout fixo, como carteiras de identidade e recibos",
+        "Usa um motor de OCR externo internamente e depois pós-processa o texto retornado"
+      ],
+      "correct": 0,
+      "explanation": "O Donut é um modelo ponta a ponta: o encoder ViT enxerga o documento inteiro e o decoder transformer emite o texto ou JSON alvo de forma autorregressiva. Não há pipeline de detector + reconhecedor + módulo de layout. Isso evita acúmulo de erros entre estágios, mas exige grandes conjuntos rotulados para os tipos de documento desejados."
+    },
+    {
+      "stage": "post",
+      "question": "Para extrair `invoice_total` de recibos, qual abordagem costuma ser a melhor em 2026?",
+      "options": [
+        "Apenas OCR clássico é confiável o bastante para campos financeiros como totais",
+        "Uma regex feita à mão aplicada sobre a saída do Tesseract para cada layout de recibo",
+        "Uma CNN separada para cada campo, treinada em regiões recortadas do recibo",
+        "Um Donut ou VLM com fine-tuning em um pequeno conjunto rotulado dos recibos alvo"
+      ],
+      "correct": 3,
+      "explanation": "Extração de campos estruturados costumava ser território de LayoutLM + heurísticas. Modelos ponta a ponta (Donut, Qwen-VL-OCR) superaram esse caminho: recebem uma imagem e emitem o JSON diretamente. Com um conjunto pequeno de recibos rotulados (100 a 1000), fazer fine-tuning de Donut alcança F1 maior do que qualquer pipeline de OCR + regras."
+    }
+  ]
+}

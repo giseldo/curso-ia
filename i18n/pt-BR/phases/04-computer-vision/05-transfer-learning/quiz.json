@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Você tem 500 imagens rotuladas para uma nova tarefa próxima à distribuição do ImageNet. Qual estratégia faz mais sentido?",
+      "options": [
+        "Fazer fine-tuning de todas as camadas com a mesma LR alta",
+        "Ignorar pesos pré-treinados; datasets pequenos funcionam melhor com modelos pequenos",
+        "Congelar um backbone pré-treinado no ImageNet e treinar apenas uma nova cabeça linear",
+        "Treinar uma ResNet-50 do zero"
+      ],
+      "correct": 2,
+      "explanation": "Com 500 imagens não há sinal suficiente para treinar uma rede profunda do zero nem para fazer fine-tuning de todas as camadas ponta a ponta sem destruir as features pré-treinadas. Congelar o backbone e treinar apenas uma cabeça nova (linear probe) aproveita diretamente as features pré-treinadas e é a receita padrão para datasets pequenos e de domínio próximo."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que as primeiras camadas convolucionais de uma rede pré-treinada no ImageNet transferem bem para imagens médicas, mesmo que o ImageNet não contenha raios-X?",
+      "options": [
+        "O ImageNet contém secretamente um subconjunto oculto de exames médicos e raios-X rotulados",
+        "Transfer learning só funciona quando os domínios de origem e destino compartilham os mesmos rótulos",
+        "O PyTorch reinicializa automaticamente as primeiras camadas quando os canais de entrada mudam",
+        "As camadas iniciais codificam primitivas genéricas como bordas e contraste, comuns à maioria dos domínios visuais"
+      ],
+      "correct": 3,
+      "explanation": "Filtros semelhantes a Gabor e detectores simples de textura são o que as primeiras camadas de CNN aprendem em qualquer base de imagens naturais. Eles refletem estatísticas de luz, sombra e bordas válidas em fotografia, medicina, microscopia e imagens de satélite. As camadas finais se especializam progressivamente, por isso o fine-tuning concentra-se nos últimos blocos."
+    },
+    {
+      "stage": "post",
+      "question": "Ao fazer fine-tuning ponta a ponta com taxas de aprendizado discriminativas, por que as camadas iniciais devem receber uma LR menor que as camadas finais?",
+      "options": [
+        "Uma LR menor nas camadas iniciais acelera o treino porque menos pesos se movem",
+        "Camadas iniciais guardam features gerais que devem ser preservadas; uma LR pequena limita o esquecimento",
+        "Camadas iniciais têm menos parâmetros, precisando de um passo menor para permanecerem estáveis",
+        "O PyTorch exige LR por camada para funcionar corretamente sempre que há pesos pré-treinados"
+      ],
+      "correct": 1,
+      "explanation": "As camadas iniciais já codificam boas primitivas visuais; você quer atualizações mínimas para preservá-las. As camadas finais precisam se adaptar à nova tarefa. Uma única LR para todo o modelo força um compromisso que prejudica os dois extremos. LRs discriminativas permitem que cada estágio avance no ritmo certo, sendo o ponto ideal empírico no fine-tuning."
+    },
+    {
+      "stage": "post",
+      "question": "Você faz fine-tuning de uma ResNet em um dataset médico de 10 classes com 800 imagens em escala de cinza (replicadas para 3 canais). A acurácia fica em 10% (acaso para 10 classes). Qual é a causa mais provável?",
+      "options": [
+        "A ResNet não consegue lidar com entradas em escala de cinza, mesmo replicadas para três canais",
+        "As estatísticas acumuladas da BatchNorm vêm de fotos RGB do ImageNet e destoam das imagens médicas em cinza",
+        "800 imagens são simplesmente poucas demais para qualquer transfer learning funcionar em 10 classes",
+        "Você usou a função de perda errada para um problema de 10 classes, como binary cross-entropy"
+      ],
+      "correct": 1,
+      "explanation": "A BatchNorm mantém running_mean e running_var vindos do ImageNet. Em um dataset pequeno com mudança de distribuição, esses buffers não se adaptam rápido o bastante em um fine-tuning curto, e a BN normaliza ativações com estatísticas erradas. Soluções: congelar estatísticas da BN, trocar para GroupNorm ou aquecer apenas as estatísticas da BN no dataset alvo."
+    },
+    {
+      "stage": "post",
+      "question": "Você compara duas execuções: (a) linear probe em backbone ImageNet congelado, 82% de acurácia; (b) fine-tuning ponta a ponta, 78% de acurácia. O que concluir?",
+      "options": [
+        "Fine-tuning não ajuda nesse dataset",
+        "Fine-tuning abaixo do linear probe quase sempre indica bug de treinamento; diagnostique antes de concluir",
+        "O dataset é grande demais para fine-tuning",
+        "Os pesos pré-treinados são ruins aqui, então o backbone deve ser treinado do zero"
+      ],
+      "correct": 1,
+      "explanation": "O fine-tuning deveria sempre superar ou igualar o linear probe, já que o linear probe é um caso particular de fine-tuning com LR do backbone igual a 0. Se o fine-tuning rende menos, o pipeline está destruindo features pré-treinadas. A correção é baixar a LR do backbone, usar LRs discriminativas ou congelar a BN — não abandonar o fine-tuning."
+    }
+  ]
+}

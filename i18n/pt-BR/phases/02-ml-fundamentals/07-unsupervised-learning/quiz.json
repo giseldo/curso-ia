@@ -1,0 +1,67 @@
+[
+  {
+    "id": "unsupervised-pre-1",
+    "stage": "pre",
+    "question": "O que distingue o aprendizado não supervisionado do aprendizado supervisionado?",
+    "options": [
+      "O não supervisionado funciona apenas com texto e outros dados sequenciais",
+      "O não supervisionado não tem rótulos; descobre estrutura nos dados sozinho",
+      "O não supervisionado atinge acurácia mais alta sobre os mesmos dados",
+      "O não supervisionado exige muito mais dados de treino do que o supervisionado"
+    ],
+    "correct": 1,
+    "explanation": "No aprendizado não supervisionado não há rótulos. O algoritmo descobre padrões, agrupamentos ou estruturas nos dados sem ser informado qual seria a saída correta."
+  },
+  {
+    "id": "unsupervised-pre-2",
+    "stage": "pre",
+    "question": "O que o K-Means exige que você especifique antes do treinamento?",
+    "options": [
+      "O número de clusters K",
+      "Os centros exatos dos clusters",
+      "A métrica de distância a usar",
+      "Os rótulos de cada ponto de dado"
+    ],
+    "correct": 0,
+    "explanation": "O K-Means exige o número de clusters K como entrada. Em seguida, atribui iterativamente cada ponto ao centroide mais próximo e recalcula os centroides até convergir."
+  },
+  {
+    "id": "unsupervised-post-1",
+    "stage": "post",
+    "question": "O K-Means falha em duas meias-luas entrelaçadas, mas o DBSCAN funciona. Por quê?",
+    "options": [
+      "O DBSCAN sempre supera o K-Means em todo dataset, inclusive em clusters esféricos",
+      "O DBSCAN treina com mais amostras que o K-Means, enxergando melhor cada meia-lua",
+      "O DBSCAN agrupa por densidade e acha qualquer formato; o K-Means assume esferas",
+      "O K-Means não consegue agrupar dados bidimensionais porque exige três eixos"
+    ],
+    "correct": 2,
+    "explanation": "O K-Means atribui pontos ao centroide mais próximo, produzindo clusters esféricos (convexos). O DBSCAN expande clusters a partir de regiões densas, descobrindo qualquer formato desde que conectado por densidade."
+  },
+  {
+    "id": "unsupervised-post-2",
+    "stage": "post",
+    "question": "O que o coeficiente de silhueta (silhouette score) mede?",
+    "options": [
+      "O número total de clusters encontrados dividido pelo número de pontos",
+      "O quão próximo cada ponto está do seu cluster frente ao vizinho mais perto",
+      "A velocidade do algoritmo de clustering em relação ao tempo do K-Means",
+      "A porcentagem de pontos que o algoritmo classifica como outliers"
+    ],
+    "correct": 1,
+    "explanation": "Silhouette score = (b - a) / max(a, b), onde a é a distância média intracluster e b é a distância média ao cluster vizinho mais próximo. Varia de -1 (cluster errado) a +1 (bem agrupado)."
+  },
+  {
+    "id": "unsupervised-post-3",
+    "stage": "post",
+    "question": "Como um Modelo de Mistura Gaussiana (GMM) difere do K-Means na atribuição de clusters?",
+    "options": [
+      "O GMM não usa centros e atribui cada ponto pela amostra bruta mais próxima",
+      "O GMM funciona só em dados unidimensionais e não modela covariância",
+      "O GMM faz atribuições rígidas onde cada ponto pertence a um único cluster",
+      "O GMM faz atribuições suaves: cada ponto tem probabilidade para cada cluster"
+    ],
+    "correct": 3,
+    "explanation": "O K-Means atribui cada ponto a exatamente um cluster (hard assignment). O GMM calcula a probabilidade de cada ponto pertencer a cada componente Gaussiano (soft assignment) e modela clusters elípticos e sobrepostos."
+  }
+]

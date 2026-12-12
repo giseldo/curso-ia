@@ -1,0 +1,67 @@
+[
+  {
+    "id": "nb-pre-1",
+    "stage": "pre",
+    "question": "Qual é a suposição 'ingênua' (naive) no algoritmo Naive Bayes?",
+    "options": [
+      "Assume-se que a probabilidade a priori de todas as classes é igual",
+      "Todas as features são condicionalmente independentes dada a classe",
+      "Os dados seguem distribuição normal em todo o conjunto de amostras",
+      "O modelo não tem parâmetros para aprender e apenas guarda os dados"
+    ],
+    "correct": 1,
+    "explanation": "O Naive Bayes assume que cada feature é independente de todas as outras, condicionada à classe. Isso é matematicamente falso (por exemplo, 'machine' e 'learning' ocorrem juntas), mas funciona bem na prática."
+  },
+  {
+    "id": "nb-pre-2",
+    "stage": "pre",
+    "question": "O que a suavização de Laplace evita no Naive Bayes?",
+    "options": [
+      "Probabilidades zero para palavras nunca vistas em uma classe",
+      "Desbalanceamento de classes distorcendo as prioris estimadas",
+      "Treinamento lento quando o número de features é muito alto",
+      "Overfitting quando o conjunto de treinamento fica muito grande"
+    ],
+    "correct": 0,
+    "explanation": "Sem suavização, uma palavra que nunca apareceu nos e-mails de treino de 'spam' receberia P(palavra|spam) = 0, zerando todo o produto independentemente de outras evidências fortes. A suavização de Laplace soma 1 a cada contagem."
+  },
+  {
+    "id": "nb-post-1",
+    "stage": "post",
+    "question": "A suposição ingênua de independência é claramente falsa para texto. Por que o Naive Bayes ainda classifica bem?",
+    "options": [
+      "Só funciona quando as features são independentes, exigindo pré-processamento",
+      "Implementações modernas trocam silenciosamente a independência por modelo conjunto",
+      "Só importa o ranking das classes, e o erro de independência afeta todas de modo igual",
+      "Funciona apenas em vocabulários bem pequenos onde as palavras são independentes"
+    ],
+    "correct": 2,
+    "explanation": "O Naive Bayes precisa ordenar corretamente as classes, não estimar probabilidades exatas. A suposição de independência tem alto viés, mas baixa variância, tornando o modelo estável com poucos dados. Features correlacionadas também reforçam evidências para a classe correta."
+  },
+  {
+    "id": "nb-post-2",
+    "stage": "post",
+    "question": "Quando você deve usar Naive Bayes Multinomial versus Naive Bayes Gaussiano?",
+    "options": [
+      "Multinomial para contagem de palavras; Gaussiano para features contínuas reais",
+      "São intercambiáveis — use sempre o que treinar mais rápido nos seus dados",
+      "Multinomial para dados binários; Gaussiano para problemas com várias classes",
+      "Multinomial para alvos de regressão; Gaussiano para alvos de classificação"
+    ],
+    "correct": 0,
+    "explanation": "O Naive Bayes Multinomial modela contagens de features (frequências de palavras em texto). O Naive Bayes Gaussiano assume que as features seguem distribuições normais, sendo adequado para dados contínuos como medições ou leituras de sensores."
+  },
+  {
+    "id": "nb-post-3",
+    "stage": "post",
+    "question": "Um e-mail contém 'free' duas vezes e 'money' uma vez. No Multinomial NB com log-probabilidades, como a pontuação de spam é calculada?",
+    "options": [
+      "P(spam) * P(free|spam) * P(money|spam)",
+      "log P(spam) * 2 * log P(free|spam)",
+      "log P(spam) + log P(free|spam) + log P(money|spam)",
+      "log P(spam) + 2 * log P(free|spam) + 1 * log P(money|spam)"
+    ],
+    "correct": 3,
+    "explanation": "O Multinomial NB multiplica as verossimilhanças das palavras elevadas às suas contagens. No espaço logarítmico: log P(spam) + 2*log P(free|spam) + 1*log P(money|spam). A contagem da palavra age como expoente."
+  }
+]

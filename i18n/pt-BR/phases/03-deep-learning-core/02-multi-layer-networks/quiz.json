@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Qual é o papel de uma camada oculta em uma rede multicamadas?",
+    "options": [
+      "Transformar entradas em novas features que permitem fronteiras de decisão não lineares",
+      "Aplicar a função de perda à saída da camada anterior antes de cada atualização",
+      "Reduzir o número de parâmetros compartilhando pesos entre as features de entrada",
+      "Armazenar os dados de treino dentro dos pesos para consulta posterior pelas entradas"
+    ],
+    "correct": 0,
+    "explanation": "Camadas ocultas aplicam pesos, biases e funções de ativação para criar novas representações de features. Essas features intermediárias permitem que a rede aprenda mapeamentos não lineares que uma única camada não consegue.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que o forward pass faz em uma rede neural?",
+    "options": [
+      "Calcula os gradientes para o backpropagation da função de perda",
+      "Embaralha os dados de treino antes do início de cada época",
+      "Atualiza os pesos usando os gradientes da função de perda",
+      "Propaga a entrada por cada camada para produzir uma saída"
+    ],
+    "correct": 3,
+    "explanation": "O forward pass é computação pura: em cada camada, multiplica pelos pesos, soma o bias, aplica a ativação e passa o resultado para a próxima camada. Nenhum aprendizado ocorre durante o forward pass.",
+    "stage": "pre"
+  },
+  {
+    "question": "Para uma camada com 3 neurônios recebendo entrada de 2 neurônios, qual é o formato da matriz de pesos?",
+    "options": [
+      "(2, 3)",
+      "(3, 2)",
+      "(2, 2)",
+      "(3, 3)"
+    ],
+    "correct": 1,
+    "explanation": "A matriz de pesos tem formato (neuronios_na_camada_atual, neuronios_na_camada_anterior) = (3, 2). Cada linha contém os pesos de um neurônio sobre todas as entradas.",
+    "stage": "post"
+  },
+  {
+    "question": "O que o Teorema da Aproximação Universal garante?",
+    "options": [
+      "Uma camada oculta suficientemente larga pode aproximar qualquer função contínua",
+      "Qualquer rede pode ser treinada em tempo polinomial com poder computacional suficiente",
+      "Redes neurais podem resolver qualquer problema computacional com dados suficientes",
+      "Redes mais profundas sempre superam redes rasas com o mesmo volume de dados"
+    ],
+    "correct": 0,
+    "explanation": "Cybenko (1989) provou que uma rede com uma camada oculta e neurônios suficientes pode aproximar qualquer função contínua com a precisão desejada. Na prática, redes mais profundas alcançam o mesmo resultado com menos parâmetros no total.",
+    "stage": "post"
+  },
+  {
+    "question": "Por que a função de ativação sigmoid viabiliza o aprendizado, ao contrário da função degrau usada em perceptrons?",
+    "options": [
+      "A sigmoid produz valores maiores, o que aumenta o tamanho das atualizações de peso",
+      "A sigmoid é mais rápida de calcular, permitindo rodar muito mais passos de treino",
+      "A sigmoid é suave e diferenciável, fornecendo gradientes para o backpropagation",
+      "A sigmoid gera valores negativos, permitindo que cada peso se mova nos dois sentidos"
+    ],
+    "correct": 2,
+    "explanation": "A função degrau tem gradiente zero em quase todo ponto e indefinido no limiar. A sigmoid é suave e tem derivada bem definida (s*(1-s)) em qualquer ponto, algo essencial para aprendizado baseado em gradiente.",
+    "stage": "post"
+  }
+]

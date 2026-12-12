@@ -1,0 +1,67 @@
+[
+  {
+    "id": "biasvar-pre-1",
+    "stage": "pre",
+    "question": "Um modelo linear é usado para ajustar uma relação claramente curva (quadrática). Qual componente do erro domina?",
+    "options": [
+      "Viés (bias): o modelo é rígido demais para captar o padrão não linear",
+      "Variância: o modelo muda demais com diferentes dados de treino",
+      "Ruído irredutível: os dados são ruidosos demais para aprender",
+      "Nenhum: o modelo deve ajustar a relação perfeitamente"
+    ],
+    "correct": 0,
+    "explanation": "Um modelo linear não consegue capturar uma curva quadrática por mais dados que veja. Esse erro sistemático causado por suposições inadequadas do modelo é o viés (bias). O modelo sofre underfitting."
+  },
+  {
+    "id": "biasvar-pre-2",
+    "stage": "pre",
+    "question": "A decomposição viés-variância do erro esperado tem três termos. Qual deles não pode ser reduzido por nenhum modelo?",
+    "options": [
+      "Todos os três podem ser zerados",
+      "Variância",
+      "Ruído irredutível (sigma ao quadrado)",
+      "Viés ao quadrado"
+    ],
+    "correct": 2,
+    "explanation": "O ruído irredutível vem da aleatoriedade inerente aos próprios dados (erros de medição, variáveis ausentes). Nenhum modelo consegue prever ruído. Erro esperado = viés^2 + variância + ruído irredutível."
+  },
+  {
+    "id": "biasvar-post-1",
+    "stage": "post",
+    "question": "Adicionar regularização L2 a um modelo aumenta o viés e diminui a variância. Por que isso é útil?",
+    "options": [
+      "A queda na variância pode superar o aumento no viés, baixando o erro total",
+      "Acelera o treinamento do modelo reduzindo a quantidade total de pesos",
+      "A regularização L2 remove o ruído irredutível presente nos rótulos",
+      "Sempre melhora tanto a acurácia de treino quanto a de teste em qualquer força"
+    ],
+    "correct": 0,
+    "explanation": "A regularização troca um pequeno aumento no viés por uma redução maior na variância. Quando o modelo está sofrendo overfitting (alta variância), esse compromisso reduz o erro total mesmo com o viés subindo um pouco."
+  },
+  {
+    "id": "biasvar-post-2",
+    "stage": "post",
+    "question": "Um modelo tem erro de treino = 2% e erro de teste = 25%. Qual é o diagnóstico mais provável?",
+    "options": [
+      "Alto ruído irredutível: os rótulos são ruidosos demais para aprender",
+      "Alto viés (underfitting): o modelo é simples demais para os dados",
+      "Alta variância (overfitting): o modelo memorizou os dados de treino",
+      "O modelo está bem calibrado e a diferença é apenas erro amostral"
+    ],
+    "correct": 2,
+    "explanation": "Erro de treino baixo + erro de teste alto + grande lacuna = alta variância (overfitting). O modelo ajustou o ruído específico do treino. Soluções: regularizar, reduzir complexidade ou obter mais dados."
+  },
+  {
+    "id": "biasvar-post-3",
+    "stage": "post",
+    "question": "Você treina a mesma arquitetura em 50 subconjuntos aleatórios de treino e observa que as previsões variam drasticamente entre eles. O que isso indica?",
+    "options": [
+      "Alto ruído irredutível: a variável alvo é puramente aleatória",
+      "Alto viés: o modelo erra o padrão verdadeiro sempre da mesma forma",
+      "A taxa de aprendizado é alta demais, fazendo cada execução divergir",
+      "Alta variância: o modelo é sensível demais ao subconjunto de treino visto"
+    ],
+    "correct": 3,
+    "explanation": "A variância mede o quanto as previsões mudam quando o modelo é treinado em diferentes subconjuntos de dados. Previsões drasticamente diferentes entre subconjuntos são a definição de alta variância."
+  }
+]

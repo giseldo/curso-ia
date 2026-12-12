@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que a transformada de Fourier faz com um sinal?",
+      "options": [
+        "Converte o sinal de analógico para digital por meio de amostragem e quantização",
+        "Remove o ruído do sinal filtrando seus componentes de baixa amplitude",
+        "Comprime o sinal para que ocupe menos espaço de armazenamento que as amostras brutas",
+        "Decompõe o sinal em ondas senoidais de diferentes frequências, amplitudes e fases"
+      ],
+      "correct": 3,
+      "explanation": "A transformada de Fourier converte um sinal do domínio do tempo para o domínio da frequência. Cada coeficiente de frequência X[k] indica a amplitude e a fase de uma senoide na frequência k. O sinal é reescrito como uma soma dessas senoides."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é a complexidade de tempo da Transformada Rápida de Fourier (FFT) em comparação com a DFT direta?",
+      "options": [
+        "FFT é O(log N), DFT é O(N)",
+        "FFT é O(N), DFT é O(N log N)",
+        "Ambas são O(N^2)",
+        "FFT é O(N log N), DFT é O(N^2)"
+      ],
+      "correct": 3,
+      "explanation": "A DFT direta calcula N saídas, cada uma somando sobre N entradas: O(N^2). A FFT de Cooley-Tukey divide o sinal em metades pares e ímpares recursivamente, fazendo trabalho O(N) em cada um dos log2(N) níveis, resultando em O(N log N). Para N = 1 milhão, são 20 milhões contra 1 trilhão de operações."
+    },
+    {
+      "stage": "post",
+      "question": "O que afirma o teorema da convolução?",
+      "options": [
+        "Convolução no domínio do tempo equivale à soma ponto a ponto no domínio da frequência",
+        "A convolução sempre aumenta o comprimento de um sinal, tornando a saída mais longa",
+        "Convolução e correlação são operações idênticas, a menos de uma constante de escala",
+        "Convolução no domínio do tempo equivale à multiplicação ponto a ponto no domínio da frequência"
+      ],
+      "correct": 3,
+      "explanation": "O teorema da convolução afirma que a convolução no domínio do tempo equivale à multiplicação ponto a ponto no domínio da frequência: x * h = IFFT(FFT(x) . FFT(h)). Por isso a convolução baseada em FFT custa O(N log N) em vez de O(N*M) para kernels grandes."
+    },
+    {
+      "stage": "post",
+      "question": "Por que fazer zero-padding em um sinal antes da FFT NÃO aumenta a resolução real de frequência?",
+      "options": [
+        "O zero-padding apenas interpola entre os bins existentes; não adiciona detalhe que as amostras não têm",
+        "O zero-padding introduz ruído que anula o ganho de resolução que seria obtido",
+        "O zero-padding funciona apenas para comprimentos potência de 2, não ajudando nos demais",
+        "O algoritmo FFT ignora amostras preenchidas com zero, calculando o mesmo espectro"
+      ],
+      "correct": 0,
+      "explanation": "A resolução real de frequência depende do tempo de observação T = N/fs. O zero-padding acrescenta mais bins de frequência (grade mais fina), mas apenas interpola o espectro existente — gera um visual mais suave sem separar frequências mais próximas do que 1/T Hz."
+    },
+    {
+      "stage": "post",
+      "question": "Nos positional encodings senoidais do Transformer original, por que pares diferentes de dimensões recebem frequências espaçadas geometricamente?",
+      "options": [
+        "Garante que todos os valores fiquem entre 0 e 1, mantendo a mesma escala dos embeddings",
+        "O espaçamento geométrico é exigido pela FFT que calcula os encodings entre posições",
+        "Altas frequências captam posição fina e baixas captam posição grossa, tornando cada posição única",
+        "Reduz o custo computacional da atenção ao permitir pular pares de posições distantes"
+      ],
+      "correct": 2,
+      "explanation": "Dimensões de alta frequência variam rapidamente com a posição (resolução fina), enquanto dimensões de baixa frequência variam devagar (resolução grossa). Juntas, a codificação multifrequência atribui a cada posição um padrão único — semelhante à forma como coeficientes de Fourier identificam um sinal."
+    }
+  ]
+}

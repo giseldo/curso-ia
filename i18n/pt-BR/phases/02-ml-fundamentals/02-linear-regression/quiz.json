@@ -1,0 +1,67 @@
+[
+  {
+    "id": "linreg-pre-1",
+    "stage": "pre",
+    "question": "O que a taxa de aprendizado (learning rate) controla na descida do gradiente?",
+    "options": [
+      "O número de features utilizadas pelo modelo",
+      "O tamanho de cada passo de atualização dos parâmetros",
+      "A proporção entre os dados de treino e de teste",
+      "Quantas épocas o modelo será treinado ao todo"
+    ],
+    "correct": 1,
+    "explanation": "A taxa de aprendizado é um escalar que controla o quanto os pesos mudam a cada passo da descida do gradiente. Alta demais causa divergência; baixa demais causa convergência lenta."
+  },
+  {
+    "id": "linreg-pre-2",
+    "stage": "pre",
+    "question": "O que significa R-quadrado = 0 para um modelo de regressão?",
+    "options": [
+      "O modelo não se sai melhor do que sempre prever a média",
+      "O modelo ajusta todos os valores alvo com resíduo zero",
+      "O modelo ainda não terminou de convergir durante o treino",
+      "O modelo produz resíduos negativos para todas as amostras"
+    ],
+    "correct": 0,
+    "explanation": "R-quadrado = 0 significa que o modelo não explica nada da variância do alvo. Ele tem exatamente o mesmo desempenho de prever sempre a média."
+  },
+  {
+    "id": "linreg-post-1",
+    "stage": "post",
+    "question": "Por que o escalonamento de features é importante para a descida do gradiente na regressão linear múltipla?",
+    "options": [
+      "Garante que a descida do gradiente encontre o mínimo global",
+      "Elimina a necessidade de escolher taxa de aprendizado ou schedule",
+      "Reduz o número de features que o modelo precisa ajustar",
+      "Deixa a superfície de custo mais arredondada para convergir mais rápido"
+    ],
+    "correct": 3,
+    "explanation": "Quando features têm escalas muito diferentes, a superfície de custo fica alongada e a descida do gradiente precisa de muito mais passos para convergir. Padronizar as features torna a superfície mais esférica."
+  },
+  {
+    "id": "linreg-post-2",
+    "stage": "post",
+    "question": "A equação normal fornece os pesos ótimos diretamente. Por que você preferiria usar descida do gradiente?",
+    "options": [
+      "A descida do gradiente usa menos memória do que armazenar os dados",
+      "A descida do gradiente sempre alcança loss menor que a forma fechada",
+      "A equação normal aplica-se à regressão logística, e não à linear",
+      "Inverter a matriz custa O(n^3) em features, ficando lento em escala"
+    ],
+    "correct": 3,
+    "explanation": "A equação normal exige inverter X^T * X, operação O(n^3) no número de features. Quando há muitas features, a descida do gradiente é bem mais eficiente."
+  },
+  {
+    "id": "linreg-post-3",
+    "stage": "post",
+    "question": "Uma regressão polinomial de grau 10 ajusta os dados de treino perfeitamente (R^2 = 1,0), mas tem R^2 = 0,3 no teste. O que fazer?",
+    "options": [
+      "Aumentar o grau do polinômio para 20 para melhorar ainda mais o treino",
+      "Coletar menos dados de treino para o modelo ter menos para memorizar",
+      "Reduzir o grau ou adicionar regularização Ridge para conter o overfitting",
+      "Descartar o conjunto de teste e reportar o R^2 de treino como resultado"
+    ],
+    "correct": 2,
+    "explanation": "Ajuste perfeito no treino com desempenho ruim no teste é overfitting. A solução é reduzir a complexidade (diminuir o grau do polinômio) ou adicionar regularização para penalizar pesos grandes."
+  }
+]

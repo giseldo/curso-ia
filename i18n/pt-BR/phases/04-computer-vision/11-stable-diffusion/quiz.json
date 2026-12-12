@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o Stable Diffusion roda seu DDPM em um espaço latente 4x64x64 em vez de diretamente em imagens de pixels 3x512x512?",
+      "options": [
+        "Modelar 16.384 valores latentes em vez de 786.432 pixels é cerca de 48x mais barato",
+        "Latentes são mais fáceis de visualizar para humanos",
+        "Latentes são a saída nativa das GPUs",
+        "Para tornar a inferência determinística, já que a amostragem latente dispensa seed aleatória"
+      ],
+      "correct": 0,
+      "explanation": "A difusão latente é a inovação decisiva que tornou viável gerar imagens a partir de texto em GPUs domésticas. O VAE comprime 48x a informação espacial e de canais. O modelo de difusão dedica todo seu orçamento de parâmetros e computação à variedade latente, que é o que aparece após a decodificação."
+    },
+    {
+      "stage": "pre",
+      "question": "O que o classifier-free guidance (CFG) faz na inferência?",
+      "options": [
+        "Extrapola da predição de ruído incondicional para a condicional para amplificar o prompt",
+        "Adiciona uma cabeça classificadora em tempo de teste e segue seu gradiente até o prompt",
+        "Usa um scheduler maior com passos extras para remover o ruído do prompt em mais passagens",
+        "Executa dois modelos treinados separadamente e faz a média de suas predições de ruído a cada passo"
+      ],
+      "correct": 0,
+      "explanation": "O CFG treina um único modelo descartando o condicionamento 10% das vezes para que os mesmos pesos gerem predições condicionais e incondicionais. Na inferência, a extrapolação amplifica a direção condicional. A escala de orientação w controla o equilíbrio entre fidelidade ao prompt e diversidade; o padrão no SD é 7,5."
+    },
+    {
+      "stage": "post",
+      "question": "Você troca o scheduler padrão do SD por DPM-Solver++ 2M Karras e reduz num_inference_steps de 50 para 20. Qual é o resultado esperado?",
+      "options": [
+        "É preciso retreinar o modelo, porque o scheduler fica embutido nos pesos",
+        "Instabilidade numérica, porque 20 passos são poucos demais para qualquer solver de ODE convergir",
+        "Qualidade pior e tempo maior, pois cada passo 2M custa mais que um passo DDIM",
+        "Qualidade semelhante em cerca de metade do tempo, já que o DPM-Solver++ converge em menos passos"
+      ],
+      "correct": 3,
+      "explanation": "Schedulers são desacoplados dos pesos do modelo. O DPM-Solver++ é um solver de ordem superior que atinge qualidade equivalente ao DDIM-50 em cerca de 20 passos. Não exige nenhum retreinamento e é padrão em produção. Descer abaixo de 8 passos geralmente requer variantes destiladas ou de consistência como LCM ou Turbo."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o fine-tuning com LoRA é popular no Stable Diffusion em vez do fine-tuning completo?",
+      "options": [
+        "LoRA produz imagens melhores por padrão",
+        "LoRA é obrigatório no diffusers, que não consegue ajustar nem salvar checkpoints completos",
+        "LoRA congela a U-Net base e treina adaptadores pequenos que treinam rápido e podem ser trocados",
+        "LoRA impede totalmente o overfitting, pois as matrizes pequenas não conseguem memorizar imagens"
+      ],
+      "correct": 2,
+      "explanation": "O valor do LoRA está no custo de treino e na distribuição. Fine-tuning completo do SD atualiza 860M+ parâmetros e exige mais de 20 GB de VRAM. LoRA atualiza cerca de 1 a 10M de parâmetros e cabe em 6 a 8 GB. O modelo base permanece intacto, então o mesmo LoRA carrega em qualquer checkpoint compatível e vários LoRAs podem ser combinados."
+    },
+    {
+      "stage": "post",
+      "question": "Você gera o mesmo prompt com guidance_scale=15 e vê cores supersaturadas e artefatos estourados. O que está acontecendo?",
+      "options": [
+        "O VAE precisa ser retreinado porque seu decoder não reproduz bem cores saturadas",
+        "CFG alto demais empurra as predições para fora da variedade que o VAE decodifica; reduza para 7-9",
+        "A seed está errada, pois aquela seed gera cores supersaturadas em qualquer guidance_scale",
+        "O modelo corrompeu e o checkpoint precisa ser recarregado a partir dos pesos originais"
+      ],
+      "correct": 1,
+      "explanation": "A fórmula do CFG é ilimitada: valores maiores de w empurram a predição ainda mais na direção (eps_cond - eps_uncond). Passado um ponto, você sai da distribuição treinada e o decoder do VAE produz imagens supersaturadas e posterizadas. O padrão em produção é 7 a 8. Alguns schedulers mais novos suportam agendamento de CFG (reduzindo w nos passos finais) para evitar isso."
+    }
+  ]
+}

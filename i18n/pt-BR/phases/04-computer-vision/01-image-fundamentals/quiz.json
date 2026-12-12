@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Um arquivo em disco é decodificado em um array NumPy com formato (224, 224, 3) e dtype uint8. O que cada número representa?",
+      "options": [
+        "Um valor de brilho em ponto flutuante pronto para alimentar uma rede convolucional",
+        "Uma amostra de intensidade de luz em uma posição da grade, quantizada em 256 níveis por canal",
+        "Uma contagem de fótons por detector, normalizada para toda a faixa dinâmica do sensor",
+        "A probabilidade de um pixel ter aquela cor, entre 0 e 1"
+      ],
+      "correct": 1,
+      "explanation": "Uma imagem uint8 armazena inteiros de 8 bits em [0, 255]. Cada inteiro é uma amostra quantizada da intensidade luminosa em uma posição (linha, coluna, canal). Não é uma probabilidade nem um float; você precisa dividir por 255 e padronizar antes de passar para um modelo pré-treinado."
+    },
+    {
+      "stage": "pre",
+      "question": "Você carrega uma imagem com Pillow e obtém um array de formato (480, 640, 3). Ao passá-lo como um tensor em batch (1, 480, 640, 3) para um Conv2d do PyTorch com in_channels=3, o que acontece?",
+      "options": [
+        "Nada quebra — o PyTorch detecta automaticamente o layout channels-last sozinho",
+        "Um RuntimeError: o Conv2d lê 480 como canais, mas seus pesos esperam 3",
+        "A acurácia cai alguns pontos percentuais, mas a inferência executa até o fim",
+        "A primeira camada trata a altura como canais e gera mapas sem sentido"
+      ],
+      "correct": 1,
+      "explanation": "O Conv2d do PyTorch verifica rigorosamente o número de canais contra o tensor de pesos. Uma entrada em batch HWC (1, 480, 640, 3) é interpretada como NCHW com C=480, o que não corresponde aos 3 canais esperados, e o PyTorch lança RuntimeError antes de qualquer cálculo. A falha explícita é uma vantagem — ela força a correção do layout. É preciso permutar para NCHW (`.permute(0, 3, 1, 2)`) antes de passar ao PyTorch."
+    },
+    {
+      "stage": "post",
+      "question": "Por que modelos pré-treinados no ImageNet esperam entradas padronizadas com mean=[0.485, 0.456, 0.406] e std=[0.229, 0.224, 0.225]?",
+      "options": [
+        "São exigidos pela função de ativação ReLU para que os neurônios não morram em zero",
+        "São a média e o desvio padrão por canal do ImageNet, centrando as entradas como no treino",
+        "São os valores RGB de uma cena natural média, retirados de fotos de amostra",
+        "Tornam cada imagem de entrada individual estritamente com média zero e variância unitária"
+      ],
+      "correct": 1,
+      "explanation": "Esses números são estatísticas do conjunto de treino do ImageNet calculadas após dividir os pixels por 255. Usá-los alinha a distribuição da sua entrada à que a rede viu durante o treino. Para um modelo treinado em outro dataset, você recalcularia as estatísticas naquele dataset."
+    },
+    {
+      "stage": "post",
+      "question": "Você redimensiona uma máscara de segmentação (IDs inteiros de classe de 0 a 20) de 500x500 para 224x224. Qual método de interpolação é o correto?",
+      "options": [
+        "Bicúbica, porque mantém nítidas as fronteiras entre classes",
+        "Bilinear, porque suaviza com limpeza as fronteiras entre classes",
+        "Vizinho mais próximo (nearest neighbour), que preserva IDs inteiros válidos de classe",
+        "Lanczos, porque oferece a maior qualidade de reamostragem"
+      ],
+      "correct": 2,
+      "explanation": "Interpolações bilinear, bicúbica e Lanczos calculam médias de valores vizinhos. Em uma máscara de IDs de classe, isso gera valores não inteiros como 4,7 entre a classe 4 e a classe 5, que não correspondem a classes reais. O vizinho mais próximo escolhe o pixel original mais perto e mantém intacto o espaço de rótulos. Essa regra vale para qualquer canal que codifique IDs ou índices."
+    },
+    {
+      "stage": "post",
+      "question": "A conversão de RGB para escala de cinza usa pesos 0,299 R + 0,587 G + 0,114 B em vez de 0,333 R + 0,333 G + 0,333 B. Por quê?",
+      "options": [
+        "Fótons verdes carregam mais energia do que vermelhos ou azuis, então pesam mais",
+        "A visão humana é mais sensível ao verde, então os pesos refletem a luminância percebida",
+        "Para desfazer a resposta de cor do padrão de filtro de Bayer nos sensores de câmera",
+        "Para compensar artefatos de compressão JPEG que variam entre os canais"
+      ],
+      "correct": 1,
+      "explanation": "Os pesos ITU-R BT.601 (0,299/0,587/0,114) vêm da eficiência luminosa do olho humano. Uma média com pesos iguais deixaria imagens esverdeadas escuras demais e avermelhadas claras demais para um observador humano. A maior parte do código clássico de visão computacional usa esses pesos; BT.709 (0,2126/0,7152/0,0722) é a variante HDTV moderna para entradas em luz linear."
+    }
+  ]
+}

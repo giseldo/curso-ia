@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que modelos de pose fazem regressão de mapas de calor (heatmaps) em vez de coordenadas (x, y) diretamente?",
+      "options": [
+        "Heatmaps são mais baratos de calcular do que um par de coordenadas vindo de uma camada linear",
+        "A regressão de coordenadas gera NaN porque o gradiente explode perto das bordas",
+        "Heatmaps são exigidos pela métrica COCO, que os avalia diretamente como imagens",
+        "Heatmaps se ajustam ao layout espacial do mapa convolucional e oferecem uma perda suave e tolerante"
+      ],
+      "correct": 3,
+      "explanation": "Fazer regressão de coordenadas com MSE pede à rede que reduza uma posição 2D a dois escalares, perdendo o alinhamento espacial explorado pelas CNNs. A regressão de heatmaps oferece uma perda por pixel suave ao redor da posição real e preserva priors espaciais. O ganho empírico sobre regressão direta de coordenadas é grande o bastante para todo modelo moderno de pose usar heatmaps."
+    },
+    {
+      "stage": "pre",
+      "question": "Estimação de pose top-down vs bottom-up: qual escala melhor com o tamanho da multidão, e por quê?",
+      "options": [
+        "Escalam igualmente, pois ambos executam o mesmo backbone uma vez para cada pessoa detectada",
+        "Top-down nunca escala, pois o detector de pessoas falha em imagens com multidões de qualquer tamanho",
+        "Bottom-up, pois um único forward pass cobre a imagem e o tempo é constante no número de pessoas",
+        "Top-down, pois cada pessoa é processada por um modelo rápido separado rodando em paralelo"
+      ],
+      "correct": 2,
+      "explanation": "Top-down roda um modelo de keypoints por pessoa após um detector de pessoas, então o custo cresce linearmente com o número de pessoas. Bottom-up (OpenPose, HigherHRNet) gera todos os keypoints e campos de associação em uma só passagem e depois os agrupa — tempo constante independentemente da densidade da multidão. A troca: top-down é mais preciso por pessoa; bottom-up é mais rápido em multidões."
+    },
+    {
+      "stage": "post",
+      "question": "O que são Part Affinity Fields (PAFs)?",
+      "options": [
+        "Uma técnica de aumentação de dados que desloca e rotaciona partes individuais do corpo",
+        "Um tipo de função de perda que penaliza comprimentos de membros fora da média do dataset",
+        "Um algoritmo de escalonamento que atribui cada pessoa detectada a uma thread livre da GPU",
+        "Campos de vetores unitários de 2 canais que codificam a direção entre keypoints para agrupamento"
+      ],
+      "correct": 3,
+      "explanation": "Para cada par de keypoints conectados (membro), prevê-se um campo de 2 canais (componentes x e y do vetor unitário apontando de um keypoint ao outro). Para associar um ombro candidato a um cotovelo candidato, integra-se o PAF ao longo da linha entre eles; integral maior = associação mais forte. Isso transforma a pose em um problema de pareamento bipartido resolvível em tempo polinomial."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o refinamento subpixel em torno do argmax eleva significativamente a precisão dos keypoints?",
+      "options": [
+        "Previne overfitting, pois tirar a média de células vizinhas age como regularização",
+        "Normaliza a saída para que todos os valores do heatmap somem um nas células",
+        "O argmax inteiro arredonda para uma célula da grade; um deslocamento local recupera o pico contínuo",
+        "Suaviza o heatmap, removendo picos ruidosos isolados antes do argmax"
+      ],
+      "correct": 2,
+      "explanation": "Um heatmap bem previsto tem um pico gaussiano suave cujo centro normalmente cai entre células da grade. O argmax inteiro perde essa informação subpixel (erro de até 0,5 px). Ajustar uma parábola ou usar o deslocamento de primeira diferença recupera o pico contínuo. Em análise esportiva, marcos médicos ou qualquer aplicação que exija coordenadas precisas, essa etapa é indispensável."
+    },
+    {
+      "stage": "post",
+      "question": "OKS (Object Keypoint Similarity) é o análogo em estimação de pose de qual métrica de detecção de objetos?",
+      "options": [
+        "Entropia cruzada, pois o OKS também compara duas distribuições",
+        "Latência de inferência: o OKS mede o tempo por pessoa detectada",
+        "IoU: ambos pontuam encaixe geométrico, com o OKS usando distâncias entre keypoints",
+        "Acurácia de classificação, já que o OKS também conta rótulos corretos"
+      ],
+      "correct": 2,
+      "explanation": "O OKS varia de 0 a 1 como o IoU e cumpre o mesmo papel: decide se uma predição corresponde à pose real em um dado nível de rigor. Cada keypoint tem uma variância (publicada no COCO) que pondera sua contribuição — pontos estáveis como nariz e olhos pesam mais que pulsos, anotados com menos consistência. COCO Pose AP @ OKS 0.5:0.95 é o benchmark padrão da comunidade."
+    }
+  ]
+}

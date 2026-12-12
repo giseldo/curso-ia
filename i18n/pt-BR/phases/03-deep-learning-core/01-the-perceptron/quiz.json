@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Qual operação matemática um perceptron executa sobre suas entradas antes de aplicar a função de ativação?",
+    "options": [
+      "Soma ponderada mais bias",
+      "Decomposição em autovalores",
+      "Inversão de matriz",
+      "Transformada de Fourier"
+    ],
+    "correct": 0,
+    "explanation": "Um perceptron calcula o produto escalar entre entradas e pesos, soma um termo de bias e passa o resultado por uma função degrau. Essa soma ponderada mais bias é o cálculo central.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que significa 'linearmente separável' em um problema de classificação?",
+    "options": [
+      "Uma única reta ou hiperplano consegue separar as classes perfeitamente",
+      "Os dados podem ser ordenados ao longo de um único eixo de feature sem empates",
+      "As features e o rótulo têm uma relação linear entre todas as amostras",
+      "Os dados têm apenas duas dimensões e podem ser desenhados em um plano"
+    ],
+    "correct": 0,
+    "explanation": "Um conjunto de dados é linearmente separável quando é possível traçar um único hiperplano que divide perfeitamente o espaço de entrada nas classes corretas. AND e OR são linearmente separáveis; XOR não é.",
+    "stage": "pre"
+  },
+  {
+    "question": "Por que um único perceptron não consegue aprender a função XOR?",
+    "options": [
+      "A função degrau impede o fluxo de gradientes, então os pesos não podem ser atualizados",
+      "XOR tem entradas demais para uma única unidade ponderá-las em uma só soma",
+      "A taxa de aprendizado é baixa demais para que os pesos convirjam a tempo",
+      "XOR não é linearmente separável, logo nenhuma reta única divide suas classes"
+    ],
+    "correct": 3,
+    "explanation": "O XOR coloca [0,1] e [1,0] de um lado e [0,0] e [1,1] do outro. Nenhuma linha reta única consegue separar esses grupos, então um único perceptron, que só traça uma fronteira linear, não resolve o XOR.",
+    "stage": "post"
+  },
+  {
+    "question": "Na regra de aprendizado do perceptron, o que acontece quando a predição coincide com o alvo?",
+    "options": [
+      "Nada muda: erro zero gera uma atualização igual a zero",
+      "A taxa de aprendizado é reduzida pela metade para a próxima época",
+      "Os pesos são zerados antes da próxima amostra",
+      "Os pesos são dobrados para fixar a saída correta"
+    ],
+    "correct": 0,
+    "explanation": "A regra de atualização é w_i = w_i + lr * erro * x_i. Quando a predição é igual ao alvo, erro = 0, então todas as atualizações de peso são zero. O perceptron só se ajusta quando comete um erro.",
+    "stage": "post"
+  },
+  {
+    "question": "Como o XOR é resolvido usando múltiplos perceptrons?",
+    "options": [
+      "Adicionando mais entradas a um único perceptron",
+      "Removendo o termo de bias",
+      "Usando uma taxa de aprendizado maior em um único perceptron",
+      "Combinando perceptrons OR, NAND e AND em duas camadas"
+    ],
+    "correct": 3,
+    "explanation": "XOR = (x1 OR x2) AND NOT(x1 AND x2). Uma camada oculta com um neurônio OR e um neurônio NAND alimenta um neurônio de saída AND, criando uma fronteira de decisão não linear a partir de componentes lineares.",
+    "stage": "post"
+  }
+]

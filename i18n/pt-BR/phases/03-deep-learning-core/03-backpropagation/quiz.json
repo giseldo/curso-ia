@@ -1,0 +1,62 @@
+[
+  {
+    "question": "O que é a regra da cadeia no contexto de redes neurais?",
+    "options": [
+      "Uma técnica de agrupar dados em batches para tirar a média dos gradientes entre amostras",
+      "Um método de inicializar pesos para manter a variância dos sinais entre camadas",
+      "Uma regra para encadear camadas em um grafo computacional sequencial",
+      "Se y = f(g(x)), dy/dx = f'(g(x)) * g'(x): multiplicar derivadas ao longo do caminho"
+    ],
+    "correct": 3,
+    "explanation": "A regra da cadeia permite calcular a derivada de uma função composta multiplicando as derivadas locais em cada passo. O backpropagation aplica isso de forma sistemática pelo grafo computacional.",
+    "stage": "pre"
+  },
+  {
+    "question": "Por que o backpropagation é mais eficiente do que calcular cada gradiente de forma independente?",
+    "options": [
+      "Usa menos memória porque descarta todas as ativações logo após o término do forward pass",
+      "Calcula todos os gradientes em um único backward pass, em vez de um forward pass por parâmetro",
+      "Só funciona em redes pequenas, onde a regra da cadeia é barata de aplicar a cada peso",
+      "Evita usar a regra da cadeia ao estimar cada gradiente com diferenças finitas"
+    ],
+    "correct": 1,
+    "explanation": "Calcular gradientes de forma independente exige um forward pass por parâmetro (milhões de passagens em uma rede grande). O backpropagation calcula todos os gradientes em um único backward pass reutilizando valores intermediários guardados no forward pass.",
+    "stage": "pre"
+  },
+  {
+    "question": "No backward pass, por que usamos '+=' em vez de '=' ao acumular gradientes?",
+    "options": [
+      "É uma convenção do Python para atualizações in-place de atributos mutáveis em objetos",
+      "Um valor pode alimentar várias operações, então seu gradiente é a soma de todos os caminhos",
+      "Deixa o código mais rápido porque a adição in-place evita novas alocações de memória",
+      "Evita overflow mantendo cada gradiente pequeno à medida que ele volta pelas camadas"
+    ],
+    "correct": 1,
+    "explanation": "Quando um Value é usado como entrada em múltiplas operações (por exemplo, x usado em x*w1 e x*w2), seu gradiente total é a soma dos gradientes que retornam de cada operação. Usar += acumula essas contribuições corretamente.",
+    "stage": "post"
+  },
+  {
+    "question": "O que causa o problema de gradientes que desaparecem (vanishing gradients) em redes profundas com sigmoid?",
+    "options": [
+      "A função de perda é mal escolhida, tornando seus gradientes ruidosos na camada de saída",
+      "A rede tem parâmetros demais para o otimizador conseguir atualizar todos os pesos",
+      "A taxa de aprendizado é pequena demais, fazendo as camadas finais mal se moverem",
+      "A derivada da sigmoid tem pico em 0,25, então os gradientes encolhem exponencialmente com a profundidade"
+    ],
+    "correct": 3,
+    "explanation": "A derivada da sigmoid atinge o máximo em 0,25 (quando z=0). Cada camada multiplica o gradiente por no máximo 0,25, então após 10 camadas o gradiente é no máximo 0,25^10 = ~0,000001 do sinal original.",
+    "stage": "post"
+  },
+  {
+    "question": "Por que a ordenação topológica é importante no backward pass?",
+    "options": [
+      "Reduz o uso de memória ao liberar os nós na ordem em que foram criados",
+      "Acelera o forward pass permitindo que nós independentes rodem em paralelo",
+      "Garante que o gradiente de cada nó seja totalmente acumulado antes de fluir para seus filhos",
+      "Deixa o código mais limpo removendo a necessidade de chamadas recursivas explícitas"
+    ],
+    "correct": 2,
+    "explanation": "A ordenação topológica garante que os nós sejam processados na ordem certa: o gradiente de um nó precisa estar totalmente acumulado a partir de todos os caminhos a jusante antes de ser propagado adiante. Sem essa ordem, os gradientes ficariam incompletos.",
+    "stage": "post"
+  }
+]

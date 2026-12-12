@@ -1,0 +1,67 @@
+[
+  {
+    "id": "ml-intro-pre-1",
+    "stage": "pre",
+    "question": "No aprendizado supervisionado, o que o modelo recebe durante o treinamento?",
+    "options": [
+      "Apenas features de entrada, sem nenhuma coluna alvo",
+      "Um sinal de recompensa após cada ação executada",
+      "Um conjunto de regras escrito à mão por um especialista",
+      "Pares de entrada e saída com as respostas corretas"
+    ],
+    "correct": 3,
+    "explanation": "O aprendizado supervisionado treina com pares de entrada e saída (dados rotulados). O modelo aprende a mapear entradas para saídas corretas conhecidas."
+  },
+  {
+    "id": "ml-intro-pre-2",
+    "stage": "pre",
+    "question": "Qual é o objetivo de dividir os dados em conjuntos de treino e teste?",
+    "options": [
+      "Estimar o quão bem o modelo generaliza para dados nunca vistos",
+      "Equilibrar a contagem de classes descartando amostras majoritárias",
+      "Acelerar o treinamento ajustando o modelo em um subconjunto menor",
+      "Fazer backup dos dados caso os arquivos de treino sejam corrompidos"
+    ],
+    "correct": 0,
+    "explanation": "O conjunto de teste mede a generalização. Se você avalia nos dados de treino, mede memorização, e não aprendizado."
+  },
+  {
+    "id": "ml-intro-post-1",
+    "stage": "post",
+    "question": "Um modelo obtém 98% de acurácia nos dados de treino, mas 55% nos dados de teste. Do que isso é exemplo?",
+    "options": [
+      "Data drift: a distribuição de teste mudou após o treinamento",
+      "Underfitting: o modelo é simples demais para captar os padrões",
+      "Overfitting: o modelo memorizou ruído em vez de padrões gerais",
+      "Boa generalização: o modelo aprendeu os padrões verdadeiros"
+    ],
+    "correct": 2,
+    "explanation": "Uma grande diferença entre a acurácia de treino (alta) e a acurácia de teste (baixa) é a marca registrada do overfitting. O modelo memorizou os dados de treino."
+  },
+  {
+    "id": "ml-intro-post-2",
+    "stage": "post",
+    "question": "Um e-commerce quer agrupar clientes em segmentos com base no comportamento de compra, sem rótulos predefinidos. Qual tipo de ML é esse?",
+    "options": [
+      "Aprendizado não supervisionado (clustering)",
+      "Aprendizado supervisionado (regressão)",
+      "Aprendizado supervisionado (classificação)",
+      "Aprendizado por reforço"
+    ],
+    "correct": 0,
+    "explanation": "Encontrar agrupamentos naturais nos dados sem rótulos predefinidos é clustering, uma forma de aprendizado não supervisionado."
+  },
+  {
+    "id": "ml-intro-post-3",
+    "stage": "post",
+    "question": "Qual cenário NÃO é um bom caso de uso para machine learning?",
+    "options": [
+      "Detectar transações fraudulentas em um fluxo de milhões de pagamentos",
+      "Prever churn de clientes a partir do histórico de comportamento",
+      "Classificar imagens de lesões de pele como benignas ou malignas",
+      "Converter temperaturas de Celsius para Fahrenheit"
+    ],
+    "correct": 3,
+    "explanation": "Converter Celsius para Fahrenheit é uma fórmula fixa (F = 9/5 * C + 32). Regras simples e bem definidas não precisam de ML; aplicar ML só adiciona complexidade sem benefício."
+  }
+]

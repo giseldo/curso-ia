@@ -1,0 +1,67 @@
+[
+  {
+    "id": "trees-pre-1",
+    "stage": "pre",
+    "question": "O que a impureza de Gini mede em um nó de uma árvore de decisão?",
+    "options": [
+      "O número de divisões entre o nó e a raiz, escalado pelo tamanho",
+      "A correlação média par a par entre as features testadas no nó",
+      "A chance de classificar errado uma amostra aleatória segundo a mistura do nó",
+      "A quantidade de amostras que chegam ao nó dividida pelo tamanho do dataset"
+    ],
+    "correct": 2,
+    "explanation": "Impureza de Gini = 1 - sum(p_k^2). Ela mede a frequência com que uma amostra escolhida aleatoriamente seria classificada incorretamente se rotulada segundo a distribuição de classes daquele nó. Um nó puro tem Gini = 0."
+  },
+  {
+    "id": "trees-pre-2",
+    "stage": "pre",
+    "question": "Qual é a principal vantagem de modelos baseados em árvores sobre redes neurais em dados tabulares?",
+    "options": [
+      "Árvores treinam mais rápido porque divisões usam multiplicação matricial em GPU",
+      "Árvores lidam com tipos mistos com pouco pré-processamento e são interpretáveis",
+      "Árvores processam pixels brutos e tokens de texto sem extração de features",
+      "Árvores têm sempre viés menor que redes neurais, sofrendo menos underfitting"
+    ],
+    "correct": 1,
+    "explanation": "Árvores lidam nativamente com features numéricas e categóricas com pré-processamento mínimo e geram regras interpretáveis. Redes neurais se destacam em dados espaciais ou sequenciais, não em tabelas planas."
+  },
+  {
+    "id": "trees-post-1",
+    "stage": "post",
+    "question": "Por que uma random forest usa tanto amostragem bootstrap QUANTO subconjuntos aleatórios de features em cada divisão?",
+    "options": [
+      "Para reduzir a profundidade de cada árvore e impedir overfitting individual",
+      "Para garantir que cada árvore veja cada ponto de dado ao menos uma vez",
+      "Para acelerar o treino diminuindo o conjunto de dados e features por árvore",
+      "Para descorrelacionar as árvores, reduzindo a variância na média sem somar viés"
+    ],
+    "correct": 3,
+    "explanation": "Ambas as fontes de aleatoriedade tornam as árvores diversas. Sem aleatorização de features, todas as árvores dividiriam na mesma feature dominante. A diversidade é o que torna a média eficaz na redução de variância."
+  },
+  {
+    "id": "trees-post-2",
+    "stage": "post",
+    "question": "Um nó contém 8 cães e 2 gatos. Qual é a sua impureza de Gini?",
+    "options": [
+      "0.20",
+      "0.50",
+      "0.32",
+      "0.0"
+    ],
+    "correct": 2,
+    "explanation": "Gini = 1 - (0,8^2 + 0,2^2) = 1 - (0,64 + 0,04) = 0,32. O nó é majoritariamente de cães, mas não é puro, ficando entre 0 (puro) e 0,5 (máximo para classificação binária)."
+  },
+  {
+    "id": "trees-post-3",
+    "stage": "post",
+    "question": "A importância de features por MDI (Mean Decrease in Impurity) apresenta viés em favor de qual tipo de feature?",
+    "options": [
+      "Features binárias com apenas dois valores",
+      "Features com baixa variância",
+      "Features de alta cardinalidade com muitos pontos de corte",
+      "Features altamente correlacionadas com a variável alvo"
+    ],
+    "correct": 2,
+    "explanation": "A MDI é enviesada em favor de features de alta cardinalidade porque elas oferecem mais pontos de divisão possíveis, aumentando a chance de reduzir impureza por acaso. A importância por permutação é mais confiável."
+  }
+]

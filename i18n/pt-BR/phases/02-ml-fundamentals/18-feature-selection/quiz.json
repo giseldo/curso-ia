@@ -1,0 +1,67 @@
+[
+  {
+    "id": "featsel-pre-1",
+    "stage": "pre",
+    "question": "Por que adicionar mais features pode, na verdade, piorar o desempenho de um modelo?",
+    "options": [
+      "Modelos têm um limite rígido de features de entrada imposto por suas camadas",
+      "Mais features sempre melhoram a acurácia do modelo tanto no treino quanto no teste",
+      "Mais features fazem o modelo estourar a memória e interromper o treinamento",
+      "Features irrelevantes somam ruído, elevam o overfitting e diluem o sinal útil"
+    ],
+    "correct": 3,
+    "explanation": "Features irrelevantes dão ao modelo oportunidades para fazer overfitting no ruído dos dados de treino. Elas aumentam a dimensionalidade, deixando os dados mais esparsos e as distâncias menos informativas (maldição da dimensionalidade)."
+  },
+  {
+    "id": "featsel-pre-2",
+    "stage": "pre",
+    "question": "Qual é a principal diferença entre métodos de seleção de features por filtro (filter) e por envoltório (wrapper)?",
+    "options": [
+      "Métodos filter usam um modelo para avaliar features; wrappers usam estatísticas",
+      "Métodos filter são sempre mais precisos do que wrappers em qualquer dataset",
+      "Wrappers selecionam só uma feature por vez, sem pontuar subconjuntos inteiros",
+      "Filters pontuam features estatisticamente; wrappers treinam modelos para testar subconjuntos"
+    ],
+    "correct": 3,
+    "explanation": "Métodos filter (limiar de variância, informação mútua, correlação) pontuam features com medidas estatísticas. Métodos wrapper (RFE, seleção progressiva) treinam modelos repetidamente para avaliar diferentes subconjuntos de features."
+  },
+  {
+    "id": "featsel-post-1",
+    "stage": "post",
+    "question": "A informação mútua consegue detectar relações que a correlação de Pearson não detecta. Que tipo?",
+    "options": [
+      "Relações que exigem mais de 1000 pontos de dados para aparecer",
+      "Dependências não lineares, como relações quadráticas ou periódicas",
+      "Relações lineares entre duas features numéricas contínuas",
+      "Relações existentes apenas entre features categóricas"
+    ],
+    "correct": 1,
+    "explanation": "A correlação de Pearson mede apenas associação linear. Uma relação quadrática (y = x^2) tem correlação zero, mas alta informação mútua. A informação mútua captura qualquer dependência estatística entre variáveis."
+  },
+  {
+    "id": "featsel-post-2",
+    "stage": "post",
+    "question": "A regularização L1 (Lasso) faz seleção de features como parte do treinamento. Como?",
+    "options": [
+      "Remove features com baixa variância antes de iniciar o treino e depois ajusta",
+      "Ordena features pela correlação com o alvo e mantém apenas as K melhores",
+      "Leva pesos de features irrelevantes a exatamente zero, eliminando-as",
+      "Treina um modelo separado para cada feature e mantém as de melhor pontuação"
+    ],
+    "correct": 2,
+    "explanation": "A regularização L1 adiciona a penalidade |w| à loss. A geometria da restrição L1 (formato de losango) faz com que algumas soluções de pesos caiam exatamente em zero, gerando modelos esparsos que selecionam features automaticamente."
+  },
+  {
+    "id": "featsel-post-3",
+    "stage": "post",
+    "question": "A RFE remove a feature menos importante e retreina. Por que isso é melhor do que remover todas as de baixa importância de uma vez?",
+    "options": [
+      "Não é melhor — remover todas de uma vez é preferível por ser mais rápido",
+      "As importâncias mudam ao remover features, e iterar captura essas interações",
+      "Remover uma por vez só é necessário para redes neurais e modelos profundos",
+      "A RFE usa uma métrica de importância diferente e mais robusta que a remoção única"
+    ],
+    "correct": 1,
+    "explanation": "As importâncias das features são relativas. Quando uma feature correlacionada é removida, a importância da sua contraparte pode aumentar. A remoção iterativa permite ao modelo reavaliar importâncias a cada passo, capturando essas interações."
+  }
+]

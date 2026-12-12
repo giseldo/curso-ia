@@ -1,0 +1,62 @@
+[
+  {
+    "question": "O que a função de perda (loss function) representa no treinamento de redes neurais?",
+    "options": [
+      "O agendamento de taxa de aprendizado que o otimizador segue ao longo de todas as épocas",
+      "Uma medida diferenciável do quanto as predições estão erradas, que o otimizador minimiza",
+      "A contagem de predições incorretas acumuladas em uma passagem pelo conjunto de treino",
+      "O tamanho do conjunto de treino, que o otimizador reduz ao longo de cada época"
+    ],
+    "correct": 1,
+    "explanation": "A função de perda mapeia predições e alvos para um único escalar que o otimizador minimiza via descida do gradiente. Ela precisa ser diferenciável para que os gradientes possam ser calculados.",
+    "stage": "pre"
+  },
+  {
+    "question": "Por que a entropia cruzada (cross-entropy) é preferida ao MSE em tarefas de classificação?",
+    "options": [
+      "A entropia cruzada pune erros confiantes via -log(p); o MSE gera gradientes fracos perto de 0 e 1",
+      "A entropia cruzada dispensa rótulos, pois infere a classe alvo apenas a partir dos logits de saída",
+      "O MSE só serve para regressão, porque o erro quadrático é indefinido para saídas discretas de classe",
+      "A entropia cruzada é mais rápida de calcular"
+    ],
+    "correct": 0,
+    "explanation": "Quando um modelo prevê com alta confiança a classe errada (p perto de 0 para a classe verdadeira), -log(p) gera perda alta e gradiente forte. O MSE gera gradientes fracos na mesma situação porque a sigmoid é achatada perto de 0 e 1.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que acontece se você usar perda MSE para classificação binária?",
+    "options": [
+      "Os gradientes explodem assim que a saída da sigmoid satura perto de zero ou um",
+      "O treino diverge imediatamente porque o erro quadrático é ilimitado para rótulos de classe",
+      "O modelo treina normalmente e atinge uma perda menor do que a entropia cruzada",
+      "Ele pode prever 0,5 para tudo, atingindo MSE=0,25 sem aprender nada"
+    ],
+    "correct": 3,
+    "explanation": "Com MSE em um conjunto binário balanceado, prever 0,5 para toda entrada resulta em MSE=0,25 — o mínimo atingível sem discriminação. O modelo satisfaz a perda sem aprender padrões úteis.",
+    "stage": "post"
+  },
+  {
+    "question": "O que faz o label smoothing e por que ele é útil?",
+    "options": [
+      "Troca alvos rígidos 0/1 por alvos suaves como 0,1/0,9, contendo o excesso de confiança",
+      "Suaviza o schedule da taxa de aprendizado para a perda decair sem degraus bruscos",
+      "Remove rótulos ruidosos do dataset descartando amostras com perda elevada",
+      "Aplica uma média móvel à perda, amortecendo o ruído entre um batch e outro"
+    ],
+    "correct": 0,
+    "explanation": "O label smoothing altera alvos de [0,0,1,0] para [0.025,0.025,0.925,0.025] (com alpha=0.1). Isso impede o modelo de empurrar os logits ao infinito para atingir alvos rígidos, reduzindo o excesso de confiança.",
+    "stage": "post"
+  },
+  {
+    "question": "Na perda contrastiva (InfoNCE), qual papel desempenha o parâmetro de temperatura?",
+    "options": [
+      "Controla a taxa de aprendizado da cabeça de projeção separadamente do restante do encoder",
+      "Define quantas amostras negativas são sorteadas para cada âncora do banco de memória no treino",
+      "Determina a dimensão do embedding da cabeça de projeção que alimenta a perda contrastiva",
+      "Define quão concentrada é a distribuição de similaridade; valores menores afastam positivos e negativos"
+    ],
+    "correct": 3,
+    "explanation": "A temperatura divide os escores de similaridade antes da softmax. Uma temperatura menor (ex.: 0,07) cria uma distribuição mais concentrada, exigindo que o modelo separe claramente positivos de negativos. Temperaturas maiores são mais permissivas.",
+    "stage": "post"
+  }
+]

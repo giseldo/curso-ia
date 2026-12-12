@@ -1,0 +1,102 @@
+{
+  "lesson": "14-information-retrieval-search",
+  "title": "Recuperação de Informação e Busca",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Com base em que o BM25 pontua um documento?",
+      "options": [
+        "Frequência de termos, IDF e normalização pelo comprimento do documento",
+        "Distância de edição entre a consulta e o título de cada documento",
+        "Cosseno de embeddings entre os vetores da consulta e do documento",
+        "PageRank calculado sobre o grafo de hiperlinks do corpus"
+      ],
+      "correct": 0,
+      "explanation": "O BM25 combina saturação de TF, IDF e normalização de comprimento para pontuar correspondências lexicais."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é a principal fraqueza da busca puramente densa que o BM25 compensa?",
+      "options": [
+        "Consultas multilíngues, onde o BM25 alinha termos entre idiomas",
+        "Latência em índices grandes, pois listas invertidas são mais baratas",
+        "Correspondência exata de palavras-chave e identificadores que embeddings perdem",
+        "Documentos longos, nos quais o BM25 rebaixa toda passagem curta"
+      ],
+      "correct": 2,
+      "explanation": "Embeddings densos podem diluir identificadores e strings exatas; o BM25 os captura com precisão."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o Reciprocal Rank Fusion (RRF) ignora os scores brutos de cada retriever?",
+      "options": [
+        "Scores de BM25 e densos têm escalas distintas, então rankings são mais robustos",
+        "Scores brutos são proibidos pelos termos da maioria das APIs de busca",
+        "Acelera a ordenação, pois rankings inteiros comparam mais rápido que floats",
+        "O RRF exige que cada retriever retorne probabilidades calibradas antes"
+      ],
+      "correct": 0,
+      "explanation": "O RRF usa 1/(k + rank), dispensando que as escalas dos dois sistemas de pontuação coincidam."
+    },
+    {
+      "stage": "check",
+      "question": "Por que rodar um reranker cross-encoder apenas sobre os top-30 resultados fundidos?",
+      "options": [
+        "Cross-encoders são lentos por par, então um pool pequeno controla a latência",
+        "Rerankers reduzem o recall em qualquer candidato além dos trinta primeiros",
+        "Cross-encoders são obrigatórios em todas as etapas da fase de busca",
+        "Top-30 é exigido pelo FAISS"
+      ],
+      "correct": 0,
+      "explanation": "Cross-encoders pontuam consulta+documento em conjunto; rodá-los apenas sobre o pequeno conjunto fundido mantém a latência viável."
+    },
+    {
+      "stage": "check",
+      "question": "Qual métrica é a mais importante otimizar em retrievers para RAG?",
+      "options": [
+        "Vazão em consultas por segundo sob pico de carga em produção",
+        "Recall@k, pois uma passagem ausente impede o reader de responder",
+        "BLEU entre as passagens recuperadas e a resposta de referência",
+        "Latência do retriever no percentil 99 das requisições"
+      ],
+      "correct": 1,
+      "explanation": "Se a passagem correta não estiver no top-k recuperado, o reader vai falhar com certeza."
+    },
+    {
+      "stage": "post",
+      "question": "Onde se origina a maioria das falhas de RAG em produção, segundo a experiência de mercado de 2026?",
+      "options": [
+        "Ingestão e chunking, onde contexto ruim derrota até um bom reader",
+        "Verbosidade do prompt, onde prompts longos de sistema ocupam o contexto",
+        "Ajuste do reranker, onde um limiar errado descarta boas passagens",
+        "Escolha do LLM, onde um modelo fraco interpreta mal boas passagens"
+      ],
+      "correct": 0,
+      "explanation": "Cerca de 80% das falhas de RAG rastreiam à qualidade de chunking e ingestão, não ao modelo generativo."
+    },
+    {
+      "stage": "post",
+      "question": "O que é o padrão de recuperação 'parent-doc'?",
+      "options": [
+        "Casar chunks filhos pequenos e retornar o bloco pai maior",
+        "Usar embeddings do documento pai, pulando os chunks filhos",
+        "Escolher o documento mais longo entre os top resultados encontrados",
+        "Gerar embeddings só de documentos pais e dividi-los após a busca"
+      ],
+      "correct": 0,
+      "explanation": "A busca no nível do chunk filho é precisa; expandir para o bloco pai preserva o contexto ao redor que o reader precisa."
+    },
+    {
+      "stage": "post",
+      "question": "Quando adotar busca de três vias (BM25 + densa + SPLADE)?",
+      "options": [
+        "Sempre, pois três retrievers vencem dois em qualquer corpus",
+        "Com índices esparsos e consultas que misturam nomes e semântica",
+        "Em corpora com menos de 1000 documentos, onde indexar é barato",
+        "Para corpora em inglês, pois o SPLADE exige vocabulário inglês"
+      ],
+      "correct": 1,
+      "explanation": "A recuperação de três vias supera duas vias em benchmarks de 2026 para consultas mistas léxico-semânticas, havendo suporte a SPLADE."
+    }
+  ]
+}

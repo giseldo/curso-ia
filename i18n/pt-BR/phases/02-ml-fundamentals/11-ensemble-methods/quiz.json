@@ -1,0 +1,67 @@
+[
+  {
+    "id": "ensemble-pre-1",
+    "stage": "pre",
+    "question": "Por que combinar múltiplos classificadores fracos em um ensemble melhora a acurácia?",
+    "options": [
+      "Classificadores fracos são mais rápidos, logo o ensemble termina antes",
+      "Cada classificador fraco memoriza uma parte diferente do conjunto de teste",
+      "Ensembles sempre usam mais dados de treino do que qualquer modelo isolado",
+      "Se os classificadores cometem erros diferentes, a votação cancela falhas isoladas"
+    ],
+    "correct": 3,
+    "explanation": "A chave é a diversidade. Se os classificadores cometem erros independentes, na votação majoritária uma resposta errada precisa enganar mais da metade dos modelos. Os erros se cancelam e a acurácia do ensemble supera qualquer modelo individual."
+  },
+  {
+    "id": "ensemble-pre-2",
+    "stage": "pre",
+    "question": "Qual é a principal diferença entre bagging e boosting?",
+    "options": [
+      "Bagging exige dados rotulados e conjunto de teste; boosting funciona sem rótulos",
+      "Bagging treina em paralelo em subconjuntos aleatórios; boosting treina em sequência nos erros",
+      "Bagging reduz viés crescendo árvores mais fundas; boosting reduz variância com poda",
+      "Bagging usa redes neurais profundas como aprendizes; boosting usa decision stumps"
+    ],
+    "correct": 1,
+    "explanation": "Bagging treina modelos de forma independente em amostras bootstrap (em paralelo, reduzindo variância). Boosting treina modelos sequencialmente, com cada novo modelo focando nos erros cometidos pelo ensemble até então (reduzindo viés)."
+  },
+  {
+    "id": "ensemble-post-1",
+    "stage": "post",
+    "question": "No AdaBoost, o que acontece com o peso de uma amostra de treino classificada incorretamente após cada rodada?",
+    "options": [
+      "Aumenta, para que o próximo aprendiz fraco foque nesse exemplo difícil",
+      "Diminui, para que o próximo aprendiz possa focar em exemplos mais fáceis",
+      "Permanece igual, pois apenas os pesos dos aprendizes são atualizados",
+      "É removida do conjunto de treino e enviada para um modelo separado"
+    ],
+    "correct": 0,
+    "explanation": "O AdaBoost aumenta os pesos das amostras classificadas incorretamente após cada rodada. Isso força o próximo aprendiz fraco a dar mais atenção aos exemplos que o ensemble ainda erra."
+  },
+  {
+    "id": "ensemble-post-2",
+    "stage": "post",
+    "question": "Uma random forest com 100 árvores tem a mesma acurácia de teste que com 200 árvores. Subir para 500 também não melhora. Por quê?",
+    "options": [
+      "A random forest está sofrendo underfitting e precisa de outro algoritmo",
+      "A biblioteca limita florestas a 100 árvores e ignora as árvores extras",
+      "A redução de variância estabiliza, e árvores extras agregam pouco sem overfit",
+      "As árvores são cópias idênticas, portanto adicionar mais não faz diferença"
+    ],
+    "correct": 2,
+    "explanation": "Random forests não sofrem overfitting ao adicionar mais árvores (ao contrário do boosting). Contudo, a redução de variância atinge um platô assim que há árvores diversas suficientes na média; adicionar mais só aumenta o custo computacional."
+  },
+  {
+    "id": "ensemble-post-3",
+    "stage": "post",
+    "question": "O gradient boosting ajusta cada nova árvore a qual grandeza?",
+    "options": [
+      "Às previsões da árvore anterior na sequência",
+      "Aos valores alvo originais, reajustados em nova amostra",
+      "A subconjuntos aleatórios de features em cada nível",
+      "Aos resíduos das previsões do ensemble atual"
+    ],
+    "correct": 3,
+    "explanation": "No gradient boosting, cada nova árvore é treinada para prever os resíduos (gradiente negativo da loss) do ensemble atual. Isso reduz sequencialmente o erro remanescente."
+  }
+]

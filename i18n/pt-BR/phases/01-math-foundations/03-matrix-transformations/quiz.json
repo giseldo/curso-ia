@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que é um autovetor (eigenvector) de uma matriz?",
+      "options": [
+        "Um vetor que a matriz apenas escala, sem rotacioná-lo",
+        "Os elementos da diagonal da matriz expressos como um vetor",
+        "A linha com maior norma, escalada para comprimento unitário",
+        "Um vetor ortogonal a todas as colunas, mapeado para zero pela matriz"
+      ],
+      "correct": 0,
+      "explanation": "Um autovetor v satisfaz Av = lambda*v, significando que a matriz A apenas estica ou encolhe v pelo fator escalar lambda (o autovalor), sem alterar sua direção."
+    },
+    {
+      "stage": "pre",
+      "question": "O que o determinante de uma matriz de transformação 2D representa geometricamente?",
+      "options": [
+        "O número de autovetores que a matriz possui",
+        "O ângulo de rotação aplicado pela matriz",
+        "O fator pelo qual a matriz escala a área",
+        "O traço da matriz de transformação"
+      ],
+      "correct": 2,
+      "explanation": "O determinante mede o quanto a transformação escala a área. det=1 preserva a área (rotação), det=2 dobra a área, det=0 achata para uma dimensão menor e det=-1 preserva a área, mas inverte a orientação."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a ordem das transformações matriciais importa (isto é, por que R @ S difere de S @ R)?",
+      "options": [
+        "Uma ordem produz uma matriz com mais linhas do que a outra",
+        "Os determinantes diferem entre as duas ordens, escalando volumes de forma distinta",
+        "A multiplicação de matrizes não é comutativa: rotacionar e escalar varia por ordem",
+        "A adição matricial não é comutativa, fazendo as somas elemento a elemento variarem"
+      ],
+      "correct": 2,
+      "explanation": "A multiplicação de matrizes não é comutativa. Rotacionar (1,0) em 90 graus e depois escalar por (2,0.5) resulta em (0,0.5), mas escalar primeiro e depois rotacionar resulta em (0,2). As operações geométricas se compõem de forma diferente."
+    },
+    {
+      "stage": "post",
+      "question": "Em uma rede neural recorrente, o que acontece quando a matriz de pesos tem autovalores com magnitude maior que 1?",
+      "options": [
+        "Os autovalores convergem para 1 durante o treino à medida que os pesos normalizam",
+        "A rede fica mais estável porque pesos maiores amplificam o sinal útil",
+        "As saídas crescem exponencialmente ao longo dos passos de tempo (explosão de gradientes)",
+        "A rede aprende mais rápido porque o sinal de gradiente fica mais forte"
+      ],
+      "correct": 2,
+      "explanation": "Multiplicações repetidas por uma matriz amplificam as direções dos autovetores. Autovalores > 1 causam crescimento exponencial (exploding gradients), enquanto autovalores < 1 causam decaimento exponencial (vanishing gradients)."
+    },
+    {
+      "stage": "post",
+      "question": "A matriz A = [[2, 1], [1, 2]] tem autovalores 3 e 1. O que a autodecomposição A = V @ D @ V^(-1) revela?",
+      "options": [
+        "A equivale a duas rotações sucessivas sem nenhum fator de escala",
+        "A encolhe todo vetor por um fator de 2 e o inverte pela origem",
+        "A tem posto 1 e mapeia todos os vetores sobre uma única reta pela origem",
+        "A estica o espaço em 3x ao longo de [1,1] e mantém a direção [1,-1] inalterada"
+      ],
+      "correct": 3,
+      "explanation": "O autovalor 3 com autovetor [1,1] indica que A estica o espaço em 3x ao longo da diagonal. O autovalor 1 com autovetor [1,-1] indica que A mantém a antidiagonal inalterada. D guarda {3,1} e V guarda os autovetores."
+    }
+  ]
+}

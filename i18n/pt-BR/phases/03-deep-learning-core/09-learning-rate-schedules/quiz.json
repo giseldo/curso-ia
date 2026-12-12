@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Por que uma taxa de aprendizado constante costuma ser subótima para treinar redes neurais?",
+    "options": [
+      "Consome memória demais porque o otimizador precisa guardar uma taxa para cada peso",
+      "Fica alta demais no fim do treino (oscilação) ou baixa demais no início (desperdício de computação)",
+      "Taxas de aprendizado constantes causam overfitting",
+      "Só funciona com SGD, pois otimizadores adaptativos reescalam cada passo sozinhos"
+    ],
+    "correct": 1,
+    "explanation": "O tamanho ideal do passo muda ao longo do treino. No início, passos grandes avançam rápido. No final, passos pequenos são necessários para assentar em um mínimo. Uma taxa constante não atende às duas necessidades.",
+    "stage": "pre"
+  },
+  {
+    "question": "Qual é o objetivo do warmup da taxa de aprendizado?",
+    "options": [
+      "Permitir que estatísticas do otimizador como momentum e variância estabilizem antes de passos grandes",
+      "Evitar overfitting expondo o modelo a menos amostras no início do treinamento",
+      "Aumentar gradualmente o tamanho do batch para reduzir o ruído do gradiente nos primeiros passos",
+      "Inicializar os pesos corretamente rodando alguns forward passes antes de começar o treino"
+    ],
+    "correct": 0,
+    "explanation": "As estimativas de momento do Adam começam em zero. As primeiras atualizações de gradiente usam estatísticas pouco confiáveis. O warmup começa com uma LR minúscula e sobe gradualmente, dando tempo ao Adam para acumular estimativas consistentes.",
+    "stage": "pre"
+  },
+  {
+    "question": "Qual schedule de taxa de aprendizado o Llama 3, o GPT-3 e a maioria dos LLMs modernos utilizam?",
+    "options": [
+      "Taxa de aprendizado constante durante toda a execução",
+      "Decaimento em degraus a cada 30 épocas",
+      "Decaimento exponencial com taxa fixa",
+      "Warmup linear seguido de decaimento cosseno"
+    ],
+    "correct": 3,
+    "explanation": "Warmup linear + decaimento cosseno é o padrão no treinamento de transformers. O Llama 3 usou 2000 passos de warmup com decaimento cosseno de 3e-4 até 3e-5. Esse schedule não exige ajustar marcos manuais.",
+    "stage": "post"
+  },
+  {
+    "question": "O que diferencia a política 1cycle de outros schedules?",
+    "options": [
+      "Dispensa ajuste de hiperparâmetros porque a taxa de pico é descoberta pelo próprio scheduler",
+      "Só funciona com SGD, pois a escala por peso do Adam cancela completamente a rampa cíclica",
+      "Usa taxa de aprendizado constante e varia o tamanho do batch para cima e para baixo a cada época",
+      "Aumenta a LR na primeira metade e depois reduz; a fase de LR alta atua como regularização"
+    ],
+    "correct": 3,
+    "explanation": "O 1cycle de Leslie Smith sobe a LR de baixa para alta (primeira metade) e depois de alta para muito baixa (segunda metade). A fase de LR alta ajuda o modelo a explorar melhor a superfície de perda antes de assentar na melhor bacia.",
+    "stage": "post"
+  },
+  {
+    "question": "Se a perda de treino dispara repentinamente e diverge, qual é o problema mais provável com a taxa de aprendizado?",
+    "options": [
+      "A taxa de aprendizado é baixa demais, fazendo o otimizador estagnar longe do mínimo",
+      "A taxa de aprendizado é alta demais, fazendo o otimizador ultrapassar o mínimo",
+      "O período de warmup é longo demais, tornando os passos iniciais pequenos demais para surtir efeito",
+      "O schedule decai devagar demais, fazendo a taxa chegar a zero antes de a perda se recuperar"
+    ],
+    "correct": 1,
+    "explanation": "Uma taxa de aprendizado alta demais faz o otimizador dar passos maiores que a bacia do mínimo, ultrapassando o ponto ótimo e elevando a perda. Isso se manifesta como uma divergência súbita.",
+    "stage": "post"
+  }
+]

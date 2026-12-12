@@ -1,0 +1,67 @@
+[
+  {
+    "id": "imbalanced-pre-1",
+    "stage": "pre",
+    "question": "Um dataset de fraude tem 99,9% de transações legítimas e 0,1% de fraude. Um modelo prevê 'legítima' para todas. Qual é a sua acurácia?",
+    "options": [
+      "99.9%",
+      "0.1%",
+      "50%",
+      "100%"
+    ],
+    "correct": 0,
+    "explanation": "Acurácia = 999/1000 = 99,9%. O modelo não detecta nenhuma fraude, mas parece ótimo pela acurácia. É exatamente por isso que a acurácia é perigosa em datasets desbalanceados."
+  },
+  {
+    "id": "imbalanced-pre-2",
+    "stage": "pre",
+    "question": "Qual métrica identificaria corretamente o modelo que sempre prevê negativo como inútil?",
+    "options": [
+      "Acurácia (99,9%)",
+      "Taxa de verdadeiros negativos (100%)",
+      "Recall (0%) ou F1 score (0%)",
+      "Especificidade (100%)"
+    ],
+    "correct": 2,
+    "explanation": "Recall = TP/(TP+FN) = 0/total_positivos = 0%. F1 = 2*0*0/(0+0) = 0. Ambos mostram claramente que o modelo não captura nada da classe positiva, falha que a acurácia esconde."
+  },
+  {
+    "id": "imbalanced-post-1",
+    "stage": "post",
+    "question": "Como o SMOTE gera amostras sintéticas da classe minoritária?",
+    "options": [
+      "Invertendo os rótulos de amostras majoritárias próximas da fronteira",
+      "Interpolando entre uma amostra minoritária e um vizinho minoritário próximo",
+      "Gerando pontos aleatórios em todo o espaço de features e rotulando-os",
+      "Duplicando exatamente amostras minoritárias até equilibrar as classes"
+    ],
+    "correct": 1,
+    "explanation": "O SMOTE escolhe um ponto minoritário, seleciona um de seus K vizinhos minoritários mais próximos e cria um novo ponto no segmento entre eles: new = x + rand(0,1) * (neighbor - x). Isso produz amostras plausíveis e não duplicadas."
+  },
+  {
+    "id": "imbalanced-post-2",
+    "stage": "post",
+    "question": "Você reduz o limiar de classificação de 0,5 para 0,3 em um dataset desbalanceado. O que acontece com precision e recall?",
+    "options": [
+      "Tanto precision quanto recall sobem porque mais amostras são marcadas",
+      "Precision sobe porque menos positivos são marcados, e recall cai",
+      "Recall sobe porque mais positivos são capturados, mas precision cai",
+      "Nenhum dos dois muda — o limiar afeta apenas a velocidade de inferência"
+    ],
+    "correct": 2,
+    "explanation": "Reduzir o limiar faz com que mais amostras sejam previstas como positivas. Isso captura mais verdadeiros positivos (recall sobe), mas também adiciona mais falsos positivos (precision cai). Ajustar o limiar negocia precision por recall."
+  },
+  {
+    "id": "imbalanced-post-3",
+    "stage": "post",
+    "question": "Por que a AUPRC (Área sob a Curva Precision-Recall) é mais informativa que a AUC-ROC em datasets muito desbalanceados?",
+    "options": [
+      "AUC-ROC não pode ser calculada em dados desbalanceados por falta de exemplos",
+      "AUPRC não exige nenhum limiar, enquanto AUC-ROC exige um corte fixo",
+      "AUPRC é sempre maior do que AUC-ROC para qualquer classificador nos mesmos dados",
+      "Um classificador aleatório tem AUPRC igual à taxa positiva, mas 0,5 na AUC-ROC"
+    ],
+    "correct": 3,
+    "explanation": "Em dados desbalanceados, a AUC-ROC pode parecer enganosamente alta porque o grande número de verdadeiros negativos infla a taxa de verdadeiros negativos. O baseline da AUPRC é a própria taxa de positivos, deixando ganhos reais na classe minoritária muito mais evidentes."
+  }
+]

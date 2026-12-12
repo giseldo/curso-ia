@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que afirma a regra da cadeia no cálculo?",
+      "options": [
+        "Funções só podem ser derivadas se forem lineares em relação à entrada",
+        "A derivada de funções compostas é o produto de suas derivadas",
+        "A derivada de uma soma é a soma das derivadas individuais",
+        "A integral de um produto é igual ao produto das duas integrais"
+      ],
+      "correct": 1,
+      "explanation": "Para y = f(g(x)), a regra da cadeia afirma que dy/dx = f'(g(x)) * g'(x). Você multiplica as derivadas em cada elo da cadeia. Essa é a base matemática do backpropagation."
+    },
+    {
+      "stage": "pre",
+      "question": "O que é um grafo computacional?",
+      "options": [
+        "Um grafo direcionado de operações cujas arestas transportam valores e gradientes",
+        "Um diagrama que ilustra a arquitetura camada por camada de uma rede neural",
+        "Um banco de dados em grafo usado para armazenar e consultar dados de treino",
+        "Um gráfico de linha da loss de treino em função dos passos do otimizador"
+      ],
+      "correct": 0,
+      "explanation": "Um grafo computacional representa a sequência de operações em um cálculo. Os dados fluem para frente pelo grafo (forward pass) e os gradientes fluem para trás durante o backpropagation."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o PyTorch usa autodiff em modo reverso (backpropagation) em vez do modo direto (forward-mode)?",
+      "options": [
+        "O modo direto não consegue derivar funções não lineares",
+        "O reverso obtém todos os gradientes em um passe; o direto exige um por entrada",
+        "O modo reverso oferece maior precisão numérica nos cálculos",
+        "O modo reverso usa menos memória porque não armazena ativações intermediárias"
+      ],
+      "correct": 1,
+      "explanation": "Redes neurais têm milhões de pesos de entrada, mas produzem uma única loss escalar. O modo reverso precisa de apenas um backward pass no total. O modo direto precisaria de um passe por peso — milhões de passes — tornando-o impraticável."
+    },
+    {
+      "stage": "post",
+      "question": "No motor autograd com a classe Value, por que a função backward usa '+=' em vez de '=' para acumular gradientes?",
+      "options": [
+        "Porque um valor usado em várias operações recebe gradientes de cada uma, precisando somá-los",
+        "Para calcular a média dos gradientes de todas as amostras do mini-batch antes da atualização",
+        "Para evitar overflow numérico limitando cada gradiente a um valor máximo fixo",
+        "Porque closures em Python não permitem reatribuir um nome com '=' após o forward pass"
+      ],
+      "correct": 0,
+      "explanation": "Quando um valor alimenta múltiplas operações (por exemplo, x usado em x*y e x+z), seu gradiente total é a soma de todas as contribuições de gradiente recebidas. Usar '=' sobrescreveria contribuições anteriores."
+    },
+    {
+      "stage": "post",
+      "question": "O que é verificação de gradientes (gradient checking) e quando usá-la?",
+      "options": [
+        "Monitorar magnitudes de gradientes entre camadas durante o treino para detectar vanishing gradients",
+        "Verificar se todos os parâmetros receberam um gradiente diferente de zero em cada passo",
+        "Comparar gradientes do autodiff com estimativas por diferenças finitas para validar o backward pass",
+        "Garantir que os gradientes fiquem abaixo de um limite fixo para evitar explosão de gradientes"
+      ],
+      "correct": 2,
+      "explanation": "A verificação de gradientes calcula derivadas numéricas via (f(x+h) - f(x-h)) / 2h e compara-as aos gradientes do autodiff. Use-a ao adicionar novas operações ao seu motor autograd ou ao depurar falhas de treinamento."
+    }
+  ]
+}

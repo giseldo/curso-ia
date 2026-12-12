@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o treinamento de difusão consegue escolher qualquer passo de tempo t diretamente em vez de simular a cadeia de Markov direta passo a passo?",
+      "options": [
+        "É uma aproximação que pula os passos intermediários e adiciona um pequeno viés a x_t",
+        "É uma exigência do autograd do PyTorch, que não faz backprop em uma cadeia de 1000 passos",
+        "Porque x_t é independente de x_0",
+        "Compor passos de ruído gaussiano gera outra gaussiana, então q(x_t|x_0) é amostrada em forma fechada"
+      ],
+      "correct": 3,
+      "explanation": "Adições repetidas de ruído gaussiano se fecham analiticamente. O produto acumulado alpha_bar_t codifica 'quanto sinal resta após t passos', permitindo amostrar x_t diretamente sem rodar toda a cadeia. É por isso que o treino de difusão custa O(1) por passo em vez de O(T)."
+    },
+    {
+      "stage": "pre",
+      "question": "O que a rede neural de um DDPM efetivamente prevê?",
+      "options": [
+        "A imagem seguinte x_{t-1} diretamente, como uma cópia um pouco menos ruidosa da entrada",
+        "O rótulo de classe da entrada, que o denoiser usa depois para remover o ruído",
+        "O ruído epsilon adicionado no passo t, a partir do qual se deriva a média de x_{t-1}",
+        "A relação sinal-ruído no passo t, a partir da qual o nível de ruído é calculado"
+      ],
+      "correct": 2,
+      "explanation": "O DDPM parametriza o modelo para prever epsilon. Com a predição do ruído e o schedule de ruído, a média e a variância gaussianas de x_{t-1} têm forma fechada. Prever epsilon em vez de x_0 ou x_{t-1} simplifica a perda para um MSE simples e produz gradientes numericamente melhores."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o DDIM alcança qualidade de amostra semelhante à do DDPM com ~20x menos passos?",
+      "options": [
+        "O DDIM gera imagens menores e faz upsampling com um decoder separado ao final",
+        "O DDIM amostra ao longo de uma trajetória ODE determinística que tolera bem menos passos",
+        "O DDIM usa uma arquitetura mais rápida com menos blocos U-Net que a rede do DDPM",
+        "O DDIM altera o objetivo de treino para prever x_0 diretamente, exigindo retreinar o modelo"
+      ],
+      "correct": 1,
+      "explanation": "A percepção central do DDIM é que o processo reverso, reparametrizado de forma determinística, vira uma ODE bem aproximada com poucos passos. O modelo (pesos e perda) não muda em relação ao DDPM; apenas o amostrador muda. Um checkpoint DDPM pode ser usado com DDIM, DPM-Solver ou Euler de forma intercambiável."
+    },
+    {
+      "stage": "post",
+      "question": "Você plota `alpha_bar_t` para um schedule linear de beta com T=1000 e vê que ele cai quase a zero já em t=600. Por que isso importa?",
+      "options": [
+        "Não importa, porque a rede treina apenas nos primeiros poucos passos de tempo",
+        "alpha_bar_t precisa ser zero em t=T, então atingir isso em t=600 indica um bug no schedule",
+        "O PyTorch exige um schedule linear, e a queda precoce significa que um limite de beta foi configurado errado",
+        "Os últimos 40% dos passos são quase ruído puro e desperdiçam capacidade; schedules cosseno resolvem isso"
+      ],
+      "correct": 3,
+      "explanation": "Schedules lineares de beta encerram o processo de difusão cedo demais. Em t=600 o sinal já foi destruído; treinar e amostrar entre t=600 e 1000 nada acrescenta. Schedules cosseno (Nichol & Dhariwal) preservam sinal por mais tempo, razão pela qual modelos modernos os adotam, sobretudo em resoluções menores."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o condicionamento de tempo é adicionado à U-Net por meio de um embedding senoidal em vez de um passo de tempo one-hot?",
+      "options": [
+        "One-hot quebraria a regra da cadeia, já que um índice de tempo não é diferenciável",
+        "Vetores one-hot são grandes demais, pois 1000 passos de tempo não caberiam na GPU",
+        "É suave em t, permitindo que a rede interpole entre passos de tempo que não viu",
+        "Senoidal é exigido pela BatchNorm por precisar de entradas periódicas para normalizar"
+      ],
+      "correct": 2,
+      "explanation": "Embeddings senoidais fornecem à rede uma representação contínua de t em múltiplas frequências. Cada passo de tempo vira um ponto único nesse espaço, e passos vizinhos ficam próximos. Isso permite generalizar por todos os T valores com muito menos parâmetros do que um embedding aprendido por passo — a mesma ideia da codificação posicional em transformers."
+    }
+  ]
+}

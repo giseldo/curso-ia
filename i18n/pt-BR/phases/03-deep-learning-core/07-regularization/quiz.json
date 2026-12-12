@@ -1,0 +1,62 @@
+[
+  {
+    "question": "O que é overfitting em redes neurais?",
+    "options": [
+      "O modelo é pequeno demais para aprender os dados, mantendo baixa a acurácia de treino e de teste",
+      "O modelo treina devagar demais porque os gradientes desaparecem antes de chegar às primeiras camadas",
+      "O modelo memoriza os dados de treino em vez de padrões gerais, fazendo a acurácia de treino superar muito a de teste",
+      "A função de perda é inadequada para a tarefa, impedindo que a acurácia de treino e de teste melhorem"
+    ],
+    "correct": 2,
+    "explanation": "Overfitting ocorre quando um modelo alcança alta acurácia no treino, mas desempenho ruim no teste. Ele memorizou o ruído dos dados de treino em vez de aprender os padrões subjacentes.",
+    "stage": "pre"
+  },
+  {
+    "question": "Como o dropout regulariza uma rede neural?",
+    "options": [
+      "Remove permanentemente os neurônios de pior desempenho ao final de cada época de treino",
+      "Reduz a taxa de aprendizado sempre que a perda de validação para de melhorar",
+      "Zera neurônios aleatoriamente no treino, forçando representações redundantes",
+      "Remove outliers dos dados de treino usando um limiar de distância por batch"
+    ],
+    "correct": 2,
+    "explanation": "Em cada forward pass, o dropout zera aleatoriamente saídas de neurônios com probabilidade p. Isso evita coadaptação (neurônios dependendo de outros específicos) e equivale a treinar um ensemble de 2^N sub-redes.",
+    "stage": "pre"
+  },
+  {
+    "question": "Por que transformers usam LayerNorm em vez de BatchNorm?",
+    "options": [
+      "BatchNorm causa explosão de gradientes assim que as sequências passam de algumas centenas de tokens no batch",
+      "LayerNorm foi inventada mais recentemente, então artigos de transformers a adotaram como opção mais nova",
+      "LayerNorm é mais rápida de calcular porque evita a raiz quadrada por batch exigida pela BatchNorm",
+      "LayerNorm normaliza por amostra ao longo das features, sendo independente do batch e adequada a tamanhos variáveis"
+    ],
+    "correct": 3,
+    "explanation": "A BatchNorm depende de estatísticas do batch, que ficam ruidosas em batches pequenos e sem sentido com batch size 1 (comum na geração). A LayerNorm normaliza ao longo das features dentro de cada amostra, independentemente do tamanho do batch.",
+    "stage": "post"
+  },
+  {
+    "question": "Qual é a diferença central entre RMSNorm e LayerNorm?",
+    "options": [
+      "RMSNorm usa estatísticas do batch em vez de por amostra, exigindo batches grandes",
+      "RMSNorm só funciona em CNNs porque depende de pooling espacial por canal",
+      "RMSNorm pula a subtração da média e divide pela raiz quadrática média, ganhando ~10% de velocidade",
+      "RMSNorm adiciona parâmetros aprendíveis tanto para o deslocamento da média quanto para a escala da variância"
+    ],
+    "correct": 2,
+    "explanation": "A RMSNorm remove a etapa de subtração da média da LayerNorm, que contribui pouco para a acurácia mas adiciona custo computacional. LLaMA, Mistral e a maioria dos LLMs modernos usam RMSNorm por esse ganho de eficiência.",
+    "stage": "post"
+  },
+  {
+    "question": "Por que é fundamental chamar model.eval() antes de rodar inferência no PyTorch?",
+    "options": [
+      "Acelera a computação fundindo camadas e colocando cada ativação em cache para reutilização",
+      "Ativa o cálculo de gradientes para cada parâmetro para que as saídas de inferência fiquem estáveis",
+      "Desativa o dropout e faz a BatchNorm usar estatísticas acumuladas, garantindo saídas determinísticas",
+      "Libera memória da GPU apagando o estado do otimizador e os buffers de gradiente de cada camada"
+    ],
+    "correct": 2,
+    "explanation": "Sem model.eval(), o dropout zera neurônios aleatoriamente durante a inferência (causando variação aleatória na saída) e a BatchNorm usa as estatísticas do batch atual em vez das médias móveis estáveis acumuladas no treino.",
+    "stage": "post"
+  }
+]

@@ -1,0 +1,102 @@
+{
+  "lesson": "27-llm-evaluation-frameworks",
+  "title": "Avaliação de LLMs — RAGAS, DeepEval e G-Eval",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que Exact Match e F1 por token são insuficientes para avaliar saídas de LLMs modernos?",
+      "options": [
+        "Não são diferenciáveis, então não servem para ranquear saídas do modelo",
+        "Não captam equivalência semântica entre respostas certas redigidas diferente",
+        "Exigem GPUs para executar comparação de strings sobre respostas longas",
+        "São lentos demais para rodar em benchmarks com milhares de itens"
+      ],
+      "correct": 1,
+      "explanation": "Exact Match e F1 não reconhecem paráfrases nem variações de formatação que humanos considerariam corretas."
+    },
+    {
+      "stage": "pre",
+      "question": "O que a métrica de fidelidade (faithfulness) do RAGAS mede?",
+      "options": [
+        "Latência ponta a ponta de cada etapa no pipeline de RAG",
+        "Tokens por segundo produzidos durante a geração pelo modelo",
+        "Se as afirmações da resposta são implicadas pelo contexto recuperado",
+        "Recall de recuperação das passagens necessárias para a resposta"
+      ],
+      "correct": 2,
+      "explanation": "A fidelidade verifica cada afirmação da resposta contra o contexto recuperado usando implicação NLI."
+    },
+    {
+      "stage": "check",
+      "question": "Por que calibrar o modelo juiz contra rótulos humanos é necessário antes de confiar nas notas?",
+      "options": [
+        "A calibração acelera o juiz fazendo cache de vereditos repetidos",
+        "Se a correlação de Spearman juiz-humano for baixa, a nota é ruído",
+        "Exigência da GDPR sempre que um modelo avalia dados pessoais",
+        "Calibração é questão de tokenização entre texto do juiz e do humano"
+      ],
+      "correct": 1,
+      "explanation": "Sem calibração, você não sabe se as notas do juiz refletem qualidade real ou apenas viés do modelo."
+    },
+    {
+      "stage": "check",
+      "question": "O que é viés de autoavaliação (self-evaluation bias) em setups de LLM-as-judge?",
+      "options": [
+        "Juízes pontuam saídas em cache mais rápido, distorcendo resultados",
+        "Juízes ignoram prompts de sistema que descrevem a rubrica",
+        "Menor latência por reutilizar um mesmo modelo nos dois papéis",
+        "Usar a mesma família de LLM para gerar e julgar infla as notas"
+      ],
+      "correct": 3,
+      "explanation": "Gerador e juiz da mesma família enviesam as notas para cima; use uma família de modelos diferente para julgar."
+    },
+    {
+      "stage": "check",
+      "question": "O que o G-Eval adiciona especificamente sobre um prompt ingênuo 'dê nota de 0 a 1'?",
+      "options": [
+        "Uma rubrica em cadeia de pensamento com passos nomeados de avaliação",
+        "Uma janela de contexto maior para o modelo juiz conseguir ler",
+        "Pontuação multilíngue em vários idiomas de destino simultâneos",
+        "Menor custo agrupando várias saídas em uma única chamada ao juiz"
+      ],
+      "correct": 0,
+      "explanation": "Os passos estruturados de avaliação do G-Eval geram notas mais confiáveis do que prompts livres do tipo 'avalie isso'."
+    },
+    {
+      "stage": "post",
+      "question": "Por que reportar apenas a nota média agregada é perigoso?",
+      "options": [
+        "Agregados ignoram o modelo juiz e comparam apenas saídas brutas",
+        "Agregados são grandes demais para guardar junto a cada caso de teste",
+        "Uma média de 0,85 pode esconder falhas catastróficas no quantil inferior",
+        "Agregados exigem memória de GPU que cresce com o tamanho do benchmark"
+      ],
+      "correct": 2,
+      "explanation": "Médias escondem falhas na cauda; inspecione os 10% piores casos para detectar problemas graves."
+    },
+    {
+      "stage": "post",
+      "question": "Por que fixar o modelo juiz e sua versão no CI?",
+      "options": [
+        "Exigência da Anthropic para qualquer modelo usado como juiz em CI",
+        "Atualizar o juiz desloca todas as métricas e quebra comparações históricas",
+        "Drift de tokenizador entre o juiz e o modelo testado nas execuções de CI",
+        "Menor custo, pois versões fixadas têm cobrança com desconto na API"
+      ],
+      "correct": 1,
+      "explanation": "Atualizar o juiz altera silenciosamente a linha de base das métricas; fixar a versão preserva a comparabilidade entre execuções."
+    },
+    {
+      "stage": "post",
+      "question": "Onde o DeepEval se encaixa em relação ao RAGAS?",
+      "options": [
+        "Substitui o RAGAS com um superconjunto de todas as métricas de RAG",
+        "DeepEval é um tokenizador que o RAGAS chama para dividir prompts",
+        "DeepEval é o pytest para LLMs; RAGAS foca monitoramento de RAG",
+        "DeepEval roda só hospedado, enquanto RAGAS roda localmente em notebook"
+      ],
+      "correct": 2,
+      "explanation": "O DeepEval ancora testes de regressão em CI/CD; o RAGAS foca monitoramento de RAG sem referências rotuladas."
+    }
+  ]
+}

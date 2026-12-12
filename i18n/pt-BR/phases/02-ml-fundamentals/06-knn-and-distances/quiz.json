@@ -1,0 +1,67 @@
+[
+  {
+    "id": "knn-pre-1",
+    "stage": "pre",
+    "question": "O KNN é chamado de 'aprendiz preguiçoso' (lazy learner). O que isso significa?",
+    "options": [
+      "Não faz cálculo no treino e adia todo o processamento para a previsão",
+      "Usa uma função de loss simplificada para reduzir o custo de atualização",
+      "É preguiçoso porque só funciona em datasets que cabem na memória RAM",
+      "Treina lentamente porque utiliza uma taxa de aprendizado muito pequena"
+    ],
+    "correct": 0,
+    "explanation": "Aprendizado preguiçoso significa que o KNN apenas armazena os dados de treino e não faz trabalho real durante o 'treinamento'. Todo o cálculo (distâncias, votação) ocorre quando uma previsão é solicitada."
+  },
+  {
+    "id": "knn-pre-2",
+    "stage": "pre",
+    "question": "Por que o escalonamento de features é crítico para o KNN?",
+    "options": [
+      "O KNN ajusta pesos via descida do gradiente, exigindo entradas normalizadas",
+      "Features com escalas grandes dominam a distância; escalar equilibra todas",
+      "O KNN não consegue lidar com valores negativos sem que sejam reescalados",
+      "O escalonamento reduz o número de vizinhos K necessário para ter acurácia"
+    ],
+    "correct": 1,
+    "explanation": "O KNN depende de distâncias. Uma feature na faixa de 0 a 1000 dominará outra na faixa de 0 a 1 nos cálculos de distância. O escalonamento coloca todas as features em faixas comparáveis."
+  },
+  {
+    "id": "knn-post-1",
+    "stage": "post",
+    "question": "Em 100 dimensões com pontos aleatórios uniformes, o que acontece com a razão entre a distância máxima e a distância mínima?",
+    "options": [
+      "Aumenta drasticamente, tornando os vizinhos mais distintos",
+      "Aproxima-se de 1, tornando todos os pontos quase equidistantes",
+      "Permanece parecida com a de 2 dimensões para dados uniformes",
+      "Torna-se negativa devido a overflow numérico nas somas"
+    ],
+    "correct": 1,
+    "explanation": "Essa é a maldição da dimensionalidade. Em altas dimensões, as distâncias convergem: max_dist / min_dist aproxima-se de 1. Quando todos os pontos ficam equidistantes, o conceito de 'mais próximo' perde o sentido."
+  },
+  {
+    "id": "knn-post-2",
+    "stage": "post",
+    "question": "Qual métrica de distância é mais adequada para comparar documentos de texto representados como vetores TF-IDF?",
+    "options": [
+      "Distância de Chebyshev",
+      "Distância do cosseno",
+      "Distância L2 (Euclidiana)",
+      "Distância L1 (Manhattan)"
+    ],
+    "correct": 1,
+    "explanation": "A distância do cosseno mede o ângulo entre vetores, ignorando a magnitude. Em texto, o comprimento do documento (magnitude) é ruído — a direção captura o significado. O cosseno supera consistentemente L1 e L2 em texto."
+  },
+  {
+    "id": "knn-post-3",
+    "stage": "post",
+    "question": "O que acontece com a fronteira de decisão do KNN conforme K aumenta de 1 até N (o tamanho total do dataset)?",
+    "options": [
+      "A fronteira fica mais irregular e acompanha cada ponto de treino",
+      "A fronteira permanece igual porque o conjunto de vizinhos não muda",
+      "A fronteira fica circular em torno do centroide da classe majoritária",
+      "A fronteira suaviza e acaba prevendo sempre a classe majoritária"
+    ],
+    "correct": 3,
+    "explanation": "K=1 gera fronteiras irregulares que seguem cada ponto (overfitting). Conforme K cresce, a fronteira suaviza. Com K=N, toda consulta considera todos os pontos, prevendo sempre a classe majoritária (viés máximo)."
+  }
+]

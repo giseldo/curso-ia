@@ -1,0 +1,67 @@
+[
+  {
+    "id": "hptune-pre-1",
+    "stage": "pre",
+    "question": "Qual é a diferença entre um parâmetro e um hiperparâmetro?",
+    "options": [
+      "Não há diferença; ambos os termos nomeiam os pesos aprendidos no treino",
+      "Parâmetros são aprendidos nos dados; hiperparâmetros são definidos antes do treino",
+      "Parâmetros aplicam-se só a redes neurais; hiperparâmetros, a árvores",
+      "Parâmetros são definidos pelo usuário; hiperparâmetros são aprendidos no treino"
+    ],
+    "correct": 1,
+    "explanation": "Parâmetros são aprendidos pelo algoritmo de otimização durante o treinamento (por exemplo, pesos). Hiperparâmetros são definidos antes do treino e controlam como o aprendizado acontece (por exemplo, taxa de aprendizado e força de regularização)."
+  },
+  {
+    "id": "hptune-pre-2",
+    "stage": "pre",
+    "question": "Um grid search sobre 4 hiperparâmetros com 5 valores cada exige quantas avaliações?",
+    "options": [
+      "625",
+      "20",
+      "4",
+      "25"
+    ],
+    "correct": 0,
+    "explanation": "O grid search avalia todas as combinações possíveis: 5^4 = 625. Esse crescimento exponencial é o motivo pelo qual o grid search fica impraticável com muitos hiperparâmetros."
+  },
+  {
+    "id": "hptune-post-1",
+    "stage": "post",
+    "question": "Por que o random search costuma superar o grid search com o mesmo orçamento de avaliações?",
+    "options": [
+      "O random search sempre encontra o ótimo global porque amostra uniformemente",
+      "O grid search não consegue lidar com hiperparâmetros contínuos e falha neles",
+      "Poucos hiperparâmetros importam muito, e o random search cobre esses mais densamente",
+      "O random search usa um algoritmo de otimização superior que segue o gradiente"
+    ],
+    "correct": 2,
+    "explanation": "Normalmente apenas 1 ou 2 hiperparâmetros realmente importam para um problema. O grid search desperdiça avaliações variando parâmetros pouco relevantes. O random search testa valores únicos para cada parâmetro por tentativa, cobrindo melhor as dimensões importantes."
+  },
+  {
+    "id": "hptune-post-2",
+    "stage": "post",
+    "question": "Na otimização Bayesiana, o que a função de aquisição (acquisition function) equilibra?",
+    "options": [
+      "Viés e variância das previsões do modelo substituto em cada passo",
+      "Velocidade de treinamento versus acurácia do modelo em cada configuração",
+      "Número de features versus número de amostras em cada tentativa avaliada",
+      "Aproveitamento (perto de bons pontos) e exploração (regiões incertas)"
+    ],
+    "correct": 3,
+    "explanation": "A função de aquisição decide onde avaliar a seguir equilibrando aproveitamento (exploitation, perto de bons resultados já conhecidos) e exploração (exploration, onde o modelo substituto tem incerteza). Isso direciona a busca de forma mais eficiente que a busca aleatória."
+  },
+  {
+    "id": "hptune-post-3",
+    "stage": "post",
+    "question": "Você ajusta hiperparâmetros usando o conjunto de teste e reporta o melhor desempenho nele. O que há de errado nisso?",
+    "options": [
+      "Não há nada errado; ajustar no conjunto de teste é prática padrão",
+      "O conjunto de teste deveria treinar o modelo final, não ajustar hiperparâmetros",
+      "Hiperparâmetros só deveriam ser ajustados sobre grades de valores inteiros",
+      "Você faz overfitting ao conjunto de teste, deixando a métrica otimista demais"
+    ],
+    "correct": 3,
+    "explanation": "Ajustar no conjunto de teste significa escolher hiperparâmetros que por acaso vão bem naquelas amostras específicas — isso é overfitting ao teste. Use um conjunto de validação para ajuste e reserve o teste para a avaliação final."
+  }
+]

@@ -1,0 +1,78 @@
+{
+  "lesson": "20-model-monitoring-and-drift",
+  "title": "Monitoramento de Modelos em Produção — Data Drift e Concept Drift",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Um serviço de modelo responde a todas as requisições com HTTP 200 e latência normal. O que ele ainda pode estar escondendo?",
+      "options": [
+        "Nada, pois um serviço saudável sempre retorna previsões corretas",
+        "Vazamentos de memória, pois respostas HTTP 200 nunca alocam nova memória",
+        "Previsões incorretas, porque os dados se afastaram dos dados de treino",
+        "Consultas lentas, pois um status HTTP 200 indica que levou mais de um segundo"
+      ],
+      "correct": 2,
+      "explanation": "Verificações de saúde do sistema mostram apenas que o serviço está respondendo. Elas não dizem nada sobre as respostas ainda estarem corretas para os dados de hoje."
+    },
+    {
+      "stage": "check",
+      "question": "Fraudadores mudam de tática, de modo que as mesmas features de pagamento agora carregam outro risco de fraude. Qual tipo de drift é esse?",
+      "options": [
+        "Covariate drift, pois P(x) mudou",
+        "Prior drift, pois apenas P(y) mudou",
+        "Sem drift, pois as entradas continuam iguais",
+        "Concept drift, pois P(y | x) mudou"
+      ],
+      "correct": 3,
+      "explanation": "A distribuição das entradas pode permanecer igual enquanto a resposta correta para cada entrada muda. Isso é concept drift, e apenas desfechos rotulados conseguem revelá-lo."
+    },
+    {
+      "stage": "check",
+      "question": "Um dos 10 bins de decil de referência contém 10% da referência e 30% da janela atual. Quanto esse bin soma ao PSI?",
+      "options": [
+        "Cerca de 1,10, o logaritmo natural da razão 0,30 / 0,10",
+        "Cerca de 0,66, três vezes a diferença entre as proporções",
+        "Cerca de 0,22, que é (0,30 - 0,10) multiplicado por ln(3)",
+        "Cerca de 0,20, a diferença simples entre as duas proporções"
+      ],
+      "correct": 2,
+      "explanation": "Cada bin adiciona (proporção atual menos proporção de referência) multiplicada pelo logaritmo da razão entre elas. Aqui, 0,20 vezes 1,099 dá cerca de 0,22."
+    },
+    {
+      "stage": "check",
+      "question": "Um monitor de drift testa 50 features a cada hora com alpha = 0,05, sem nenhuma mudança real. Aproximadamente quantos falsos alarmes disparam por dia?",
+      "options": [
+        "Cerca de 2,5",
+        "Cerca de 60",
+        "Cerca de 1200",
+        "Nenhum, pois alpha protege todos os testes"
+      ],
+      "correct": 1,
+      "explanation": "O monitor executa 50 vezes 24, ou seja, 1200 testes por dia. Cada teste tem 5% de taxa de falso alarme, fazendo cerca de 60 dispararem mesmo sem mudança nos dados."
+    },
+    {
+      "stage": "post",
+      "question": "Com um milhão de eventos por janela, o teste KS reporta p = 2e-7 para uma feature, com D = 0,004. O que a política de alertas deve fazer?",
+      "options": [
+        "Registrar no máximo como aviso, pois o tamanho do efeito D é minúsculo",
+        "Acionar o engenheiro de plantão, pois o p-valor está muito abaixo de alpha",
+        "Retreinar imediatamente, pois qualquer resultado significativo indica concept drift",
+        "Ignorar o KS e trocar para PSI, pois o KS é inválido em janelas grandes"
+      ],
+      "correct": 0,
+      "explanation": "Amostras grandes tornam diferenças minúsculas estatisticamente significativas. A política precisa de um limiar de tamanho de efeito em D além do limiar de p-valor antes de acionar uma pessoa."
+    },
+    {
+      "stage": "post",
+      "question": "Os monitores de entrada seguem silenciosos, mas a acurácia em eventos recém-rotulados cai de 0,95 para 0,78. Qual é o próximo passo correto?",
+      "options": [
+        "Ignorar o sinal, já que os testes de drift nas entradas não encontraram nada",
+        "Reduzir os limiares de PSI até que os monitores de entrada também disparem",
+        "Retreinar nos dados originais de treinamento com um número maior de épocas",
+        "Tratar como concept drift e coletar rótulos recentes para retreinar o modelo"
+      ],
+      "correct": 3,
+      "explanation": "Entradas estáveis com queda de acurácia apontam para mudança em P(y | x). Retreinar em rótulos antigos apenas ensina novamente o conceito antigo; coletar rótulos recentes vem primeiro."
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "lesson": "18-multilingual-nlp",
+  "title": "PLN Multilíngue",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que significa transferência cross-lingual zero-shot?",
+      "options": [
+        "Traduzir cada entrada para inglês sem usar modelo de tradução antes",
+        "Tokenizar texto com zero fusões para manter palavras na forma original",
+        "Fazer fine-tuning em um idioma e avaliar em outro sem rótulos no alvo",
+        "Treinar com zero exemplos de qualquer idioma, confiando só em prioris"
+      ],
+      "correct": 2,
+      "explanation": "Transferência zero-shot: treinar no idioma de origem e executar no idioma alvo sem supervisão nesse alvo."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual família de modelos é a baseline cross-lingual padrão para 100 idiomas?",
+      "options": [
+        "GPT-2",
+        "GloVe (vetores estáticos de 300 dimensões)",
+        "DistilBERT (BERT em inglês destilado)",
+        "XLM-R (ex.: XLM-RoBERTa-base, 270M)"
+      ],
+      "correct": 3,
+      "explanation": "O XLM-R é a baseline pré-treinada canônica em 100 idiomas para classificação cross-lingual."
+    },
+    {
+      "stage": "check",
+      "question": "Por que usar inglês como origem nem sempre produz a melhor transferência para um alvo não inglês?",
+      "options": [
+        "O inglês tem poucos dados de pré-treinamento frente a outros idiomas",
+        "Proximidade linguística prevê transferência, logo uma origem próxima pode vencer",
+        "O inglês usa BPE, enquanto quase todo idioma alvo usa WordPiece",
+        "Frases em inglês são curtas demais para carregar traços gramaticais úteis"
+      ],
+      "correct": 1,
+      "explanation": "Idiomas tipologicamente próximos (ex.: hindi para alvos índicos) frequentemente superam o inglês como fonte de fine-tuning."
+    },
+    {
+      "stage": "check",
+      "question": "O que é a 'taxa de fertilidade' (fertility tax) em idiomas com poucos recursos?",
+      "options": [
+        "Modelos menores treinam mais devagar em idiomas de poucos recursos que em inglês",
+        "Tokenizadores não conseguem processar scripts Unicode fora do alfabeto latino",
+        "O BPE se recusa a treinar em corpora sem delimitadores de espaço",
+        "Textos com poucos recursos dividem-se em mais subpalavras por palavra que inglês"
+      ],
+      "correct": 3,
+      "explanation": "Idiomas da cauda longa tokenizam com fertilidade bem maior, consumindo contexto e reduzindo eficiência de treino."
+    },
+    {
+      "stage": "check",
+      "question": "Por que avaliação por idioma é obrigatória em vez de acurácia agregada?",
+      "options": [
+        "Médias escondem idiomas da cauda longa onde o modelo vai bem pior",
+        "Agregados rodam mais rápido e ocultam etapas lentas de cada idioma",
+        "Agregados funcionam só em classificação, não em tarefas de geração",
+        "Agregados ignoram diferenças de tokenização entre os idiomas"
+      ],
+      "correct": 0,
+      "explanation": "A acurácia agregada mascara baixo desempenho em idiomas com poucos recursos; métricas por idioma expõem o problema."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a taxa de aprendizado (learning rate) no fine-tuning é crítica ao adaptar um modelo multilíngue com poucos exemplos?",
+      "options": [
+        "Um LR alto pode colapsar o alinhamento multilíngue, sobrando só inglês",
+        "Ela altera o vocabulário quando o otimizador atualiza regras de fusão",
+        "Um LR menor desperdiça horas de GPU em passos que mal mudam os pesos",
+        "É exigida pelos tokenizadores, que leem a taxa do arquivo de configuração"
+      ],
+      "correct": 0,
+      "explanation": "Taxa de aprendizado alta desloca a representação compartilhada; um LR conservador (~2e-5) preserva a estrutura cross-lingual."
+    },
+    {
+      "stage": "post",
+      "question": "Qual mitigação ataca diretamente a fertilidade do tokenizador em scripts da cauda longa?",
+      "options": [
+        "Remover stopwords para que menos tokens cheguem ao tokenizador",
+        "Usar byte-fallback ou tokenizador com cobertura mais ampla de scripts",
+        "Mais épocas de treino para o modelo aprender divisões longas",
+        "Batch menor para que sequências longas de tokens caibam na memória"
+      ],
+      "correct": 1,
+      "explanation": "Byte-fallback e tokenizadores com vocabulário mais amplo reduzem fertilidade e OOV em scripts com poucos recursos."
+    },
+    {
+      "stage": "post",
+      "question": "Quando vale a pena testar um modelo monolíngue do zero em vez de um multilíngue?",
+      "options": [
+        "Em tradução, onde o texto de destino não precisa de vocabulário compartilhado",
+        "Sempre que o tokenizador for BPE, pois BPE não pode ser compartilhado",
+        "Sempre para inglês, já que modelos multilíngues degradam qualidade em inglês",
+        "Quando o idioma alvo tem dados suficientes para bater a baseline multilíngue"
+      ],
+      "correct": 3,
+      "explanation": "Em idiomas alvo com abundância de dados, um modelo monolíngue pode vencer o multilíngue; a comparação empírica decide."
+    }
+  ]
+}

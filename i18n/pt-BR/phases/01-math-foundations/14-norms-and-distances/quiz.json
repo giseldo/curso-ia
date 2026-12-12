@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que a similaridade do cosseno mede entre dois vetores?",
+      "options": [
+        "O ângulo entre eles, ignorando suas magnitudes",
+        "A distância euclidiana entre os dois vetores",
+        "A diferença máxima em qualquer dimensão isolada",
+        "A soma dos seus produtos elemento a elemento"
+      ],
+      "correct": 0,
+      "explanation": "A similaridade do cosseno mede o cosseno do ângulo entre dois vetores, normalizado por suas magnitudes. Ela varia de -1 (opostos) a +1 (mesma direção) e ignora o comprimento do vetor, razão pela qual domina em NLP, onde o tamanho do documento é ruído."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que a distância L1 é chamada de 'distância de Manhattan'?",
+      "options": [
+        "Funciona apenas em exatamente duas dimensões",
+        "Calcula a diferença máxima entre todas as dimensões",
+        "Recebeu esse nome por ter sido inventada em Manhattan",
+        "Mede a distância em grade, como caminhar por quarteirões"
+      ],
+      "correct": 3,
+      "explanation": "A distância L1 soma as diferenças absolutas ao longo de cada eixo, o que corresponde ao menor caminho em uma grade onde só é possível mover-se pelos eixos (sem diagonais) — como caminhar em uma malha urbana."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a regularização L1 (Lasso) produz pesos esparsos enquanto a regularização L2 (Ridge) não produz?",
+      "options": [
+        "L1 usa uma constante de penalização maior que L2, encolhendo pesos pequenos até zero",
+        "O losango de L1 tem vértices nos eixos, e as curvas de nível da loss tendem a tocá-los",
+        "A regularização L2 aplica-se apenas aos termos de bias de cada camada, e não aos pesos",
+        "A regularização L1 zera pesos abaixo de um limiar fixo ao final de cada época"
+      ],
+      "correct": 1,
+      "explanation": "A região de restrição L1 tem formato de losango com vértices alinhados aos eixos. As elipses de nível da função de loss têm maior probabilidade de tocar o losango primeiro em um vértice, onde um ou mais pesos são exatamente zero. A restrição L2 é um círculo sem vértices, logo o ponto de contato mantém todos os pesos diferentes de zero."
+    },
+    {
+      "stage": "post",
+      "question": "Qual vantagem a distância de Wasserstein tem sobre a divergência KL ao comparar distribuições de probabilidade?",
+      "options": [
+        "Wasserstein é sempre menor que a divergência KL",
+        "Wasserstein fornece gradientes úteis mesmo sem sobreposição entre distribuições, enquanto KL vai ao infinito",
+        "Wasserstein é simétrica, enquanto a divergência KL não é",
+        "Tanto B quanto C estão corretas"
+      ],
+      "correct": 3,
+      "explanation": "A distância de Wasserstein é uma métrica verdadeira (simétrica, satisfaz a desigualdade triangular) e fornece gradientes mesmo para distribuições sem sobreposição. A divergência KL é assimétrica e tende ao infinito quando não há sobreposição, motivo pelo qual WGANs substituíram GANs baseadas em KL."
+    },
+    {
+      "stage": "post",
+      "question": "Quando você usaria a distância de Mahalanobis em vez da distância euclidiana?",
+      "options": [
+        "Quando as features são correlacionadas e estão em escalas diferentes",
+        "Quando precisa de um cálculo mais rápido que L2 em datasets grandes",
+        "Quando todas as features são indicadores binários com valores 0 ou 1",
+        "Quando está comparando strings em vez de vetores numéricos"
+      ],
+      "correct": 0,
+      "explanation": "A distância de Mahalanobis considera a estrutura de covariância dos dados, descorrelacionando e normalizando as features antes de calcular a distância L2. Ela trata corretamente features em escalas diferentes e correlacionadas, enquanto a distância euclidiana trata todas as dimensões igualmente."
+    }
+  ]
+}

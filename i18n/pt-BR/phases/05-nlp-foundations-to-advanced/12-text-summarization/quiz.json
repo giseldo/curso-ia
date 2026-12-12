@@ -1,0 +1,102 @@
+{
+  "lesson": "12-text-summarization",
+  "title": "Sumarização de Texto",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a principal diferença comportamental entre sumarização extrativa e abstrativa?",
+      "options": [
+        "A extrativa copia frases literalmente; a abstrativa escreve texto novo",
+        "A extrativa usa pesos TF-IDF; a abstrativa usa vetores Word2Vec",
+        "A extrativa funciona só em texto multilíngue; a abstrativa não",
+        "A extrativa é mais lenta que a abstrativa porque ranqueia toda frase"
+      ],
+      "correct": 0,
+      "explanation": "A extrativa seleciona frases literais do original; a abstrativa reescreve e corre risco de alucinação."
+    },
+    {
+      "stage": "pre",
+      "question": "O que o ROUGE mede?",
+      "options": [
+        "Perplexidade por token do resumo sob um modelo de linguagem",
+        "Similaridade de embeddings entre o resumo e o texto original",
+        "Sobreposição de n-gramas e maior subsequência comum com a referência",
+        "Tempo de leitura estimado pelo total de palavras e sílabas do resumo"
+      ],
+      "correct": 2,
+      "explanation": "ROUGE-1/2/L medem sobreposição de unigramas, bigramas e LCS em relação às referências."
+    },
+    {
+      "stage": "check",
+      "question": "Como o TextRank pontua frases na sumarização extrativa?",
+      "options": [
+        "Pela contagem bruta de palavras de cada frase, priorizando as maiores",
+        "Comparando cada frase com um resumo humano de referência",
+        "Por iteração no estilo PageRank sobre um grafo de similaridade de frases",
+        "Pela similaridade de cosseno de embeddings com o título do documento"
+      ],
+      "correct": 2,
+      "explanation": "O TextRank aplica PageRank sobre um grafo de similaridade entre frases; frases altamente conectadas pontuam mais."
+    },
+    {
+      "stage": "check",
+      "question": "Por que habilitar stemming ao calcular ROUGE?",
+      "options": [
+        "Para acelerar o cálculo do ROUGE encolhendo o vocabulário",
+        "Stemming é obrigatório para o pacote rouge-score executar",
+        "Sem ele, 'running' e 'run' contam como tokens diferentes",
+        "Stemming normaliza caixa para que 'The' e 'the' coincidam"
+      ],
+      "correct": 2,
+      "explanation": "O stemming agrupa variantes morfológicas para que o ROUGE pontue formas semanticamente equivalentes."
+    },
+    {
+      "stage": "check",
+      "question": "Qual métrica de 2026 foi criada especificamente para detectar alucinações em resumos via inferência de linguagem natural (NLI)?",
+      "options": [
+        "Checagens de fidelidade como FactCC via implicação NLI",
+        "BLEU calculado entre o texto fonte e o resumo",
+        "chrF calculado entre o texto fonte e o resumo",
+        "ROUGE-L entre o texto fonte e o texto do resumo"
+      ],
+      "correct": 0,
+      "explanation": "Pontuação de fidelidade baseada em NLI sinaliza afirmações no resumo que não são implicadas pelo texto fonte."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a sumarização extrativa é preferida em conteúdos ligados a compliance?",
+      "options": [
+        "A extrativa suporta saídas mais longas que modelos abstrativos",
+        "As notas ROUGE são maiores em documentos regulados por construção",
+        "É mais rápida porque dispensa revisão do texto final",
+        "O texto é copiado literalmente, eliminando alucinação abstrativa"
+      ],
+      "correct": 3,
+      "explanation": "A extração literal não inventa conteúdo, o que é crucial onde a factualidade é regulada."
+    },
+    {
+      "stage": "post",
+      "question": "Qual destes é um tipo de alucinação abstrativa para monitorar?",
+      "options": [
+        "Frases longas que excedem o limite máximo de saída do decoder",
+        "Troca de entidades, erro numérico, inversão de polaridade ou fatos falsos",
+        "Desvio de pontuação, com vírgulas mudando entre orações vizinhas",
+        "Remoção de stopwords do texto do resumo gerado pelo decoder"
+      ],
+      "correct": 1,
+      "explanation": "Troca de entidades, desvio numérico, inversão de polaridade e fatos inventados são falhas clássicas de sumarização abstrativa."
+    },
+    {
+      "stage": "post",
+      "question": "Quando escolher um checkpoint Pegasus em vez de BART-large-CNN?",
+      "options": [
+        "Ao avaliar notas BLEU para traduções dos resumos gerados",
+        "Quando você precisa de saída extrativa copiada direto da fonte",
+        "Para resumos científicos, onde pré-treino gap-sentence se encaixa melhor",
+        "Quando a entrada é curta e o resumo precisa ter uma só frase"
+      ],
+      "correct": 2,
+      "explanation": "O objetivo gap-sentence do Pegasus se destaca em sumarização longa de domínios específicos (como PubMed)."
+    }
+  ]
+}

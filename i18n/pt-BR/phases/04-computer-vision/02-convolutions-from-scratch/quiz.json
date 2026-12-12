@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Você passa uma imagem RGB 224x224 por uma convolução com kernel_size=3, stride=1 e padding=0. Qual é o tamanho espacial de saída?",
+      "options": [
+        "222x222",
+        "224x224",
+        "74x74",
+        "112x112"
+      ],
+      "correct": 0,
+      "explanation": "Tamanho de saída = (H - K + 2P) / S + 1 = (224 - 3 + 0) / 1 + 1 = 222. Sem padding, toda convolução 3x3 reduz o mapa de features em 2 pixels por eixo — um pixel de cada borda."
+    },
+    {
+      "stage": "pre",
+      "question": "Uma camada convolucional tem in_channels=3, out_channels=64, kernel_size=3 e bias ativado. Quantos parâmetros aprendíveis ela possui?",
+      "options": [
+        "576",
+        "1.792",
+        "1.728",
+        "192"
+      ],
+      "correct": 1,
+      "explanation": "C_out * C_in * K * K + C_out = 64 * 3 * 3 * 3 + 64 = 1.728 + 64 = 1.792. O termo +C_out corresponde a um bias por canal de saída. Compare isso com uma camada densa na mesma entrada (224*224*3 -> 64 ≈ 9,6M parâmetros) e fica claro por que a convolução é o viés indutivo certo para imagens."
+    },
+    {
+      "stage": "post",
+      "question": "Por que CNNs modernas preferem pilhas de convoluções 3x3 em vez de uma única convolução 5x5 ou 7x7?",
+      "options": [
+        "3x3 é o único tamanho de kernel que suporta padding nos frameworks comuns",
+        "Kernels maiores estouram os registradores da GPU, impedindo a compilação da camada",
+        "Convoluções 3x3 têm aceleração de hardware; kernels maiores caem para a CPU",
+        "Duas convoluções 3x3 cobrem um campo 5x5 com menos parâmetros e uma ReLU extra"
+      ],
+      "correct": 3,
+      "explanation": "Empilhar convoluções 3x3 fornece o mesmo campo receptivo que uma convolução grande, mas com menos parâmetros e mais não linearidades, aumentando o poder expressivo. A VGG provou isso empiricamente e todas as famílias modernas (ResNet, ConvNeXt) herdaram esse design."
+    },
+    {
+      "stage": "post",
+      "question": "O que a transformação im2col realmente faz?",
+      "options": [
+        "Converte pixels float32 para int8 para que convoluções usem aritmética inteira mais rápida",
+        "Organiza janelas do tamanho do kernel como colunas para reduzir a convolução a uma multiplicação de matrizes",
+        "Achata cada imagem em um único vetor longo e concatena o batch inteiro",
+        "Comprime a imagem com um codec com perdas para que ela caiba no cache da GPU"
+      ],
+      "correct": 1,
+      "explanation": "O im2col reorganiza a entrada de modo que cada coluna seja um campo receptivo achatado. Achatar o kernel em uma linha reduz a convolução a cols @ w_flat.T, uma única chamada GEMM que GPUs executam milhares de vezes mais rápido que quatro loops aninhados em Python. Toda biblioteca de convolução em produção usa alguma variante disso."
+    },
+    {
+      "stage": "post",
+      "question": "Você empilha quatro convoluções 3x3 (todas com stride 1, sem pooling). Qual é o campo receptivo de um neurônio na última camada?",
+      "options": [
+        "3x3 — cada convolução é 3x3",
+        "5x5 — duas convoluções dão 5x5 e profundidade extra não ajuda",
+        "9x9 — cada convolução adiciona 2 de cada lado: 1 + 4*(3-1) = 9",
+        "15x15 — cada convolução triplica o campo receptivo"
+      ],
+      "correct": 2,
+      "explanation": "Para L convoluções K x K empilhadas com stride 1, o campo receptivo é 1 + L * (K - 1). Com L=4 e K=3, resulta em 1 + 4*2 = 9. A mesma fórmula se generaliza com stride: o campo receptivo cresce multiplicativamente em camadas com stride, razão pela qual uma rede profunda com downsampling cobre toda a imagem em dez ou quinze blocos."
+    }
+  ]
+}

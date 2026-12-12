@@ -1,0 +1,102 @@
+{
+  "lesson": "01-text-processing",
+  "title": "Processamento de Texto — Tokenização, Stemming e Lematização",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que um modelo de linguagem precisa de pré-processamento antes do treinamento?",
+      "options": [
+        "Modelos leem strings diretamente",
+        "O pré-processamento melhora o uso de GPU",
+        "Modelos consomem tokens inteiros discretos, não texto bruto",
+        "O pré-processamento só é necessário para idiomas sem espaços"
+      ],
+      "correct": 2,
+      "explanation": "Modelos operam sobre IDs inteiros de tokens; o pré-processamento faz a ponte entre linguagem contínua e entradas discretas."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual operação de pré-processamento remove sufixos com base em regras?",
+      "options": [
+        "POS tagging",
+        "Stemming",
+        "Lematização",
+        "Tokenização"
+      ],
+      "correct": 1,
+      "explanation": "O stemming corta sufixos usando regras; é rápido, mas pode gerar erros."
+    },
+    {
+      "stage": "check",
+      "question": "O que o passo 1a do stemmer de Porter retorna para a palavra 'ponies'?",
+      "options": [
+        "poni",
+        "ponies",
+        "pony",
+        "ponie"
+      ],
+      "correct": 0,
+      "explanation": "A regra 'ies' substitui o sufixo por 'i', produzindo 'poni'; o passo 1b no Porter completo faz o ajuste final."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a lematização geralmente precisa de uma tag POS?",
+      "options": [
+        "A normalização Unicode difere entre substantivos e verbos",
+        "Velocidade, pois palavras com tag dispensam a busca no dicionário",
+        "A tag desambigua 'better' como adjetivo ou verbo",
+        "As tags permitem ao lematizador fazer cache e rodar mais rápido"
+      ],
+      "correct": 2,
+      "explanation": "Os lemas dependem da função gramatical; sem a tag, a consulta fica ambígua."
+    },
+    {
+      "stage": "check",
+      "question": "Ao traduzir tags POS do Penn Treebank no NLTK para tags do WordNet, para o que mapeia uma tag que começa com 'V'?",
+      "options": [
+        "'r' (advérbio)",
+        "'a' (adjetivo)",
+        "'v' (verbo)",
+        "'n' (substantivo)"
+      ],
+      "correct": 2,
+      "explanation": "Tags do Penn Treebank com prefixo de verbo mapeiam para 'v' no WordNet."
+    },
+    {
+      "stage": "post",
+      "question": "O que é 'incompatibilidade treino/inferência' (training/inference mismatch) no pré-processamento de PLN?",
+      "options": [
+        "Misturar bibliotecas de tokenização no mesmo notebook corrompe o checkpoint salvo",
+        "Usar tamanhos de batch diferentes no treino e no teste altera os pesos aprendidos",
+        "Treino e produção pré-processam texto de formas diferentes, deslocando as entradas na inferência",
+        "A GPU fica sem memória quando as sequências de treino são maiores que as de produção"
+      ],
+      "correct": 2,
+      "explanation": "Pré-processamento diferente entre treino e inferência é a falha mais comum em PLN em produção."
+    },
+    {
+      "stage": "post",
+      "question": "Qual ferramenta você usaria em um pipeline com transformers em vez do pré-processamento clássico?",
+      "options": [
+        "NLTK word_tokenize",
+        "O próprio tokenizador do modelo",
+        "spaCy en_core_web_sm",
+        "Um tokenizador regex feito à mão"
+      ],
+      "correct": 1,
+      "explanation": "Modelos transformer vêm com um tokenizador pareado; o pré-processamento clássico é ignorado."
+    },
+    {
+      "stage": "post",
+      "question": "Por que fixar as versões de NLTK e spaCy no arquivo de dependências?",
+      "options": [
+        "Versões mais novas mudam para uma licença que bloqueia redistribuição comercial",
+        "Versões antigas trazem modelos de idioma que lançamentos mais novos removeram",
+        "A saída do tokenizador muda entre versões menores, alterando features silenciosamente",
+        "Versões mais novas adicionam estágios extras no pipeline que deixam a inferência lenta"
+      ],
+      "correct": 2,
+      "explanation": "Atualizações de biblioteca podem alterar a saída da tokenização, causando desvio em relação à distribuição de treino."
+    }
+  ]
+}

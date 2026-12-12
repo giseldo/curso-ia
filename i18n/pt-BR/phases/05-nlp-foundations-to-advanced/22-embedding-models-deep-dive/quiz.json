@@ -1,0 +1,102 @@
+{
+  "lesson": "22-embedding-models-deep-dive",
+  "title": "Modelos de Embeddings — Mergulho Profundo 2026",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que é um embedding denso?",
+      "options": [
+        "Um vetor de tamanho fixo por texto, ranqueado por similaridade de cosseno",
+        "Uma matriz de alinhamento por token entre palavras da consulta e da passagem",
+        "Um peso esparso para cada token do vocabulário visto na passagem",
+        "Um grafo sobre documentos conectados pelos hiperlinks compartilhados"
+      ],
+      "correct": 0,
+      "explanation": "Embeddings densos entregam um vetor por texto (em geral 384-3072 dimensões); o cosseno ranqueia a similaridade."
+    },
+    {
+      "stage": "pre",
+      "question": "O que o Matryoshka Representation Learning possibilita?",
+      "options": [
+        "Reclassificação por cross-encoder dos top resultados com encoder compartilhado",
+        "Truncar um embedding para as primeiras N dimensões mantendo-o útil",
+        "Uma softmax mais rápida sobre vocabulários enormes na inferência",
+        "Treinamento multilíngue em cem idiomas dentro de cada batch"
+      ],
+      "correct": 1,
+      "explanation": "O treino Matryoshka torna úteis de forma independente as primeiras N dimensões do vetor, permitindo truncamento barato."
+    },
+    {
+      "stage": "check",
+      "question": "Como embeddings multi-vetor (ColBERT) pontuam pares consulta-documento?",
+      "options": [
+        "Cosseno dos vetores de tokens com média na última camada",
+        "Entropia cruzada entre distribuições de tokens da consulta e do texto",
+        "MaxSim: melhor correspondência no documento para cada token da consulta, somada",
+        "Distância earth-mover entre conjuntos de tokens da consulta e do documento"
+      ],
+      "correct": 2,
+      "explanation": "A interação tardia no estilo ColBERT usa MaxSim sobre vetores individuais por token."
+    },
+    {
+      "stage": "check",
+      "question": "O que o BGE-M3 produz simultaneamente?",
+      "options": [
+        "Apenas um vetor denso, deixando pontuação esparsa para um índice BM25",
+        "Saídas densa, esparsa e multi-vetor em uma única passagem",
+        "Um vetor ColBERT por token, sem nenhuma saída densa",
+        "Um vetor esparso de pesos lexicais para cada texto"
+      ],
+      "correct": 1,
+      "explanation": "O BGE-M3 gera três modos de recuperação a partir de um só modelo, ideal para pontuação híbrida fundida."
+    },
+    {
+      "stage": "check",
+      "question": "Por que é preciso renormalizar um vetor truncado por Matryoshka antes da similaridade de cosseno?",
+      "options": [
+        "O truncamento altera a norma, fazendo o produto escalar divergir do cosseno",
+        "O cosseno ignora normalização, então reescalar é só truque de armazenamento",
+        "O truncamento quebra o treino, pois a perda usa o vetor de tamanho cheio",
+        "Exigência apenas do FAISS, cujo índice rejeita linhas não normalizadas"
+      ],
+      "correct": 0,
+      "explanation": "Renormalizar após o truncamento restaura a norma unitária para que o produto escalar volte a igualar o cosseno."
+    },
+    {
+      "stage": "post",
+      "question": "Por que modelos BGE frequentemente precisam de uma string de prefixo no lado da consulta?",
+      "options": [
+        "Para comprimir consultas e armazenar menos dimensões no índice",
+        "Prefixos alteram o comportamento do tokenizador em todo o texto",
+        "Exigência do FAISS para rotear cada consulta ao índice correto",
+        "O BGE foi treinado com prompt de consulta; omiti-lo reduz o recall"
+      ],
+      "correct": 3,
+      "explanation": "Modelos BGE esperam um prefixo como 'Represent this sentence for searching...' nas consultas."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o MTEB é necessário, mas insuficiente para escolher um modelo de embeddings?",
+      "options": [
+        "O MTEB favorece modelos maiores porque notas escalam com parâmetros",
+        "O ranking faz média de muitas tarefas; seu domínio pode diferir, teste nos seus dados",
+        "O MTEB cobre apenas recuperação, clustering e ranqueamento em inglês",
+        "O MTEB ignora latência, então todo modelo bem ranqueado é lento em produção"
+      ],
+      "correct": 1,
+      "explanation": "O MTEB tira médias entre muitas tarefas; avaliações no seu domínio específico podem inverter o ranking."
+    },
+    {
+      "stage": "post",
+      "question": "Quando adicionar busca esparsa SPLADE ao lado de embeddings densos?",
+      "options": [
+        "Apenas em corpora pequenos, onde um índice esparso cabe todo em memória",
+        "Sempre que o encoder for multilíngue, para alinhar termos entre idiomas",
+        "Quando consultas focam palavras-chave ou códigos que vetores densos borram",
+        "Sempre que truncamento Matryoshka é usado, para recuperar dimensões perdidas"
+      ],
+      "correct": 2,
+      "explanation": "O SPLADE captura correspondências lexicais que modelos densos perdem; funda com busca densa via RRF."
+    }
+  ]
+}

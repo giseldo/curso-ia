@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Seu modelo produz logits brutos de formato (N, C). Você escreve `loss = cross_entropy(softmax(logits), y)`. O que dá errado?",
+      "options": [
+        "cross_entropy lança um ValueError porque a softmax alterou o formato do tensor",
+        "Nada está errado — o PyTorch espera probabilidades como entrada de cross_entropy",
+        "cross_entropy já aplica softmax internamente, então a softmax roda duas vezes e os gradientes enfraquecem",
+        "A acurácia cai exatamente 1/C porque a softmax reordena uma classe por amostra"
+      ],
+      "correct": 2,
+      "explanation": "A cross_entropy do PyTorch espera logits brutos — ela funde log_softmax e NLL internamente para estabilidade numérica. Aplicar softmax antes resulta em softmax(softmax(x)), comprimindo os logits em direção à distribuição uniforme e deixando os gradientes quase nulos. A perda parece plausível por alguns passos e depois estagna. Passe sempre logits brutos."
+    },
+    {
+      "stage": "pre",
+      "question": "Você avalia um classificador de 10 classes e obtém 92% de acurácia. A classe 0 tem 9.000 exemplos; as classes 1 a 9 dividem 1.000 exemplos (cerca de 111 cada, total de 10.000). O que o número principal esconde?",
+      "options": [
+        "Prever sempre a classe 0 já alcança 90%; precisão e recall por classe expõem esse problema",
+        "Nada — a acurácia tira a média igualmente entre todas as classes",
+        "O modelo certamente sofreu overfitting, pois mais de 90% em dez classes indica memorização",
+        "A perda de validação foi calculada de maneira incorreta"
+      ],
+      "correct": 0,
+      "explanation": "Em uma divisão 9000/1000 (desbalanceamento 90/10 em 10.000 exemplos), prever sempre a classe majoritária já garante 9000/10000 = 90% de acurácia. Um valor de 92% pode ocultar nove classes minoritárias com cerca de 20% de acurácia cada. Precisão, recall, F1 por classe e a matriz de confusão revelam isso — por isso acurácia agregada sozinha nunca justifica colocar um classificador em produção."
+    },
+    {
+      "stage": "post",
+      "question": "O Mixup substitui rótulos one-hot por alvos suaves interpolados como lambda * y_i + (1-lambda) * y_j. Por que isso ajuda na generalização?",
+      "options": [
+        "Dobra o tamanho efetivo do batch",
+        "Força predições suaves entre classes em vez de memorizar rótulos rígidos",
+        "Garante perda zero no treino, pois alvos suaves são mais fáceis de ajustar que rígidos",
+        "Permite treinar com uma taxa de aprendizado maior"
+      ],
+      "correct": 1,
+      "explanation": "Treinar com alvos one-hot rígidos empurra os logits para valores arbitrariamente extremos em cada ponto de treino, prejudicando a calibração e favorecendo overfitting. A combinação convexa de entradas e rótulos no Mixup força o classificador a variar suavemente entre exemplos, um bom viés indutivo para imagens naturais que melhora consistentemente a acurácia de teste sem dados extras."
+    },
+    {
+      "stage": "post",
+      "question": "Você troca `RandomCrop(32, padding=4, padding_mode='zeros')` por `padding_mode='reflect'` no CIFAR-10. Por que reflect é melhor aqui?",
+      "options": [
+        "Zero padding cria bordas pretas em que o modelo pode se apoiar; reflect espelha pixels reais",
+        "Reflect padding é exigido pela batch normalization para manter válidas as estatísticas de ativação",
+        "Reflect padding muda o tamanho de saída, ajustando melhor os recortes às imagens do CIFAR-10",
+        "Reflect padding é mais rápido de calcular, fazendo cada passo de aumentação terminar antes"
+      ],
+      "correct": 0,
+      "explanation": "Recortes com zero padding deixam bordas pretas visíveis que vazam informação sobre a posição do recorte para as features. A rede pode aprender a olhar para os cantos e desfazer implicitamente a aumentação. O reflect padding espelha conteúdo real, mantendo cada recorte com aparência natural e impedindo atalhos."
+    },
+    {
+      "stage": "post",
+      "question": "Você treina um classificador e a matriz de confusão mostra que a maioria dos erros ocorre entre a classe 3 prevista como classe 5 e vice-versa. Qual é o próximo passo de maior impacto?",
+      "options": [
+        "Aumentar o tamanho do batch para 512 para que cada passo de gradiente agregue mais amostras",
+        "Trocar SGD por Adam, pois taxas de aprendizado adaptativas separam melhor classes parecidas",
+        "Inspecionar amostras das classes 3 e 5 buscando ambiguidade, erros de rótulo ou falta de aumentação específica",
+        "Adicionar mais dados de treino igualmente em todas as classes, coletados da mesma fonte"
+      ],
+      "correct": 2,
+      "explanation": "Uma matriz de confusão concentrada em um único par fora da diagonal indica uma falha localizada. A ação correta é inspecionar essas imagens: com frequência há rótulos errados, classes quase duplicadas ou uma invariância simples não aprendida. Mudanças genéricas (mais dados, outro otimizador) raramente resolvem um erro tão específico."
+    }
+  ]
+}

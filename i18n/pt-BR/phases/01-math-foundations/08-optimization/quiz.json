@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que significa 'otimização' no contexto do treinamento de uma rede neural?",
+      "options": [
+        "Encontrar os pesos do modelo que minimizam a função de loss",
+        "Fazer o código de treinamento rodar mais rápido no hardware disponível",
+        "Reduzir o número de parâmetros do modelo para economizar memória",
+        "Escolher o melhor hardware e tamanho de batch para acelerar o treino"
+      ],
+      "correct": 0,
+      "explanation": "Treinar uma rede neural É otimização. A função de loss mede o quanto o modelo está errando, e a otimização encontra os valores de pesos que tornam esse erro o menor possível."
+    },
+    {
+      "stage": "pre",
+      "question": "O que acontece se a taxa de aprendizado (learning rate) for grande demais durante a descida do gradiente?",
+      "options": [
+        "O treinamento converge mais rápido e com segurança para o mínimo global da loss",
+        "O otimizador ultrapassa o mínimo e a loss oscila ou diverge",
+        "O modelo reduz automaticamente a taxa de aprendizado quando a loss sobe",
+        "Os gradientes zeram após o primeiro passo e os pesos param de mudar"
+      ],
+      "correct": 1,
+      "explanation": "Uma taxa de aprendizado alta demais faz cada passo ultrapassar o vale, podendo ricochetear entre as paredes ou divergir completamente. A loss aumenta em vez de diminuir."
+    },
+    {
+      "stage": "post",
+      "question": "Como o Adam difere da descida do gradiente padrão (vanilla GD)?",
+      "options": [
+        "O Adam calcula segundas derivadas exatas da loss, enquanto o GD usa apenas primeiras derivadas",
+        "O Adam usa taxa de aprendizado fixa para todos os pesos, enquanto o GD usa taxas adaptativas por peso",
+        "O Adam mantém médias móveis de gradientes e gradientes quadráticos para adaptar o passo de cada peso",
+        "O Adam processa o dataset inteiro em cada passo, enquanto o GD usa mini-batches de amostras"
+      ],
+      "correct": 2,
+      "explanation": "O Adam mantém estimativas por peso do primeiro momento (direção do gradiente) e do segundo momento (magnitude do gradiente). Dividir por sqrt(segundo momento) gera passos menores para pesos com gradientes grandes e passos maiores para pesos com gradientes pequenos."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o ruído do SGD com mini-batch é considerado benéfico em vez de apenas um incômodo?",
+      "options": [
+        "O ruído torna a função de loss convexa, deixando apenas um mínimo global para encontrar",
+        "O ruído ajuda o otimizador a escapar de mínimos locais rasos e pontos de sela",
+        "O ruído não é benéfico; ele sempre atrasa a convergência e deveria ser eliminado por média",
+        "O ruído reduz o uso de memória porque menos ativações são armazenadas a cada passo"
+      ],
+      "correct": 1,
+      "explanation": "O ruído estocástico de mini-batches aleatórios fornece perturbações que podem empurrar o otimizador para fora de mínimos locais rasos e pontos de sela, levando a uma melhor generalização."
+    },
+    {
+      "stage": "post",
+      "question": "O que faz um agendador de taxa de aprendizado por decaimento cosseno (cosine annealing)?",
+      "options": [
+        "Aumenta a taxa de aprendizado ao longo do treino seguindo uma curva cosseno",
+        "Começa com taxa de aprendizado alta e a reduz suavemente seguindo uma curva cosseno",
+        "Alterna a taxa de aprendizado entre dois valores fixos a cada poucas épocas",
+        "Define a taxa de aprendizado como o cosseno do número da época, em radianos"
+      ],
+      "correct": 1,
+      "explanation": "O cosine annealing reduz suavemente a taxa de aprendizado de lr_max até lr_min seguindo metade de uma curva cosseno. Isso oferece passos grandes no início para progresso rápido e passos pequenos no final para convergência fina."
+    }
+  ]
+}

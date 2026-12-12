@@ -1,0 +1,67 @@
+[
+  {
+    "id": "anomaly-pre-1",
+    "stage": "pre",
+    "question": "Por que a detecção de anomalias costuma ser formulada como problema não supervisionado em vez de classificação?",
+    "options": [
+      "Classificação supervisionada é menos precisa que métodos de clustering",
+      "Anomalias rotuladas são muito raras, e novos tipos diferem dos conhecidos",
+      "Detecção de anomalias funciona apenas em séries temporais regulares",
+      "Detecção de anomalias dispensa dados de treino, usando só regras manuais"
+    ],
+    "correct": 1,
+    "explanation": "Anomalias são raras (muitas vezes <0,1% dos dados), deixando poucos exemplos rotulados para treinar um classificador. Além disso, anomalias futuras podem ser de tipos inéditos. Modelar o 'normal' e sinalizar desvios resolve ambos os problemas."
+  },
+  {
+    "id": "anomaly-pre-2",
+    "stage": "pre",
+    "question": "Uma temperatura de 32°C (90°F) é normal no verão, mas anômala no inverno. Que tipo de anomalia é essa?",
+    "options": [
+      "Anomalia pontual",
+      "Anomalia contextual",
+      "Anomalia estatística",
+      "Anomalia coletiva"
+    ],
+    "correct": 1,
+    "explanation": "Uma anomalia contextual é um valor incomum dado o seu contexto (época, localização). O mesmo valor pode ser normal em outro contexto — mesmo ponto de dado, interpretação diferente conforme as condições ao redor."
+  },
+  {
+    "id": "anomaly-post-1",
+    "stage": "post",
+    "question": "O método Z-score sinaliza pontos a mais de 3 desvios padrão da média. Quando essa abordagem falha?",
+    "options": [
+      "Quando as features são padronizadas antes para média zero e variância 1",
+      "Quando exatamente 3 anomalias caem no mesmo lado da média no dataset",
+      "Quando os dados seguem perfeitamente uma normal com variância conhecida",
+      "Quando os dados são multimodais ou assimétricos, ou outliers inflam média e desvio"
+    ],
+    "correct": 3,
+    "explanation": "O Z-score pressupõe uma única distribuição Gaussiana. Ele falha em dados multimodais (vários clusters), distribuições assimétricas e quando outliers nos dados de treino deslocam a média e o desvio padrão, mascarando anomalias reais."
+  },
+  {
+    "id": "anomaly-post-2",
+    "stage": "post",
+    "question": "Como o Isolation Forest detecta anomalias de forma diferente dos métodos baseados em distância?",
+    "options": [
+      "Funciona apenas em texto, sinalizando os tokens com menor contagem",
+      "Usa uma rede neural autoencoder em vez de árvores e divisões aleatórias",
+      "Divisões aleatórias isolam anomalias em menos passos por serem poucas e distintas",
+      "Calcula distâncias entre todos os pares de pontos e sinaliza os mais distantes"
+    ],
+    "correct": 2,
+    "explanation": "O Isolation Forest particiona os dados aleatoriamente com divisões de árvore. Por serem raras e diferentes, anomalias acabam isoladas (em sua própria folha) com menos divisões. Caminho médio curto = maior grau de anomalia."
+  },
+  {
+    "id": "anomaly-post-3",
+    "stage": "post",
+    "question": "Você constrói um detector não supervisionado de anomalias e um classificador supervisionado de fraude. Quando preferir o não supervisionado?",
+    "options": [
+      "Quando você tem milhões de fraudes rotuladas com padrões estáveis",
+      "Quando você prioriza precisão e pode ignorar a taxa de recall",
+      "Quando precisa detectar padrões inéditos de fraude diferentes dos rotulados",
+      "Sempre — o não supervisionado é superior em qualquer tarefa de anomalia"
+    ],
+    "correct": 2,
+    "explanation": "Classificadores supervisionados só detectam tipos de fraude presentes nos dados de treino. Detectores não supervisionados sinalizam qualquer desvio do normal, capturando esquemas inéditos de fraude ao custo de uma taxa maior de falsos positivos."
+  }
+]

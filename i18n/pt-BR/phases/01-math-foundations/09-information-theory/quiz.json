@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que mede a 'entropia' na teoria da informação?",
+      "options": [
+        "A energia térmica armazenada em um sistema físico, medida em joules",
+        "O comprimento bruto em bits de uma mensagem binária armazenada",
+        "A taxa de erro de bits de um canal de comunicação sob ruído",
+        "A surpresa média ou incerteza de uma distribuição de probabilidade"
+      ],
+      "correct": 3,
+      "explanation": "A entropia H(P) = -sum(p(x) * log(p(x))) mede a quantidade média de surpresa entre todos os resultados. Alta entropia significa alta incerteza (distribuição uniforme); baixa entropia significa resultado previsível."
+    },
+    {
+      "stage": "pre",
+      "question": "Para que a loss de entropia cruzada (cross-entropy) é comumente usada em redes neurais?",
+      "options": [
+        "Gerar novas amostras de dados decodificando pontos de um espaço latente aprendido",
+        "Regularizar pesos do modelo para evitar overfitting penalizando valores altos",
+        "Classificação, avaliando probabilidades previstas contra os rótulos verdadeiros",
+        "Tarefas de regressão com alvos contínuos, como preço ou temperatura"
+      ],
+      "correct": 2,
+      "explanation": "A loss de entropia cruzada H(P,Q) = -sum(p(x)*log(q(x))) mede a diferença entre a distribuição verdadeira (rótulos) e a distribuição prevista pelo modelo. Ela é A loss padrão para classificação."
+    },
+    {
+      "stage": "post",
+      "question": "Por que minimizar a entropia cruzada equivale a minimizar a divergência KL durante o treinamento?",
+      "options": [
+        "Porque a entropia cruzada é igual à entropia dos rótulos mais a divergência KL, e essa entropia é constante",
+        "Porque entropia cruzada e divergência KL são literalmente a mesma fórmula escrita de duas maneiras",
+        "Porque a divergência KL é sempre zero ao longo do treino, restando apenas o termo de entropia",
+        "Porque a própria entropia prevista pelo modelo cai para zero assim que o treino converge"
+      ],
+      "correct": 0,
+      "explanation": "H(P,Q) = H(P) + D_KL(P||Q). Como a distribuição verdadeira P não muda durante o treinamento, H(P) é constante. Minimizar H(P,Q) equivale a minimizar D_KL(P||Q), aproximando o modelo da distribuição verdadeira."
+    },
+    {
+      "stage": "post",
+      "question": "Um modelo de linguagem tem perplexidade 50 em um conjunto de teste. O que isso significa?",
+      "options": [
+        "O modelo comete 50 erros no nível de token em cada frase do conjunto de teste",
+        "O modelo foi treinado por 50 épocas antes de ser avaliado no conjunto de teste",
+        "O modelo tem a mesma incerteza de escolher uniformemente entre 50 próximos tokens a cada passo",
+        "O vocabulário do modelo contém exatamente 50 tokens, todos com a mesma probabilidade de saída"
+      ],
+      "correct": 2,
+      "explanation": "Perplexidade = e^(entropia cruzada). Uma perplexidade de 50 significa que a incerteza do modelo em cada token equivale a escolher aleatoriamente entre 50 opções igualmente prováveis. Menor perplexidade indica previsões melhores."
+    },
+    {
+      "stage": "post",
+      "question": "Como a informação mútua difere da correlação de Pearson na seleção de features?",
+      "options": [
+        "A informação mútua é mais rápida de calcular porque evita comparações par a par entre features",
+        "Ambas sempre geram o mesmo ranking de features, pois medem a mesma dependência em relação ao alvo",
+        "A correlação de Pearson funciona para qualquer tipo de dado, enquanto a informação mútua só aceita dados contínuos",
+        "A informação mútua captura qualquer dependência, linear ou não, enquanto Pearson captura apenas relações lineares"
+      ],
+      "correct": 3,
+      "explanation": "A informação mútua I(X;Y) captura todas as dependências estatísticas entre variáveis, inclusive não lineares e não monotônicas. A correlação de Pearson mede apenas associação linear, deixando passar muitas relações importantes."
+    }
+  ]
+}

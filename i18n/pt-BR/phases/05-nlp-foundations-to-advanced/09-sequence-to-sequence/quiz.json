@@ -1,0 +1,102 @@
+{
+  "lesson": "09-sequence-to-sequence",
+  "title": "Modelos Sequence-to-Sequence",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é o papel do encoder em um modelo seq2seq no estilo de 2014?",
+      "options": [
+        "Gera tokens de destino um passo por vez a partir da origem",
+        "Executa beam search sobre traduções candidatas de destino",
+        "Calcula pesos de atenção sobre saídas passadas do decoder",
+        "Lê a entrada de origem e produz um vetor de contexto fixo"
+      ],
+      "correct": 3,
+      "explanation": "A RNN encoder comprime a sequência de origem em um estado oculto final usado pelo decoder."
+    },
+    {
+      "stage": "pre",
+      "question": "O que é teacher forcing durante o treinamento seq2seq?",
+      "options": [
+        "Rotular manualmente cada passo do decoder com um revisor humano",
+        "Adicionar uma rede professora na inferência para guiar o decoder",
+        "Dobrar o tamanho do batch a cada época conforme a perda cai",
+        "Fornecer o token anterior real como entrada do decoder"
+      ],
+      "correct": 3,
+      "explanation": "O teacher forcing estabiliza o treinamento usando os tokens reais anteriores; sem ele, erros iniciais se propagam em cascata."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a acurácia de um seq2seq com vetor de contexto fixo cai quando o comprimento da entrada cresce?",
+      "options": [
+        "Tokens de padding se acumulam no estado do encoder e ofuscam o conteúdo",
+        "O vocabulário cresce demais para a camada softmax de saída",
+        "Toda a origem precisa caber em um único estado fixo, perdendo detalhes",
+        "A entropia cruzada diverge quando sequências de destino passam de 50 tokens"
+      ],
+      "correct": 2,
+      "explanation": "O gargalo do vetor de contexto de tamanho fixo impede resumir entradas longas sem perda de informação."
+    },
+    {
+      "stage": "check",
+      "question": "O que é viés de exposição (exposure bias)?",
+      "options": [
+        "Viés nos embeddings do encoder herdado das fontes de pré-treinamento",
+        "Viés para classes frequentes causado por desbalanceamento no vocabulário",
+        "Uma lacuna: o treino usa tokens reais, mas a inferência usa os do próprio modelo",
+        "Discordância entre anotadores sobre qual tradução de referência manter"
+      ],
+      "correct": 2,
+      "explanation": "O modelo nunca praticou se recuperar dos próprios erros no treino, então falhas se acumulam na inferência."
+    },
+    {
+      "stage": "check",
+      "question": "Por que beam search costuma superar decodificação gulosa (greedy) na geração?",
+      "options": [
+        "Beam search é mais rápido porque expande menos candidatos por passo",
+        "Beam search reduz a perda de treino suavizando os rótulos alvo",
+        "Beam search evita viés de exposição amostrando dos rótulos reais",
+        "Mantém vivas as top-k sequências parciais sem comprometer cedo demais"
+      ],
+      "correct": 3,
+      "explanation": "A busca gulosa decide de forma irreversível em cada passo; o beam search explora múltiplas hipóteses e escolhe a melhor completa."
+    },
+    {
+      "stage": "post",
+      "question": "Qual família arquitetural substituiu o seq2seq com RNN em tarefas gerais de geração?",
+      "options": [
+        "Classificadores Naive Bayes sobre contagens de n-gramas",
+        "Redes neurais em grafos sobre árvores de dependência",
+        "CNNs 1D",
+        "Modelos transformer encoder-decoder (BART, T5, mBART, NLLB)"
+      ],
+      "correct": 3,
+      "explanation": "Transformers encoder-decoder eliminaram a recorrência e hoje dominam tarefas de geração."
+    },
+    {
+      "stage": "post",
+      "question": "O que faz o scheduled sampling?",
+      "options": [
+        "Adiciona ruído aleatório aos embeddings em um cronograma decrescente",
+        "Reduz gradualmente a taxa de teacher forcing durante o treinamento",
+        "Reordena o conjunto de treino do fácil para o difícil ao longo das épocas",
+        "Agenda o decaimento da taxa de aprendizado quando a perda estabiliza"
+      ],
+      "correct": 1,
+      "explanation": "O scheduled sampling mistura gradualmente previsões do próprio modelo para reduzir a lacuna entre treino e inferência."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a decodificação gulosa sozinha costuma falhar em geração voltada ao usuário?",
+      "options": [
+        "Pode entrar em repetição e não consegue recuar de uma escolha local ruim",
+        "Não consegue usar os embeddings dos tokens que já acabou de gerar",
+        "Sempre escolhe <EOS> primeiro quando a sequência é longa demais",
+        "Exige mais memória que beam search para guardar os candidatos"
+      ],
+      "correct": 0,
+      "explanation": "A escolha irrevogável por passo na decodificação gulosa causa loops e repetições sem beam search ou amostragem."
+    }
+  ]
+}

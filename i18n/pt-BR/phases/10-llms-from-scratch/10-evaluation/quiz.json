@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Por que benchmarks como o MMLU ficaram menos úteis para comparar modelos de ponta?",
+    "options": [
+      "O MMLU foi criado para modelos abaixo de 1B e não consegue pontuar maiores",
+      "Testa assuntos obscuros, quase só curiosidades que nenhum usuário pergunta",
+      "Modelos de ponta saturaram o MMLU em 86-89%, tornando diferenças mero ruído",
+      "Suas questões de múltipla escolha precisam de correção manual que varia por juiz"
+    ],
+    "correct": 2,
+    "explanation": "Quando GPT-4, Claude 3 e Llama 3 pontuam todos entre 86% e 89% no MMLU, uma diferença de 1 ponto não é significativa. O benchmark deixou de discriminar modelos, embora ainda domine a cultura de leaderboards.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que é a Lei de Goodhart no contexto de avaliação de LLMs?",
+    "options": [
+      "Quando uma métrica vira meta, ela deixa de ser uma boa medida de qualidade",
+      "Uma regra para escolher duração de warmup e decaimento da taxa de aprendizado",
+      "Um teorema que limita o quanto cabeças de atenção comprimem o contexto",
+      "Uma lei de escala relacionando perda ao tamanho do modelo e volume de dados"
+    ],
+    "correct": 0,
+    "explanation": "Laboratórios otimizam para notas em benchmarks (contaminação de dados, prompts sob medida). A nota sobe, mas a capacidade real não melhora necessariamente. Sua própria avaliação específica de tarefa é a única medida confiável.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que é a abordagem de avaliação LLM-as-judge?",
+    "options": [
+      "Um painel de anotadores humanos lê e pontua cada resposta segundo uma rubrica",
+      "Pedir ao modelo em teste que dê nota às próprias respostas sem rubrica alguma",
+      "Um LLM forte pontua respostas com base em rubrica, escalando a revisão humana",
+      "Treinar um classificador separado em respostas rotuladas para prever aprovação"
+    ],
+    "correct": 2,
+    "explanation": "LLM-as-judge usa um modelo capaz para pontuar respostas segundo critérios definidos. É mais barato e rápido do que avaliação humana, embora tenha vieses (como preferir respostas longas) que precisam ser calibrados.",
+    "stage": "post"
+  },
+  {
+    "question": "Por que montar uma suíte própria de avaliação é importante em vez de confiar apenas em benchmarks públicos?",
+    "options": [
+      "Benchmarks públicos estão sempre errados porque laboratórios forjam resultados",
+      "Avaliações próprias são mais rápidas de criar e mais baratas que benchmarks públicos",
+      "Benchmarks públicos são caros demais para rodar em qualquer modelo de produção",
+      "Benchmarks públicos medem habilidades gerais; só uma eval própria cobre seu caso"
+    ],
+    "correct": 3,
+    "explanation": "Um modelo com 90% no MMLU pode falhar na sua tarefa específica (como extrair datas de contratos jurídicos no seu formato). Só uma avaliação própria com seus dados, casos de borda e critérios mede o que realmente importa.",
+    "stage": "post"
+  },
+  {
+    "question": "O que é contaminação de dados (data contamination) no contexto de benchmarks de LLM?",
+    "options": [
+      "Quando arquivos de treino se corrompem no disco e causam falhas de leitura",
+      "Questões do benchmark vazam para os dados de pré-treino, inflando as notas",
+      "Quando respostas do benchmark estão mal rotuladas e marcam a opção errada",
+      "Quando o modelo gera fatos incorretos que poluem as próprias saídas"
+    ],
+    "correct": 1,
+    "explanation": "Se questões do MMLU apareceram no corpus de treino, o modelo decorou as respostas em vez de raciocinar. Isso infla as notas e torna comparações não confiáveis — um problema crescente conforme os corpora de treino se expandem.",
+    "stage": "post"
+  }
+]

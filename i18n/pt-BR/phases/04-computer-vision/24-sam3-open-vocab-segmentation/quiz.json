@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que é Promptable Concept Segmentation (PCS), introduzida pelo SAM 3?",
+      "options": [
+        "Uma cadeia em vários passos com um detector seguido pelo SAM, usando cada caixa detectada como prompt",
+        "Segmentar todas as instâncias de um conceito dado por sintagma nominal ou exemplo visual, em uma só passagem",
+        "Segmentação por prompt visual (ponto/caixa) como no SAM clássico, um objeto por prompt",
+        "Um modo exclusivo de rastreamento que acompanha objetos apontados ao longo dos frames de um vídeo"
+      ],
+      "correct": 1,
+      "explanation": "PCS é a capacidade assinatura do SAM 3. Você informa 'ônibus escolar amarelo' ou uma imagem exemplo de um ônibus; o SAM 3 retorna cada instância correspondente com máscara própria, ID único e escore de presença. O SAM clássico exigia um prompt por instância; o PCS produz todas as correspondências ponta a ponta."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que manter um pipeline desacoplado de detector + SAM 2 (Grounded SAM 2) em 2026 se o SAM 3 já faz segmentação por prompt de texto?",
+      "options": [
+        "O SAM 3 está disponível apenas na nuvem, então pipelines on-premise não conseguem executá-lo",
+        "O Grounded SAM 2 é sempre mais preciso que o SAM 3 em todo benchmark de vocabulário aberto",
+        "Modularidade: você pode trocar o detector de vocabulário aberto conforme o domínio ou a licença",
+        "O SAM 3 não suporta vídeo, então rastreamento exige o pipeline mais antigo do SAM 2"
+      ],
+      "correct": 2,
+      "explanation": "O Grounded SAM 2 compõe um detector com o SAM 2 de pesos congelados. Essa modularidade às vezes é exatamente o necessário — um detector médico especializado, um detector com licença permissiva ou controle fino de limiares. O SAM 3 é mais preciso ponta a ponta no uso geral, porém mais difícil de customizar. Ambos têm papel em produção em 2026."
+    },
+    {
+      "stage": "post",
+      "question": "O que a cabeça de presença (presence head) do SAM 3 produz?",
+      "options": [
+        "Uma probabilidade escalar de que o conceito exista na imagem, desacoplada da localização",
+        "A lista de caixas candidatas, ordenada por confiança e enviada ao decoder",
+        "Um banco de memória de rastreamento que guarda features por frame para cada instância no vídeo",
+        "A máscara final, gerada pelo upsampling dos logits do pixel decoder para a resolução completa"
+      ],
+      "correct": 0,
+      "explanation": "A cabeça de presença separa a decisão 'isso está aqui?' da decisão 'onde está?'. Um modelo obrigado a emitir caixas sempre que consultado tende a alucinar correspondências para conceitos ausentes. Com a cabeça de presença, o SAM 3 retorna zero detecções de forma limpa e melhora a distinção entre prompts próximos (ex.: 'jogador de branco' vs 'jogador de vermelho')."
+    },
+    {
+      "stage": "post",
+      "question": "O SAM 3.1 Object Multiplex (março de 2026) introduziu um mecanismo de memória compartilhada para rastreamento. O que ele substitui?",
+      "options": [
+        "O SAM 2 por completo",
+        "Toda a cabeça de presença, cujo papel agora é feito pelo banco de memória compartilhado",
+        "Bancos de memória separados por instância, substituídos por uma memória compartilhada com queries por instância",
+        "O backbone ViT, trocado por um encoder convolucional mais leve na versão 3.1"
+      ],
+      "correct": 2,
+      "explanation": "O rastreamento anterior do SAM 2 / SAM 3 mantinha um banco de memória por instância rastreada, fazendo o custo crescer linearmente com o número de objetos. O Object Multiplex introduz uma única memória compartilhada com queries por instância que buscam features específicas de cada objeto. Rastrear muitas instâncias fica eficiente — essencial em multidões e cenas densas."
+    },
+    {
+      "stage": "post",
+      "question": "Você precisa de DETECÇÃO em vocabulário aberto em tempo real (apenas caixas, sem máscaras) em um dispositivo edge. Qual família de modelos de 2026 é a escolha certa?",
+      "options": [
+        "Uma cadeia customizada de CLIP + detector que classifica cada recorte de caixa proposta",
+        "SAM 3",
+        "Grounded SAM 2",
+        "YOLO-World, pois foi projetado para caixas em alto fps em hardware edge"
+      ],
+      "correct": 3,
+      "explanation": "YOLO-World e modelos similares (OV-DINO, LLMDet) são detectores de vocabulário aberto em tempo real. Eles não produzem máscaras, mas atingem 30 a 60 fps em 640x640 em GPUs modestas. O SAM 3 é a escolha certa quando máscaras e rastreamento importam. Sempre ajuste o peso da ferramenta à tarefa: detecção pura dispensa o custo de máscaras."
+    }
+  ]
+}

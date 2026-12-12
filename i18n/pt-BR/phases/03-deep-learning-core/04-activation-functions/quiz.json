@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Por que não é possível construir uma rede profunda útil usando apenas camadas lineares (sem funções de ativação)?",
+    "options": [
+      "Camadas lineares empilhadas colapsam em uma única transformação linear, então a profundidade nada acrescenta",
+      "Camadas lineares são lentas demais porque cada multiplicação de matrizes cresce cubicamente com a profundidade",
+      "Camadas lineares não lidam com batches porque esperam exatamente uma amostra por vez",
+      "Camadas lineares não possuem biases, então não conseguem representar nenhum deslocamento nos dados"
+    ],
+    "correct": 0,
+    "explanation": "y = W2(W1*x + b1) + b2 se simplifica em y = Ax + c. Não importa quantas camadas lineares você empilhe, o resultado equivale a uma única camada linear. As funções de ativação quebram essa composição linear.",
+    "stage": "pre"
+  },
+  {
+    "question": "Qual é a imagem (faixa de saída) da função de ativação ReLU?",
+    "options": [
+      "(-infinito, infinito)",
+      "[0, infinito)",
+      "(0, 1)",
+      "(-1, 1)"
+    ],
+    "correct": 1,
+    "explanation": "ReLU(x) = max(0, x). Ela retorna 0 para todas as entradas negativas e mantém inalteradas as entradas positivas, resultando na faixa [0, infinito).",
+    "stage": "pre"
+  },
+  {
+    "question": "O que é o problema do 'neurônio morto' em redes com ReLU?",
+    "options": [
+      "Neurônios com bias zero, que não conseguem deslocar seu limiar de ativação durante o treino",
+      "Neurônios que calculam devagar demais e travam o forward pass de toda a camada",
+      "Neurônios cuja entrada permanece negativa, gerando saída zero e gradiente zero para sempre",
+      "Neurônios que produzem valores NaN após um overflow na saída da camada anterior"
+    ],
+    "correct": 2,
+    "explanation": "Se a entrada ponderada de um neurônio ReLU fica sempre negativa (por má inicialização ou bias muito negativo), ele produz 0 com gradiente 0. Ele nunca se recupera, pois gradiente zero significa atualização zero.",
+    "stage": "post"
+  },
+  {
+    "question": "Qual função de ativação é o padrão para camadas ocultas em transformers modernos como GPT e BERT?",
+    "options": [
+      "Sigmoid",
+      "Tanh",
+      "GELU",
+      "ReLU"
+    ],
+    "correct": 2,
+    "explanation": "GELU (Gaussian Error Linear Unit) é a ativação padrão em transformers. Ela oferece fluxo suave de gradientes, evita neurônios mortos e demonstrou superar a ReLU em modelos de linguagem.",
+    "stage": "post"
+  },
+  {
+    "question": "Por que a softmax é usada apenas na camada de saída e nunca em camadas ocultas?",
+    "options": [
+      "Ela só funciona com duas classes, enquanto camadas ocultas têm muito mais do que duas unidades",
+      "Ela causa explosão de gradientes quando a largura da camada oculta passa de algumas centenas de unidades",
+      "Ela produz probabilidades que somam 1, algo que a saída precisa e camadas ocultas não",
+      "Ela é lenta demais para camadas ocultas porque exige uma passagem completa por toda a dimensão do batch"
+    ],
+    "correct": 2,
+    "explanation": "A softmax normaliza um vetor para que todos os valores fiquem em (0,1) e somem 1, formando uma distribuição de probabilidade. Camadas ocultas precisam preservar e transformar informações, não comprimi-las em probabilidades.",
+    "stage": "post"
+  }
+]

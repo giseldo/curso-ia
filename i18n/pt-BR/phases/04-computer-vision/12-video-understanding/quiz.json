@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que um modelo de vídeo 2D+pool falha no dataset Something-Something V2?",
+      "options": [
+        "A arquitetura do modelo é incompatível com os clipes de duração e tamanho variáveis do dataset",
+        "As imagens são pequenas demais, fazendo as features por frame perderem o detalhe fino exigido",
+        "Há classes demais, e um vetor de features agregado não consegue separar 174 delas",
+        "Os rótulos dependem da direção do movimento, e average pooling invariante à ordem não distingue direção"
+      ],
+      "correct": 3,
+      "explanation": "Os rótulos do Something-Something são literalmente 'X movido da esquerda para a direita' vs 'X movido da direita para a esquerda'. Ambos parecem idênticos em qualquer frame isolado, e a média dos embeddings dos frames é invariante à ordem: pool(f1, f2, ..., fT) == pool(fT, ..., f2, f1). Rótulos definidos por movimento exigem um modelo sensível à ordem temporal."
+    },
+    {
+      "stage": "pre",
+      "question": "O que é o truque de inflação (inflation) do I3D?",
+      "options": [
+        "Um método de comprimir vídeos para que mais clipes caibam em cada batch de treino na GPU",
+        "Um scheduler de taxa de aprendizado que infla a taxa durante as primeiras épocas de treino",
+        "Uma forma de pré-treinar com mais imagens gerando frames extras a partir de fotos estáticas",
+        "Replicar kernels 2D pré-treinados ao longo do eixo temporal, divididos por kernel_T, para inicializar uma CNN 3D"
+      ],
+      "correct": 3,
+      "explanation": "A inflação inicializa modelos de vídeo 3D a partir de pesos 2D fortes do ImageNet. Um kernel 2D 3x3 vira um kernel 3D 3x3x3 ao ser replicado ao longo de T com reescala 1/kernel_T. Isso transfere diretamente features de objetos e texturas aprendidas no ImageNet para o modelo de vídeo, fazendo do I3D o primeiro modelo 3D a superar com folga baselines 2D+pool."
+    },
+    {
+      "stage": "post",
+      "question": "Uma convolução fatorada (2+1)D divide uma convolução 3D em quais duas operações?",
+      "options": [
+        "Uma convolução espacial 1x3x3 seguida de uma convolução temporal 3x1x1, com BN+ReLU entre elas",
+        "Duas convoluções 3D, uma com stride 1 e outra com stride temporal e padding maiores",
+        "Uma convolução temporal seguida de uma depthwise, com conexão residual envolvendo ambas",
+        "Uma convolução agrupada no eixo do tempo seguida de uma convolução pontual 1x1 nos canais"
+      ],
+      "correct": 0,
+      "explanation": "A (2+1)D fatora o kernel 3x3x3 em (1x3x3) seguido de (3x1x1). As duas convoluções têm uma não linearidade no meio (BN+ReLU), aumentando o poder expressivo por parâmetro. No Kinetics, a R(2+1)D-34 supera a R3D-34 equivalente com menos parâmetros — a não linearidade extra faz diferença real."
+    },
+    {
+      "stage": "post",
+      "question": "Em um transformer de vídeo, o que significa 'atenção dividida' (divided attention)?",
+      "options": [
+        "Atenção que pula camadas alternadas de modo que apenas metade dos blocos aplique atenção aos tokens",
+        "Atenção sobre metade dos tokens escolhida aleatoriamente, reamostrada em cada bloco do transformer",
+        "Cada bloco aplica atenção temporal entre frames e depois atenção espacial dentro de cada frame",
+        "Atenção aplicada apenas no treinamento e substituída por average pooling na inferência"
+      ],
+      "correct": 2,
+      "explanation": "A atenção espaço-temporal conjunta custa O((T*H*W)^2), inviável em vídeos longos. A atenção dividida (TimeSformer) alterna atenção temporal e espacial dentro de cada bloco, reduzindo o custo para O(T^2 + (H*W)^2). Ela troca uma perda teórica de expressividade por treinamento tratável; na prática iguala ou supera a atenção conjunta na maioria dos benchmarks."
+    },
+    {
+      "stage": "post",
+      "question": "Seu modelo no Kinetics-400 reporta 76% de acurácia por clipe e 82% de acurácia por vídeo. O que essa diferença revela?",
+      "options": [
+        "O conjunto de teste é pequeno demais, então a acurácia por vídeo usa bem menos amostras que a por clipe",
+        "O modelo está quebrado, pois acurácia por vídeo deveria ser idêntica à acurácia por clipe",
+        "Predições por clipe são ruidosas, e fazer a média de vários clipes por vídeo estabiliza o resultado",
+        "A acurácia por clipe é sempre menor que a por vídeo pela própria definição da métrica"
+      ],
+      "correct": 2,
+      "explanation": "A acurácia por clipe avalia o modelo em uma única janela amostrada; a acurácia por vídeo tira a média das predições em várias janelas. Uma diferença de 6 pontos indica sensibilidade à janela escolhida. Reduzir essa diferença significa melhor generalização na distribuição temporal de cada vídeo — o desejado em produção. Reporte sempre ambos os números."
+    }
+  ]
+}

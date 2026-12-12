@@ -1,0 +1,67 @@
+[
+  {
+    "id": "svm-pre-1",
+    "stage": "pre",
+    "question": "O que são vetores de suporte (support vectors) em uma SVM?",
+    "options": [
+      "Todos os pontos de treino que caem no lado correto da fronteira",
+      "Os vetores de features após o kernel mapeá-los para dimensões maiores",
+      "Os vetores de pesos que o otimizador aprende para cada fronteira de classe",
+      "Os pontos de treino mais próximos da fronteira que definem o hiperplano"
+    ],
+    "correct": 3,
+    "explanation": "Vetores de suporte são os pontos de treino situados exatamente sobre as fronteiras da margem. Eles são os únicos pontos que determinam o hiperplano de decisão; remover pontos que não são vetores de suporte não altera a fronteira."
+  },
+  {
+    "id": "svm-pre-2",
+    "stage": "pre",
+    "question": "O que a SVM maximiza ao encontrar a fronteira de decisão?",
+    "options": [
+      "A complexidade da fronteira para contornar cada ponto individualmente",
+      "A contagem de pontos corretamente classificados, ignorando a margem",
+      "A soma das distâncias de todos os pontos de treino até a fronteira",
+      "A margem: a folga entre a fronteira e os pontos mais próximos"
+    ],
+    "correct": 3,
+    "explanation": "SVMs encontram o hiperplano que maximiza a margem entre as duas classes. Uma margem mais larga leva a melhor generalização em dados nunca vistos."
+  },
+  {
+    "id": "svm-post-1",
+    "stage": "post",
+    "question": "O que acontece quando você aumenta o parâmetro C em uma SVM?",
+    "options": [
+      "A margem fica mais larga e mais erros de classificação são aceitos",
+      "O número de vetores de suporte sempre aumenta conforme C cresce",
+      "A margem estreita, menos erros são tolerados e pode haver overfitting",
+      "A função de kernel muda automaticamente de linear para RBF"
+    ],
+    "correct": 2,
+    "explanation": "Um C alto penaliza fortemente erros de classificação, gerando uma margem estreita que se ajusta rigidamente aos dados de treino e pode levar a overfitting. Um C baixo permite mais violações em troca de uma margem mais larga e regularizada."
+  },
+  {
+    "id": "svm-post-2",
+    "stage": "post",
+    "question": "Como o truque do kernel (kernel trick) permite que SVMs aprendam fronteiras não lineares?",
+    "options": [
+      "Substitui a SVM por uma pequena rede neural que aprende a fronteira",
+      "Calcula produtos escalares em alta dimensão sem mapear os dados para lá",
+      "Remove outliers e rótulos ruidosos do conjunto de dados antes do treino",
+      "Adiciona features polinomiais explícitas à entrada e as armazena em memória"
+    ],
+    "correct": 1,
+    "explanation": "O truque do kernel substitui cada produto escalar x_i . x_j por K(x_i, x_j), calculando o produto escalar em um espaço de features de alta dimensão (até infinita no caso do RBF) sem nunca precisar construí-lo explicitamente."
+  },
+  {
+    "id": "svm-post-3",
+    "stage": "post",
+    "question": "A hinge loss é zero quando y * f(x) >= 1. O que isso significa em termos de classificação?",
+    "options": [
+      "O ponto é uma amostra de ruído ignorada pela função de loss",
+      "O ponto está situado exatamente sobre o hiperplano de decisão",
+      "O ponto foi classificado errado e está além da margem oposta",
+      "O ponto foi classificado corretamente e está fora da margem"
+    ],
+    "correct": 3,
+    "explanation": "Quando y * f(x) >= 1, o ponto está corretamente classificado E posicionado sobre ou além da fronteira da margem. Apenas pontos dentro da margem ou classificados incorretamente (y * f(x) < 1) contribuem para a hinge loss."
+  }
+]

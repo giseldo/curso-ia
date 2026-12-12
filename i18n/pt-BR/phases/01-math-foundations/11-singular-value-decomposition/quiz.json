@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual vantagem a SVD tem sobre a autodecomposição (eigendecomposition)?",
+      "options": [
+        "A SVD é sempre mais rápida de calcular por evitar solucionadores iterativos de autovalores",
+        "A SVD produz matrizes de saída menores que a autodecomposição, economizando memória",
+        "A SVD funciona em qualquer matriz de qualquer formato; a autodecomposição exige matriz quadrada",
+        "A SVD dispensa computação numérica porque possui solução analítica fechada"
+      ],
+      "correct": 2,
+      "explanation": "A autodecomposição funciona apenas em matrizes quadradas que possuem n autovetores linearmente independentes. A SVD decompõe QUALQUER matriz m x n em U * Sigma * V^T, sem restrições de formato ou posto."
+    },
+    {
+      "stage": "pre",
+      "question": "O que significa 'aproximação de baixo posto' (low-rank approximation)?",
+      "options": [
+        "Converter cada entrada de uma matriz para um tipo de menor precisão, como float16 ou int8",
+        "Remover as linhas com os menores valores de uma matriz para reduzir o número de linhas",
+        "Ordenar as linhas de uma matriz por magnitude e manter apenas as maiores",
+        "Aproximar uma matriz usando seus principais componentes, gerando uma matriz mais simples de menor posto"
+      ],
+      "correct": 3,
+      "explanation": "Uma aproximação de posto k mantém apenas os k maiores valores singulares e seus vetores, descartando o restante. O teorema de Eckart-Young prova que essa é a MELHOR aproximação possível para aquele posto."
+    },
+    {
+      "stage": "post",
+      "question": "Na SVD A = U * Sigma * V^T, qual operação geométrica cada fator representa?",
+      "options": [
+        "Todos os três fatores executam a mesma operação: uma rotação do espaço de entrada",
+        "U comprime a entrada, Sigma a expande em cada eixo e V^T normaliza o resultado",
+        "V^T rotaciona no espaço de entrada, Sigma escala nos eixos e U rotaciona no espaço de saída",
+        "U escala os vetores, Sigma os rotaciona e V^T translada o resultado final"
+      ],
+      "correct": 2,
+      "explanation": "A SVD revela que toda matriz executa: (1) V^T rotaciona as entradas para alinhar com as direções principais, (2) Sigma estica ou comprime ao longo de cada eixo, (3) U rotaciona o resultado para o espaço de saída. Rotacionar, escalar, rotacionar."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o sklearn implementa PCA usando SVD em vez da autodecomposição da matriz de covariância?",
+      "options": [
+        "A SVD produz componentes principais diferentes e mais precisos para cargas de trabalho de ML",
+        "A SVD é mais fácil de paralelizar em GPUs porque seus blocos são totalmente independentes",
+        "A SVD usa a matriz de dados diretamente, evitando elevar ao quadrado o número de condição da covariância",
+        "A SVD dispensa a centralização dos dados, permitindo ao sklearn pular essa etapa de pré-processamento"
+      ],
+      "correct": 2,
+      "explanation": "Formar A^T*A eleva ao quadrado os valores singulares (e o número de condição). Se A tem valores singulares [1000, 0.001], A^T*A tem autovalores [10^6, 10^-6] — perdendo 6 dígitos de precisão. A SVD evita isso operando diretamente sobre A."
+    },
+    {
+      "stage": "post",
+      "question": "Como a SVD truncada permite que sistemas de recomendação prevejam avaliações ausentes?",
+      "options": [
+        "Treina uma rede neural nas avaliações observadas e a utiliza para prever as ausentes",
+        "Fatora a matriz de avaliações em perfis de usuários e filmes; o produto escalar prevê a nota",
+        "Preenche entradas ausentes com a nota média e arredonda para a estrela mais próxima",
+        "Agrupa usuários semelhantes e copia suas avaliações para as entradas ausentes"
+      ],
+      "correct": 1,
+      "explanation": "A SVD decompõe a matriz de avaliações em perfis de usuários (U), importância dos fatores latentes (Sigma) e perfis de filmes (V^T). A reconstrução de baixo posto preenche entradas ausentes com base nos fatores latentes (gênero, época, estilo) que explicam as preferências dos usuários."
+    }
+  ]
+}

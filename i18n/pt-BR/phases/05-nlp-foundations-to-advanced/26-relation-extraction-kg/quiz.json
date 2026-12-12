@@ -1,0 +1,102 @@
+{
+  "lesson": "26-relation-extraction-kg",
+  "title": "Extração de Relações e Construção de Grafos de Conhecimento",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a unidade atômica de um grafo de conhecimento (knowledge graph)?",
+      "options": [
+        "Um token pareado com um rótulo de tipo",
+        "Uma tag POS anexada a cada token",
+        "Uma tripla (sujeito, relação, objeto)",
+        "Uma frase com um rótulo de sentimento"
+      ],
+      "correct": 2,
+      "explanation": "Grafos de conhecimento armazenam informações como triplas (s, r, o); triplas agregadas formam o grafo."
+    },
+    {
+      "stage": "pre",
+      "question": "O que significa AEVS na extração de relações em 2026?",
+      "options": [
+        "Aggregated Entity-Value Schema, um layout tabular para triplas",
+        "Async Entity Validation Service, uma fila para checar triplas",
+        "Auto-Encoder Vector Search, uma etapa de busca para localizar triplas",
+        "Anchor-Extraction-Verification-Supplement, um pipeline de quatro etapas"
+      ],
+      "correct": 3,
+      "explanation": "AEVS é o framework de 2026 para mitigação de alucinações em extração de relações ancorada em evidências."
+    },
+    {
+      "stage": "check",
+      "question": "Por que cada tripla deve carregar proveniência da fonte (ID do documento + trecho)?",
+      "options": [
+        "A proveniência muda a ontologia adicionando propriedade para cada fonte",
+        "Permite auditar triplas e rejeitar trechos que não batem com a fonte",
+        "Acelera a extração, pois o modelo pula a releitura do documento original",
+        "A proveniência é exigida pelo SPARQL antes de executar consultas em triplas"
+      ],
+      "correct": 1,
+      "explanation": "A proveniência viabiliza auditoria e é o núcleo da detecção de alucinações no estilo AEVS."
+    },
+    {
+      "stage": "check",
+      "question": "O que faz a canonização de relações?",
+      "options": [
+        "Adiciona embeddings a cada frase de relação para comparar triplas",
+        "Remove triplas cuja expressão de relação surge só uma vez no corpus",
+        "Mapeia expressões como 'nasceu em' para um único ID fixo de propriedade",
+        "Traduz o documento para inglês antes de rodar a extração de relações"
+      ],
+      "correct": 2,
+      "explanation": "A canonização colapsa paráfrases em IDs canônicos de propriedades do grafo de conhecimento."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a extração de relações geralmente precisa de resolução de correferência antes?",
+      "options": [
+        "A correferência fornece posições de caractere do trecho de cada tripla",
+        "A correferência soma embeddings às menções para pontuar relações rápido",
+        "A correferência normaliza maiúsculas para casar nomes entre as frases",
+        "Um pronome como 'ele fundou a Apple' precisa resolver antes para a entidade"
+      ],
+      "correct": 3,
+      "explanation": "Sem correferência, a extração associa relações a pronomes em vez da entidade nomeada real."
+    },
+    {
+      "stage": "post",
+      "question": "Qual escolha troca recall de extração aberta (open IE) por consultabilidade do grafo?",
+      "options": [
+        "Amostragem aleatória de triplas antes de integrá-las ao grafo",
+        "Grafos só de embeddings onde relações ficam salvas apenas como vetores",
+        "Mapear relações de open-IE para uma ontologia fechada antes da fusão",
+        "Pular o NER e extrair relações diretamente de frases brutas"
+      ],
+      "correct": 2,
+      "explanation": "Ontologias fechadas tornam o grafo consultável; o passo de canonização se paga nas etapas posteriores."
+    },
+    {
+      "stage": "post",
+      "question": "Por que muitos grafos de conhecimento em produção usam qualificadores temporais (início/fim)?",
+      "options": [
+        "Exigência do RDF, que rejeita qualquer tripla sem intervalo de tempo",
+        "Para remover entidades NIL descartando toda tripla com data de término",
+        "Consultas SPARQL mais rápidas, pois datas criam índice direto por tripla",
+        "Muitas relações expiram, e qualificadores impedem fatos obsoletos persistirem"
+      ],
+      "correct": 3,
+      "explanation": "Relações limitadas no tempo exigem qualificadores (como P580/P582 do Wikidata), ou fatos ficam silenciosamente desatualizados."
+    },
+    {
+      "stage": "post",
+      "question": "O que é o REBEL?",
+      "options": [
+        "Um tokenizador que fatia texto em trechos com rótulo de relação",
+        "Um modelo de correferência que liga pronomes a menções relacionadas",
+        "Um extrator seq2seq que gera triplas com IDs de propriedade do Wikidata",
+        "Um banco vetorial que armazena triplas como embeddings densos para busca"
+      ],
+      "correct": 2,
+      "explanation": "O REBEL (Babelscape) é um modelo seq2seq de extração de relações treinado com supervisão distante em triplas do Wikidata."
+    }
+  ]
+}

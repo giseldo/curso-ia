@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Qual é a principal vantagem do DPO sobre o RLHF?",
+    "options": [
+      "O DPO usa menos dados de treino porque cada par de preferência conta dobrado",
+      "O DPO dispensa dados de preferência gerando automaticamente seus próprios rótulos",
+      "O DPO produz modelos melhores por partir sempre de uma base pré-treinada maior",
+      "Dispensa modelo de recompensa separado e PPO, treinando direto em pares de preferência"
+    ],
+    "correct": 3,
+    "explanation": "O RLHF exige treinar um reward model à parte e depois otimizar com PPO. O DPO funde as duas etapas em um único objetivo que otimiza diretamente o modelo de linguagem sobre pares de preferência.",
+    "stage": "pre"
+  },
+  {
+    "question": "Qual papel o modelo de referência desempenha no DPO?",
+    "options": [
+      "Cuida da tokenização e do padding de cada batch de pares de preferência",
+      "Avalia a qualidade do modelo em um conjunto reservado após cada época",
+      "Gera os novos pares de preferência em que a política treina a cada passo",
+      "Ancora a política para impedir grandes desvios, como a penalidade KL no RLHF"
+    ],
+    "correct": 3,
+    "explanation": "A perda do DPO compara log-probabilidades sob a política treinada e o modelo de referência (geralmente SFT). A referência restringe o quanto a política pode se afastar, evitando reward hacking sem ajuste explícito de KL.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que o parâmetro beta controla no DPO?",
+    "options": [
+      "O tamanho do batch, com beta maior processando mais pares por passo",
+      "A taxa de aprendizado, com beta maior aplicando passos maiores de gradiente",
+      "O número de épocas de treino, com beta maior executando mais passagens",
+      "O quão próxima da referência a política fica; beta maior é mais cauteloso"
+    ],
+    "correct": 3,
+    "explanation": "Beta escala a penalidade implícita de divergência KL. Beta=0.1 permite que o modelo se afaste bastante da referência (potencialmente melhor, porém mais arriscado). Beta=0.5 mantém o modelo próximo (mais seguro, mas aprende menos).",
+    "stage": "post"
+  },
+  {
+    "question": "Como o DPO representa implicitamente um modelo de recompensa?",
+    "options": [
+      "Devolve o valor bruto da perda para a política como um sinal escalar de recompensa",
+      "A política ótima sob uma recompensa pode ser escrita via log-probabilidades da política",
+      "Treina uma cabeça oculta de recompensa acoplada à última camada transformer",
+      "Não representa; o DPO não tem noção de recompensa e apenas ordena pares de respostas"
+    ],
+    "correct": 1,
+    "explanation": "Rafailov et al. demonstraram que a solução em forma fechada do objetivo RLHF expressa a recompensa como função das log-probabilidades da política em relação à referência. O DPO otimiza isso diretamente, aprendendo a recompensa de forma implícita.",
+    "stage": "post"
+  },
+  {
+    "question": "Quando o RLHF ainda pode ser preferível ao DPO?",
+    "options": [
+      "Ao treinar modelos pequenos, já que o PPO escala melhor para baixo que o DPO",
+      "Quando você tem poucos dados de preferência",
+      "Sempre, porque o RLHF é estritamente melhor em captar valores humanos",
+      "Quando você quer um reward model reutilizável ou precisa de coleta online de dados"
+    ],
+    "correct": 3,
+    "explanation": "O DPO é offline (dados fixos de preferência). O RLHF permite coleta online em que o reward model pontua novas gerações, descobrindo padrões de reward hacking. Um reward model independente também serve para avaliação e outras políticas.",
+    "stage": "post"
+  }
+]

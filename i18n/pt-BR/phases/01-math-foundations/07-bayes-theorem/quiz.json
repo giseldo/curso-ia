@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "No teorema de Bayes, o que é a 'priori' (prior)?",
+      "options": [
+        "A probabilidade final atualizada após observar a evidência",
+        "A probabilidade da evidência dado que a hipótese é verdadeira",
+        "A probabilidade marginal da evidência observada",
+        "Sua crença sobre uma hipótese antes de observar qualquer evidência"
+      ],
+      "correct": 3,
+      "explanation": "A priori P(A) representa sua crença inicial sobre a hipótese A antes de ver qualquer dado. Ela é atualizada para a posteriori P(A|B) depois de observar a evidência B."
+    },
+    {
+      "stage": "pre",
+      "question": "Uma doença rara afeta 1 em 10.000 pessoas. Um teste com 99% de precisão dá positivo. Qual é a probabilidade aproximada de você ter a doença?",
+      "options": [
+        "99%",
+        "10%",
+        "50%",
+        "Cerca de 1%"
+      ],
+      "correct": 3,
+      "explanation": "Apesar da precisão de 99% do teste, a doença é tão rara (0,01%) que a maioria dos resultados positivos vem de pessoas saudáveis (falsos positivos). O teorema de Bayes resulta em P(doente|positivo) = ~0,98%, não 99%."
+    },
+    {
+      "stage": "post",
+      "question": "O que é suavização de Laplace (Laplace smoothing) em um classificador Naive Bayes e por que ela é necessária?",
+      "options": [
+        "Reduz a dimensionalidade do espaço de features agrupando palavras raras juntas",
+        "Adiciona uma pequena contagem a cada feature para que palavras inéditas não zerem todo o produto",
+        "Suaviza a fronteira de decisão entre classes fazendo a média de pontos vizinhos",
+        "Normaliza os valores das features para média zero e variância unitária antes de contar palavras"
+      ],
+      "correct": 1,
+      "explanation": "Sem suavização, uma palavra nunca vista nos dados de treino de spam recebe P(palavra|spam)=0, zerando o produto inteiro independentemente de outros fortes indícios de spam. Somar 1 a cada contagem evita esse problema."
+    },
+    {
+      "stage": "post",
+      "question": "Como a estimação MAP (Maximum A Posteriori) difere da MLE (Maximum Likelihood Estimation)?",
+      "options": [
+        "A MAP é mais rápida de calcular que a MLE porque evita avaliar o termo de verossimilhança",
+        "A MLE sempre produz resultados melhores que a MAP porque não usa suposições a priori",
+        "A MAP inclui uma priori sobre os parâmetros, agindo como regularização; a MLE usa só a verossimilhança",
+        "A MAP exige um dataset de treino maior que a MLE para estimar os mesmos parâmetros"
+      ],
+      "correct": 2,
+      "explanation": "A MAP maximiza P(dados|params) * P(params), enquanto a MLE maximiza apenas P(dados|params). A priori P(params) atua como regularização — uma priori Gaussiana equivale à regularização L2, e uma priori de Laplace equivale à L1."
+    },
+    {
+      "stage": "post",
+      "question": "Em uma atualização Bayesiana sequencial, você começa com Beta(1,1) e observa 7 caras e 3 coroas. Qual é a posteriori?",
+      "options": [
+        "Beta(8, 4)",
+        "Beta(1.7, 1.3)",
+        "Normal(0.7, 0.1)",
+        "Beta(7, 3)"
+      ],
+      "correct": 0,
+      "explanation": "A atualização conjugada Beta-Binomial soma os sucessos ao primeiro parâmetro e os fracassos ao segundo: Beta(1+7, 1+3) = Beta(8, 4). A média a posteriori é 8/12 = 0,667."
+    }
+  ]
+}

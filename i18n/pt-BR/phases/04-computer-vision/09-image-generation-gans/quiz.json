@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o treinamento de GANs usa a perda não saturante do gerador -log(D(G(z))) em vez de log(1 - D(G(z)))?",
+      "options": [
+        "log(1 - D(G(z))) sofre desaparecimento de gradiente quando D vence cedo; a forma não saturante não",
+        "Acelera o discriminador permitindo reutilizar os logits do gerador em cada passo",
+        "São matematicamente diferentes e a forma trocada converge para um equilíbrio melhor",
+        "É exigida pelo autograd do PyTorch porque log(1 - x) não é diferenciável perto de zero"
+      ],
+      "correct": 0,
+      "explanation": "As duas perdas têm a mesma direção de gradiente, mas magnitudes muito diferentes quando D(G(z)) é pequeno. log(1 - D(G(z))) entra em platô com gradiente quase zero nessa região. A forma não saturante permanece informativa em toda a faixa. Goodfellow destacou esse ajuste no artigo original e toda GAN moderna o utiliza."
+    },
+    {
+      "stage": "pre",
+      "question": "As diretrizes da DCGAN recomendam usar convoluções com stride em vez de pooling. Por quê?",
+      "options": [
+        "Pooling é incompatível com batch norm",
+        "Pooling descarta informação; convoluções com stride deixam a rede aprender seu próprio downsampling",
+        "Pooling é mais lento em GPUs porque não pode ser fundido com convoluções vizinhas",
+        "Pooling bloqueia o fluxo de gradientes para o gerador"
+      ],
+      "correct": 1,
+      "explanation": "Max-pooling é um downsampling fixo que descarta tudo exceto o valor máximo. Em modelos generativos, é vantajoso aprender um downsampling que preserve informação através do stride. Convoluções com stride em D e convoluções transpostas com stride em G foram a mudança arquitetural que tornou as DCGANs treináveis."
+    },
+    {
+      "stage": "post",
+      "question": "Você treina uma GAN e percebe que G produz amostras quase idênticas independentemente do ruído de entrada. Qual falha é essa?",
+      "options": [
+        "Oscilação: D e G continuam ultrapassando um ao outro, então nenhuma perda estabiliza",
+        "Gradientes que desaparecem: G para de receber sinal de aprendizado do discriminador",
+        "Mode collapse: G encontrou uma região estreita que engana D e não tem incentivo para explorar",
+        "O dataset é pequeno demais, então D não tem imagens reais suficientes para treinar bem"
+      ],
+      "correct": 2,
+      "explanation": "Mode collapse é a falha característica das GANs em que as amostras perdem diversidade. O sintoma é claro: entra ruído diferente, sai a mesma imagem. As correções aumentam a capacidade de D punir falta de diversidade (spectral norm, minibatch discrimination) ou reduzem a margem para colapso de G (batch maior, rótulos condicionais)."
+    },
+    {
+      "stage": "post",
+      "question": "Por que scripts de treino de DCGAN usam Adam com betas=(0.5, 0.999) em vez do padrão (0.9, 0.999)?",
+      "options": [
+        "Um beta1 menor significa menos momentum, permitindo que os otimizadores reajam mais rápido às mudanças da outra rede",
+        "O Adam só é suportado com beta1=0.5 em CUDA, onde o kernel fundido é fixo no código",
+        "O padrão beta1=0.9 tem um bug no PyTorch e diverge em qualquer rede convolucional",
+        "Foi um erro de digitação no código original da DCGAN que tutoriais posteriores continuaram copiando"
+      ],
+      "correct": 0,
+      "explanation": "O padrão beta1=0.9 do Adam faz média dos gradientes ao longo de cerca de 10 passos. Em objetivos estacionários isso ajuda. Em um jogo adversarial onde a paisagem de perda muda a cada atualização de D e G, essa média atrasa a resposta do otimizador e gera oscilação. Radford et al. verificaram que beta1=0.5 é muito mais estável, tornando-se o padrão para GANs."
+    },
+    {
+      "stage": "post",
+      "question": "Um colega relata uma GAN com perda de D perto de zero e perda de G subindo ao longo do treino. O que está acontecendo e como corrigir?",
+      "options": [
+        "O gerador está se ajustando corretamente aos dados; pare o treino e mantenha esse checkpoint",
+        "D ficou forte demais e deixa G sem gradiente; use um D menor, label smoothing ou WGAN-GP",
+        "Nada de errado — esse é o equilíbrio de Nash, em que D vence e G continua melhorando mesmo assim",
+        "Ambas as redes estão evoluindo bem, e perda de D caindo com perda de G subindo é o esperado"
+      ],
+      "correct": 1,
+      "explanation": "Perda de D próxima de zero significa que D classifica perfeitamente reais e falsos. Nesse ponto, o gradiente da BCE para G desaparece: G recebe sinal quase nulo independentemente do que gere. A solução é enfraquecer D ou usar uma perda que não sature. Spectral norm (limita a constante de Lipschitz de D) e WGAN-GP (usa distância Earth-Mover em vez de BCE) são os dois resgates padrão."
+    }
+  ]
+}

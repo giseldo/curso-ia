@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Como a unidade imaginária i é definida?",
+      "options": [
+        "i = -1",
+        "i^2 = -1",
+        "i^2 = 1",
+        "i = sqrt(2)"
+      ],
+      "correct": 1,
+      "explanation": "A unidade imaginária i é definida pela propriedade i^2 = -1. Ela estende a reta real para um plano 2D. Geometricamente, multiplicar por i é uma rotação de 90 graus — duas multiplicações (i^2) dão uma rotação de 180 graus, que é -1."
+    },
+    {
+      "stage": "pre",
+      "question": "A que equivale a fórmula de Euler e^(i*theta)?",
+      "options": [
+        "cos(theta) + i*sin(theta)",
+        "sin(theta) + cos(theta)",
+        "i^theta",
+        "theta + i"
+      ],
+      "correct": 0,
+      "explanation": "A fórmula de Euler afirma que e^(i*theta) = cos(theta) + i*sin(theta). Isso conecta exponenciais complexas à trigonometria e mostra que e^(i*theta) percorre o círculo unitário à medida que theta varia."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é o resultado de (3 + 2i)(1 + 4i)?",
+      "options": [
+        "-5 + 14i",
+        "5 + 14i",
+        "3 + 8i",
+        "4 + 6i"
+      ],
+      "correct": 0,
+      "explanation": "Aplicando a propriedade distributiva: (3)(1) + (3)(4i) + (2i)(1) + (2i)(4i) = 3 + 12i + 2i + 8i^2 = 3 + 14i + 8(-1) = 3 + 14i - 8 = -5 + 14i."
+    },
+    {
+      "stage": "post",
+      "question": "Por que números complexos são usados no Rotary Position Embedding (RoPE) em transformers?",
+      "options": [
+        "O RoPE usa números imaginários para representar posições negativas, impossíveis com reais",
+        "Números complexos comprimem o positional encoding para gastar menos memória que uma tabela",
+        "Números complexos são exigidos pela função softmax da atenção para manter diferenciabilidade",
+        "Rotações complexas nos vetores query e key codificam a posição relativa como ângulo de rotação"
+      ],
+      "correct": 3,
+      "explanation": "O RoPE multiplica vetores query e key por matrizes de rotação complexa e^(i*m*theta), onde m é a posição. A posição relativa entre dois tokens torna-se um ângulo de rotação, e a atenção fica naturalmente sensível à posição relativa (não absoluta) por meio da multiplicação complexa."
+    },
+    {
+      "stage": "post",
+      "question": "As N-ésimas raízes da unidade são N pontos igualmente espaçados no círculo unitário. Qual é a soma delas?",
+      "options": [
+        "1",
+        "N",
+        "N/2",
+        "0"
+      ],
+      "correct": 3,
+      "explanation": "As N raízes da unidade são e^(2*pi*i*k/N) para k = 0, ..., N-1. Elas ficam distribuídas simetricamente ao redor do círculo unitário, de modo que sua soma vetorial se cancela e resulta em zero. Essa simetria é o que torna a DFT invertível."
+    }
+  ]
+}

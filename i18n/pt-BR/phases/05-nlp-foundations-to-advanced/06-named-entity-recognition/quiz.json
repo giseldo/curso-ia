@@ -1,0 +1,102 @@
+{
+  "lesson": "06-named-entity-recognition",
+  "title": "Reconhecimento de Entidades Nomeadas (NER)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que é marcação BIO?",
+      "options": [
+        "Uma representação em árvore que aninha entidades umas nas outras",
+        "Um esquema binário que marca cada token como entidade ou não",
+        "Rótulos por token: B-TIPO inicia, I-TIPO continua e O está fora",
+        "Um estilo de tokenização que divide palavras nas bordas de entidades"
+      ],
+      "correct": 2,
+      "explanation": "O esquema BIO transforma extração de trechos (spans) em classificação de tokens com prefixos B/I/O."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que gazetteers baseados em regras são frágeis em NER de produção?",
+      "options": [
+        "São lentos, pois cada token dispara uma varredura completa do gazetteer",
+        "Não conseguem casar entidades com múltiplos tokens como 'New York City'",
+        "Perdem entidades novas e não distinguem Apple fruta de Apple empresa",
+        "Exigem GPUs para manter as tabelas de gazetteer na memória em execução"
+      ],
+      "correct": 2,
+      "explanation": "Gazetteers reconhecem strings conhecidas, mas não desambiguam sentido nem generalizam para nomes inéditos."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a principal vantagem de um CRF sobre um HMM para NER?",
+      "options": [
+        "CRFs evitam o algoritmo de Viterbi decodificando cada tag separadamente",
+        "CRFs são discriminativos e combinam features arbitrárias como formato da palavra",
+        "CRFs são mais rápidos pois treinam em uma única passagem linear nos dados",
+        "CRFs dispensam dados rotulados assim que os templates de features são definidos"
+      ],
+      "correct": 1,
+      "explanation": "CRFs são discriminativos e permitem condicionar em features ricas e sobrepostas."
+    },
+    {
+      "stage": "check",
+      "question": "Em uma arquitetura BiLSTM-CRF, qual papel a camada CRF desempenha?",
+      "options": [
+        "Executa tokenização por subpalavras do texto antes da LSTM",
+        "Substitui a camada de embeddings por features aprendidas de caracteres",
+        "Pré-treina os pesos da LSTM em texto não rotulado como modelo de linguagem",
+        "Garante sequências BIO válidas modelando transições entre tags"
+      ],
+      "correct": 3,
+      "explanation": "O CRF sobre as features da LSTM modela dependências entre rótulos e impede sequências inválidas."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o NER deve ser avaliado com F1 no nível de entidade, e não de token?",
+      "options": [
+        "Acertos parciais de trecho inflam o F1 por token",
+        "O F1 por entidade é exigido pelo HuggingFace",
+        "O F1 por token não suporta marcação BIO",
+        "O F1 por entidade é mais fácil de calcular"
+      ],
+      "correct": 0,
+      "explanation": "A correspondência exata do trecho é a métrica significativa; o F1 por token infla notas com sobreposições parciais."
+    },
+    {
+      "stage": "post",
+      "question": "O que faz aggregation_strategy='simple' no pipeline de NER do HuggingFace?",
+      "options": [
+        "Retorna apenas a entidade mais confiável por texto de entrada",
+        "Agrupa tokens contíguos B-X e I-X em um único trecho",
+        "Converte o texto de saída para minúsculas antes de rotular",
+        "Pula a tokenização e rotula cada palavra inteira diretamente"
+      ],
+      "correct": 1,
+      "explanation": "Ele funde tokens BIO contíguos do mesmo tipo em entidades completas no nível de trecho."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o esquema BIO padrão falha em entidades aninhadas?",
+      "options": [
+        "BIO é plano e não expressa trechos sobrepostos de dois tipos",
+        "BIO exige um encoder transformer para produzir suas tags",
+        "BIO não representa entidades com mais de duas palavras",
+        "BIO descarta o tipo da entidade quando dois trechos são adjacentes"
+      ],
+      "correct": 0,
+      "explanation": "O BIO atribui um rótulo por token; trechos aninhados exigem modelos em múltiplas passagens ou baseados em spans."
+    },
+    {
+      "stage": "post",
+      "question": "Quando o NER clássico (CRF ou BiLSTM-CRF) ainda supera um LLM em 2026?",
+      "options": [
+        "Em texto narrativo de domínio aberto com muitos tipos inéditos",
+        "Em entidades aninhadas como uma cidade dentro de uma organização",
+        "Sempre que a entrada está em inglês, pois LLMs a leem melhor",
+        "Orçamentos rígidos de latência, muitos rótulos ou ontologias estáveis"
+      ],
+      "correct": 3,
+      "explanation": "O NER clássico vence em latência, regimes com muitos dados rotulados, ontologias fixas e ambientes on-premise."
+    }
+  ]
+}

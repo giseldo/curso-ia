@@ -1,0 +1,102 @@
+{
+  "lesson": "13-question-answering",
+  "title": "Sistemas de Perguntas e Respostas (Question Answering)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que o QA extrativo prevê?",
+      "options": [
+        "Índices de token inicial e final do trecho de resposta em uma passagem",
+        "O ID de uma passagem recuperada no índice da coleção de documentos",
+        "Uma resposta em linguagem natural gerada em formato de texto livre",
+        "Apenas um score de confiança, sem texto nem trecho de resposta"
+      ],
+      "correct": 0,
+      "explanation": "O QA extrativo retorna o trecho (span) da passagem que contém a resposta."
+    },
+    {
+      "stage": "pre",
+      "question": "Quais dois componentes definem um pipeline básico de RAG?",
+      "options": [
+        "Um encoder e um decoder treinados juntos de ponta a ponta em pares",
+        "Um tokenizador e um tagger POS alimentando um casamento por regras",
+        "Um reranker e um tradutor que mapeiam cada consulta para documentos",
+        "Um retriever (busca passagens) e um reader (produz a resposta)"
+      ],
+      "correct": 3,
+      "explanation": "RAG = retriever (encontra contexto relevante) mais reader (responde com base nele)."
+    },
+    {
+      "stage": "check",
+      "question": "No SQuAD, o que o Exact Match (EM) mede?",
+      "options": [
+        "Sobreposição por palavra entre a previsão e a referência",
+        "F1 em nível de token",
+        "Correspondência exata de string com a referência após normalização",
+        "Distância de edição de caracteres entre previsão e referência"
+      ],
+      "correct": 2,
+      "explanation": "EM é igualdade estrita após uma etapa definida de normalização; acertos parciais pontuam zero."
+    },
+    {
+      "stage": "check",
+      "question": "O que o deepset/roberta-base-squad2 adiciona em relação a um modelo SQuAD 1.1?",
+      "options": [
+        "Uma janela de contexto maior que comporta vários documentos completos",
+        "Suporte multilíngue para os cem idiomas mais falados",
+        "Recuperação multilíngue sobre passagens escritas em outros idiomas",
+        "Treinamento em perguntas sem resposta para poder retornar 'sem resposta'"
+      ],
+      "correct": 3,
+      "explanation": "O SQuAD 2.0 inclui itens sem resposta; modelos treinados nele conseguem prever 'sem resposta'."
+    },
+    {
+      "stage": "check",
+      "question": "Qual dimensão do RAGAS mira especificamente alucinações?",
+      "options": [
+        "Precisão de contexto, a fração de chunks recuperados que são relevantes",
+        "Relevância da resposta, o quão bem a resposta atende à pergunta",
+        "Fidelidade (faithfulness), avaliada por implicação NLI contra o contexto",
+        "Recall de contexto, quanto da evidência necessária foi recuperada"
+      ],
+      "correct": 2,
+      "explanation": "A fidelidade checa cada afirmação da resposta contra o contexto recuperado por meio de implicação NLI."
+    },
+    {
+      "stage": "post",
+      "question": "Por que medir o recall da recuperação antes de avaliar a acurácia do reader?",
+      "options": [
+        "A latência do reader depende disso, pois mais acertos geram mais tokens",
+        "Se a passagem certa fica fora do top-k, nenhum reader consegue acertar",
+        "O recall determina a nota ROUGE da resposta gerada ao final",
+        "A biblioteca transformers exige isso antes de carregar o reader"
+      ],
+      "correct": 1,
+      "explanation": "Um reader não consegue responder quando a passagem certa está ausente; o recall de recuperação limita o desempenho do reader."
+    },
+    {
+      "stage": "post",
+      "question": "Qual padrão de prompt reduz alucinações na geração com RAG?",
+      "options": [
+        "Remover a pergunta do prompt para o modelo apenas resumir as passagens",
+        "Incluir mais passagens no prompt até preencher toda a janela de contexto",
+        "Pedir ao modelo que seja criativo e preencha lacunas de contexto fraco",
+        "Instruir o modelo a responder só pelo contexto ou dizer 'Não sei'"
+      ],
+      "correct": 3,
+      "explanation": "Ancoragem no contexto somada à instrução explícita de recusa reduz substancialmente as taxas de alucinação."
+    },
+    {
+      "stage": "post",
+      "question": "Quando o QA extrativo ainda é preferido ao RAG generativo em 2026?",
+      "options": [
+        "Domínios regulados como jurídico e auditoria, que exigem citações literais",
+        "Trivia de domínio aberto em que respostas sintetizam diversas fontes",
+        "QA conversacional em que perguntas de acompanhamento pedem paráfrase fluente",
+        "Suporte multilíngue, já que readers extrativos cobrem mais idiomas"
+      ],
+      "correct": 0,
+      "explanation": "O QA extrativo entrega citações literais de um corpus confiável, exigência comum em cenários de compliance."
+    }
+  ]
+}

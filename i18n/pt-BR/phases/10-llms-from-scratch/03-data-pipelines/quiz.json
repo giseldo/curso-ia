@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Por que não dá simplesmente para carregar todos os dados de pré-treinamento na memória?",
+    "options": [
+      "A memória só é necessária para pesos do modelo e estado do otimizador, não dados",
+      "Os corpora têm terabytes, muito além da RAM disponível, exigindo streaming",
+      "Carregar dados em memória é mais lento que leitura em disco para texto sequencial",
+      "Listas e arrays do Python param em 2 GB, impedindo carregar arquivos maiores"
+    ],
+    "correct": 1,
+    "explanation": "Dados de pré-treinamento de LLMs costumam ter de 1 a 15 TB de texto. Mesmo com 256 GB de RAM, não cabe o dataset inteiro. Pipelines de streaming processam dados sob demanda, carregando apenas o necessário para o batch atual.",
+    "stage": "pre"
+  },
+  {
+    "question": "Por que a deduplicação de dados é importante no pré-treinamento?",
+    "options": [
+      "Reduz o tamanho do vocabulário porque palavras repetidas são eliminadas",
+      "Duplicatas fazem o modelo memorizar texto literalmente e desperdiçam computação",
+      "Serve principalmente para economizar disco e não afeta o que o modelo aprende",
+      "Acelera a tokenização permitindo ao tokenizador pular trechos repetidos"
+    ],
+    "correct": 1,
+    "explanation": "Conteúdo quase duplicado (boilerplate, cópias raspadas) faz o modelo memorizar em vez de generalizar. A deduplicação reduz desperdício de computação e melhora a qualidade do modelo garantindo sinal de treino diverso.",
+    "stage": "pre"
+  },
+  {
+    "question": "Qual é o objetivo de criar sequências de treino de comprimento fixo a partir de documentos de tamanho variável?",
+    "options": [
+      "Reduzir o total de tokens cortando cada documento para um prefixo curto",
+      "Tornar o texto armazenado mais fácil para anotadores lerem e auditarem",
+      "Treino em GPU exige tensores uniformes, então empacota-se ou faz-se padding",
+      "Sequências fixas são mais precisas porque coincidem com o tamanho de frases"
+    ],
+    "correct": 2,
+    "explanation": "GPUs processam batches de tensores com formatos idênticos. Documentos de comprimento variável precisam ser divididos ou empacotados em sequências fixas (ex.: 2048 ou 4096 tokens) com máscaras de atenção adequadas nas fronteiras entre documentos.",
+    "stage": "post"
+  },
+  {
+    "question": "O que acontece se o pipeline de dados for mais lento que a velocidade de treino da GPU?",
+    "options": [
+      "Nada, pois o carregamento assíncrono oculta a lentidão da GPU",
+      "O treinamento reduz automaticamente a taxa de aprendizado para acompanhar os dados",
+      "O modelo reutiliza silenciosamente o batch anterior até chegar um novo",
+      "A GPU fica ociosa esperando batches, desperdiçando tempo caro de computação"
+    ],
+    "correct": 3,
+    "explanation": "Se o dataloader não entregar batches rápido o bastante, a GPU fica parada entre passos. Em clusters de A100 custando mais de US$ 30/hora, gargalos no pipeline desperdiçam dinheiro diretamente. Fazer profiling da vazão do pipeline é essencial.",
+    "stage": "post"
+  },
+  {
+    "question": "Por que a filtragem de qualidade de dados (detecção de idioma, filtragem de conteúdo) é aplicada antes da tokenização?",
+    "options": [
+      "Reduz o tempo de tokenização, que é o principal gargalo do pipeline",
+      "Dados de baixa qualidade degradam o modelo na proporção de sua fatia no corpus",
+      "Filtrar após a tokenização é impossível",
+      "Tokenizadores travam ao processar spam e boilerplate"
+    ],
+    "correct": 1,
+    "explanation": "O modelo aprende com qualquer dado que vê. Se 10% dos dados de treino forem spam ou conteúdo ruim, o modelo dedica 10% da sua capacidade a reproduzir esses padrões. Filtrar cedo garante que apenas sinal de alta qualidade chegue ao modelo.",
+    "stage": "post"
+  }
+]

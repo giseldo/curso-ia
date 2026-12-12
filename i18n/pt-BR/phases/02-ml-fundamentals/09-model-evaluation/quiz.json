@@ -1,0 +1,67 @@
+[
+  {
+    "id": "eval-pre-1",
+    "stage": "pre",
+    "question": "Por que você nunca deve ajustar hiperparâmetros com base no desempenho no conjunto de teste?",
+    "options": [
+      "Ajustar pelo teste vaza informação do teste, invalidando as métricas reportadas",
+      "Hiperparâmetros não podem ser alterados após a conclusão da primeira execução",
+      "O conjunto de teste sempre possui um conjunto de features diferente do treino",
+      "O conjunto de teste fica pequeno demais para estimativas após vários ajustes"
+    ],
+    "correct": 0,
+    "explanation": "Cada vez que você ajusta o modelo com base no desempenho de teste, vaza informação do teste para suas decisões de modelagem. O conjunto de teste deve ser usado exatamente uma vez ao final para uma estimativa imparcial."
+  },
+  {
+    "id": "eval-pre-2",
+    "stage": "pre",
+    "question": "Um dataset tem 95% de amostras negativas e 5% de positivas. Um modelo prevê 'negativo' para todas. Qual é a sua acurácia?",
+    "options": [
+      "0%",
+      "95%",
+      "50%",
+      "5%"
+    ],
+    "correct": 1,
+    "explanation": "Acurácia = previsões corretas / total = 950/1000 = 95%. Isso mostra por que a acurácia é enganosa em dados desbalanceados — um modelo inútil parece excelente."
+  },
+  {
+    "id": "eval-post-1",
+    "stage": "post",
+    "question": "Na validação cruzada K-fold com K=5, quantas vezes cada ponto de dado é usado para validação?",
+    "options": [
+      "Exatamente uma vez",
+      "5 vezes",
+      "Depende da semente aleatória",
+      "Nenhuma — todos os dados vão para treino"
+    ],
+    "correct": 0,
+    "explanation": "Na validação cruzada K-fold, os dados são divididos em K folds iguais. Cada fold é usado como conjunto de validação exatamente uma vez, enquanto os outros K-1 folds são usados para treino."
+  },
+  {
+    "id": "eval-post-2",
+    "stage": "post",
+    "question": "Uma curva de aprendizado mostra pontuação de treino = 0,95 e de validação = 0,60, sem melhora com mais dados. O que tentar?",
+    "options": [
+      "Aumentar a taxa de aprendizado do otimizador",
+      "Simplificar o modelo ou regularizar para reduzir a variância",
+      "Remover o conjunto de validação para dar mais dados ao treino",
+      "Coletar ainda mais dados de treinamento para o modelo"
+    ],
+    "correct": 1,
+    "explanation": "Uma grande distância entre treino (alto) e validação (baixo) indica alta variância (overfitting). A correção é usar um modelo mais simples, aumentar a regularização ou aplicar técnicas como dropout — não apenas coletar mais dados se a lacuna persistir."
+  },
+  {
+    "id": "eval-post-3",
+    "stage": "post",
+    "question": "Um classificador binário apresenta AUC-ROC = 0,5. O que isso indica?",
+    "options": [
+      "O modelo separa perfeitamente as duas classes em qualquer limiar",
+      "O modelo ordena positivos acima de negativos tão bem quanto chute aleatório",
+      "O modelo tem taxa de falsos positivos de 50% no limiar padrão",
+      "O modelo atinge precision e recall iguais no seu melhor limiar"
+    ],
+    "correct": 1,
+    "explanation": "AUC-ROC = 0,5 significa que a ordenação de exemplos positivos e negativos feita pelo modelo não é melhor que um sorteio aleatório. AUC = 1,0 seria separação perfeita. A métrica independe do limiar escolhido."
+  }
+]

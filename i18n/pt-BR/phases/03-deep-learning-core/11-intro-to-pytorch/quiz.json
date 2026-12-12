@@ -1,0 +1,62 @@
+[
+  {
+    "question": "O que é o autograd no PyTorch?",
+    "options": [
+      "Uma ferramenta de compressão que poda pesos e quantiza tensores ao fim do treinamento",
+      "Um motor de diferenciação automática que registra operações e calcula gradientes para você",
+      "Um framework de ajuste de hiperparâmetros que busca taxas de aprendizado e batches automaticamente",
+      "Uma biblioteca de carregamento de dados que agrupa, embaralha e pré-carrega amostras para a GPU"
+    ],
+    "correct": 1,
+    "explanation": "O autograd do PyTorch constrói um grafo computacional durante o forward pass e calcula os gradientes automaticamente quando você chama .backward(). Isso elimina a necessidade de implementar backward() manualmente em cada módulo.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que faz torch.no_grad() e quando você deve usá-lo?",
+    "options": [
+      "Desativa o rastreamento de gradientes na inferência, economizando memória e computação",
+      "Congela todos os pesos do modelo para que chamadas posteriores não possam sobrescrevê-los",
+      "Ativa a aceleração por GPU movendo todos os tensores para CUDA antes da inferência",
+      "Evita overfitting mantendo as máscaras de dropout fixas durante a avaliação"
+    ],
+    "correct": 0,
+    "explanation": "Durante a inferência, você não precisa de gradientes. torch.no_grad() desabilita o rastreamento de gradientes, economizando a memória usada para armazenar o grafo computacional e acelerando o cálculo.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que nn.Linear(784, 256) cria no PyTorch?",
+    "options": [
+      "Uma camada de batch normalization que normaliza 784 entradas para 256 estatísticas aprendidas",
+      "Uma camada de ativação ReLU que recorta 784 entradas para 256 saídas não negativas",
+      "Uma camada de dropout com p=784/256",
+      "Uma camada totalmente conectada com matriz de pesos (256, 784) e vetor de bias (256,)"
+    ],
+    "correct": 3,
+    "explanation": "nn.Linear(in_features, out_features) cria uma camada que calcula y = x @ W^T + b, com W de formato (256, 784) e b de formato (256,). É o equivalente em PyTorch da classe Layer construída do zero.",
+    "stage": "post"
+  },
+  {
+    "question": "Qual método do PyTorch calcula os gradientes para todos os parâmetros no grafo computacional?",
+    "options": [
+      "optimizer.step()",
+      "loss.backward()",
+      "model.forward()",
+      "optimizer.zero_grad()"
+    ],
+    "correct": 1,
+    "explanation": "loss.backward() percorre o grafo computacional no sentido inverso, calculando dL/dp para cada parâmetro p que requer gradientes. Em seguida, optimizer.step() usa esses gradientes para atualizar os parâmetros.",
+    "stage": "post"
+  },
+  {
+    "question": "Por que o loop de treinamento do PyTorch é muito mais rápido do que o mini framework em Python puro?",
+    "options": [
+      "O PyTorch usa tipos de dados menores, fazendo cada tensor trafegar na memória com muito menos largura de banda",
+      "O PyTorch usa um algoritmo diferente, exigindo muito menos passos de gradiente para atingir a mesma perda",
+      "O PyTorch pula o backward pass reutilizando os gradientes armazenados em cache na primeira época",
+      "O PyTorch executa kernels C++/CUDA otimizados na GPU; loops em Python puro rodam uma operação por vez"
+    ],
+    "correct": 3,
+    "explanation": "O PyTorch delega operações matriciais a kernels C++ e CUDA altamente otimizados que rodam na GPU com paralelismo massivo. Python puro executa loops sequencialmente com sobrecarga do interpretador em cada operação.",
+    "stage": "post"
+  }
+]

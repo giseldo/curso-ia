@@ -1,0 +1,102 @@
+{
+  "lesson": "16-text-generation-pre-transformer",
+  "title": "Geração de Texto Antes dos Transformers — Modelos de Linguagem N-grama",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que um modelo de linguagem n-grama estima?",
+      "options": [
+        "Embeddings de documentos a partir de coocorrências",
+        "Distância de edição entre palavras vizinhas no texto",
+        "P(próxima palavra | n-1 palavras anteriores) por contagens",
+        "P(rótulo | documento)"
+      ],
+      "correct": 2,
+      "explanation": "Um LM n-grama modela P(w | últimas n-1 palavras) por meio de contagens de ocorrências."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual problema a suavização (smoothing) resolve em modelos n-grama?",
+      "options": [
+        "Perda de precisão numérica na contagem de n-gramas longos",
+        "N-gramas inéditos recebem probabilidade zero, zerando frases inteiras",
+        "Consumo de memória das tabelas de contagem em vocabulários grandes",
+        "Incompatibilidade de tokenização entre corpora de treino e teste"
+      ],
+      "correct": 1,
+      "explanation": "A suavização realoca massa de probabilidade para que n-gramas não vistos recebam probabilidade maior que zero."
+    },
+    {
+      "stage": "check",
+      "question": "Qual ideia torna a suavização Kneser-Ney melhor que o desconto absoluto ingênuo?",
+      "options": [
+        "Usa um n maior para cobrir melhor contextos mais raros",
+        "Usa pesos TF-IDF para ranquear quais n-gramas manter ou podar",
+        "Usa descida de gradiente para ajustar o desconto por ordem de n-grama",
+        "Pontua ordens menores pela diversidade de contextos, não frequência bruta"
+      ],
+      "correct": 3,
+      "explanation": "A probabilidade de continuação premia a variedade de contextos em que a palavra aparece, não apenas sua contagem bruta."
+    },
+    {
+      "stage": "check",
+      "question": "O que a perplexidade mede?",
+      "options": [
+        "Número de n-gramas distintos observados no corpus de teste",
+        "Exponencial da log-verossimilhança negativa média por token de teste",
+        "Entropia cruzada dos rótulos no conjunto reservado de classificação",
+        "Vazão da geração em tokens por segundo em uma única GPU"
+      ],
+      "correct": 1,
+      "explanation": "Perplexidade = exp(- média de log P); quanto menor, menos surpreso o modelo fica com o texto de teste."
+    },
+    {
+      "stage": "check",
+      "question": "Por que treino e teste precisam usar tokenização idêntica ao comparar valores de perplexidade?",
+      "options": [
+        "Para evitar tokens OOV que surgem no conjunto de teste mas não no treino",
+        "A perplexidade depende da tokenização, logo divergências tornam números incomparáveis",
+        "É exigido pela descida de gradiente para o otimizador convergir bem",
+        "Para controlar o tamanho do batch usado ao avaliar as duas divisões"
+      ],
+      "correct": 1,
+      "explanation": "Tokenizações diferentes alteram a contagem de tokens e a verossimilhança, impedindo comparações válidas de perplexidade."
+    },
+    {
+      "stage": "post",
+      "question": "Por que frases geradas por um LM de trigramas parecem localmente fluentes, mas globalmente incoerentes?",
+      "options": [
+        "O contexto local guia cada palavra, mas a memória termina em n-1 tokens",
+        "Elas descartam pontuação, fazendo os limites das frases se confundirem",
+        "Usam suavização de Laplace que distribui massa para palavras aleatórias",
+        "O beam search falha porque scores de trigramas são planos demais para ranquear"
+      ],
+      "correct": 0,
+      "explanation": "Condicionar apenas nos últimos n-1 tokens torna qualquer coerência de longo alcance meramente acidental."
+    },
+    {
+      "stage": "post",
+      "question": "Onde modelos n-grama ainda vão para produção em 2026?",
+      "options": [
+        "Tradução multilíngue, onde tabelas de contagem lidam bem com reordenação",
+        "Sumarização de documentos longos usando pontuação baseada em contagens",
+        "Chatbots de domínio aberto, onde trigramas geram respostas fluentes",
+        "Caminhos críticos de latência como rescoring de ASR e autocomplete local"
+      ],
+      "correct": 3,
+      "explanation": "Modelos n-grama no estilo KenLM ainda atuam como componentes ultrarrápidos no dispositivo ou em rescoring."
+    },
+    {
+      "stage": "post",
+      "question": "Por que calcular uma baseline n-grama antes de declarar um LM neural 'bom' ainda é recomendado?",
+      "options": [
+        "Acelera o treinamento porque suas contagens inicializam os pesos neurais",
+        "É exigido pelo ROUGE, já que a métrica é definida contra modelos n-grama",
+        "Remove tokens OOV dos dados de teste do modelo neural antes da avaliação",
+        "Se um LM transformer mal vence um Kneser-Ney ajustado, há erro no pipeline"
+      ],
+      "correct": 3,
+      "explanation": "Baselines Kneser-Ney são surpreendentemente fortes; um LM neural precisa vencer com larga margem ou existe um bug."
+    }
+  ]
+}

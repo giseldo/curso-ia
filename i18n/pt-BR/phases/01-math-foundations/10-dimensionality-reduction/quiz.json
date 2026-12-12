@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que é a 'maldição da dimensionalidade'?",
+      "options": [
+        "À medida que as dimensões crescem, distâncias perdem significado e é preciso exponencialmente mais dados",
+        "Redes neurais não conseguem processar entradas com mais de 100 features simultaneamente",
+        "Dados de alta dimensão sempre contêm mais ruído do que dados de baixa dimensão",
+        "Dados de alta dimensão demoram demais para serem baixados e lidos durante o treinamento"
+      ],
+      "correct": 0,
+      "explanation": "Em altas dimensões, todas as distâncias par a par convergem para valores parecidos, os pontos se espalham para os cantos e manter a densidade amostral exige exponencialmente mais dados. A redução de dimensionalidade combate esses efeitos."
+    },
+    {
+      "stage": "pre",
+      "question": "O que o PCA encontra?",
+      "options": [
+        "Agrupamentos de pontos de dados semelhantes no espaço original",
+        "O número ótimo de features a manter para um classificador",
+        "As direções ortogonais de máxima variância nos dados",
+        "As features originais mais correlacionadas com os rótulos"
+      ],
+      "correct": 2,
+      "explanation": "O PCA calcula os autovetores da matriz de covariância, que são direções ortogonais ordenadas pela quantidade de variância que capturam. O primeiro componente principal aponta na direção de maior dispersão."
+    },
+    {
+      "stage": "post",
+      "question": "Após rodar PCA nos dados de 784 dimensões do MNIST com k=50 componentes, você captura 95% da variância. O que isso indica?",
+      "options": [
+        "95% das imagens pertencem à mesma classe, portanto o dataset está desbalanceado",
+        "Os dados ficam próximos de um subespaço de ~50 dimensões; o restante é em grande parte ruído ou redundância",
+        "O modelo treinado nesses 50 componentes atingirá 95% de acurácia de teste no MNIST",
+        "Apenas 50 pixels específicos importam, e os outros 734 pixels podem ser descartados como estão"
+      ],
+      "correct": 1,
+      "explanation": "95% de variância explicada com 50 componentes significa que a estrutura essencial dos dados de 784 dimensões é capturada por apenas 50 direções. O restante carrega só 5% da variação — em sua maioria ruído."
+    },
+    {
+      "stage": "post",
+      "question": "Por que você NÃO deve usar t-SNE como pré-processamento antes de treinar um classificador?",
+      "options": [
+        "O t-SNE é feito para visualização; ele distorce distâncias globais e varia entre execuções",
+        "O t-SNE exige que os rótulos de classe sejam fornecidos antecipadamente",
+        "O t-SNE é lento demais para datasets grandes por rodar em tempo cúbico por iteração",
+        "O t-SNE reduz os dados para exatamente 2 dimensões sem exceção"
+      ],
+      "correct": 0,
+      "explanation": "O t-SNE preserva vizinhanças locais, mas distorce a estrutura global. Distâncias entre clusters não têm significado, e execuções diferentes produzem layouts distintos. Use PCA para pré-processamento e t-SNE/UMAP apenas para visualização."
+    },
+    {
+      "stage": "post",
+      "question": "Quando você escolheria kernel PCA em vez de PCA padrão?",
+      "options": [
+        "Quando precisa do cálculo mais rápido possível, pois kernels evitam a matriz de covariância",
+        "Quando quer componentes principais que mapeiam diretamente para features de entrada nomeadas",
+        "Quando há mais amostras do que features, deixando a matriz de covariância com posto completo",
+        "Quando os dados estão em uma variedade não linear que o PCA não separa, como círculos concêntricos"
+      ],
+      "correct": 3,
+      "explanation": "O PCA padrão encontra subespaços lineares. Se os dados têm estrutura não linear (por exemplo, dois anéis concêntricos), o PCA projeta ambos sobre a mesma reta. O kernel PCA mapeia os dados para um espaço de maior dimensão onde a estrutura se torna linear."
+    }
+  ]
+}

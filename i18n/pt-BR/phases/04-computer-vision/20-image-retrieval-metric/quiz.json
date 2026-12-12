@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Para um produto de busca visual em que as consultas são texto e os itens da galeria são imagens, qual backbone você escolhe primeiro?",
+      "options": [
+        "Um modelo CLIP ou SigLIP, pois texto e imagens compartilham o mesmo espaço de embeddings",
+        "Uma ResNet-50 supervisionada",
+        "Um descritor manual ORB, pareado com o texto via extração de palavras-chave",
+        "Um modelo autossupervisionado DINOv2"
+      ],
+      "correct": 0,
+      "explanation": "Busca com consultas textuais exige embeddings em que texto e imagem caiam no mesmo espaço. CLIP e SigLIP treinam exatamente isso com a perda contrastiva da Lição 18. Features supervisionadas do ImageNet são só para imagem. DINOv2 é forte, mas também só para imagem. Consultas de texto exigem um encoder visão-linguagem."
+    },
+    {
+      "stage": "pre",
+      "question": "O que significa 'semi-hard mining' no treinamento com triplet loss?",
+      "options": [
+        "Minerar criptomoedas na capacidade ociosa da GPU enquanto os exemplos de treino carregam",
+        "Escolher um negativo mais distante que o positivo, mas ainda dentro da margem",
+        "Usar apenas os negativos mais difíceis possíveis, os mais próximos de cada âncora",
+        "Sortear triplas aleatórias do batch sem verificar nenhuma distância antes"
+      ],
+      "correct": 1,
+      "explanation": "O gradiente da triplet loss só é diferente de zero quando d(a, n) < d(a, p) + margem. Negativos fáceis (já distantes) dão gradiente zero. Os negativos mais difíceis podem colapsar o treino. Negativos semi-difíceis — d(a, p) < d(a, n) < d(a, p) + margem — mantêm a perda informativa sem instabilidade. O FaceNet introduziu essa receita em 2015 e ela segue sendo padrão no fine-tuning com triplas."
+    },
+    {
+      "stage": "post",
+      "question": "Seu sistema de recuperação reporta recall@10 = 0,95, mas recall@1 = 0,42. O que você deve concluir?",
+      "options": [
+        "O modelo está com overfitting, pois a diferença entre recall@10 e recall@1 indica memorização",
+        "Há vazamento de dados da galeria para as consultas, inflando recall@10 sobre recall@1",
+        "A avaliação está quebrada, já que recall@10 não pode exceder o dobro de recall@1",
+        "Os embeddings estão bem estruturados, mas o ranking no top-10 é ruidoso; um re-ranker deve corrigir recall@1"
+      ],
+      "correct": 3,
+      "explanation": "Comparar recall@K com recall@1 mostra onde está o gargalo. Recall@10 alto com recall@1 baixo indica que a recuperação está aproximadamente certa, mas o modelo não ordena bem os primeiros candidatos. Re-ranking — um modelo separado que pontua cada candidato top-K contra a consulta — é a correção de produção usada por buscadores como Pinterest e Google Fotos."
+    },
+    {
+      "stage": "post",
+      "question": "Similaridade cosseno em embeddings não normalizados não é similaridade cosseno — o que dá errado?",
+      "options": [
+        "A multiplicação matricial retorna formato errado porque vetores não normalizados têm dimensões extras",
+        "Mistura direção com magnitude, fazendo itens de norma grande dominarem independentemente da direção",
+        "O PyTorch lança um erro porque similaridade cosseno exige argumentos de norma unitária",
+        "Nada, funciona bem, porque o produto escalar gera o mesmo ranking da similaridade cosseno"
+      ],
+      "correct": 1,
+      "explanation": "cos(a, b) = (a . b) / (||a|| * ||b||). Pular a normalização produz o produto interno bruto, que ordena por direção ponderada pela magnitude. Em embeddings neurais típicos, as normas variam 2 a 3x entre amostras, e isso sozinho domina o ranking. Normalize sempre em L2 antes de calcular cosseno ou indexar no FAISS IndexFlatIP."
+    },
+    {
+      "stage": "post",
+      "question": "Entre recuperação em nível de instância (achar este carro exato) e em nível de categoria (achar carros), qual exige fine-tuning com metric learning?",
+      "options": [
+        "Nível de instância; embeddings prontos separam categorias, mas não instâncias parecidas",
+        "Ambos exigem a mesma dose de fine-tuning, pois cada tarefa usa a mesma triplet loss",
+        "Nível de categoria; embeddings prontos borram fronteiras de categoria e precisam de ajuste",
+        "Nenhum; embeddings prontos de DINOv2 e CLIP já resolvem ambas as tarefas sem ajuste"
+      ],
+      "correct": 0,
+      "explanation": "Recuperação em nível de categoria é o que modelos pré-treinados já fazem: gatos se agrupam perto de gatos, cachorros perto de cachorros. Nível de instância — o mesmo carro, o mesmo rosto, o mesmo SKU — exige metric learning porque duas instâncias do mesmo produto ficam muito próximas no espaço geral. Fine-tuning com triplet ou InfoNCE em pares por instância encolhe a distância intra-instância e aumenta a distância entre instâncias."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que significa um p-valor (p-value) de 0,03 em um teste de hipótese?",
+      "options": [
+        "O modelo melhorou 3% sobre o baseline no conjunto de teste separado",
+        "Há 3% de chance de observar dados tão extremos caso a hipótese nula seja verdadeira",
+        "Existe uma probabilidade de 3% de que a hipótese nula seja verdadeira dados os resultados",
+        "97% dos pontos de dados observados dão suporte direto à hipótese alternativa"
+      ],
+      "correct": 1,
+      "explanation": "O p-valor é a probabilidade de observar dados tão extremos quanto os obtidos, assumindo que a hipótese nula é verdadeira. Ele NÃO é a probabilidade de H0 ser verdadeira — esse é o equívoco mais comum em estatística."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que dividimos por (n-1) em vez de n ao calcular a variância amostral?",
+      "options": [
+        "Corrige o viés de estimar a média amostral a partir dos dados (correção de Bessel)",
+        "Aplica-se apenas quando o tamanho da amostra é ímpar, evitando empate na mediana",
+        "Torna o cálculo mais rápido em amostras grandes ao evitar uma divisão adicional",
+        "Converte a variância em desvio padrão ao extrair uma raiz quadrada implícita"
+      ],
+      "correct": 0,
+      "explanation": "A correção de Bessel (dividir por n-1) compensa o viés introduzido pelo uso da média amostral no lugar da verdadeira média populacional. Sem ela, a variância amostral subestima sistematicamente a variância da população."
+    },
+    {
+      "stage": "post",
+      "question": "Você testa 20 configurações diferentes de modelo com alpha = 0,05. Qual é a probabilidade aproximada de ocorrer pelo menos um falso positivo?",
+      "options": [
+        "5%",
+        "25%",
+        "95%",
+        "64%"
+      ],
+      "correct": 3,
+      "explanation": "P(pelo menos um falso positivo) = 1 - (1 - 0,05)^20 = 1 - 0,95^20 ≈ 0,64 (64%). Esse é o problema de múltiplas comparações. A correção de Bonferroni lida com ele testando cada hipótese em alpha/20 = 0,0025."
+    },
+    {
+      "stage": "post",
+      "question": "O Modelo A atinge 0,9234 e o Modelo B atinge 0,9237 em 1 milhão de amostras de teste com p-valor = 0,001. O que você deve concluir?",
+      "options": [
+        "É estatisticamente significativo, mas um ganho de 0,03% pode não importar na prática",
+        "O Modelo A é melhor porque foi testado primeiro e define o baseline de referência",
+        "O Modelo B é significativamente superior e deve ser colocado em produção imediatamente",
+        "O teste é inválido porque uma amostra de 1 milhão é grande demais para ser confiável"
+      ],
+      "correct": 0,
+      "explanation": "Com 1 milhão de amostras, até diferenças triviais se tornam estatisticamente significativas. O p-valor confirma que a diferença é real, mas o tamanho do efeito (ganho de 0,03% de acurácia) pode não justificar o custo de engenharia do deploy. Reporte sempre o p-valor e o tamanho do efeito."
+    },
+    {
+      "stage": "post",
+      "question": "Qual vantagem o bootstrap tem sobre o teste t pareado ao comparar dois modelos de ML?",
+      "options": [
+        "O bootstrap restringe-se a redes neurais que geram probabilidades de classe",
+        "O bootstrap sempre gera p-valores menores do que o teste t nos mesmos dados",
+        "O bootstrap precisa de menos amostras que o teste t pareado para dar significância",
+        "O bootstrap não exige suposições de distribuição e funciona para métricas como AUC ou F1"
+      ],
+      "correct": 3,
+      "explanation": "A reamostragem por bootstrap estima a distribuição amostral de qualquer estatística reamostrando com reposição. Diferentemente do teste t, não assume normalidade e funciona para qualquer métrica — AUC, F1, precision@k, mediana — sem precisar de fórmula fechada."
+    }
+  ]
+}

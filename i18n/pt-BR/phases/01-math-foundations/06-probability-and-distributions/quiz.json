@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a diferença entre uma função massa de probabilidade (PMF) e uma função densidade de probabilidade (PDF)?",
+      "options": [
+        "A PMF dá probabilidades exatas para eventos discretos; a PDF dá densidades para integrar em intervalos",
+        "A PMF soma 0,5 em seu suporte, enquanto a PDF precisa integrar para 1 em toda a reta real",
+        "Não há diferença; PMF e PDF são apenas nomes distintos para a mesma função em livros diferentes",
+        "A PMF é usada para variáveis contínuas e a PDF para variáveis discretas, com fórmulas idênticas"
+      ],
+      "correct": 0,
+      "explanation": "Para variáveis discretas, a PMF fornece P(X=k) diretamente. Para variáveis contínuas, a PDF f(x) é uma densidade — P(a<=X<=b) exige integrar f(x) de a até b. A densidade em um único ponto não é uma probabilidade."
+    },
+    {
+      "stage": "pre",
+      "question": "O que afirma o Teorema do Limite Central?",
+      "options": [
+        "A média de muitas amostras independentes aproxima-se de uma distribuição normal, qualquer que seja a origem",
+        "Todos os dados do mundo real seguem uma distribuição normal assim que coletamos amostras suficientes",
+        "A probabilidade de eventos raros encolhe até zero à medida que o tamanho da amostra cresce",
+        "Datasets grandes sempre possuem variância menor que datasets pequenos extraídos da mesma fonte"
+      ],
+      "correct": 0,
+      "explanation": "O Teorema do Limite Central (TLC) afirma que a média de muitas variáveis aleatórias independentes se aproxima de uma Gaussiana, independentemente da distribuição original. Isso explica por que a distribuição normal aparece em todo lugar."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o softmax subtrai o maior logit antes de exponenciar (o 'truque do softmax')?",
+      "options": [
+        "Para evitar overflow de exponenciais grandes sem alterar as probabilidades resultantes",
+        "Para normalizar os logits com média zero e variância unitária antes da exponencial",
+        "Para acelerar o cálculo reduzindo o número de exponenciações necessárias por linha",
+        "Para igualar todas as probabilidades de saída de modo que nenhuma classe domine"
+      ],
+      "correct": 0,
+      "explanation": "exp(100) sofre overflow para infinito. Subtrair max(logits) desloca todos os valores para que o maior seja 0, onde exp(0)=1 é seguro. A subtração se cancela na normalização, produzindo probabilidades idênticas."
+    },
+    {
+      "stage": "post",
+      "question": "A loss de entropia cruzada para classificação simplifica-se para -log(q(true_class)). O que isso significa intuitivamente?",
+      "options": [
+        "Multiplica cada probabilidade prevista pelo seu rótulo one-hot e soma os valores",
+        "A loss cresce à medida que a probabilidade prevista para a classe correta diminui",
+        "Calcula a média dos logaritmos das probabilidades de todas as classes, ignorando o rótulo",
+        "Calcula a entropia da distribuição prevista pelo modelo para cada amostra avaliada"
+      ],
+      "correct": 1,
+      "explanation": "Se o modelo prevê 0,9 para a classe correta, loss = -log(0,9) = 0,105 (baixa). Se prevê 0,01, loss = -log(0,01) = 4,6 (alta). A loss penaliza baixa confiança na resposta correta."
+    },
+    {
+      "stage": "post",
+      "question": "Por que modelos de linguagem trabalham com log-probabilidades em vez de probabilidades brutas?",
+      "options": [
+        "Multiplicar muitas probabilidades pequenas sofre underflow para zero; logs convertem produtos em somas",
+        "Log-probabilidades são mais fáceis para humanos interpretarem quando plotadas em gráficos",
+        "Probabilidades brutas não podem ser armazenadas em ponto flutuante quando caem abaixo de 0,01",
+        "Log-probabilidades são exigidas pelo mecanismo de atenção dentro das camadas de transformer"
+      ],
+      "correct": 0,
+      "explanation": "P(frase) = P(palavra1) * P(palavra2) * ... rapidamente sofre underflow para 0.0 em float64. Log P(frase) = log P(palavra1) + log P(palavra2) + ... permanece em uma faixa finita. Produtos viram somas."
+    }
+  ]
+}

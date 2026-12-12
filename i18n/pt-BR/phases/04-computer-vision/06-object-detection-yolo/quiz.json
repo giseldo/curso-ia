@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Um detector YOLO com grade 13x13, 3 âncoras por célula e 20 classes gera uma saída de formato (N, 13, 13, 3, 25). Por que a última dimensão é 25?",
+      "options": [
+        "É padding adicionado para alcançar a próxima potência de 2",
+        "25 é o número de classes do conjunto de rótulos COCO",
+        "4 coordenadas da caixa + 1 termo de bias + 20 escores de classe",
+        "4 coordenadas da caixa + 1 objectness + 20 classes = 5 + C"
+      ],
+      "correct": 3,
+      "explanation": "Cada âncora emite quatro alvos de regressão de caixa (tx, ty, tw, th), um escore de objectness e C logits de classe. Em detectores estilo YOLO, a dimensão por âncora é sempre 5 + C. No COCO com 80 classes é 85; no PASCAL VOC com 20 é 25."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que o YOLO passa tx e ty por uma sigmoid antes de somar à posição da célula da grade?",
+      "options": [
+        "A sigmoid é exigida pela convolução anterior para produzir saídas válidas",
+        "Para evitar que valores NaN apareçam na perda das caixas durante o treinamento",
+        "Para deixar a caixa prevista maior e cobrir uma parcela maior do objeto",
+        "Para manter o centro em [0, 1], garantindo que ele fique dentro da própria célula da grade"
+      ],
+      "correct": 3,
+      "explanation": "sigmoid(tx) fica em [0, 1], logo (sigmoid(tx) + cell_x) * stride posiciona o centro dentro da célula na coluna cell_x. Essa restrição mantém cada célula responsável apenas pelos objetos centrados em sua área, premissa que torna estável o treino baseado em grade."
+    },
+    {
+      "stage": "post",
+      "question": "Seu detector prevê 15 caixas ao redor de um único objeto na saída da cabeça. Você aplica NMS com iou_threshold=0.45 e obtém 1 caixa. O que o NMS fez?",
+      "options": [
+        "Fundiu as 15 caixas em sua união geométrica mantendo o maior escore",
+        "Escolheu aleatoriamente uma sobrevivente entre as 15 caixas e descartou as demais",
+        "Tirou a média das coordenadas de todas as 15 predições sobrepostas em uma só caixa",
+        "Manteve a caixa de maior escore e removeu aquelas cujo IoU com ela superava 0,45"
+      ],
+      "correct": 3,
+      "explanation": "O NMS é uma deduplicação gulosa: ordena por escore, mantém o topo, remove tudo o que estiver próximo dele (IoU > limiar) e repete. Ele não funde nem faz média. É por isso que benchmarks de latência de detecção incluem o tempo do NMS e modelos modernos como o RT-DETR o substituem por uma alternativa aprendida."
+    },
+    {
+      "stage": "post",
+      "question": "Seu modelo atinge mAP@0.5 = 0.75, mas mAP@0.5:0.95 = 0.32. Qual é a interpretação mais precisa?",
+      "options": [
+        "Objetos certos, mas caixas frouxas: vai bem em IoU 0,5 e falha a partir de IoU 0,7",
+        "O limiar de confiança na inferência está alto demais, escondendo caixas verdadeiras",
+        "O modelo está quebrado porque mAP@0.5 precisa ser igual a mAP@0.5:0.95",
+        "O dataset tem classes demais para o modelo conseguir separá-las"
+      ],
+      "correct": 0,
+      "explanation": "mAP@0.5 é tolerante na localização; mAP@0.5:0.95 tira a média sobre limiares rigorosos até 0,95. Uma grande diferença entre os dois indica que as caixas estão aproximadamente no lugar certo, mas pouco ajustadas. Correções típicas: perda de caixa CIoU/DIoU, features de maior resolução e âncoras mais bem ajustadas ao dataset."
+    },
+    {
+      "stage": "post",
+      "question": "Os pesos da perda do YOLO lambda_coord=5.0 e lambda_noobj=0.5 seguem aproximadamente o artigo original. O que essas proporções representam?",
+      "options": [
+        "Células vazias dominam, então sua perda tem peso menor; a perda de caixa tem peso maior para equilibrar gradientes",
+        "Um compromisso de memória de GPU que limita quantas células contribuem à perda ao mesmo tempo",
+        "O número de âncoras por célula, escalando os pesos da perda conforme a contagem de âncoras",
+        "Valores arbitrários escolhidos por tentativa e erro pelos autores sem justificativa no artigo"
+      ],
+      "correct": 0,
+      "explanation": "Em uma grade 13x13 há 169 células, geralmente com um a cinco objetos. As mais de 160 células vazias contribuem todas para a perda de objectness; sem um lambda_noobj pequeno, elas sufocariam o sinal positivo. Por outro lado, o MSE das caixas é numericamente pequeno frente à entropia cruzada, então lambda_coord > 1 mantém seus gradientes comparáveis. Ambas as razões equilibram a magnitude dos gradientes por componente."
+    }
+  ]
+}

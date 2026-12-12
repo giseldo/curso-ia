@@ -1,0 +1,102 @@
+{
+  "lesson": "23-chunking-strategies-rag",
+  "title": "Estratégias de Chunking para RAG",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que a estratégia de chunking é tão importante quanto o modelo de embeddings no RAG?",
+      "options": [
+        "O chunking reduz o modelo de embeddings encurtando sua entrada",
+        "Chunks menores treinam o modelo de embeddings mais rápido por passo",
+        "O chunking é exigido pelo FAISS porque suas linhas têm tamanho fixo",
+        "Os limites dos chunks definem se a resposta sequer pode ser recuperada"
+      ],
+      "correct": 3,
+      "explanation": "O estudo da Vectara de 2025 mostrou que a qualidade do chunking iguala ou supera o impacto do modelo de embeddings na recuperação."
+    },
+    {
+      "stage": "pre",
+      "question": "O que o RecursiveCharacterTextSplitter do LangChain tenta em ordem?",
+      "options": [
+        "Dividir em espaços e depois juntar peças até o limite de tamanho",
+        "Dividir primeiro em parágrafos, depois quebras de linha, frases e espaços",
+        "Dividir por IDs de tokens em intervalos fixos e depois em palavras",
+        "Dividir sempre no caractere N, ignorando qualquer estrutura do texto"
+      ],
+      "correct": 1,
+      "explanation": "A divisão recursiva recua na ordem parágrafo -> quebra de linha -> frase -> espaço para preservar a estrutura."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o padrão parent-document melhora a qualidade das respostas?",
+      "options": [
+        "Remove embeddings dos chunks filhos para economizar custo de índice",
+        "Filhos recuperam com precisão; o bloco pai preserva contexto do reader",
+        "Evita tokenização passando strings brutas de caracteres ao reader",
+        "Usa menos ciclos de GPU porque pais são codificados só uma vez por busca"
+      ],
+      "correct": 1,
+      "explanation": "Recupere por chunks filhos pequenos para precisão e depois expanda para o bloco pai para dar contexto."
+    },
+    {
+      "stage": "check",
+      "question": "O que a 'recuperação contextual' (contextual retrieval) da Anthropic adiciona a cada chunk antes da indexação?",
+      "options": [
+        "Um resumo gerado por LLM situando o chunk no contexto do documento",
+        "Vetores de ruído aleatório somados ao embedding do chunk para robustez",
+        "Uma sequência de tags POS gerada para cada frase dentro do chunk",
+        "Um código de idioma para rotear cada chunk ao modelo de embedding certo"
+      ],
+      "correct": 0,
+      "explanation": "A recuperação contextual antepõe um resumo situacional escrito por LLM a cada chunk, rendendo cerca de 35-50% de ganho em recall."
+    },
+    {
+      "stage": "check",
+      "question": "Qual achado de 2026 contradiz o senso comum sobre sobreposição (overlap) de chunks?",
+      "options": [
+        "A sobreposição deveria ser de 50%",
+        "A sobreposição é obrigatória no BM25 para manter estatísticas estáveis",
+        "A sobreposição só ajuda busca contextual, não busca densa comum",
+        "Benchmarks mostram que overlap raramente ajuda e dobra o custo do índice"
+      ],
+      "correct": 3,
+      "explanation": "Estudos recentes (SPLADE+Mistral no NQ) mostram que overlap entre chunks raramente melhora qualidade e infla o índice."
+    },
+    {
+      "stage": "post",
+      "question": "Qual tamanho de chunk o benchmark da NVIDIA de 2026 associa a consultas factuais diretas (factoid)?",
+      "options": [
+        "Cerca de 256-512 tokens",
+        "2048-4096 tokens",
+        "8192 tokens",
+        "64 tokens"
+      ],
+      "correct": 0,
+      "explanation": "Consultas factuais diretas se beneficiam de chunks menores (256-512 tokens) que concentram o sinal da resposta."
+    },
+    {
+      "stage": "post",
+      "question": "Por que um piso mínimo de tokens é importante ao usar chunking semântico?",
+      "options": [
+        "Sem piso, o chunking semântico gera fragmentos minúsculos e pouco úteis",
+        "Exigência do BERT, cujos embeddings posicionais rejeitam entradas curtas",
+        "Pisos evitam sobreposição entre chunks cortando frases compartilhadas",
+        "Pisos aceleram inferência porque menos chunks chegam ao modelo de embedding"
+      ],
+      "correct": 0,
+      "explanation": "Chunkers semânticos podem segmentar demais; impor um tamanho mínimo evita fragmentos de baixo sinal."
+    },
+    {
+      "stage": "post",
+      "question": "O que o 'late chunking' faz de diferente em relação ao chunking tradicional?",
+      "options": [
+        "Faz chunking após a busca, dividindo as passagens já recuperadas",
+        "Codifica o documento inteiro primeiro e depois agrupa tokens em chunks",
+        "Pula o chunking e gera um único vetor para cada documento completo",
+        "Usa BM25 em vez de embeddings"
+      ],
+      "correct": 1,
+      "explanation": "O late chunking gera embeddings primeiro e faz pooling depois, preservando interações contextuais entre fronteiras de chunks."
+    }
+  ]
+}

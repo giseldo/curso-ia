@@ -1,0 +1,78 @@
+{
+  "lesson": "19-ml-system-design",
+  "title": "Design de Sistemas de ML — Do Problema ao Modelo em Produção",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Uma equipe reporta uma AUC offline de 0,91 para um modelo de churn. O que falta antes de alguém poder chamar o modelo de útil?",
+      "options": [
+        "A decisão acionada por cada score e um baseline contra o qual comparar",
+        "Um modelo gradient-boosted maior, com mais árvores e learning rate ajustado",
+        "Uma AUC acima de 0,95, pois sistemas em produção rejeitam scores menores",
+        "Um servidor com GPU, já que modelos de churn precisam de aceleradores em produção"
+      ],
+      "correct": 0,
+      "explanation": "Uma métrica offline isolada não diz nada sobre valor. O design precisa da ação disparada por cada pontuação e do baseline mais forte que o modelo precisa superar."
+    },
+    {
+      "stage": "check",
+      "question": "O que é uma métrica de guardrail?",
+      "options": [
+        "Uma métrica que apenas a equipe de segurança tem permissão para consultar",
+        "A métrica com o maior valor obtido no conjunto de validação",
+        "A métrica offline que o job de treinamento minimiza em cada batch",
+        "Uma métrica que não pode piorar quando o novo modelo é lançado"
+      ],
+      "correct": 3,
+      "explanation": "Guardrails protegem as partes do sistema que o modelo não está tentando otimizar diretamente, como custo, latência e taxa de reclamações."
+    },
+    {
+      "stage": "check",
+      "question": "As pontuações podem ter no máximo 30 minutos de idade, e uma execução completa em batch leva uma hora. O que se conclui?",
+      "options": [
+        "A inferência em batch ainda funciona se você rodar o job duas vezes mais por dia",
+        "A inferência online não funciona porque é mais lenta que uma leitura chave-valor",
+        "A inferência em batch funciona se você adicionar réplicas ao banco chave-valor",
+        "A inferência em batch não atende ao limite, exigindo pontuação online no design"
+      ],
+      "correct": 3,
+      "explanation": "Uma pontuação gerada em batch tem no mínimo a idade de uma execução completa. Quando o limite de defasagem é menor que a duração do job, nenhum agendamento consegue atendê-lo."
+    },
+    {
+      "stage": "check",
+      "question": "Um modelo de churn obtém F1 de 0,56. O baseline majoritário obtém 0,00, e uma regra de uma feature obtém 0,46. Qual é o ganho (lift)?",
+      "options": [
+        "0,51, o ganho médio sobre os dois baselines presentes na comparação",
+        "0,10, medido em relação à regra, que é o baseline mais forte",
+        "0,56, medido em relação ao baseline majoritário, que pontua zero",
+        "0,00, pois o lift só é definido frente ao sistema atual em produção"
+      ],
+      "correct": 1,
+      "explanation": "O lift é a diferença em relação ao baseline mais forte. Comparar contra o baseline mais fraco faz qualquer modelo parecer excelente."
+    },
+    {
+      "stage": "post",
+      "question": "Um modelo de fraude bloqueia pagamentos arriscados, e a equipe o retreina mensalmente em pagamentos rotulados. Que problema isso cria?",
+      "options": [
+        "Pagamentos bloqueados nunca recebem rótulo de fraude, fazendo o treino perder exemplos",
+        "O retreinamento mensal faz o modelo sofrer overfitting no mês mais recente",
+        "Bloquear pagamentos eleva a latência p99 do serviço do modelo acima do orçamento",
+        "Pagamentos rotulados vazam o rótulo por estarem armazenados na mesma tabela"
+      ],
+      "correct": 0,
+      "explanation": "Isso é um loop de feedback (feedback loop). As decisões do modelo removem desfechos dos dados futuros de treino; por isso, convém manter uma pequena amostra aleatória de holdout que o modelo não bloqueia."
+    },
+    {
+      "stage": "post",
+      "question": "Qual estágio de rollout permite que um novo modelo pontue tráfego real sem que ninguém use sua saída?",
+      "options": [
+        "Lançamento canário (canary release)",
+        "Teste A/B com grupo de holdout",
+        "Shadow deployment (modo sombra)",
+        "Rollout completo com rollback"
+      ],
+      "correct": 2,
+      "explanation": "No modo sombra (shadow deployment), o sistema registra as previsões do novo modelo e compara-as com as do modelo atual. Os usuários veem apenas as decisões do modelo atual."
+    }
+  ]
+}

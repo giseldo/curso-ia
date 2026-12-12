@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que significa geometricamente quando um sistema Ax = b não possui solução exata?",
+      "options": [
+        "O vetor b não pertence ao espaço coluna da matriz A",
+        "A matriz A possui todas as suas entradas iguais a zero",
+        "O sistema possui mais incógnitas do que equações",
+        "A matriz A é simétrica em relação à sua diagonal"
+      ],
+      "correct": 0,
+      "explanation": "Na visão por colunas, Ax = b pergunta: qual combinação linear das colunas de A produz b? Se b não está no espaço coluna (span das colunas de A), não existe solução exata. Isso ocorre quando o sistema é sobredeterminado (mais equações do que incógnitas)."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que o pivoteamento parcial é usado na eliminação de Gauss?",
+      "options": [
+        "Reduz a complexidade de tempo de O(n^3) para O(n^2) em sistemas quadrados densos",
+        "Elimina a necessidade de substituição regressiva quando a matriz fica triangular superior",
+        "Escolhe o maior pivô disponível para limitar erros ao dividir por números pequenos",
+        "Garante que o resultado seja sempre inteiro ao arredondar cada pivô obtido"
+      ],
+      "correct": 2,
+      "explanation": "Sem pivoteamento, dividir por um pivô pequeno amplifica erros de arredondamento. O pivoteamento parcial troca linhas para colocar o maior valor absoluto na posição do pivô, mantendo os multiplicadores pequenos e o cálculo numericamente estável."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a decomposição de Cholesky é preferida à LU para resolver (X^T X + lambda I) w = X^T y na regressão ridge?",
+      "options": [
+        "Cholesky gera uma resposta mais precisa que LU por evitar arredondamentos nos fatores",
+        "Cholesky funciona em qualquer matriz, inclusive retangulares, enquanto LU exige matrizes quadradas",
+        "A decomposição LU não consegue lidar com termos de regularização somados à diagonal",
+        "X^T X + lambda I é simétrica definida positiva, logo Cholesky é duas vezes mais rápida e usa metade da memória"
+      ],
+      "correct": 3,
+      "explanation": "Quando lambda > 0, X^T X + lambda I é sempre simétrica definida positiva. Cholesky fatora A = LL^T em O(n^3/3) operações — cerca de metade do O(2n^3/3) da LU — e precisa armazenar apenas o triângulo inferior. Ela aproveita a simetria que a LU ignora."
+    },
+    {
+      "stage": "post",
+      "question": "Uma matriz tem número de condição kappa = 10^8. Você está usando float64 (~15 dígitos de precisão). Em quantos dígitos da solução você pode confiar?",
+      "options": [
+        "Cerca de 15 dígitos",
+        "Cerca de 7 dígitos (15 - log10(10^8) = 15 - 8)",
+        "Zero dígitos — a solução não tem significado",
+        "Cerca de 8 dígitos"
+      ],
+      "correct": 1,
+      "explanation": "Você perde aproximadamente log10(kappa) dígitos de precisão. Com kappa = 10^8, perdem-se cerca de 8 dos ~15 dígitos do float64, restando aproximadamente 7 dígitos confiáveis. Se kappa se aproximar de 10^16, a solução perde todo o significado em float64."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é a principal vantagem da decomposição LU sobre a eliminação de Gauss quando você precisa resolver Ax = b para muitos vetores b diferentes?",
+      "options": [
+        "A fatoração O(n^3) é feita uma só vez, e cada novo b custa apenas O(n^2)",
+        "A decomposição LU é mais estável numericamente do que a eliminação a cada resolução",
+        "A decomposição LU funciona em matrizes retangulares, ao contrário da eliminação de Gauss",
+        "A LU sempre produz uma solução única, mesmo quando a matriz é singular"
+      ],
+      "correct": 0,
+      "explanation": "A LU fatora A = LU uma única vez em O(n^3). Depois, para cada novo b, você resolve Ly = b (substituição progressiva) e Ux = y (substituição regressiva), cada uma em O(n^2). A eliminação de Gauss refaria todo o O(n^3) para cada novo b."
+    }
+  ]
+}

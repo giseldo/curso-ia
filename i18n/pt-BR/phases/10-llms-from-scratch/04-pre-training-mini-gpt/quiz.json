@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Qual objetivo de treinamento o GPT usa durante o pré-treinamento?",
+    "options": [
+      "Classificação de frases: rotular cada entrada inteira em uma categoria",
+      "Previsão do próximo token: dados tokens anteriores, prever o próximo",
+      "Alinhamento imagem-texto: casar cada legenda com sua imagem pareada",
+      "Modelagem de linguagem mascarada: preencher tokens ocultos aleatórios"
+    ],
+    "correct": 1,
+    "explanation": "O GPT é um modelo de linguagem causal (autorregressivo) treinado com previsão do próximo token. Dados os tokens [t1, t2, ..., tn], ele aprende a prever tn+1. A perda é a entropia cruzada entre os próximos tokens previstos e reais.",
+    "stage": "pre"
+  },
+  {
+    "question": "Quantas camadas transformer, cabeças de atenção e dimensões de embedding tem o GPT-2 Small (124M)?",
+    "options": [
+      "24 camadas, 16 cabeças, 1024 dimensões",
+      "6 camadas, 6 cabeças, 512 dimensões",
+      "48 camadas, 25 cabeças, 1600 dimensões",
+      "12 camadas, 12 cabeças, 768 dimensões"
+    ],
+    "correct": 3,
+    "explanation": "O GPT-2 Small possui 12 camadas transformer, 12 cabeças de atenção por camada e embeddings de 768 dimensões. Essa arquitetura tem 124 milhões de parâmetros e pode ser treinada em uma única GPU em poucas horas.",
+    "stage": "pre"
+  },
+  {
+    "question": "Qual é o papel da máscara de atenção causal no GPT?",
+    "options": [
+      "Bloqueia atenção a tokens futuros, usando apenas contexto passado na previsão",
+      "Reduz uso de memória no treino descartando scores de atenção distantes",
+      "Zera scores de atenção que ficam abaixo de um limiar aprendido de confiança",
+      "Impede atenção a tokens de padding em batches de textos com tamanhos mistos"
+    ],
+    "correct": 0,
+    "explanation": "A máscara causal é uma matriz triangular que define posições futuras como -infinito antes da softmax. O token na posição 5 pode atender às posições 1-5, mas não a 6+. Isso garante que o modelo gere tokens da esquerda para a direita.",
+    "stage": "post"
+  },
+  {
+    "question": "O que a 'temperatura' (temperature) controla durante a geração de texto?",
+    "options": [
+      "Aleatoriedade da amostragem: menor é mais determinístico, maior é mais diverso",
+      "A velocidade com que tokens são gerados, com valores altos dando saída mais rápida",
+      "O número máximo de tokens gerados antes de a saída ser interrompida",
+      "Um limiar de confiança abaixo do qual o modelo recusa emitir um token"
+    ],
+    "correct": 0,
+    "explanation": "A temperatura divide os logits antes da softmax. Temperature=0.1 torna a distribuição bem concentrada (quase determinística). Temperature=1.0 mantém a distribuição de treino. Temperature>1.0 achata a distribuição, elevando a aleatoriedade.",
+    "stage": "post"
+  },
+  {
+    "question": "Por que o pré-treinamento exige significativamente mais computação do que o fine-tuning?",
+    "options": [
+      "O pré-treino vê trilhões de tokens; o fine-tuning vê milhares de exemplos",
+      "O pré-treino usa uma arquitetura diferente e muito mais profunda que o fine-tuning",
+      "O pré-treino usa batches bem maiores, o que sozinho gera todo o custo extra",
+      "O fine-tuning não usa gradientes e pula completamente a passagem backward"
+    ],
+    "correct": 0,
+    "explanation": "O pré-treinamento constrói todo o conhecimento linguístico a partir de pesos aleatórios sobre trilhões de tokens. O fine-tuning parte desses pesos aprendidos e os ajusta em um dataset muito menor (milhares a milhões de exemplos).",
+    "stage": "post"
+  }
+]

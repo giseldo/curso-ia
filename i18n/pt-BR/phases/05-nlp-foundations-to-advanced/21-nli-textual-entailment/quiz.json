@@ -1,0 +1,102 @@
+{
+  "lesson": "21-nli-textual-entailment",
+  "title": "Inferência de Linguagem Natural — Implicação Textual (NLI)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quais três rótulos a NLI atribui a um par (premissa, hipótese)?",
+      "options": [
+        "Verdadeiro / falso / desconhecido",
+        "Causa / efeito / sem relação",
+        "Implicação / contradição / neutro",
+        "Positivo / negativo / neutro"
+      ],
+      "correct": 2,
+      "explanation": "NLI é uma classificação em 3 classes: implicação (entailment), contradição (contradiction) e neutro (neutral)."
+    },
+    {
+      "stage": "pre",
+      "question": "Como a NLI é usada como classificador de texto zero-shot?",
+      "options": [
+        "Enviando ao LLM um prompt com poucos exemplos rotulados de cada classe",
+        "Verbalizando cada rótulo como hipótese e escolhendo o maior score de implicação",
+        "Calculando similaridade TF-IDF entre o texto e o nome de cada rótulo",
+        "Calculando a média dos embeddings do texto e dos rótulos e pegando o mais próximo"
+      ],
+      "correct": 1,
+      "explanation": "NLI como classificador transforma rótulos em hipóteses; o modelo seleciona o rótulo com maior implicação."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a NLI serve como verificação de fidelidade para saídas de RAG?",
+      "options": [
+        "É multilíngue, verificando afirmações em qualquer idioma sem ajuste",
+        "É barata por dispensar modelo e rodar apenas com regras de palavras-chave",
+        "Usa tokenizadores para comparar a ortografia exata de resposta e contexto",
+        "Verificar se o contexto implica cada afirmação é exatamente o treino da NLI"
+      ],
+      "correct": 3,
+      "explanation": "Alucinação equivale a afirmações não implicadas pelo contexto recuperado; a NLI mede implicação diretamente."
+    },
+    {
+      "stage": "check",
+      "question": "O que a baseline somente-hipótese (hypothesis-only) expõe?",
+      "options": [
+        "Drift de tokenizador entre o encoder de premissa e o de hipótese",
+        "Inferência lenta causada por codificar a premissa duas vezes por par",
+        "Lacunas multilíngues entre os idiomas da premissa e da hipótese",
+        "Datasets em que a hipótese sozinha já prevê o rótulo (vazamento)"
+      ],
+      "correct": 3,
+      "explanation": "A nota alta da baseline somente-hipótese no SNLI revelou artefatos de anotação; ótima ferramenta para depurar dados."
+    },
+    {
+      "stage": "check",
+      "question": "Qual família de modelos de NLI lidera os rankings de 2026 como cavalo de batalha padrão?",
+      "options": [
+        "Variantes DeBERTa-v3 com fine-tuning em MNLI/FEVER/ANLI",
+        "Word2Vec puro",
+        "GPT-2",
+        "Classificadores fastText de bigramas treinados em pares SNLI"
+      ],
+      "correct": 0,
+      "explanation": "DeBERTa-v3 ajustado em MNLI e corpora correlatos é o modelo aberto de referência para NLI em 2026."
+    },
+    {
+      "stage": "post",
+      "question": "Por que modelos de NLI em nível de frase perdem acurácia em premissas do tamanho de documentos?",
+      "options": [
+        "Foram treinados em premissas curtas e falham em inferência multi-hop",
+        "Entradas maiores ficam lentas e sofrem timeout antes do fim do cálculo",
+        "A similaridade de cosseno decai quando a premissa passa de uma página",
+        "Documentos causam drift de tokenizador nas camadas do encoder da premissa"
+      ],
+      "correct": 0,
+      "explanation": "Descompasso de distribuição de treino: modelos de NLI de frase única perdem mais de 20 pontos de F1 em documentos longos."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a acurácia zero-shot pode variar mais de 10 pontos conforme o template de hipótese?",
+      "options": [
+        "Templates mudam o conjunto de rótulos que o classificador pode prever",
+        "Modelos são sensíveis à formulação exata do template da hipótese",
+        "Templates alteram o comportamento do tokenizador em todo o batch",
+        "Templates modificam os pesos do modelo via atualizações em teste"
+      ],
+      "correct": 1,
+      "explanation": "A redação do template desloca materialmente os scores de implicação; ajuste-o em um pequeno conjunto de validação."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é uma afirmação segura sobre os limites da NLI na detecção de alucinações?",
+      "options": [
+        "Reduz o risco de alucinação, mas não o elimina; combine com revisão humana",
+        "Funciona apenas em inglês, pois todo modelo NLI é treinado só em inglês",
+        "Elimina alucinações assim que o limiar de implicação é bem calibrado",
+        "Exige LLMs como juiz, pois encoders NLI não conseguem verificar fatos"
+      ],
+      "correct": 0,
+      "explanation": "NLI é um sinal útil, mas não uma solução completa; combine-a com métricas de recuperação e amostragens humanas."
+    }
+  ]
+}

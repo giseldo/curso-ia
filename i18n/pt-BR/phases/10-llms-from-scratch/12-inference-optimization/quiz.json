@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Quais são as duas fases da inferência de LLMs?",
+    "options": [
+      "Forward pass e backward pass, com gradientes refinando cada token gerado",
+      "Encoding (um encoder lê o prompt) e decoding (um decoder escreve tokens)",
+      "Warm-up (pesos carregam na GPU) e serving (tokens são enviados em stream)",
+      "Prefill (limitado por computação, prompt inteiro) e decode (por memória, token a token)"
+    ],
+    "correct": 3,
+    "explanation": "O prefill processa todos os tokens do prompt em paralelo (limitado por computação). O decode gera tokens autorregressivamente um por vez (limitado por largura de banda de memória ao ler pesos do modelo). Otimizações diferentes miram cada fase.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que o KV-cache elimina durante a geração autorregressiva?",
+    "options": [
+      "A busca de embeddings para cada novo token gerado",
+      "A necessidade de máscaras de atenção, pois chaves em cache já ocultam o futuro",
+      "O cálculo da softmax sobre os scores de atenção",
+      "Recalcular os vetores de chave e valor de todos os tokens anteriores a cada passo"
+    ],
+    "correct": 3,
+    "explanation": "Sem KV-cache, gerar o token N exige recalcular chaves e valores de atenção para todos os N-1 tokens anteriores. O KV-cache armazena esses vetores, fazendo cada novo token calcular apenas seus próprios K e V e economizando computação O(N) por passo.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que é continuous batching e por que ele melhora a vazão (throughput)?",
+    "options": [
+      "Adicionar e remover requisições do batch em execução conforme iniciam e terminam",
+      "Usar batches fixos maiores para processar mais requisições ao mesmo tempo",
+      "Processar toda requisição recebida em um único grande batch até o fim",
+      "Agrupar requisições de vários modelos diferentes na mesma passagem da GPU"
+    ],
+    "correct": 0,
+    "explanation": "No batching estático, uma requisição curta prende seu slot até a mais longa terminar. O continuous batching preenche imediatamente slots liberados com novas requisições, mantendo a GPU ocupada e elevando a vazão geral.",
+    "stage": "post"
+  },
+  {
+    "question": "Qual problema o PagedAttention (usado no vLLM) resolve?",
+    "options": [
+      "Reduz o tamanho do modelo paginando matrizes de pesos ociosas para o disco",
+      "Acelera a tokenização paginando entradas do vocabulário direto do disco",
+      "Acelera a matemática da atenção trocando a softmax por uma tabela de consulta",
+      "Armazena o KV cache em blocos de tamanho fixo como páginas de memória virtual"
+    ],
+    "correct": 3,
+    "explanation": "O KV-cache para sequências de comprimento variável causa fragmentação de memória (lacunas desperdiçadas entre alocações). O PagedAttention aloca o KV-cache em blocos fixos e os mapeia com uma tabela de páginas, como a memória virtual de um sistema operacional.",
+    "stage": "post"
+  },
+  {
+    "question": "O que é decodificação especulativa (speculative decoding)?",
+    "options": [
+      "Prever quais tokens o usuário vai digitar em seguida e pré-carregá-los",
+      "Gerar várias respostas completas e retornar a que obtiver maior pontuação",
+      "Fazer cache de sequências frequentes e reproduzi-las quando o prefixo coincidir",
+      "Um modelo rascunho pequeno propõe tokens que o modelo grande verifica em paralelo"
+    ],
+    "correct": 3,
+    "explanation": "Um modelo pequeno e rápido gera N tokens candidatos. O modelo grande verifica todos os N em uma única passagem forward (em paralelo). Se K tokens forem aceitos, você gerou K tokens no tempo aproximado de 1 passo do modelo grande.",
+    "stage": "post"
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Por que depurar redes neurais é mais difícil do que depurar software tradicional?",
+    "options": [
+      "Não existem ferramentas de depuração para redes neurais, então todo bug precisa ser achado lendo os pesos",
+      "Redes podem estar erradas sem gerar erros ou falhas: o código roda, mas o resultado é silenciosamente incorreto",
+      "Redes neurais usam linguagens diferentes que depuradores comuns não conseguem inspecionar passo a passo",
+      "Redes neurais não podem ser testadas porque suas saídas mudam a cada entrada, invalidando verificações"
+    ],
+    "correct": 1,
+    "explanation": "Bugs tradicionais travam o programa ou lançam exceções. Bugs em redes neurais apenas produzem um número errado — uma perda que não cai, acurácia estagnada ou saídas sutilmente incorretas. Nenhuma mensagem de erro aponta a causa.",
+    "stage": "pre"
+  },
+  {
+    "question": "O que é a técnica de depuração 'overfit one batch'?",
+    "options": [
+      "Treinar no dataset inteiro até ocorrer overfitting e parar no melhor checkpoint de validação",
+      "Causar overfitting no conjunto de validação de propósito para medir a pontuação máxima possível do modelo",
+      "Usar um batch muito grande para cada estimativa de gradiente ser exata e o modelo memorizar tudo",
+      "Treinar em um único batch pequeno até a perda chegar perto de zero, provando que o modelo memoriza exemplos"
+    ],
+    "correct": 3,
+    "explanation": "Se o modelo não consegue memorizar um batch minúsculo (ex.: 4 a 8 amostras) até perda quase zero, há algo fundamentalmente quebrado: arquitetura errada, função de perda incorreta ou loop de treino com bug. É o primeiro diagnóstico a executar.",
+    "stage": "pre"
+  },
+  {
+    "question": "Sua perda vira NaN após poucos passos de treinamento. Qual é a causa mais provável?",
+    "options": [
+      "O modelo tem parâmetros de menos",
+      "A função de ativação está errada para a tarefa",
+      "Explosão de gradientes ou overflow numérico, por taxa de aprendizado alta demais ou falta de gradient clipping",
+      "O dataset é pequeno demais, fazendo os mesmos poucos batches gerarem perda infinita em toda época"
+    ],
+    "correct": 2,
+    "explanation": "Perda NaN geralmente vem de overflow numérico: gradientes explodem, pesos crescem sem limite e operações como log(0) ou exp(1000) geram infinito/NaN. Reduza a taxa de aprendizado ou adicione gradient clipping.",
+    "stage": "post"
+  },
+  {
+    "question": "A perda de treino cai, mas a perda de validação permanece reta desde o início. O que isso indica?",
+    "options": [
+      "O modelo está sofrendo overfitting no fim do treino, depois de memorizar o conjunto de treinamento",
+      "A taxa de aprendizado está baixa demais, impedindo a perda de validação de se mover mesmo com o treino caindo",
+      "Os padrões de treino não generalizam, provavelmente por divergência entre dados de treino/validação ou overfitting severo",
+      "O modelo precisa de mais camadas porque não tem capacidade suficiente para ajustar o conjunto de validação"
+    ],
+    "correct": 2,
+    "explanation": "Se a perda de validação nunca melhora, o modelo está memorizando ruído de treino (overfitting) ou existe um bug no pipeline de dados fazendo as distribuições de treino e validação serem fundamentalmente diferentes.",
+    "stage": "post"
+  },
+  {
+    "question": "O que você deve verificar primeiro quando a curva de perda fica totalmente plana (não diminui nada)?",
+    "options": [
+      "Testar outra arquitetura com mais camadas e dimensão oculta maior antes de qualquer outra coisa",
+      "Trocar para outro otimizador como o Adam e rodar novamente a mesma configuração para comparar",
+      "Verificar se os gradientes são diferentes de zero, se a LR é suficiente e se a perda depende das predições",
+      "Adicionar mais dados de treino para o modelo ver exemplos variados o bastante para começar a reduzir a perda"
+    ],
+    "correct": 2,
+    "explanation": "Uma perda plana indica que o modelo não está atualizando. Causas comuns: gradientes zerados (neurônios mortos, tensores desconectados do grafo), taxa de aprendizado muito baixa ou função de perda que não propaga gradientes ao modelo (ex.: chamar .item() antes de .backward()).",
+    "stage": "post"
+  }
+]

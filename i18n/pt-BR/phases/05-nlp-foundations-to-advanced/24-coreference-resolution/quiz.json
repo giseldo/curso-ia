@@ -1,0 +1,102 @@
+{
+  "lesson": "24-coreference-resolution",
+  "title": "Resolução de Correferência",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é o objetivo da resolução de correferência?",
+      "options": [
+        "Agrupar todas as menções que se referem à mesma entidade no mundo real",
+        "Extrair relações entre pares de entidades nomeadas em um texto",
+        "Rotular classes gramaticais dos pronomes em cada frase do texto",
+        "Traduzir pronomes para substantivos via busca em dicionário por frase"
+      ],
+      "correct": 0,
+      "explanation": "A correferência agrupa trechos de menção que apontam para a mesma entidade."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual tipo de expressão é uma menção 'nominal'?",
+      "options": [
+        "Um sintagma verbal como 'planeja comprar' ou 'está contratando'",
+        "Um pronome como 'ela' ou 'eles' dentro de uma frase",
+        "Apenas um nome próprio, como 'Apple' ou 'Paris'",
+        "Um sintagma nominal como 'a CEO' ou 'a empresa'"
+      ],
+      "correct": 3,
+      "explanation": "Menções nominais são sintagmas nominais como 'a empresa'; menções pronominais são pronomes."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a arquitetura moderna de correferência (Lee et al., 2017)?",
+      "options": [
+        "Apenas parsing sintático baseado em regras manuais para pronomes",
+        "Árvores de decisão sobre features manuais de pares e listas de gênero",
+        "Ranqueamento ponta a ponta de spans: pontua menções e antecedentes",
+        "Recuperação via BM25"
+      ],
+      "correct": 2,
+      "explanation": "A correferência neural ponta a ponta enumera trechos e aprende conjuntamente a pontuação de menções e antecedentes."
+    },
+    {
+      "stage": "check",
+      "question": "O que o CoNLL F1 calcula como média?",
+      "options": [
+        "As notas F1 de MUC, B-cubed e CEAF-phi4",
+        "Precisão e recall sobre todos os trechos",
+        "F1 entre diferentes idiomas",
+        "F1 no nível de token e no nível de trecho"
+      ],
+      "correct": 0,
+      "explanation": "O CoNLL F1 é a média das métricas MUC, B-cubed e CEAF-phi4."
+    },
+    {
+      "stage": "check",
+      "question": "O que é anáfora associativa (bridging anaphora)?",
+      "options": [
+        "Um elo implícito como 'as rodas' apontando para um carro citado antes",
+        "Erro de tradução de um pronome para o gênero errado no idioma alvo",
+        "Um pronome que aparece antes do seu referente na mesma frase",
+        "Um pronome sem nenhum antecedente em qualquer parte anterior do texto"
+      ],
+      "correct": 0,
+      "explanation": "Bridging conecta uma menção a uma entidade relacionada ou todo-parte que ficou implícita, sem menção explícita."
+    },
+    {
+      "stage": "post",
+      "question": "Por que correferência apenas com LLM não é confiável em documentos longos?",
+      "options": [
+        "Uma única chamada ao LLM funde demais ou perde menções em textos longos",
+        "Correferência exige árvore CFG que LLMs não produzem de modo confiável",
+        "Tokenizadores falham em documentos longos antes de o LLM lê-los",
+        "LLMs não leem além de poucas centenas de tokens em uma única chamada"
+      ],
+      "correct": 0,
+      "explanation": "A correferência com LLM degrada em textos longos; janela deslizante com fusão entre janelas mitiga o problema."
+    },
+    {
+      "stage": "post",
+      "question": "Por que fundir clusters de correferência nos resultados de NER antes de tarefas a jusante?",
+      "options": [
+        "Exigência do Wikidata antes de vincular ou armazenar qualquer entidade",
+        "Para tarefas a jusante verem uma entidade por cluster, não por menção",
+        "Menor latência, pois clusters encurtam o texto enviado à próxima etapa",
+        "Para aumentar a contagem de tokens e dar mais contexto aos modelos"
+      ],
+      "correct": 1,
+      "explanation": "Sem fusão, o NER conta cada forma superficial separadamente e perde de 60% a 80% das menções a entidades."
+    },
+    {
+      "stage": "post",
+      "question": "Por que regras fixas de gênero são uma fragilidade em sistemas de correferência?",
+      "options": [
+        "Elas falham com referentes não binários, organizações e animais",
+        "Não conseguem usar tags POS nem concordância verbal na frase",
+        "Exigem memória de GPU para guardar toda a tabela de pronomes",
+        "Rodam rápido demais e acabam pulando janelas inteiras de contexto"
+      ],
+      "correct": 0,
+      "explanation": "Heurísticas rígidas de gênero falham em textos demograficamente diversos; modelos aprendidos são preferíveis."
+    }
+  ]
+}

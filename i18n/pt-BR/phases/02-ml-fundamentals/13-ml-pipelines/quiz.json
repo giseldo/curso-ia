@@ -1,0 +1,67 @@
+[
+  {
+    "id": "pipeline-pre-1",
+    "stage": "pre",
+    "question": "O que é vazamento de dados (data leakage) no contexto de pipelines de ML?",
+    "options": [
+      "Features descartadas silenciosamente durante a codificação categórica",
+      "O modelo ficar lento demais para processar dados recebidos em produção",
+      "Informação do conjunto de teste ou do futuro vazando para o treinamento",
+      "Linhas de dados apagadas por acidente durante o pré-processamento"
+    ],
+    "correct": 2,
+    "explanation": "O vazamento de dados ocorre quando informações que não estariam disponíveis no momento da previsão são usadas durante o treinamento. Exemplo: calcular média e desvio padrão do scaler sobre o dataset completo, incluindo os dados de teste."
+  },
+  {
+    "id": "pipeline-pre-2",
+    "stage": "pre",
+    "question": "Por que ajustar um scaler no dataset completo antes de dividir em treino e teste é considerado vazamento?",
+    "options": [
+      "A média e o desvio do scaler incluem o teste, expondo-o indiretamente ao treino",
+      "O escalonamento altera a distribuição dos dados, desalinhando treino e teste",
+      "O escalonamento deve ser feito só no teste, mantendo o treino em valores brutos",
+      "Ajustar o scaler no dataset inteiro demora demais em conjuntos muito grandes"
+    ],
+    "correct": 0,
+    "explanation": "Quando o scaler é ajustado em todos os dados, sua média e desvio padrão incorporam informação das amostras de teste. As features de treino passam a ser deslocadas usando estatísticas do teste, vazando informação futura para o treinamento."
+  },
+  {
+    "id": "pipeline-post-1",
+    "stage": "post",
+    "question": "No sklearn, qual é a diferença entre chamar fit_transform e transform em uma etapa do pipeline?",
+    "options": [
+      "São idênticos: ambos reajustam parâmetros nos dados recebidos e transformam",
+      "fit_transform aprende parâmetros e os aplica; transform reutiliza o aprendido",
+      "transform serve para dados de treino; fit_transform, para teste e novas entradas",
+      "fit_transform é mais lento, mas mais preciso por iterar até a convergência"
+    ],
+    "correct": 1,
+    "explanation": "fit_transform calcula estatísticas (como média e desvio padrão) a partir dos dados E os transforma. transform aplica as estatísticas já aprendidas sem recalculá-las. Nos dados de teste, você deve usar transform para evitar vazamento."
+  },
+  {
+    "id": "pipeline-post-2",
+    "stage": "post",
+    "question": "Por que um ColumnTransformer é necessário em datasets do mundo real?",
+    "options": [
+      "Faz cada etapa do pipeline rodar em paralelo em múltiplos núcleos da CPU",
+      "Converte todas as colunas para um único tipo compartilhado antes do modelo",
+      "Aplica pré-processamentos distintos a colunas numéricas e categóricas",
+      "Remove colunas com valores ausentes e preenche o restante com zero"
+    ],
+    "correct": 2,
+    "explanation": "Datasets reais misturam tipos de dados. Colunas numéricas precisam de escalonamento, enquanto colunas categóricas precisam de codificação. O ColumnTransformer direciona cada subconjunto de colunas ao transformador adequado dentro de um único pipeline."
+  },
+  {
+    "id": "pipeline-post-3",
+    "stage": "post",
+    "question": "Um modelo em produção recebe um valor categórico nunca visto no treino ('new_category'). Como o pipeline deve lidar com isso?",
+    "options": [
+      "Converter a categoria desconhecida no número zero e continuar silenciosamente",
+      "Tratar categorias desconhecidas com segurança, ex.: usando um bucket 'unknown'",
+      "Ignorar a linha por completo e retornar um erro para aquela requisição",
+      "Retreinar o modelo inteiro do zero cada vez que um novo valor aparecer"
+    ],
+    "correct": 1,
+    "explanation": "Pipelines robustos antecipam categorias inéditas em produção. As soluções incluem uma categoria de fallback 'unknown' no one-hot encoding ou recorrer à média global no target encoding."
+  }
+]

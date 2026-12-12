@@ -1,0 +1,102 @@
+{
+  "lesson": "02-bag-of-words-tfidf",
+  "title": "Bag of Words, TF-IDF e Representação de Texto",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que o Bag of Words descarta?",
+      "options": [
+        "Pontuação",
+        "Ordem dos tokens",
+        "Tamanho do vocabulário",
+        "Comprimento do documento"
+      ],
+      "correct": 1,
+      "explanation": "O BoW conta os tokens por documento, mas descarta a sequência em que aparecem."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que escalar o TF por um fator IDF?",
+      "options": [
+        "Para normalizar o comprimento e impedir que textos longos pontuem mais",
+        "Palavras que aparecem em todo documento trazem pouco sinal e perdem peso",
+        "Para remover tokens de pontuação do vocabulário antes de contar termos",
+        "Para acelerar o treinamento descartando termos de baixa contagem no vocabulário"
+      ],
+      "correct": 1,
+      "explanation": "O IDF penaliza palavras onipresentes e valoriza termos raros."
+    },
+    {
+      "stage": "check",
+      "question": "Na fórmula suavizada de IDF log((N+1)/(df+1)) + 1, o que garante o +1 no final?",
+      "options": [
+        "Proteção contra overflow de inteiros quando N é grande",
+        "Uma palavra em todos os documentos mantém IDF 1 em vez de 0",
+        "Cálculo mais rápido de log por evitar valores próximos de zero",
+        "Alinhamento com a escala das contagens brutas de termos no TF"
+      ],
+      "correct": 1,
+      "explanation": "O +1 mantém palavras onipresentes com IDF=1 para não zerá-las, seguindo o padrão do scikit-learn."
+    },
+    {
+      "stage": "check",
+      "question": "Por que aplicar normalização L2 nas linhas TF-IDF antes da similaridade de cosseno?",
+      "options": [
+        "Para descartar entradas zero e armazenar bem menos valores por linha",
+        "Sem isso, o comprimento do documento dominaria os scores de similaridade",
+        "Para converter linhas esparsas em vetores densos e acelerar produtos",
+        "Para comprimir o vocabulário unindo termos que possuem pesos iguais"
+      ],
+      "correct": 1,
+      "explanation": "A normalização L2 remove o viés de comprimento do documento e transforma a similaridade de cosseno em produto escalar."
+    },
+    {
+      "stage": "check",
+      "question": "Qual configuração do TfidfVectorizer é arriscada de habilitar em análise de sentimentos?",
+      "options": [
+        "sublinear_tf=True",
+        "ngram_range=(1, 2)",
+        "min_df=2",
+        "stop_words='english'"
+      ],
+      "correct": 3,
+      "explanation": "Listas de stopwords em inglês removem negações como 'not', que carregam forte sinal de sentimento."
+    },
+    {
+      "stage": "post",
+      "question": "Em qual tarefa o TF-IDF ainda vence em 2026?",
+      "options": [
+        "Tradução automática entre idiomas com ordem de palavras livre",
+        "Diálogo aberto com exigência de memória longa em múltiplos turnos",
+        "Geração de legendas de imagens a partir de pares imagem-descrição",
+        "Detecção de spam, alerta de anomalias em logs e classificação restrita"
+      ],
+      "correct": 3,
+      "explanation": "O TF-IDF supera embeddings quando a presença de palavras é o sinal principal e velocidade ou explicabilidade importam."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o TF-IDF falha no par 'The movie was not good' vs 'The movie was excellent'?",
+      "options": [
+        "O TF-IDF é indefinido para stopwords porque elas ocorrem em todo documento",
+        "Ambos compartilham quase os mesmos tokens; BoW ignora negação e ordem",
+        "O TF-IDF não consegue pontuar documentos sem incluir features de bigramas",
+        "A sobreposição de embeddings entre as frases faz as classes colapsarem"
+      ],
+      "correct": 1,
+      "explanation": "Sem ordem de palavras ou contexto sintático, o BoW não modela que 'not' inverte o sentimento de 'good'."
+    },
+    {
+      "stage": "post",
+      "question": "O que é o híbrido de embeddings ponderados por TF-IDF?",
+      "options": [
+        "Concatenar contagens BoW e embeddings densos em um único vetor",
+        "Executar PCA sobre vetores TF-IDF e re-embeddar os componentes",
+        "Usar scores TF-IDF como pesos ao tirar a média dos embeddings dos tokens",
+        "Treinar o BERT diretamente sobre scores TF-IDF como features de entrada"
+      ],
+      "correct": 2,
+      "explanation": "O híbrido pondera o embedding de cada token pelo seu score TF-IDF e calcula a média, combinando semântica com ênfase em palavras raras."
+    }
+  ]
+}

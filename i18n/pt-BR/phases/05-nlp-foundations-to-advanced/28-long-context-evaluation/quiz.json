@@ -1,0 +1,102 @@
+{
+  "lesson": "28-long-context-evaluation",
+  "title": "Avaliação de Contexto Longo — NIAH, RULER, LongBench e MRCR",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que o benchmark NIAH original mede?",
+      "options": [
+        "Se um modelo recupera um fato inserido em profundidades controladas",
+        "Fertilidade do tokenizador medida em documentos longos multilíngues",
+        "Drift de cosseno de embeddings entre posições iniciais e finais",
+        "Apenas raciocínio multi-hop encadeado em vários fatos inseridos"
+      ],
+      "correct": 0,
+      "explanation": "NIAH = needle in a haystack (agulha no palheiro): insira um fato, peça sua recuperação e varie profundidade e extensão."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que a janela de contexto anunciada costuma ser muito diferente do contexto útil?",
+      "options": [
+        "Embeddings sofrem overflow quando a entrada passa do limite informado",
+        "Tokenizadores truncam entradas longas sem avisar antes do modelo ler",
+        "A atenção degrada com o comprimento, então o máximo técnico raramente se sustenta",
+        "O beam search desacelera com o contexto, reduzindo o comprimento utilizável"
+      ],
+      "correct": 2,
+      "explanation": "O contexto efetivo para raciocínio costuma ficar entre 25% e 50% do máximo anunciado."
+    },
+    {
+      "stage": "check",
+      "question": "O que o RULER adiciona em relação ao NIAH?",
+      "options": [
+        "Rastreamento multi-hop, agregação e QA em diversos comprimentos",
+        "Tarefas de tradução entre documentos longos em vários idiomas",
+        "Inferência mais rápida via atenção esparsa sobre entradas longas",
+        "Logprobs por token para cada posição do texto longo de entrada"
+      ],
+      "correct": 0,
+      "explanation": "O RULER expande o NIAH para um benchmark multitarefa que detecta modelos que gabaritam NIAH mas falham em raciocínio."
+    },
+    {
+      "stage": "check",
+      "question": "O que é o efeito 'lost in the middle' (perdido no meio)?",
+      "options": [
+        "Modelos dão menos atenção a conteúdos no meio de entradas longas",
+        "Modelos perdem sinais de pontuação no meio de entradas longas",
+        "Modelos esquecem o primeiro token quando o contexto fica longo",
+        "Modelos reordenam tokens situados no meio de entradas longas"
+      ],
+      "correct": 0,
+      "explanation": "Conteúdo no meio do contexto recebe menos atenção; variar a profundidade expõe a curva de acurácia em formato de U."
+    },
+    {
+      "stage": "check",
+      "question": "Por que avaliações baseadas só em NIAH precisam ser complementadas com testes multi-hop?",
+      "options": [
+        "O NIAH não tem gabarito, então seus acertos não podem ser verificados",
+        "Modelos podem gabaritar busca de agulha única e falhar em rastreio multi-hop",
+        "Testes multi-hop rodam mais rápido que testes de recuperação simples",
+        "O NIAH não roda em janelas longas além de um teto fixo de tokens"
+      ],
+      "correct": 1,
+      "explanation": "Passar em recuperação simples não implica raciocínio; benchmarks multi-hop revelam o limite real do modelo."
+    },
+    {
+      "stage": "post",
+      "question": "O que o benchmark NoLiMa coloca sob estresse?",
+      "options": [
+        "Tokenização de palavras raras em entradas longas",
+        "Agulhas sem nenhum token literal em comum com a pergunta",
+        "Latência do primeiro token em comprimentos longos de contexto",
+        "Qualidade de saída em streaming para respostas longas geradas"
+      ],
+      "correct": 1,
+      "explanation": "O NoLiMa remove sobreposição lexical para obrigar o modelo a raciocinar em vez de casar palavras-chave."
+    },
+    {
+      "stage": "post",
+      "question": "Quais dois números uma ficha técnica de contexto longo deveria informar?",
+      "options": [
+        "Memória de GPU e latência medidas no comprimento máximo",
+        "Tokens por segundo na média de todos os comprimentos",
+        "Apenas o máximo anunciado e o tamanho do vocabulário",
+        "Comprimento efetivo de recuperação e de raciocínio"
+      ],
+      "correct": 3,
+      "explanation": "Distinguir comprimento efetivo de recuperação e de raciocínio é essencial para especificações realistas."
+    },
+    {
+      "stage": "post",
+      "question": "Por que medir time-to-first-token em comprimentos longos de contexto?",
+      "options": [
+        "Exigência de pipelines RAG para definir quantas passagens recuperar",
+        "O beam search depende disso para definir quantos feixes manter por passo",
+        "Prefills de 1M de tokens levam dezenas de segundos, algo que acurácia oculta",
+        "A tokenização fica lenta em textos longos e domina o tempo total"
+      ],
+      "correct": 2,
+      "explanation": "Prompts longos têm alto custo de prefill; a latência precisa ser acompanhada junto com a acurácia."
+    }
+  ]
+}

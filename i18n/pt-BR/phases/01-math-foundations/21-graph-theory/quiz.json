@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que representa a entrada A[i][j] = 1 na matriz de adjacência?",
+      "options": [
+        "O nó i tem grau j",
+        "O nó i e o nó j têm o mesmo rótulo",
+        "O menor caminho de i até j tem comprimento 1",
+        "Existe uma aresta do nó i para o nó j"
+      ],
+      "correct": 3,
+      "explanation": "A matriz de adjacência é a representação central de um grafo. A[i][j] = 1 significa que existe uma aresta conectando o nó i ao nó j. Em grafos não direcionados, a matriz é simétrica (A[i][j] = A[j][i])."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual estrutura de dados a busca em largura (BFS) utiliza e o que ela encontra?",
+      "options": [
+        "Pilha; encontra componentes conexos",
+        "Fila; encontra menores caminhos em grafos sem pesos",
+        "Fila de prioridade; encontra a árvore geradora mínima",
+        "Mapa hash; encontra nós duplicados no grafo"
+      ],
+      "correct": 1,
+      "explanation": "A BFS usa uma fila (FIFO) para explorar todos os vizinhos à distância k antes de avançar para a distância k+1. Isso garante que, na primeira vez que um nó é descoberto, o caminho até ele a partir da origem é o mais curto."
+    },
+    {
+      "stage": "post",
+      "question": "A matriz Laplaciana do grafo L = D - A de um grafo conexo possui quantos autovalores iguais a zero?",
+      "options": [
+        "Zero",
+        "Igual ao número de nós",
+        "Igual ao número de arestas",
+        "Exatamente um"
+      ],
+      "correct": 3,
+      "explanation": "O número de autovalores iguais a zero da Laplaciana é igual ao número de componentes conexos. Um grafo conexo possui exatamente um componente conexo, logo exatamente um autovalor zero. Um grafo com k partes desconexas tem k autovalores zero."
+    },
+    {
+      "stage": "post",
+      "question": "Na passagem de mensagens em GNN, o que calcula h_v^(k+1) = sigma(W * mean({h_u^(k) : u in neighbors(v)}))?",
+      "options": [
+        "A pontuação de PageRank do nó v após k+1 iterações de potência na matriz de adjacência",
+        "O menor caminho de v até todos os outros nós, relaxando arestas vizinhas camada por camada",
+        "Um novo vetor para v a partir da média das features vizinhas, pesos aprendidos e não linearidade",
+        "O grau do nó v na camada k+1, calculado como a soma das features dos seus vizinhos"
+      ],
+      "correct": 2,
+      "explanation": "Cada nó coleta features dos seus vizinhos (agregação por média), multiplica por uma matriz de pesos aprendida W e aplica uma função de ativação sigma. Após k rodadas, cada nó contém informação da sua vizinhança de k saltos."
+    },
+    {
+      "stage": "post",
+      "question": "Como o agrupamento espectral (spectral clustering) utiliza o vetor de Fiedler (autovetor do segundo menor autovalor de L)?",
+      "options": [
+        "Nós com as maiores entradas no vetor de Fiedler formam um cluster e os demais outro",
+        "O vetor de Fiedler é usado como peso das arestas entre nós vizinhos no grafo",
+        "Nós com entradas positivas no vetor de Fiedler formam um grupo e negativas o outro",
+        "O vetor de Fiedler define o número de clusters pela quantidade de trocas de sinal"
+      ],
+      "correct": 2,
+      "explanation": "O vetor de Fiedler codifica a função não trivial mais suave sobre o grafo. Nós no mesmo cluster densamente conectado recebem valores semelhantes, enquanto nós separados por um gargalo recebem valores de sinais opostos. A divisão pelo sinal particiona o grafo em dois clusters."
+    }
+  ]
+}

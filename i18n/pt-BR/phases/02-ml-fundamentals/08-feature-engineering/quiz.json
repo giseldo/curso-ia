@@ -1,0 +1,67 @@
+[
+  {
+    "id": "feateng-pre-1",
+    "stage": "pre",
+    "question": "Por que a engenharia de features costuma ter mais impacto do que escolher um algoritmo mais sofisticado?",
+    "options": [
+      "A engenharia de features faz o código de treino rodar muito mais rápido",
+      "A engenharia de features elimina a necessidade de um conjunto de teste",
+      "Algoritmos sofisticados não processam dados brutos sem features manuais",
+      "Boas features expõem padrões ocultos nos dados brutos, ajudando modelos simples"
+    ],
+    "correct": 3,
+    "explanation": "A representação dos dados importa mais do que o algoritmo. Uma feature bem construída como o IMC (peso/altura^2) expõe diretamente o padrão relevante, tornando até uma regressão logística competitiva frente a ensembles complexos."
+  },
+  {
+    "id": "feateng-pre-2",
+    "stage": "pre",
+    "question": "O que é one-hot encoding?",
+    "options": [
+      "Reescalar cada feature numérica para o intervalo de 0 a 1 por coluna",
+      "Uma coluna binária por categoria, com exatamente uma marcada como 1 por linha",
+      "Substituir cada categoria pela sua contagem de frequência no dataset",
+      "Codificar a variável alvo como uma probabilidade entre 0 e 1"
+    ],
+    "correct": 1,
+    "explanation": "O one-hot encoding cria uma coluna binária para cada categoria única. Para uma feature de cor com valores vermelho/azul/verde, ele gera três colunas: is_red, is_blue e is_green."
+  },
+  {
+    "id": "feateng-post-1",
+    "stage": "post",
+    "question": "Qual é o risco de vazamento de dados (data leakage) com target encoding?",
+    "options": [
+      "Deixa o modelo lento demais para treinar ao adicionar uma coluna por classe",
+      "As médias do alvo vazam dados do teste se não forem calculadas só no treino",
+      "Funciona apenas com alvos binários, não podendo ser usado em multiclasse",
+      "Cria features esparsas demais, gerando uma coluna para cada valor único"
+    ],
+    "correct": 1,
+    "explanation": "O target encoding substitui cada categoria pela média do alvo nessa categoria. Se calculado sobre o dataset inteiro (incluindo o teste), os rótulos de teste vazam para as features de treino, inflando as estimativas de desempenho."
+  },
+  {
+    "id": "feateng-post-2",
+    "stage": "post",
+    "question": "O TF-IDF pondera uma palavra pela frequência inversa de documento (IDF). Qual é o efeito disso?",
+    "options": [
+      "Todas as palavras recebem o mesmo peso independentemente da frequência",
+      "Palavras raras e distintivas recebem peso maior, enquanto palavras comuns perdem peso",
+      "Apenas a palavra mais frequente de cada documento é mantida na matriz",
+      "Palavras comuns como 'the' recebem peso alto porque aparecem com frequência"
+    ],
+    "correct": 1,
+    "explanation": "IDF = log(total de docs / docs contendo a palavra). Palavras comuns (presentes em muitos documentos) recebem IDF baixo. Palavras raras e distintivas recebem IDF alto, ganhando mais influência na representação."
+  },
+  {
+    "id": "feateng-post-3",
+    "stage": "post",
+    "question": "Você tem duas features com correlação 0,98. Por que vale considerar remover uma delas?",
+    "options": [
+      "Features muito correlacionadas sempre causam falha de treino em todo modelo",
+      "São redundantes, e manter ambas eleva o risco de overfitting sem trazer sinal novo",
+      "Features correlacionadas tornam os dados não estacionários e quebram o split de teste",
+      "Correlação acima de 0,5 indica que as features estão medindo coisas diferentes"
+    ],
+    "correct": 1,
+    "explanation": "Features com r=0,98 são quase redundantes. Manter ambas adiciona uma duplicata ruidosa que aumenta a dimensionalidade, o risco de overfitting e a multicolinearidade sem trazer informação nova sobre o alvo."
+  }
+]

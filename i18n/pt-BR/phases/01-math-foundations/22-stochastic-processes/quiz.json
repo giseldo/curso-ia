@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que é a propriedade de Markov?",
+      "options": [
+        "Todos os estados são igualmente prováveis a cada passo, quaisquer que sejam as transições",
+        "O próximo estado depende apenas do estado atual, e não do histórico anterior",
+        "O processo sempre retorna ao seu estado inicial após um número finito de passos",
+        "O processo precisa ter um número finito de estados, visitados em ordem fixa"
+      ],
+      "correct": 1,
+      "explanation": "A propriedade de Markov (ausência de memória) significa que P(X_{t+1} = j | X_t = i, X_{t-1}, ...) = P(X_{t+1} = j | X_t = i). O futuro depende apenas de onde você está, não de como chegou lá. Isso permite uma representação compacta por meio de uma matriz de transição."
+    },
+    {
+      "stage": "pre",
+      "question": "Em um passeio aleatório (random walk) 1D, como a distância esperada até a origem escala com o número de passos n?",
+      "options": [
+        "Logaritmicamente: proporcional a log(n)",
+        "Como a raiz quadrada: proporcional a sqrt(n)",
+        "Permanece constante independentemente de n",
+        "Linearmente: proporcional a n"
+      ],
+      "correct": 1,
+      "explanation": "Cada passo é +/-1 com igual probabilidade. A variância após n passos é n, portanto o desvio padrão (distância típica até a origem) é sqrt(n). Depois de 10.000 passos, a distância esperada é cerca de 100, não 10.000."
+    },
+    {
+      "stage": "post",
+      "question": "O que é a distribuição estacionária de uma cadeia de Markov?",
+      "options": [
+        "A distribuição uniforme sobre todos os estados, independente da matriz de transição",
+        "A distribuição inicial de estados antes que qualquer transição seja aplicada",
+        "A distribuição de estados após exatamente uma transição a partir do início",
+        "A distribuição que permanece inalterada pela matriz de transição: pi * P = pi"
+      ],
+      "correct": 3,
+      "explanation": "A distribuição estacionária pi satisfaz pi * P = pi — aplicar a matriz de transição a deixa inalterada. Ela representa a fração de tempo de longo prazo passada em cada estado. Em uma cadeia irredutível e aperiódica, qualquer distribuição inicial converge para pi."
+    },
+    {
+      "stage": "post",
+      "question": "Na dinâmica de Langevin x_{t+1} = x_t - dt * grad(U) + sqrt(2*T*dt) * z, o que acontece quando a temperatura T tende a 0?",
+      "options": [
+        "O processo diverge ao infinito conforme o termo de ruído domina",
+        "O processo se torna um passeio aleatório puro sem termo de deriva",
+        "O processo se torna descida do gradiente pura, sem ruído aleatório",
+        "O processo congela na posição inicial e não consegue se mover"
+      ],
+      "correct": 2,
+      "explanation": "Em T = 0, o termo de ruído sqrt(2*T*dt)*z desaparece, restando x_{t+1} = x_t - dt * grad(U), que é a descida do gradiente padrão. Com T alto, o ruído domina e o processo quase vira um passeio aleatório. Valores intermediários de T equilibram exploração e aproveitamento."
+    },
+    {
+      "stage": "post",
+      "question": "Em um modelo de difusão (diffusion model), o que o processo direto (forward process) faz com uma amostra de dados ao longo de T passos?",
+      "options": [
+        "Aumenta a nitidez da imagem removendo um pouco de ruído a cada passo da cadeia",
+        "Aplica transformações aprendidas passo a passo para gerar novas amostras de dados",
+        "Comprime a imagem para uma resolução menor a cada passo da cadeia",
+        "Adiciona gradualmente ruído Gaussiano até a amostra virar ruído puro"
+      ],
+      "correct": 3,
+      "explanation": "O processo direto é uma cadeia de Markov: x_t = sqrt(alpha_t) * x_{t-1} + sqrt(1 - alpha_t) * noise. Após T passos, x_T é aproximadamente N(0, I) — ruído Gaussiano puro. O processo reverso (aprendido por uma rede neural) então remove o ruído passo a passo para gerar novos dados."
+    }
+  ]
+}

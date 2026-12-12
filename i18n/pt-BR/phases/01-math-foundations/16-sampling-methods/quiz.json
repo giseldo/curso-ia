@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que uma temperatura < 1.0 faz com a distribuição de saída de um modelo de linguagem?",
+      "options": [
+        "Remove todos os tokens do vocabulário exceto o primeiro a cada passo",
+        "Não altera a distribuição de saída e apenas reescala a loss de treino",
+        "Torna a distribuição mais uniforme, deixando o texto amostrado mais aleatório",
+        "Torna a distribuição mais concentrada, favorecendo o token mais provável"
+      ],
+      "correct": 3,
+      "explanation": "Uma temperatura < 1.0 divide os logits por um número menor que 1, amplificando as diferenças entre eles. Após o softmax, o token de maior probabilidade recebe uma fatia ainda maior. Quando a temperatura tende a 0, obtém-se decodificação gulosa (argmax)."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é a principal diferença entre amostragem top-k e top-p (nucleus sampling)?",
+      "options": [
+        "Top-k é mais rápido que top-p por dispensar qualquer ordenação do vocabulário",
+        "Top-k mantém um número fixo de tokens; top-p mantém tokens até uma probabilidade acumulada",
+        "Top-p só funciona com temperatura = 1.0, pois pressupõe um softmax sem escala",
+        "Top-k opera sobre logits brutos, enquanto top-p opera sobre probabilidades normalizadas"
+      ],
+      "correct": 1,
+      "explanation": "O top-k sempre mantém exatamente k tokens, independentemente da distribuição de probabilidade. O top-p mantém de forma adaptativa o menor conjunto de tokens cuja probabilidade acumulada excede p. Quando o modelo está confiante, top-p retém poucos tokens; quando incerto, retém muitos."
+    },
+    {
+      "stage": "post",
+      "question": "Por que não é possível fazer backpropagation através de uma operação padrão de amostragem z ~ N(mu, sigma^2)?",
+      "options": [
+        "O gradiente é sempre exatamente zero, pois o valor amostrado é tratado como constante",
+        "O PyTorch não suporta distribuições normais em operações rastreadas pelo autograd",
+        "Distribuições normais não possuem gradientes por serem definidas nos números reais",
+        "A amostragem é aleatória, logo z não tem derivada definida em relação a mu e sigma"
+      ],
+      "correct": 3,
+      "explanation": "A amostragem introduz uma descontinuidade estocástica — não é possível calcular d(sample)/d(mu) para um sorteio aleatório. O truque da reparametrização resolve isso escrevendo z = mu + sigma * epsilon (com epsilon ~ N(0,1)), tornando z uma função determinística e diferenciável de mu e sigma."
+    },
+    {
+      "stage": "post",
+      "question": "No MCMC de Metropolis-Hastings, o que acontece se o desvio padrão da distribuição proposta for alto demais?",
+      "options": [
+        "A cadeia converge mais rápido porque passos maiores cobrem o espaço depressa",
+        "A maioria das propostas cai em regiões de baixa probabilidade e é rejeitada, travando a cadeia",
+        "O período de burn-in vai a zero porque a cadeia começa a misturar imediatamente",
+        "A distribuição estacionária muda para uma distribuição uniforme sobre todos os estados"
+      ],
+      "correct": 1,
+      "explanation": "Com um desvio padrão de proposta alto demais, os pontos propostos ficam longe da posição atual e tendem a cair em regiões de baixa probabilidade. Eles são rejeitados, deixando a cadeia parada no ponto atual. A taxa ótima de aceitação é de cerca de 23% para propostas Gaussianas de alta dimensão."
+    },
+    {
+      "stage": "post",
+      "question": "Na amostragem por rejeição (rejection sampling), o que acontece com a taxa de aceitação conforme aumenta a dimensionalidade da distribuição alvo?",
+      "options": [
+        "Cai exponencialmente, pois quase todo o volume da proposta é rejeitado",
+        "Permanece constante em qualquer dimensão, já que a constante de envelope é fixa",
+        "Aumenta, porque existem mais dimensões nas quais uma amostra pode ser aceita",
+        "Aproxima-se de 50% em todos os casos, quaisquer que sejam o alvo e a proposta"
+      ],
+      "correct": 0,
+      "explanation": "Em altas dimensões, o volume da distribuição proposta que se sobrepõe à distribuição alvo encolhe exponencialmente. O limitante M cresce, e a taxa de aceitação (1/M) cai exponencialmente. Essa é a maldição da dimensionalidade na amostragem por rejeição."
+    }
+  ]
+}

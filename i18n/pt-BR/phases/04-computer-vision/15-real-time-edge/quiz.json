@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Você faz benchmark de um modelo e reporta 'média de 12 ms por imagem em uma 4090'. O que está faltando?",
+      "options": [
+        "O nome do dataset, pois a latência de inferência muda conforme os rótulos de classe de cada imagem",
+        "O nome do otimizador, pois a latência depende do algoritmo de treinamento que foi utilizado",
+        "Nada; esse já é um benchmark completo",
+        "Percentis (p50/p95/p99), warmup e sincronização CUDA; a média esconde a latência de cauda"
+      ],
+      "correct": 3,
+      "explanation": "Latência em produção é medida em percentis porque sistemas em tempo real falham na cauda, não na média. Sem warmup, a compilação JIT infla as primeiras medições. Sem torch.cuda.synchronize, os lançamentos de kernels na GPU retornam antes de o kernel terminar, medindo apenas o despacho e não a execução. Os três precisam estar corretos para o número fazer sentido."
+    },
+    {
+      "stage": "pre",
+      "question": "FLOPs e latência no dispositivo não se correlacionam perfeitamente. Por quê?",
+      "options": [
+        "Contadores de FLOPs têm bugs e subestimam as multiplicações-somas em toda camada convolucional",
+        "FLOPs ignoram o tamanho do batch, então a contagem por imagem não prevê latência em nenhum batch",
+        "A afinidade com o hardware varia: convoluções depthwise têm poucos FLOPs, mas ficam limitadas por memória em GPUs",
+        "O PyTorch conta FLOPs errado porque seu profiler pula completamente as camadas de ativação"
+      ],
+      "correct": 2,
+      "explanation": "FLOPs é um proxy barato. A latência real depende de quão bem a operação aproveita os pontos fortes do hardware: multiplicações de matrizes densas saturam Tensor Cores; convoluções depthwise travam na largura de banda de memória; atenção trava em leituras de memória de ordem comprimento^2. Para busca de arquitetura FLOPs ajuda; para decisões de produção, meça no dispositivo alvo."
+    },
+    {
+      "stage": "post",
+      "question": "A quantização estática INT8 pós-treinamento (PTQ) costuma perder quanto de acurácia em modelos de visão estilo ImageNet?",
+      "options": [
+        "Sempre 0; é sem perdas",
+        "Mais de 20 pontos; inutilizável",
+        "De 5 a 10 pontos percentuais",
+        "De 0,1 a 1 ponto percentual"
+      ],
+      "correct": 3,
+      "explanation": "PTQ estática em modelos de visão bem calibrados perde de uma fração de ponto a cerca de 1 ponto percentual. As maiores perdas vêm de (a) dados de calibração insuficientes, (b) quantizar ativações com outliers extremos (corrigido com quantização por canal ou clipping) e (c) camadas BatchNorm não fundidas. Resolvendo isso, INT8 sai praticamente de graça."
+    },
+    {
+      "stage": "post",
+      "question": "Seu aplicativo móvel precisa de um modelo de visão abaixo de 10 MB com latência inferior a 10 ms. Qual backbone você escolhe?",
+      "options": [
+        "ResNet-50",
+        "ConvNeXt-Large, rodando com resolução de entrada reduzida de 160 px",
+        "ViT-Base, rodando com patches 16x16 na resolução usual de 224 px",
+        "MobileNetV3-Small ou EfficientNet-Lite-B0, quantizado para INT8"
+      ],
+      "correct": 3,
+      "explanation": "Visão computacional em dispositivos móveis continua dominada por variantes de MobileNetV3 e EfficientNet-Lite porque foram projetadas para esse orçamento: convoluções depthwise, h-swish, squeeze-excite e atenção à quantização desde o início. ResNet-50 e ViT-Base passam de 100 MB em FP32 e de 25 MB em INT8, estourando o orçamento de tamanho antes mesmo de medir a latência."
+    },
+    {
+      "stage": "post",
+      "question": "Você exporta um modelo PyTorch para ONNX com opset 17 e ele falha com 'Unsupported operator'. Quais são as causas mais prováveis?",
+      "options": [
+        "O modelo tem camadas demais, e o opset 17 limita a profundidade de grafo que consegue representar",
+        "O formato de entrada está errado, pois a exportação exige que todas as dimensões sejam fixas primeiro",
+        "A biblioteca ONNX está desatualizada e não consegue interpretar os tensores de um modelo PyTorch",
+        "Ausência de mapeamento ONNX para um operador, fluxo de controle perdido no tracing ou ops escalares implícitos"
+      ],
+      "correct": 3,
+      "explanation": "A exportação ONNX usa tracing por padrão, então tudo o que o tracing não captura — fluxo de controle dinâmico, desvios em Python, operadores CUDA customizados — falha. A maioria das falhas vem de um único nó sem equivalente em ONNX (com frequência um op customizado pequeno ou chamada a torch.special.*). A solução é substituir o op, usar `torch.jit.script` ou migrar para um opset mais recente onde o op exista."
+    }
+  ]
+}

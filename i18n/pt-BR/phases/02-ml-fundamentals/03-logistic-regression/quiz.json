@@ -1,0 +1,67 @@
+[
+  {
+    "id": "logreg-pre-1",
+    "stage": "pre",
+    "question": "Qual é o intervalo de valores de saída da função sigmoide?",
+    "options": [
+      "De 0 a 1 (exclusivo)",
+      "De -1 a 1",
+      "De menos infinito a mais infinito",
+      "De 0 a mais infinito"
+    ],
+    "correct": 0,
+    "explanation": "A função sigmoide 1/(1+e^(-z)) produz valores estritamente entre 0 e 1, que podem ser interpretados como probabilidades."
+  },
+  {
+    "id": "logreg-pre-2",
+    "stage": "pre",
+    "question": "Por que a regressão logística se chama 'regressão' embora seja usada para classificação?",
+    "options": [
+      "Porque minimiza o erro quadrático médio como a regressão linear",
+      "Porque prevê valores contínuos que depois são arredondados",
+      "O nome vem da função logística (sigmoide) que ela utiliza",
+      "Foi originalmente criada para regressão e adaptada depois"
+    ],
+    "correct": 2,
+    "explanation": "O nome vem da função logística (sigmoide). Apesar do nome, a regressão logística é um algoritmo de classificação que gera probabilidades de classe."
+  },
+  {
+    "id": "logreg-post-1",
+    "stage": "post",
+    "question": "Por que usamos entropia cruzada binária em vez de MSE na regressão logística?",
+    "options": [
+      "MSE restringe-se a modelos lineares e não aceita saídas de sigmoide",
+      "A entropia cruzada só funciona com classes balanceadas e features escaladas",
+      "A entropia cruzada exige menos operações em ponto flutuante por amostra que MSE",
+      "MSE com sigmoide cria uma loss não convexa, enquanto a entropia cruzada é convexa"
+    ],
+    "correct": 3,
+    "explanation": "Combinar MSE com a ativação sigmoide cria uma superfície de custo não convexa com muitos mínimos locais. A entropia cruzada binária com sigmoide é convexa, garantindo um único mínimo global."
+  },
+  {
+    "id": "logreg-post-2",
+    "stage": "post",
+    "question": "Um filtro de spam tem precision = 0,95 e recall = 0,60. O que isso significa na prática?",
+    "options": [
+      "60% dos e-mails marcados são realmente spam, e 95% de todo spam é capturado",
+      "Quando marca como spam, acerta 95% das vezes, mas captura só 60% do spam",
+      "95% de todos os e-mails são classificados corretamente, e 60% do spam é pego",
+      "O modelo tem 95% de acurácia no conjunto de teste e 60% no conjunto de treino"
+    ],
+    "correct": 1,
+    "explanation": "Precision = 0,95 significa que 95% dos e-mails previstos como spam são realmente spam (poucos falsos alarmes). Recall = 0,60 significa que apenas 60% do spam real é capturado (40% passa direto)."
+  },
+  {
+    "id": "logreg-post-3",
+    "stage": "post",
+    "question": "Na regressão softmax para 4 classes, o que é verdadeiro sobre as probabilidades de saída?",
+    "options": [
+      "Apenas as 2 classes principais recebem valores não nulos; as demais zeram",
+      "As saídas são logits não normalizados que podem ser negativos ou maiores que 1",
+      "As quatro probabilidades somam 1, e a classe de maior valor é a previsão",
+      "Cada classe recebe uma probabilidade independente de 0 a 1, sem soma fixa"
+    ],
+    "correct": 2,
+    "explanation": "O softmax converte um vetor de pontuações brutas em probabilidades que somam 1. A classe prevista é aquela com a maior probabilidade."
+  }
+]

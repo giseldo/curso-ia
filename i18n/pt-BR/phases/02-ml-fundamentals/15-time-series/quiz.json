@@ -1,0 +1,67 @@
+[
+  {
+    "id": "timeseries-pre-1",
+    "stage": "pre",
+    "question": "Por que uma divisão aleatória de treino/teste é inválida para dados de séries temporais?",
+    "options": [
+      "Séries temporais não podem ser separadas em porções de treino e teste",
+      "Divisões aleatórias funcionam apenas em classificação com rótulos balanceados",
+      "Divisões aleatórias vazam informação do futuro para o treino, fazendo o modelo trapacear",
+      "Divisões aleatórias deixam o conjunto de treino pequeno demais para sazonalidade"
+    ],
+    "correct": 2,
+    "explanation": "Em uma divisão aleatória, pontos futuros podem parar no conjunto de treino enquanto pontos passados ficam no teste. O modelo passa então a usar o futuro para prever o passado, gerando resultados falsamente otimistas."
+  },
+  {
+    "id": "timeseries-pre-2",
+    "stage": "pre",
+    "question": "O que significa dizer que uma série temporal é estacionária?",
+    "options": [
+      "Todos os valores da série permanecem constantes em cada passo de tempo",
+      "Não possui padrões sazonais, ruído nem datas ausentes ao longo da série",
+      "Sua média, variância e autocorrelação não mudam ao longo do tempo",
+      "Sempre apresenta uma tendência crescente constante durante o período"
+    ],
+    "correct": 2,
+    "explanation": "Uma série estacionária mantém média, variância e estrutura de autocorrelação constantes ao longo do tempo. A maioria dos métodos de previsão assume estacionariedade; séries não estacionárias precisam de diferenciação ou remoção de tendência antes."
+  },
+  {
+    "id": "timeseries-post-1",
+    "stage": "post",
+    "question": "Qual é o objetivo de aplicar diferenciação (differencing) a uma série temporal?",
+    "options": [
+      "Normalizar os valores para o intervalo de 0 a 1 visando treino mais rápido",
+      "Converter uma tarefa de regressão em classificação por meio de discretização",
+      "Aumentar o número de pontos de dados interpolando entre passos consecutivos",
+      "Remover a tendência modelando as variações entre valores consecutivos"
+    ],
+    "correct": 3,
+    "explanation": "A diferenciação substitui cada valor pela variação em relação ao valor anterior: diff[t] = value[t] - value[t-1]. Isso remove a tendência, deixando a série mais próxima da estacionariedade."
+  },
+  {
+    "id": "timeseries-post-2",
+    "stage": "post",
+    "question": "Features de defasagem (lag features) convertem uma série temporal em aprendizado supervisionado. O que é uma feature lag-3 para prever y[t]?",
+    "options": [
+      "O valor de 3 passos de tempo atrás: y[t-3]",
+      "A diferença entre o valor atual e 3 passos à frente",
+      "A terceira derivada temporal da série",
+      "A média dos próximos 3 valores: (y[t+1] + y[t+2] + y[t+3]) / 3"
+    ],
+    "correct": 0,
+    "explanation": "Uma feature lag-3 é y[t-3]: o valor observado 3 passos de tempo no passado. Usar valores passados como features de entrada permite que modelos padrão de ML (regressão, árvores) façam previsões temporais sem algoritmos especializados."
+  },
+  {
+    "id": "timeseries-post-3",
+    "stage": "post",
+    "question": "A validação walk-forward divide dados temporais em janelas expansíveis ou deslizantes. Por que ela é melhor que K-fold CV em séries temporais?",
+    "options": [
+      "K-fold CV não pode ser aplicada a dados numéricos com índice temporal contínuo",
+      "Ela treina no passado e testa no futuro, evitando viés de antecipação (lookahead)",
+      "Walk-forward utiliza mais dados para treino em cada fold do que o K-fold",
+      "Walk-forward é mais rápida por ajustar menos modelos em cada rodada"
+    ],
+    "correct": 1,
+    "explanation": "A validação walk-forward sempre treina em dados passados e testa em dados futuros, simulando o uso real em produção. O K-fold embaralha os dados, podendo treinar no futuro para prever o passado (vazamento temporal)."
+  }
+]

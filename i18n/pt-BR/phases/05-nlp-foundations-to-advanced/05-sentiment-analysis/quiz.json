@@ -1,0 +1,102 @@
+{
+  "lesson": "05-sentiment-analysis",
+  "title": "Análise de Sentimentos",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que 'The food was not great' é um caso difícil para classificadores BoW ingênuos?",
+      "options": [
+        "Não há pontuação para marcar claramente o limite do sentimento",
+        "Mistura vocabulário inglês com estrutura gramatical francesa",
+        "Contém poucos tokens para formar um vetor de contagem estável",
+        "A negação inverte o sentido, mas o BoW não liga 'not' a 'great'"
+      ],
+      "correct": 3,
+      "explanation": "O BoW não consegue vincular 'not' à palavra negada, então o classificador perde a inversão de polaridade."
+    },
+    {
+      "stage": "pre",
+      "question": "Quais duas etapas compõem a análise de sentimentos clássica?",
+      "options": [
+        "Traduzir para inglês primeiro e classificar com lista de regras",
+        "Representar (vetorizar o texto) e classificar (modelo linear)",
+        "Buscar correspondências no índice e ranquear resultados por score",
+        "Gerar embeddings dos documentos e agrupá-los sem rótulos"
+      ],
+      "correct": 1,
+      "explanation": "A análise de sentimentos clássica consiste em extração de features seguida por um classificador linear."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o Naive Bayes funciona apesar de sua suposição 'ingênua' de independência?",
+      "options": [
+        "Classificar exige apenas a direção de cada palavra, não probabilidades exatas",
+        "O Naive Bayes aprende interações entre palavras nos termos de priori das classes",
+        "A suavização de Laplace remove a dependência entre palavras vizinhas no texto",
+        "A suposição de independência é de fato verdadeira para texto em língua natural"
+      ],
+      "correct": 0,
+      "explanation": "Mesmo com independência imperfeita, a tendência de cada palavra para uma classe basta para classificar bem."
+    },
+    {
+      "stage": "check",
+      "question": "Por que incluir tokens com prefixo 'NOT_' durante o pré-processamento?",
+      "options": [
+        "Para encolher o vocabulário unindo formas negadas e normais das palavras",
+        "Para normalizar maiúsculas e igualar palavras negadas às formas minúsculas",
+        "Para tornar 'good' e 'NOT_good' features distintas com pesos opostos",
+        "Para aplicar stemming após negações e fundir variações flexionadas"
+      ],
+      "correct": 2,
+      "explanation": "O escopo de negação separa formas negadas em features próprias para que um classificador BoW modele a inversão."
+    },
+    {
+      "stage": "check",
+      "question": "Por que remover stopwords é arriscado na análise de sentimentos?",
+      "options": [
+        "A remoção de stopwords quebra a tokenização ao apagar limites de frase",
+        "Aumenta a esparsidade porque as palavras restantes ficam mais raras",
+        "Listas de stopwords são longas e apagam quase todos os adjetivos",
+        "Negações como 'not' e 'never' ficam nessas listas, mas carregam sentimento"
+      ],
+      "correct": 3,
+      "explanation": "Listas padrão de stopwords descartam negações e outros portadores essenciais de sentimento."
+    },
+    {
+      "stage": "post",
+      "question": "Qual métrica você deve reportar quando as classes de sentimento são desbalanceadas?",
+      "options": [
+        "Apenas acurácia, como nota única sobre todas as amostras",
+        "Macro-F1 (média dos F1 por classe com pesos iguais)",
+        "Erro quadrático médio dos rótulos de classe previstos",
+        "Apenas Micro-F1"
+      ],
+      "correct": 1,
+      "explanation": "O Macro-F1 força a classe minoritária a ter peso; acurácia e micro-F1 mascaram esse erro."
+    },
+    {
+      "stage": "post",
+      "question": "Quando pular modelos clássicos e usar um transformer para análise de sentimentos?",
+      "options": [
+        "Quando há menos de 100 exemplos e você precisa de uma baseline rápida",
+        "Sarcasmo, sentimento baseado em aspectos ou documentos cujo tom muda",
+        "Quando a latência é crítica e cada requisição tem orçamento apertado",
+        "Quando você precisa explicar a contribuição de cada palavra no score"
+      ],
+      "correct": 1,
+      "explanation": "Sarcasmo, sentimento por aspecto e análise multilíngue superam o alcance de modelos BoW clássicos."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a regularização L2 é importante na regressão logística sobre texto?",
+      "options": [
+        "Sem ela, features esparsas deixam o modelo memorizar o conjunto de treino",
+        "Evita unidades ReLU mortas na camada oculta do cabeçote classificador",
+        "Acelera a inversão de matriz na solução em forma fechada dos pesos",
+        "É obrigatória para que o gradiente da log-loss sequer exista"
+      ],
+      "correct": 0,
+      "explanation": "A regularização L2 previne overfitting no regime esparso e de alta dimensionalidade típico de texto."
+    }
+  ]
+}
