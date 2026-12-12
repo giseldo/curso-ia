@@ -1345,7 +1345,7 @@
   "functions": {
     "api/lesson.js": {
       "maxDuration": 10,
-      "includeFiles": "{site/lesson{.html,-seo.json,-code/**},site/lesson-terms.json,site/cheatsheet-map.json,site/practice-map.json,site/lesson-markdown.js,languages.json,phases/*/*/docs/en.md,i18n/pt-BR/phases/*/*/docs/pt-BR.md,certifications/*/lessons/*/docs/en.md,lib/og-render.js,lib/og-fonts/*.json}"
+      "includeFiles": "{site/{lesson{.html,-seo.json,-code/**,-terms.json,-markdown.js},{cheatsheet,practice}-map.json},languages.json,phases/*/*/docs/en.md,i18n/pt-BR/phases/**,certifications/*/lessons/*/docs/en.md,lib/og-{render.js,fonts/*.json}}"
     },
     "api/certification.js": {
       "maxDuration": 10,
