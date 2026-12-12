@@ -58,7 +58,7 @@
         "nvidia-smi --query-gpu=name --format=csv"
       ],
       "correct": 1,
-      "explanation": "torch.cuda.is_available() returns True if PyTorch can access CUDA GPUs. On Apple Silicon, use torch.backends.mps.is_available() for Metal Performance Shaders."
+      "explanation": "torch.cuda.is_available() returns True if PyTorch can access CUDA GPUs on Linux or Windows."
     }
   ]
 }

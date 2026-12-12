@@ -11,7 +11,7 @@
 
 - Set up Python 3.11+, Node.js 20+, and Rust toolchains from scratch
 - Configure virtual environments and package managers for reproducible builds
-- Verify GPU access with CUDA/MPS and run a test tensor operation
+- Verify GPU access with CUDA and run a test tensor operation
 - Understand the four-layer stack: system, packages, runtimes, AI libraries
 
 ## The Problem
@@ -44,10 +44,6 @@ s0-env-stack
 Check your system and install the basics.
 
 ```bash
-# macOS
-xcode-select --install
-brew install git curl wget
-
 # Ubuntu/Debian
 sudo apt update && sudo apt install -y build-essential git curl wget unzip
 
@@ -96,15 +92,7 @@ npm install -g pnpm
 node -e "console.log('Node', process.version)"
 ```
 
-The fnm installer checks for `unzip` first and exits with `Not installing fnm due to missing dependencies.` when it is absent: on Linux it unpacks a zip archive, on macOS it installs through Homebrew. macOS ships `unzip`; Ubuntu, Debian, and WSL2 get it from the Step 1 apt line (`sudo apt install -y unzip` if you skipped that step).
-
-**macOS / Apple Silicon (M1/M2/M3/M4):** If the installer stops with `Error: Cannot install under Rosetta 2 in ARM default prefix (/opt/homebrew)`, your terminal is running under Rosetta 2 (`arch` prints `i386`) while Homebrew is a native arm64 build. Install fnm forcing arm64, wire it into your shell, then rerun the commands above from `fnm install 22`:
-
-```bash
-arch -arm64 brew install fnm
-echo 'eval "$(fnm env --use-on-cd)"' >> ~/.zshrc
-source ~/.zshrc
-```
+The fnm installer checks for `unzip` first and exits with `Not installing fnm due to missing dependencies.` when it is absent because it unpacks a zip archive on Linux. Ubuntu, Debian, and WSL2 get it from the Step 1 apt line (`sudo apt install -y unzip` if you skipped that step).
 
 ### Step 4: Rust
 
@@ -138,18 +126,11 @@ nvidia-smi
 uv pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
 ```
 
-**macOS / Apple Silicon (M1/M2/M3/M4):** There is no CUDA on a Mac — that's expected, not a failure. Do **not** pass `--index-url .../cuXXX` (those wheels are Linux/Windows only, so the install fails). Install the plain build, which includes Apple's MPS (Metal) GPU backend:
-
-```bash
-uv pip install torch torchvision torchaudio
-```
-
-Verify (works on any platform):
+Verify:
 
 ```python
 import torch
-print(f"CUDA available: {torch.cuda.is_available()}")           # False on macOS — expected
-print(f"MPS available:  {torch.backends.mps.is_available()}")   # True on Apple Silicon
+print(f"CUDA available: {torch.cuda.is_available()}")
 if torch.cuda.is_available():
     print(f"GPU: {torch.cuda.get_device_name(0)}")
 ```
