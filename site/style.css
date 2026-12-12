@@ -167,6 +167,10 @@
   }
 }
 
+.site-header .header-github {
+  display: none !important;
+}
+
 @media (forced-colors: active) {
   [data-theme="matrix"] body::after {
     display: none;

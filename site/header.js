@@ -485,10 +485,9 @@
     });
 
     var github = nav.querySelector('.header-github');
-    if (github) {
-      github.setAttribute('data-header-persistent', 'true');
-      inner.insertBefore(github, nav.nextSibling);
-    }
+    if (github) github.remove();
+    var extraGithub = inner.querySelectorAll('.header-github');
+    for (var g = 0; g < extraGithub.length; g++) extraGithub[g].remove();
 
     var tools = document.createElement('div');
     tools.className = 'header-mobile-tools';
@@ -776,7 +775,6 @@
     ensureThemeMenu();
     ensureNarration();
     ensureUiI18n();
-    ensureStarNudge();
   }
 
   setupRouteLinks();
