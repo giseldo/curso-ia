@@ -26,11 +26,13 @@
   function current() {
     if (isCertificationLesson()) return 'en';
     var q = new URLSearchParams(location.search).get('lang');
+    if (q === 'en') return 'en';
     if (supported(q)) return q;
     if (applied) return applied;
     var saved = '';
     try { saved = localStorage.getItem('lang') || ''; } catch (_) {}
-    return supported(saved) ? saved : 'en';
+    if (saved === 'en') return 'en';
+    return supported(saved) ? saved : (supported('pt-BR') ? 'pt-BR' : 'en');
   }
   function nativeOf(code) {
     for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === code) return LANGS[i].native;
@@ -152,8 +154,8 @@
       var lang = supported(code) ? code : 'en';
       var url = new URL(location.href);
       if (lang === 'en') {
-        try { localStorage.removeItem('lang'); } catch (_) {}
-        url.searchParams.delete('lang');
+        try { localStorage.setItem('lang', 'en'); } catch (_) {}
+        url.searchParams.set('lang', 'en');
       } else {
         try { localStorage.setItem('lang', lang); } catch (_) {}
         url.searchParams.set('lang', lang);

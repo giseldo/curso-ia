@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const config = require('../vercel.json');
 const SITE = path.join(__dirname, '../site');
+const I18N_DIR = path.resolve(__dirname, '../i18n');
 const handlers = {
   '/api/markdown': require('../api/markdown'), '/api/v1/markdown': require('../api/v1/markdown'),
   '/api/v1': require('../api/v1/index'), '/api/v1/catalog': require('../api/v1/catalog'), '/api/v1/search': require('../api/v1/search'), '/api/v1/resource': require('../api/v1/resource'),
@@ -86,6 +87,18 @@ function createServer({ localLinks = false, cdn = false } = {}) {
         res.setHeader = (name, value) => setHeader(name, String(name).toLowerCase() === 'cache-control' ? clientCacheControl(value) : value);
       }
       const url = new URL(req.url, 'http://127.0.0.1');
+      if (url.pathname.startsWith('/local-i18n/')) {
+        const rel = decodeURIComponent(url.pathname.slice('/local-i18n/'.length));
+        const filename = path.resolve(I18N_DIR, rel);
+        if (filename.startsWith(I18N_DIR + path.sep) && fs.existsSync(filename) && fs.statSync(filename).isFile()) {
+          res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          if (req.method === 'HEAD') return res.end();
+          return fs.createReadStream(filename).pipe(res);
+        }
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('Not found');
+      }
       for (const rule of config.redirects || []) {
         const { names, regex } = compile(rule.source);
         const match = url.pathname.match(regex);
