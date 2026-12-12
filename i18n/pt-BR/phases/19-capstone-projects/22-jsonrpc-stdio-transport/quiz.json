@@ -1,0 +1,90 @@
+{
+  "lesson": "22-jsonrpc-stdio-transport",
+  "title": "JSON-RPC 2.0 sobre Stdio Delimitado por Quebra de Linha",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que distingue uma notificação JSON-RPC de uma requisição no fio?",
+      "options": [
+        "Notificações omitem o campo id; servidores não devem responder a elas",
+        "Notificações são encapsuladas em um array enquanto requisições vão soltas",
+        "Notificações usam um namespace de método diferente do usado por requisições",
+        "Notificações carregam um valor diferente no campo de versão jsonrpc"
+      ],
+      "correct": 0,
+      "explanation": "A ausência de id é o único marcador. Servidores não respondem porque não há id para correlacionar a resposta."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que JSON delimitado por quebra de linha é suficiente para framing em stdio?",
+      "options": [
+        "Porque UTF-8 não tem byte de quebra de linha, dispensando escape no framing",
+        "Porque a especificação JSON-RPC exige isso tanto para stdio quanto para HTTP",
+        "Porque pipes garantem atomicidade de quebra de linha para escritas grandes em buffer",
+        "Porque strings JSON escapam quebras de linha, fazendo cada objeto caber em uma linha"
+      ],
+      "correct": 3,
+      "explanation": "json.dumps emite uma única linha por objeto; quebras de linha literais dentro de strings são escapadas. Isso torna \\n um separador de registros seguro."
+    },
+    {
+      "stage": "check",
+      "question": "Qual código de erro o transporte retorna quando o parsing de JSON falha?",
+      "options": [
+        "-32600",
+        "-32700",
+        "-32603",
+        "-32601"
+      ],
+      "correct": 1,
+      "explanation": "-32700 é Parse error. O id da resposta é null porque nenhum id pôde ser extraído."
+    },
+    {
+      "stage": "check",
+      "question": "Se um handler lançar um ValueError comum, o que o transporte retorna?",
+      "options": [
+        "Não retorna nada; a conexão cai e o cliente tenta novamente",
+        "Invalid params (-32602)",
+        "Method not found (-32601)",
+        "Internal error (-32603) com o nome da classe da exceção em data"
+      ],
+      "correct": 3,
+      "explanation": "Exceções não mapeadas aparecem como -32603. data.exception preserva o nome da classe para o cliente."
+    },
+    {
+      "stage": "check",
+      "question": "O que o servidor retorna quando um lote contém apenas notificações?",
+      "options": [
+        "Nada — nenhum byte é escrito",
+        "Um null por notificação",
+        "Um array vazio",
+        "Uma única resposta null"
+      ],
+      "correct": 0,
+      "explanation": "Regra da especificação: se toda entrada for uma notificação, o servidor permanece em silêncio."
+    },
+    {
+      "stage": "post",
+      "question": "Uma linha com JSON quebrado chega no meio de uma sessão. O que acontece com as linhas seguintes?",
+      "options": [
+        "Elas ficam em buffer até o cliente reenviar a linha quebrada",
+        "O transporte fecha o stream e o cliente precisa reconectar",
+        "Ele escreve uma resposta -32700 e continua lendo as próximas linhas",
+        "Todas são rejeitadas com -32600 até a sessão ser reiniciada"
+      ],
+      "correct": 2,
+      "explanation": "A camada de framing não deve envenenar o stream. Um erro de parse gera uma resposta de erro e o loop continua."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o transporte não consulta o registro de ferramentas diretamente?",
+      "options": [
+        "Para manter o transporte no formato JSON-RPC; o handler o conecta ao registro",
+        "Porque o registro é assíncrono e o transporte lê stdio bloqueante",
+        "Porque o registro guarda segredos que os logs de transporte poderiam vazar",
+        "Porque o transporte roda em um processo diferente do registro"
+      ],
+      "correct": 0,
+      "explanation": "O transporte fala o protocolo de fio. O dispatcher (próxima lição) é o ponto em que transporte, registro e timeout se encontram."
+    }
+  ]
+}

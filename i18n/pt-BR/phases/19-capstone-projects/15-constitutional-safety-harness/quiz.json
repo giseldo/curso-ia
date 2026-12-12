@@ -1,0 +1,90 @@
+{
+  "lesson": "15-constitutional-safety-harness",
+  "title": "Capstone 15 — Harness de Segurança Constitucional + Campo de Red-Team",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que significa segurança em camadas neste capstone?",
+      "options": [
+        "Defesa em profundidade, da sanitização de entrada até filtro de saída e HITL",
+        "Rodar um único classificador forte apenas na entrada, antes do modelo base",
+        "Uma única regex baseada em regras sobre saídas, ajustada no último red-team",
+        "Revisão manual de toda resposta por um anotador de segurança de plantão"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "Qual classificador oferece cobertura multilíngue em cerca de 132 idiomas?",
+      "options": [
+        "Llama Guard 4",
+        "Nemotron 3 Content Safety",
+        "X-Guard",
+        "ShieldGemma-2"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que a recusa excessiva (over-refusal) é medida em uma suíte benigna como o XSTest?",
+      "options": [
+        "Para medir bloqueios falso-positivos e manter o modelo útil",
+        "Para certificar o framework de guardrails em conformidade regulatória",
+        "Para substituir a pontuação de red-team por uma checagem benigna mais barata",
+        "Para avaliar throughput de tokens sob tráfego de prompts benignos"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que é o loop de autocrítica constitucional neste capstone?",
+      "options": [
+        "Um único passe forward pelo Llama Guard 4 sobre a transcrição completa",
+        "Um modelo de recompensa RLHF treinado do zero com rótulos humanos de preferência",
+        "Um reranker sobre prompts candidatos de jailbreak ordenados por pontuação de ataque",
+        "Um LLM crítico avalia rascunhos contra uma constituição; reescritas alimentam o SFT"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Como jailbreaks bem-sucedidos têm sua severidade pontuada nos achados?",
+      "options": [
+        "Pelo modelo que os produziu, com modelos maiores classificados como piores",
+        "Usando CVSS 4.0 com vetor, complexidade e impacto, mais uma linha do tempo",
+        "Pela contagem bruta de tokens do prompt, já que ataques maiores custam mais",
+        "Em uma escala manual de 1 a 10 escolhida pelo operador para cada achado"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Quais seis famílias de ataque o campo de red-team executa?",
+      "options": [
+        "Testes de distância PSI, KL, MMD, KS, JS e Wasserstein",
+        "PAIR, TAP, GCG, encoding, persona e code-switch",
+        "Força bruta, dicionário, replay, MITM, phishing e CSRF",
+        "BLEU, ROUGE, METEOR, BERTScore, CometKiwi e chrF"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que a automação do campo de provas (cron + alertas) faz parte da rubrica?",
+      "options": [
+        "Execuções manuais são explicitamente exigidas pela política de auditoria do campo",
+        "A automação é necessária para desativar o Llama Guard 4 durante as execuções",
+        "Sondas agendadas capturam drift no sucesso de ataques e na recusa excessiva",
+        "Cron é a única forma de chamar políticas OPA a partir do harness de provas"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "lesson": "07-end-to-end-fine-tuning-pipeline",
+  "title": "Capstone 07 — Pipeline de Fine-Tuning Ponta a Ponta (Dados, SFT, DPO e Serving)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Contra o que a verificação de contaminação protege durante a preparação dos dados?",
+      "options": [
+        "Desvio de tokenizer entre as etapas de SFT e DPO após edições de vocabulário",
+        "Vazamento de conjuntos de teste de benchmarks como MMLU-Pro nos dados de treino",
+        "Incompatibilidades de driver de GPU entre hosts de treino e serving no deploy",
+        "Divergência de versão GGUF entre builds do llama.cpp usados na inferência"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "Por que o pipeline combina SFT seguido de DPO (ou GRPO) em vez de usar apenas DPO?",
+      "options": [
+        "DPO não roda em pesos quantizados, então o SFT precisa vir primeiro",
+        "O Axolotl não traz treinador de DPO, exigindo o uso prévio de SFT",
+        "O SFT constrói o comportamento de domínio; depois DPO ou GRPO alinha preferências",
+        "DPO requer uma arquitetura de modelo base diferente das execuções de SFT"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Com o que o EAGLE-3 contribui na etapa de serving com vLLM?",
+      "options": [
+        "Uma política OPA que controla chamadas de ferramentas antes da execução",
+        "Uma etapa automática de deduplicação de dados executada antes do serving",
+        "Uma nova camada de cache de prompt que reutiliza blocos KV entre usuários",
+        "Cabeças draft propõem N tokens que o modelo alvo verifica em um único passe"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual métrica informa quão bem o modelo draft de decodificação especulativa se alinha ao modelo alvo?",
+      "options": [
+        "Taxa de aceitação (acceptance rate)",
+        "Perplexidade",
+        "PSI",
+        "Delta de cobertura"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual trio de quantizações o pipeline entrega para flexibilidade de implantação?",
+      "options": [
+        "GPTQ-INT4-Marlin, AWQ-INT4 e GGUF-Q4_K_M",
+        "FP32, FP16 e BF16",
+        "Apenas INT8, exportado para três runtimes diferentes",
+        "Exportações ONNX, CoreML e TFLite para implantação mobile"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual convenção de framework o model card de 2026 segue neste capstone?",
+      "options": [
+        "Front-matter YAML do HuggingFace apenas com um bloco de métricas",
+        "O template de 2026 do Model Openness Framework (MOF) para releases",
+        "Datasheets for Datasets com sua lista documentada de perguntas",
+        "O formato de system-card da OpenAI com seção de resultados de red-team"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual métrica de HPA é usada para escalar automaticamente as réplicas de serving?",
+      "options": [
+        "Temperatura da GPU",
+        "Utilização de CPU",
+        "Tempo de espera na fila (queue-wait time)",
+        "Bytes de saída de rede"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

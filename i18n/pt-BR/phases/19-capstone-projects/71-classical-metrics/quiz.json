@@ -1,0 +1,78 @@
+{
+  "lesson": "71-classical-metrics",
+  "title": "Métricas Clássicas",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o tokenizador é definido na camada de métrica e não na camada do runner?",
+      "options": [
+        "Tokenizadores são específicos do modelo e o runner não enxerga o modelo, obrigando a métrica a carregá-lo",
+        "O tokenizador define o que conta como correspondência de token; trocá-lo altera o próprio benchmark",
+        "Implementações de métricas são O(n) qualquer que seja o tokenizador, não acrescentando custo extra",
+        "O NumPy exige que um tokenizador seja inicializado no momento da importação do módulo"
+      ],
+      "correct": 1,
+      "explanation": "BLEU e F1 são sensíveis à tokenização. Vincular o tokenizador à métrica torna os resultados reprodutíveis e permite apontar exatamente qual regra foi aplicada."
+    },
+    {
+      "stage": "pre",
+      "question": "O que a precisão modificada de n-gramas faz que a precisão simples não faz?",
+      "options": [
+        "Limita a contagem de cada n-grama candidato pelo máximo observado em qualquer referência",
+        "Roda mais rápido que a precisão simples porque pula n-gramas repetidos nas referências",
+        "Usa outra base logarítmica para manter comparáveis as notas de candidatos mais longos",
+        "Retorna valores entre 0 e 100 em vez de 0 a 1 para que as notas sejam lidas em porcentagem"
+      ],
+      "correct": 0,
+      "explanation": "Recortar pelo limite da referência impede que um candidato infle sua pontuação repetindo várias vezes uma palavra de alta precisão."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o BLEU usa uma penalidade de brevidade (brevity penalty)?",
+      "options": [
+        "Candidatos longos desestabilizam a média geométrica quando o produto das precisões sofre underflow",
+        "A penalidade de brevidade substitui o teto de n-gramas, deixando de recortar as contagens do candidato",
+        "Compensa a suavização aditiva de +1 que eleva artificialmente a nota de candidatos muito curtos",
+        "Sem ela, um candidato curtíssimo que acerta poucas palavras consegue precisão alta e BLEU alto"
+      ],
+      "correct": 3,
+      "explanation": "A precisão sozinha recompensa saídas curtas. A BP reduz o peso de candidatos menores que a referência usando exp(1 - r/c)."
+    },
+    {
+      "stage": "check",
+      "question": "O que o ROUGE-L compara?",
+      "options": [
+        "A distância de Levenshtein entre as strings candidata e de referência",
+        "A precisão de 4-gramas contra qualquer 4-grama presente na referência",
+        "A maior subsequência comum (LCS) entre as sequências de tokens candidata e referência",
+        "O índice de Jaccard calculado no nível de caracteres"
+      ],
+      "correct": 2,
+      "explanation": "O ROUGE-L usa o tamanho da LCS para calcular precisão (LCS/len_cand) e recall (LCS/len_ref), combinando ambos com F-beta."
+    },
+    {
+      "stage": "check",
+      "question": "Em qual caso o F1 no nível de tokens retorna 1.0?",
+      "options": [
+        "Quando predição e alvo compartilham exatamente um único token",
+        "Quando a predição é um superconjunto do alvo contendo ruído extra",
+        "Quando a predição é vazia e o alvo não é vazio",
+        "Quando predição e alvo são ambos vazios"
+      ],
+      "correct": 3,
+      "explanation": "Por convenção, vazio-com-vazio é uma correspondência perfeita. Qualquer alvo não vazio com predição vazia resulta em 0.0."
+    },
+    {
+      "stage": "post",
+      "question": "Por que fazer dispatch por metric_name em vez de category na função de pontuação?",
+      "options": [
+        "Porque o runner não tem acesso ao campo category durante a avaliação",
+        "Permite que uma mesma categoria use métricas distintas entre tarefas e mantém o despachante agnóstico",
+        "Porque validar category é mais difícil e mais custoso do que validar metric_name",
+        "Porque metric_name é mais curto que category e ocupa menos bytes na tabela de dispatch"
+      ],
+      "correct": 1,
+      "explanation": "metric_name é o contrato. Uma tarefa de resumo pode usar rouge_l em um registro e bleu_4 em outro, sem que o despachante precise se importar."
+    }
+  ]
+}

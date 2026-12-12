@@ -1,0 +1,78 @@
+{
+  "lesson": "78-zero-parameter-sharding",
+  "title": "Particionamento do Estado do Otimizador com ZeRO",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o ZeRO particiona primeiro o estado do otimizador em vez dos parâmetros?",
+      "options": [
+        "O estado do otimizador influencia mais a qualidade final do modelo do que os parâmetros",
+        "O DeepSpeed obriga essa ordem porque seu motor não particiona parâmetros antes do primeiro passo",
+        "O estado do otimizador é o maior termo de memória e só é acessado durante o passo de atualização",
+        "Os parâmetros são muito mais simples de particionar e ficam reservados para estágios opcionais"
+      ],
+      "correct": 2,
+      "explanation": "No Adam em precisão mista, os pesos mestre fp32 mais dois momentos consomem 12P bytes por rank contra 4P para pesos + gradientes em fp16. Particionar primeiro o maior termo entrega o maior ganho de memória por complexidade."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é o padrão de comunicação por passo do ZeRO estágio 1?",
+      "options": [
+        "Nada extra; cada rank atualiza sua própria cópia completa sem nenhuma comunicação",
+        "Um broadcast de gradientes a partir do rank 0 mais um gather dos parâmetros atualizados",
+        "Um allreduce nos gradientes mais um broadcast dos parâmetros já atualizados",
+        "Um reduce_scatter nos gradientes mais um allgather nos parâmetros atualizados"
+      ],
+      "correct": 3,
+      "explanation": "reduce_scatter entrega a cada rank apenas seu shard de gradientes; allgather redistribui os shards de parâmetros atualizados. Os bytes totais igualam o allreduce, mas a memória divide por N."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a largura de banda por passo é a mesma do DDP?",
+      "options": [
+        "Coincidência do agendamento em anel do NCCL, que por acaso envia a mesma quantidade de bytes",
+        "Na verdade não é igual, pois o ZeRO trafega o dobro de bytes do DDP ao particionar cada tensor",
+        "O ZeRO usa compressão para reduzir todas as mensagens de volta ao volume enviado pelo DDP",
+        "Allreduce equivale em banda a reduce_scatter mais allgather; o ZeRO apenas separa essas duas metades"
+      ],
+      "correct": 3,
+      "explanation": "O ring allreduce é implementado como reduce_scatter seguido de allgather. O ZeRO executa as mesmas duas operações, só que o allgather circula os parâmetros atualizados em vez do gradiente somado."
+    },
+    {
+      "stage": "check",
+      "question": "Para um modelo de 7B com Adam em precisão mista em 8 ranks, qual é a redução de memória em relação ao DDP padrão?",
+      "options": [
+        "99% (praticamente todo o estado sai da GPU)",
+        "0% (a memória por rank permanece idêntica ao DDP)",
+        "10% (economia apenas em buffers temporários de gradiente)",
+        "Cerca de 65% (DDP padrão 16P vs ZeRO-1 4P + 12P/N = 5.5P)"
+      ],
+      "correct": 3,
+      "explanation": "Padrão: 2P + 2P + 4P + 4P + 4P = 16P. ZeRO-1: 2P + 2P + (4P+4P+4P)/8 = 5.5P. A redução é (16 - 5.5) / 16 = 65,6%."
+    },
+    {
+      "stage": "check",
+      "question": "O que o ZeRO-2 adiciona em relação ao ZeRO-1?",
+      "options": [
+        "Remove o estado do otimizador de cada rank e o recalcula a partir dos gradientes a cada passo",
+        "Também descarta gradientes fora do shard após reduce_scatter, liberando memória com mesma banda",
+        "Nada extra; o número do estágio indica apenas a ordem em que os shards são gravados em disco",
+        "Troca o backend para NCCL, que o ZeRO-1 não consegue usar por não possuir reduce_scatter"
+      ],
+      "correct": 1,
+      "explanation": "O ZeRO-2 zera a parcela de gradientes fora do próprio shard após o reduce_scatter; a banda permanece igual à do ZeRO-1, mas a memória de gradientes cai."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o ZeRO exige que o checkpoint do estado do otimizador registre qual rank é dono de qual shard?",
+      "options": [
+        "Não exige, porque todo rank salva uma cópia inteira do estado do otimizador e a posse fica implícita",
+        "É apenas cosmético; o campo de posse aparece no log de treino e é ignorado no carregamento",
+        "Para compressão, pois o mapa de posse permite codificar deltas entre cada shard e o rank vizinho",
+        "Sem o mapa de posse o estado salvo não pode ser restaurado; cada shard precisa voltar ao rank certo"
+      ],
+      "correct": 3,
+      "explanation": "A lição 80 constrói o manifesto de checkpoint particionado justamente para que uma execução com ZeRO possa ser retomada na mesma topologia."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "lesson": "57-end-to-end-research-demo",
+  "title": "Demonstração de Pesquisa Ponta a Ponta",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é o papel da demonstração nesta lição?",
+      "options": [
+        "Fazer benchmark do agendador contra um baseline e reportar o ganho de velocidade",
+        "Chamar um modelo de linguagem real em cada ramo e pontuar os artigos que ele escreve",
+        "Substituir as lições anteriores por um único framework novo construído em uma classe",
+        "Compor as primitivas das lições anteriores por meio de imports comuns em Python"
+      ],
+      "correct": 3,
+      "explanation": "A demonstração é um teste de composição. Cada estágio vive em sua própria lição. A demo importa todos e conecta o relatório, sem novo framework nem novas abstrações."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que a lição carrega lições anteriores via importlib em vez de um import normal de pacote?",
+      "options": [
+        "Porque importlib é mais rápido que import por pular completamente o cache de módulos",
+        "Porque cada lição é uma pasta code/ independente, não um pacote instalado",
+        "Porque o asyncio exige importlib para carregar módulos de corrotinas de outras pastas",
+        "Porque as lições compartilham o mesmo nome de módulo e colidiriam ao serem importadas"
+      ],
+      "correct": 1,
+      "explanation": "As lições não são pacotes instalados. Cada uma traz um main.py dentro da própria pasta code/. importlib.util.spec_from_file_location carrega por caminho sem poluir o namespace global de módulos."
+    },
+    {
+      "stage": "check",
+      "question": "Como o seletor do melhor resultado decide entre ramos quando mais de um disparou um artigo?",
+      "options": [
+        "Escolhe o ramo com mais experimentos rodados, desempatando pela maior recompensa",
+        "Escolhe o primeiro ramo disparado, desempatando pelo timestamp mais antigo do gatilho",
+        "Escolhe ao acaso por imparcialidade, usando um gerador com a seed da config do agendador",
+        "Escolhe o ramo de maior recompensa média, desempatando alfabeticamente pelo ID do ramo"
+      ],
+      "correct": 3,
+      "explanation": "A maior média vence. Empates se resolvem pelo ID do ramo para manter a demonstração determinística. Escolha aleatória quebraria o teste de determinismo."
+    },
+    {
+      "stage": "check",
+      "question": "Qual erro o seletor lança quando o agendador reporta zero gatilhos de artigo?",
+      "options": [
+        "ValueError, lançado pelo agendador quando não há resultado algum para ranquear",
+        "Retorna None, e o redator então gera um artigo vazio sem nenhuma seção",
+        "PaperValidationError, lançado pelo redator ao detectar uma seção ausente",
+        "NoTriggerError, que encerra a demo cedo antes de o redator ser executado"
+      ],
+      "correct": 3,
+      "explanation": "NoTriggerError é o modo de falha tipado. Retornar None deixaria o redator rodar com entrada inválida e falhar mais tarde com um erro bem menos claro."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a demonstração roda duas vezes com a mesma seed no teste de determinismo?",
+      "options": [
+        "Para detectar vazamento de memória comparando o uso residente do processo após cada execução",
+        "Para garantir que o ramo escolhido, a recompensa e os IDs das seções sejam idênticos entre execuções",
+        "Para exercitar o asyncio duas vezes, cobrindo o arranque frio e o arranque quente do event loop",
+        "Para provar que o agendador é justo dando a cada ramo a mesma quantidade de despachos"
+      ],
+      "correct": 1,
+      "explanation": "Determinismo faz parte do contrato. Duas execuções com a mesma seed precisam gerar exatamente os mesmos artefatos, e o teste fixa essa garantia."
+    },
+    {
+      "stage": "post",
+      "question": "O que o relatório da demonstração contém após uma execução bem-sucedida?",
+      "options": [
+        "Apenas o arquivo LaTeX final e a bibliografia BibTeX compilada junto com ele",
+        "Somente a contagem de experimentos e uma string de status, sem detalhes de ramos ou artigo",
+        "Um log de prompt e completion de modelo para cada chamada do crítico e cada geração de prosa",
+        "scheduler_report, best_branch, best_reward, critic_result, paper_manifest e stop_reason"
+      ],
+      "correct": 3,
+      "explanation": "A saída de cada estágio é preservada. O relatório compõe as saídas anteriores em vez de resumir e descartar dados. Ferramentas leem o manifesto; depuradores inspecionam o trace em scheduler_report."
+    }
+  ]
+}

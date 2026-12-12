@@ -1,0 +1,90 @@
+{
+  "lesson": "12-video-understanding-pipeline",
+  "title": "Capstone 12 — Pipeline de Compreensão de Vídeo (Cena, QA e Busca)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que um índice em nível de cena ainda é necessário mesmo quando uma VLM de contexto longo consegue ler um vídeo de 2 horas nativamente?",
+      "options": [
+        "Cortes de cena são a única informação que uma VLM entende sobre vídeos longos",
+        "Índices vetoriais não suportam arquivos de vídeo, então cenas viram texto",
+        "VLMs de contexto longo não conseguem fazer streaming de saída enquanto leem frames",
+        "Um corpus de 100 horas exige recuperação por cena mesmo que cada vídeo caiba no contexto"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "Quais três tipos de vetores cada cena recebe no índice multivetorial?",
+      "options": [
+        "Forma de onda de áudio, espectrograma mel e vetores MFCC por cena",
+        "Vetores de pose, profundidade e fluxo óptico para cada clipe de cena",
+        "Checksums de hash, gzip e CRC armazenados para cada arquivo de cena",
+        "Embedding de legenda visual, embedding de keyframe e embedding de transcrição"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Como os resultados dos três fluxos de recuperação são mesclados no momento da consulta?",
+      "options": [
+        "Por fusão recíproca de rankings (reciprocal rank fusion) sobre as três listas ordenadas",
+        "Calculando a média das similaridades de cosseno brutas entre os três fluxos",
+        "Escolhendo apenas o acerto de legenda visual e descartando os demais",
+        "Tomando a união das três listas sem pontuação"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que a etapa de ancoragem temporal (temporal grounding) refina dentro da cena principal?",
+      "options": [
+        "A janela de timestamps (start, end) que contém a resposta",
+        "A dimensionalidade do embedding de keyframe para os frames da cena",
+        "Os timestamps por palavra da transcrição vindos do decodificador Whisper",
+        "O número de vetores armazenados no Qdrant para a cena principal"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual classe de perguntas é reportada separadamente por ser um ponto crítico conhecido de alucinação?",
+      "options": [
+        "Perguntas de tradução sobre falas em outros idiomas no áudio",
+        "Perguntas de identificação de falantes em cenas com várias pessoas",
+        "Perguntas de contagem e ordem de ações, onde VLMs erram a contagem de eventos",
+        "Perguntas descritivas sobre cenário e iluminação em tomadas externas"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual métrica de ancoragem a rubrica mede em um conjunto reservado?",
+      "options": [
+        "Perplexidade do texto de resposta gerado",
+        "Interseção sobre união (IoU) de ancoragem temporal",
+        "Taxa de aceitação do conjunto de respostas gerado",
+        "MRR@10"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que o pipeline exige timestamps citados nas respostas?",
+      "options": [
+        "Timestamps são exigidos pelo formato de saída do Whisper para diarização",
+        "Timestamps são exigidos pelo esquema de payload do Qdrant para filtragem",
+        "Eles reduzem pela metade a dimensão do embedding de cada vetor de cena",
+        "Eles permitem pular para o trecho exato (video_id, start, end) e verificar"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

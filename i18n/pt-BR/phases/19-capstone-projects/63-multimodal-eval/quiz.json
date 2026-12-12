@@ -1,0 +1,78 @@
+{
+  "lesson": "63-multimodal-eval",
+  "title": "Avaliação Multimodal",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que a loss de treino sozinha é uma medida insuficiente da qualidade de um modelo multimodal?",
+      "options": [
+        "Porque a loss é difícil de calcular com precisão em batches multimodais com imagens e textos",
+        "Porque os valores de loss variam ao acaso entre seeds, impedindo ranquear modelos entre execuções",
+        "Porque a loss mede ajuste ao treino; avaliações como recuperação e VQA medem generalização fora do treino",
+        "Porque a loss é gravada como texto no log do treinador, impedindo compará-la entre execuções"
+      ],
+      "correct": 2,
+      "explanation": "Minimizar a loss é necessário, mas não suficiente. Métricas em dados fora do treino nas três superfícies de tarefa mostram o que o modelo realmente consegue fazer."
+    },
+    {
+      "stage": "pre",
+      "question": "O que R@5 mede em uma avaliação de recuperação com 100 amostras?",
+      "options": [
+        "Fração de consultas cujo alvo correto aparece entre os top 5 candidatos recuperados de 100",
+        "Acurácia de cinco por cento, significando que 5 das 100 amostras acertaram na primeira posição",
+        "Cinco consultas por segundo, isto é, o throughput do recuperador no conjunto de 100 amostras",
+        "A acurácia exclusiva do quinto item ranqueado, supondo que a quinta legenda seja sempre a correta"
+      ],
+      "correct": 0,
+      "explanation": "R@K é a fração de consultas que têm o alvo correto entre os K melhores candidatos ranqueados. Quanto maior, melhor."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o BLEU-4 usa a média geométrica das precisões de 1- a 4-gramas em vez da média aritmética?",
+      "options": [
+        "A média geométrica é maior que a aritmética, gerando notas BLEU mais altas e mais estáveis",
+        "O PyTorch suporta apenas média geométrica ao agregar precisões das quatro ordens de n-gramas",
+        "A média aritmética é mais lenta por exigir uma passagem separada por ordem de n-grama em cada frase",
+        "A média geométrica zera se alguma ordem zerar, impondo casamento estrito; o smoothing trata zeros"
+      ],
+      "correct": 3,
+      "explanation": "A média geométrica garante que todas as ordens de n-gramas contribuam; uma precisão de 4-grama igual a zero colapsa a pontuação antes da suavização."
+    },
+    {
+      "stage": "check",
+      "question": "Contra o que a penalidade de brevidade (brevity penalty) no BLEU-4 protege?",
+      "options": [
+        "Vazamentos de memória causados por contadores de n-gramas que crescem sem limite em avaliações longas",
+        "Legendas longas sendo punidas com BP < 1 sempre que o tamanho gerado supera o da referência",
+        "Legendas curtas manipulando precisão alta com poucos tokens seguros; BP < 1 quando gerado < referência",
+        "Erros do tokenizador que dividem uma palavra em várias partes e inflam as precisões de n-gramas"
+      ],
+      "correct": 2,
+      "explanation": "Sem BP, uma legenda de uma palavra presente na referência tiraria 1.0. A BP reduz a nota quando a saída gerada é curta demais."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o BLEU com múltiplas referências costuma pontuar mais alto que o de referência única na mesma geração?",
+      "options": [
+        "Cada n-grama pode casar com qualquer referência, elevando a contagem recortada com mais referências",
+        "O modo de referência única tem um bug que limita a contagem de todo n-grama a um antes da comparação",
+        "Referências extras usam mais memória, que o avaliador converte em bônus na pontuação final",
+        "A fórmula muda porque o BLEU multirreferência calcula a média simples da precisão entre referências"
+      ],
+      "correct": 0,
+      "explanation": "Mais referências dão ao n-grama mais chances de correspondência; as contagens recortadas aumentam e a precisão sobe."
+    },
+    {
+      "stage": "post",
+      "question": "Qual superfície de avaliação não usa embeddings do modelo e faz apenas correspondência por ID?",
+      "options": [
+        "Similaridade de cosseno: os embeddings da predição e da referência são comparados por produto escalar",
+        "BLEU-4: os n-gramas de tokens gerados são comparados às referências com penalidade de brevidade",
+        "VQA exact match: o ID da resposta prevista é comparado direto ao ID de referência sem etapa de embedding",
+        "Recuperação: embeddings de consulta e candidato são ranqueados por similaridade até um corte de ranking"
+      ],
+      "correct": 2,
+      "explanation": "VQA exact match é uma comparação direta de inteiros depois que o modelo emite seu token de resposta, sem envolver embeddings nem cálculos de similaridade."
+    }
+  ]
+}

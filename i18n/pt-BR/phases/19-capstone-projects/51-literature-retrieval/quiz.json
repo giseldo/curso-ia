@@ -1,0 +1,78 @@
+{
+  "lesson": "51-literature-retrieval",
+  "title": "Recuperação de Literatura",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o cliente de recuperação executa uma passada de BM25 e uma passada no grafo de citações?",
+      "options": [
+        "Porque as APIs mock rejeitam requisições sem um score lexical e uma aresta de grafo informados juntos",
+        "Porque o parser falha de outra forma, já que espera um campo de score e um de citação por registro",
+        "Porque o BM25 precisa do grafo de citações para construir seu índice invertido de pesos de termos no corpus",
+        "Porque buscas lexicais perdem artigos com vocabulário diferente e o grafo perde artigos sem citação ligada à semente"
+      ],
+      "correct": 3,
+      "explanation": "Cada passada captura o que a outra perde. A busca lexical cobre vocabulário compartilhado; o grafo cobre artigos ancestrais e descendentes independentemente do vocabulário."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que a travessia do grafo de citações é limitada a dois saltos (hops)?",
+      "options": [
+        "Porque o limite de recursão de 1000 frames do Python impede três saltos na função auxiliar de travessia",
+        "Porque além de dois saltos o conjunto de resultados tende a sair do tema e sobrecarregar o ranqueamento",
+        "Porque o BM25 só atribui scores para documentos que estejam a até dois saltos do artigo semente",
+        "Porque o corpus armazena apenas duas camadas de citações para cada artigo nos dados mock"
+      ],
+      "correct": 1,
+      "explanation": "Dois saltos é o teto prático. Três saltos fazem o conjunto de resultados explodir em um grafo conectado e raramente trazem mais artigos relevantes ao tema."
+    },
+    {
+      "stage": "check",
+      "question": "Para qual valor o idf converge em um termo que aparece em todos os documentos?",
+      "options": [
+        "Menos infinito",
+        "Um valor positivo grande",
+        "Indefinido; a implementação de BM25 pula o termo",
+        "Um valor próximo de zero"
+      ],
+      "correct": 3,
+      "explanation": "Quando df é igual a N, numerador e denominador dentro do log ficam próximos, e o +1 mantém o termo não negativo, porém pequeno. A contribuição de termos universais fica próxima de zero."
+    },
+    {
+      "stage": "check",
+      "question": "Qual chave a etapa de mesclagem usa para deduplicar resultados das duas passadas?",
+      "options": [
+        "Bucket de score BM25",
+        "ID estável do artigo",
+        "Ano e primeiro autor",
+        "Texto do título"
+      ],
+      "correct": 1,
+      "explanation": "O ID do artigo é o identificador estável. Título e autor se duplicam entre versões, e o ano sozinho é ambíguo."
+    },
+    {
+      "stage": "check",
+      "question": "O que graph_score retorna para um artigo a dois saltos do conjunto semente?",
+      "options": [
+        "O score BM25 dividido por dez",
+        "0.3 por padrão",
+        "1.0 por padrão",
+        "Zero"
+      ],
+      "correct": 1,
+      "explanation": "A tabela padrão de graph_score é 1.0 a zero saltos, 0.6 a um salto, 0.3 a dois saltos e zero além disso."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o corpus é carregado uma vez no RetrievalClient em vez de buscado novamente a cada consulta?",
+      "options": [
+        "Porque o score de recência precisa de uma única leitura de relógio feita na criação do cliente",
+        "Porque o índice BM25 e o grafo de citações são construídos uma vez na inicialização e reutilizados",
+        "Porque as APIs mock são lentas a cada chamada e dominariam o tempo de execução de cada consulta",
+        "Porque o parser é estado global que não pode ser reconstruído sem reiniciar o processo"
+      ],
+      "correct": 1,
+      "explanation": "A construção do índice é a etapa custosa. Reutilizar o índice amortiza esse custo por todas as consultas que o cliente atende."
+    }
+  ]
+}

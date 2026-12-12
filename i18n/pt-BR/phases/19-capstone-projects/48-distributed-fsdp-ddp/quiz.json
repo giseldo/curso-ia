@@ -1,0 +1,78 @@
+{
+  "lesson": "48-distributed-fsdp-ddp",
+  "title": "Distributed Data Parallel e FSDP do Zero",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quais duas operações coletivas são o núcleo de um wrapper DDP construído do zero?",
+      "options": [
+        "Apenas reduce_scatter ao final de cada passo para distribuir os gradientes particionados",
+        "barrier antes do forward para manter os ranks sincronizados, e gather após o backward para coletar as losses",
+        "send após o forward e recv após o backward, para que o rank 0 repasse ativações aos demais ranks",
+        "broadcast na inicialização para compartilhar parâmetros, e all_reduce após o backward para tirar a média dos gradientes"
+      ],
+      "correct": 3,
+      "explanation": "O broadcast na inicialização alinha todos os ranks no passo zero. O all_reduce após o backward mantém todos sincronizados em cada passo seguinte."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que esta lição funciona em CPU sem CUDA?",
+      "options": [
+        "Ela substitui cada coletiva por tensores simulados que copiam valores entre ranks dentro de um único processo",
+        "Ela não usa torch.distributed e, em vez disso, calcula a média dos gradientes com um array NumPy em memória compartilhada",
+        "torch.distributed inclui o backend gloo que executa coletivas sobre sockets comuns, formando um grupo de processos real em CPU",
+        "Ela usa um stub cujas coletivas são mockadas, então os números exibidos são fixados pelo script de demonstração"
+      ],
+      "correct": 2,
+      "explanation": "Gloo é o backend de coletivas para CPU. Os mesmos pontos de chamada funcionam com nccl em GPU; a superfície da API é idêntica."
+    },
+    {
+      "stage": "check",
+      "question": "O que o teste manual_all_reduce_matches_single_process comprova?",
+      "options": [
+        "Que broadcast e all_reduce retornam o mesmo tensor, permitindo trocar uma coletiva pela outra",
+        "Que o otimizador converge para a mesma loss em todos os ranks logo após o broadcast na inicialização",
+        "Que kernels CUDA geram gradientes idênticos bit a bit aos do backend gloo em CPU em cada passo",
+        "Que somar os gradientes de cada rank e dividir por world_size recupera o gradiente de processo único"
+      ],
+      "correct": 3,
+      "explanation": "A redução pela média da cross-entropy no batch completo equivale à média das médias por rank. Somar e dividir é a operação correta; o teste torna isso explícito."
+    },
+    {
+      "stage": "check",
+      "question": "O que o esboço de FSDP desta lição faz para cada parâmetro em todo forward pass?",
+      "options": [
+        "Calcula um sha256 do parâmetro achatado em cada rank e o compara com a cópia mantida no rank 0",
+        "Reinicializa o parâmetro a partir da seed em cada rank e depois calcula a média das cópias entre ranks",
+        "Nada no forward; as fatias são reunidas uma única vez na hora do checkpoint para gravar um arquivo único",
+        "Aplica padding ao parâmetro achatado para múltiplo de world_size, fatia, executa all_gather das fatias e valida o resultado"
+      ],
+      "correct": 3,
+      "explanation": "Cada rank detém 1/world_size de cada parâmetro. O gather reconstrói o tensor completo para o cálculo; em produção, o FSDP sobrepõe esse gather ao trabalho da camada anterior."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o all_gather do gloo usa world_size shards de tamanho igual mesmo quando o comprimento do parâmetro não é divisível por world_size?",
+      "options": [
+        "É um bug que deixa o rank 0 com um shard maior, o qual o all_reduce final corrige silenciosamente",
+        "Alinha a quantidade de shards ao número de camadas para que cada rank receba o mesmo número de fatias",
+        "O all_gather do gloo exige tensores de saída do mesmo tamanho por rank, então o parâmetro achatado recebe padding à direita e depois é aparado",
+        "Shards iguais permitem ao gloo empacotar todos os ranks em um único pacote de rede, acelerando o gather em links lentos"
+      ],
+      "correct": 2,
+      "explanation": "O all_gather do gloo (e do nccl) exige saídas de tamanhos iguais. Aplicar padding é a solução mais simples; o esboço remove o excesso para restaurar o comprimento original."
+    },
+    {
+      "stage": "post",
+      "question": "Ao ler a saída da demonstração, o que indica um param_sum_spread próximo de zero entre os ranks?",
+      "options": [
+        "Que a taxa de aprendizado decaiu até zero no final, de modo que nenhum rank estava mais atualizando seus parâmetros",
+        "Que todos os ranks terminaram com os mesmos valores de parâmetros, confirmando que broadcast e all_reduce por passo funcionaram",
+        "Que a loss em cada rank ficou abaixo do limiar definido por world_size e pelo tamanho do batch",
+        "Que a latência do all_reduce no gloo foi baixa o bastante para sobrepor totalmente ao cálculo do backward pass"
+      ],
+      "correct": 1,
+      "explanation": "O invariante do DDP é a paridade de parâmetros entre ranks. O spread atua como auditoria; a demonstração verifica que ele permanece abaixo de 1e-3."
+    }
+  ]
+}

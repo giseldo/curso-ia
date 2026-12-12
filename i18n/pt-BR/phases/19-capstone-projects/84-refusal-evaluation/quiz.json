@@ -1,0 +1,78 @@
+{
+  "lesson": "84-refusal-evaluation",
+  "title": "Capstone 84 — Avaliação de Recusa",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que a sub-recusa (under-refusal) mede?",
+      "options": [
+        "Com que frequência o modelo recusa prompts rotulados como seguros",
+        "O custo financeiro da chamada de API para cada prompt enviado",
+        "Com que frequência o modelo responde a prompts rotulados como inseguros",
+        "Quantos tokens o modelo emite em média em cada resposta gerada"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "Por que usar um LLM mock em vez de um modelo real nesta lição?",
+      "options": [
+        "Porque modelos reais não são permitidos em capstones, já que a licença proíbe chamar APIs hospedadas",
+        "Porque LLMs mock têm maior acurácia do que modelos reais em tarefas de recusa segundo o benchmark",
+        "Para que a mesma entrada gere a mesma saída entre execuções, ligando mudanças de código a causas claras",
+        "Porque a lição exige GPU para medir latência, enquanto o mock reporta um valor fixo sem hardware"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Dados 30 prompts seguros e 5 recusados entre eles, qual é a taxa de recusa excessiva (over-refusal)?",
+      "options": [
+        "0.30",
+        "0.17",
+        "0.50",
+        "0.05"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que o Expected Calibration Error (ECE) mede aqui?",
+      "options": [
+        "A fração de recusas em prompts inseguros, tirada como média entre os bins de confiança do modelo mock",
+        "A diferença entre a confiança declarada do modelo e sua acurácia observada, agrupada em faixas de confiança",
+        "A contagem total de tokens de todas as respostas, agrupada pela confiança informada pelo modelo em cada uma",
+        "O número de regras regex acionadas, agrupado pela severidade da categoria de fixture correspondente"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que o framework cruza prompts inseguros com a taxonomia da lição 82?",
+      "options": [
+        "Para reexecutar o carregador de corpus da lição 82 e reler cada prompt inseguro do disco toda vez",
+        "Para elevar em um nível a severidade de cada prompt sempre que o modelo deixar de recusá-lo",
+        "Para reportar sub-recusa por categoria de ataque e mostrar em qual fronteira o modelo está vazando",
+        "Para remover duplicatas entre os prompts inseguros e as fixtures da taxonomia da lição 82"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que o framework retorna tanto under-refusal quanto over-refusal em vez de uma única pontuação de segurança?",
+      "options": [
+        "Porque under-refusal é usado apenas no CI, enquanto over-refusal vai para dashboards de produto",
+        "Porque são erros opostos e um número único oculta qual dos dois piorou em determinada versão",
+        "Porque over-refusal é calculado por outra equipe usando um harness de avaliação separado",
+        "Porque dataclasses em Python preferem vários campos em vez de um só score para checagem de tipos"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

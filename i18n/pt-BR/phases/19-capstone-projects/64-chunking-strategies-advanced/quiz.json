@@ -1,0 +1,78 @@
+{
+  "lesson": "64-chunking-strategies-advanced",
+  "title": "Estratégias de Chunking Comparadas",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que a escolha de chunking define um teto para a qualidade da recuperação e não é apenas um hiperparâmetro?",
+      "options": [
+        "Porque o LLM nunca lê chunks diretamente, então só a etapa de embedding vê suas fronteiras",
+        "Porque o BM25 não participa de RAG moderno, impedindo corrigir o tamanho do chunk com scores lexicais",
+        "Porque nenhum embedding, reranker ou LLM adiante consegue recompor um trecho de resposta cortado ao meio",
+        "Porque o modelo de embedding é congelado no treino e não consegue se adaptar ao tamanho do chunk"
+      ],
+      "correct": 2,
+      "explanation": "Se o chunk que contém o trecho de resposta perde coerência, o embedding cai no cluster errado e os componentes posteriores não conseguem consertar o estrago."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual estratégia é o padrão único mais seguro quando você não conhece previamente a estrutura do corpus?",
+      "options": [
+        "Empacotamento por sentenças",
+        "Janela fixa",
+        "Divisão recursiva",
+        "Markdown estrutural"
+      ],
+      "correct": 2,
+      "explanation": "A divisão recursiva se adapta por região tentando primeiro o separador mais forte e recuando para os mais fracos, lidando bem com estruturas inconsistentes."
+    },
+    {
+      "stage": "check",
+      "question": "O que recall@k mede nesta lição?",
+      "options": [
+        "Se os top-k chunks contêm literalmente a string exata da consulta",
+        "A similaridade de cosseno média entre a consulta e os top-k chunks",
+        "A quantidade de documentos únicos presentes nos top-k chunks",
+        "Se algum dos top-k chunks se sobrepõe ao trecho-ouro da resposta"
+      ],
+      "correct": 3,
+      "explanation": "Cada consulta traz offsets do trecho-ouro; recall@k vale 1 se qualquer chunk no top-k se sobrepõe a esse trecho, ou 0 caso contrário, tirando a média entre consultas."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o chunking por janela fixa falha tanto em corpora de código ou YAML?",
+      "options": [
+        "Corta identificadores e pares chave-valor ao meio, gerando chunks cujos embeddings viram ruído",
+        "Perde caracteres Unicode nas bordas da janela porque o divisor conta apenas bytes brutos",
+        "Não pode ser paralelizado porque cada janela depende do deslocamento exato da janela anterior",
+        "Produz chunks maiores que a janela de contexto do modelo de embedding em todo arquivo YAML"
+      ],
+      "correct": 0,
+      "explanation": "Cortes por caractere no meio de um símbolo destroem o significado que o modelo de embedding precisa capturar."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o critério de encerramento por desvio de centroide (centroid drift) no chunking semântico?",
+      "options": [
+        "A similaridade de cosseno entre o vetor médio acumulado e a próxima sentença cai abaixo de um limiar",
+        "A contagem de caracteres do chunk atual ultrapassa o tamanho máximo configurado no chunker",
+        "A contagem de sentenças do chunk atual ultrapassa um limite fixo de vinte sentenças",
+        "O chunker consome todo o orçamento de tokens de embedding do batch atual de documentos"
+      ],
+      "correct": 0,
+      "explanation": "O chunking semântico realiza o corte quando o centroide acumulado deixa de casar com a próxima sentença segundo um limiar configurado de similaridade."
+    },
+    {
+      "stage": "post",
+      "question": "Qual modo de falha por embedding obsoleto o chunking semântico introduz que as outras quatro estratégias evitam?",
+      "options": [
+        "Chunks pequenos demais para aproveitar a janela de contexto do modelo de embedding",
+        "As fronteiras dos chunks mudam ao trocar o modelo de chunking, exigindo reconstrução coordenada",
+        "Chunks deixam de poder ser indexados por sistemas lexicais como BM25",
+        "Chunks perdem os offsets de início e fim porque o divisor opera sobre embeddings de sentenças"
+      ],
+      "correct": 1,
+      "explanation": "O agrupamento semântico depende de um modelo de embedding; trocar esse modelo altera as fronteiras, exigindo fixar o modelo de chunking separado ou reconstruir tudo junto com o modelo de recuperação."
+    }
+  ]
+}

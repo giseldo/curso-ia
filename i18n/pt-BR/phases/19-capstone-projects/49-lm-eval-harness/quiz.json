@@ -1,0 +1,78 @@
+{
+  "lesson": "49-lm-eval-harness",
+  "title": "Harness de Avaliação de Modelos de Linguagem",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quais quatro campos principais definem um exemplo de tarefa no formato JSONL do harness?",
+      "options": [
+        "id, prompt, targets, metric, além de um dict extras opcional para dados auxiliares da métrica",
+        "model, temperature, seed, max_tokens, além de um dict config opcional para amostragem",
+        "name, score, payload, vendor, além de um dict latency opcional para tempos por chamada",
+        "input, output, label, grader, além de um dict notes opcional para comentários do anotador"
+      ],
+      "correct": 0,
+      "explanation": "A linha JSONL é o contrato. O campo extras permite que a métrica code_exec passe io_pairs sem poluir o prompt."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que a assinatura da função de métrica é (prediction, targets, extras) -> float?",
+      "options": [
+        "Ela precisa do objeto do modelo para reconsultar o modelo sempre que uma predição parecer ambígua",
+        "Ela segue exatamente a assinatura padrão de scorers do scikit-learn usada em validação cruzada",
+        "É a menor assinatura que cobre correspondência exata, ROUGE-L multirreferência e code_exec com scores em [0.0, 1.0]",
+        "Ela retorna uma contagem inteira de tokens coincidentes que o harness converte em porcentagem depois"
+      ],
+      "correct": 2,
+      "explanation": "Floats em [0, 1] garantem que pontuações por tarefa e gerais sejam médias interpretáveis. O parâmetro extras é como code_exec recebe seus io_pairs."
+    },
+    {
+      "stage": "check",
+      "question": "Como a métrica code_exec resiste a predições maliciosas?",
+      "options": [
+        "Ela inicia um contêiner sandbox novo por predição com rede desabilitada e o destrói após cada execução",
+        "Ela executa a predição com um dict __builtins__ reduzido, fazendo imports falharem pois o importador não está no escopo",
+        "Ela não oferece proteção, pois o harness confia nas predições e usa apenas um timeout de relógio contra abusos",
+        "Ela rejeita qualquer predição que contenha def, import ou exec fazendo varredura prévia no texto-fonte"
+      ],
+      "correct": 1,
+      "explanation": "O namespace seguro da lição reduz __builtins__ a um punhado de nomes. O teste verifica que import os retorna score 0.0 em vez de executar."
+    },
+    {
+      "stage": "check",
+      "question": "Qual benefício a abstração de adaptador de modelo (model adapter) oferece?",
+      "options": [
+        "Isola o código específico do modelo: basta trocar o adaptador para um novo provedor mantendo tarefas, métricas e runner iguais",
+        "É exigida pelo torch.nn para que os adaptadores possam ser movidos entre CPU e GPU durante a avaliação",
+        "Nenhum em tempo de execução; apenas renomeia campos do provedor para o leaderboard imprimir nomes de modelos",
+        "Acelera o modelo fazendo cache de prompts repetidos entre tarefas e compartilhando o cache de chaves"
+      ],
+      "correct": 0,
+      "explanation": "ToyAdapter na lição é um matcher determinístico de padrões. Um HttpAdapter para um provedor real expõe a mesma interface generate(prompts) -> list[str]."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o JSON do leaderboard inclui uma string de schema como leaderboard.v1?",
+      "options": [
+        "Para que mecanismos de busca indexem a página do leaderboard e ranqueiem cada execução pela string de versão",
+        "Para informar ao carregador qual codec de compressão usar na leitura, escolhido a partir do sufixo da versão",
+        "É um token aleatório gerado por execução para evitar que dois arquivos de leaderboard se sobrescrevam",
+        "Para que mudanças de formato atualizem a versão e painéis consumidores façam dispatch sem quebrar silenciosamente"
+      ],
+      "correct": 3,
+      "explanation": "É o mesmo recurso usado no payload de checkpoint da lição 47. O campo schema funciona como gancho de migração."
+    },
+    {
+      "stage": "post",
+      "question": "Ao analisar um leaderboard, como overall_score é calculado e o que observar ao comparar duas execuções?",
+      "options": [
+        "Média dos scores por tarefa em [0,1]; compare também predições por exemplo nas tarefas que mudaram, pois o agregado oculta regressões",
+        "Soma das contagens de acertos entre tarefas; ao comparar, verifique se ambas as execuções usaram os mesmos tamanhos de tarefa",
+        "Melhor pontuação entre as tarefas; ao comparar, verifique qual tarefa atingiu o máximo, pois as demais são ignoradas",
+        "Amostra aleatória de 100 exemplos por tarefa; ao comparar, verifique se ambas as execuções usaram a mesma seed de amostragem"
+      ],
+      "correct": 0,
+      "explanation": "A média das médias por tarefa dá peso igual a todas as tarefas. Use --include-per-example para manter a evidência por predição ao lado do score e expor regressões."
+    }
+  ]
+}

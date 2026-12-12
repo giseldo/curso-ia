@@ -1,0 +1,78 @@
+{
+  "lesson": "50-hypothesis-generator",
+  "title": "Gerador de Hipóteses",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o gerador produz uma fila ranqueada em vez de uma única hipótese?",
+      "options": [
+        "Porque o runner precisa de reserva na fila para retirar a próxima hipótese quando a primeira falha",
+        "Porque o modelo mock só emite listas de rascunhos, impedindo amostrar uma única hipótese",
+        "Porque a etapa de embedding exige mais de uma entrada para calcular a distância de cosseno",
+        "Porque o parser não consegue ler um único bloco de hipótese sem um separador ao final"
+      ],
+      "correct": 0,
+      "explanation": "Gerar uma fila amortiza o custo de amostragem ao longo do loop. Quando a primeira hipótese falha, o runner pega a próxima sem nova rodada de amostragem."
+    },
+    {
+      "stage": "pre",
+      "question": "O que a rampa de temperatura realiza a cada passada?",
+      "options": [
+        "Alarga a distribuição de amostragem para que rascunhos posteriores se afastem mais da semente",
+        "Aumenta a dimensão do embedding para que rascunhos posteriores tenham mais espaço para variar",
+        "Aumenta a tolerância do parser para que rascunhos posteriores com formato solto ainda sejam aceitos",
+        "Triplica o valor da seed a cada passada para que rascunhos posteriores partam de um novo ponto"
+      ],
+      "correct": 0,
+      "explanation": "Temperaturas mais altas alargam a distribuição de amostragem. A rampa incentiva cada passada a divergir mais para que o filtro de novidade tenha material para atuar."
+    },
+    {
+      "stage": "check",
+      "question": "Quando o filtro de novidade rejeita um rascunho?",
+      "options": [
+        "Quando seu rank score cai abaixo do limiar de ranking configurado para a passada atual",
+        "Quando sua distância de cosseno mínima para qualquer sobrevivente anterior fica abaixo do limiar de novidade",
+        "Quando o parser aprova o rascunho, mas a contagem de tags difere da contagem da hipótese semente",
+        "Quando o número da passada do rascunho é maior que o tamanho da fila naquele ponto da execução"
+      ],
+      "correct": 1,
+      "explanation": "Novidade é a distância mínima até os sobreviventes anteriores. Se essa distância ficar abaixo do limiar, o rascunho é quase duplicado e é descartado."
+    },
+    {
+      "stage": "check",
+      "question": "Quais três componentes se combinam no rank score?",
+      "options": [
+        "Latência, throughput, custo",
+        "Novidade, especificidade, testabilidade",
+        "Temperatura, seed, índice da passada",
+        "Variáveis, métrica, tamanho do baseline"
+      ],
+      "correct": 1,
+      "explanation": "O rank score é uma soma ponderada de novidade, especificidade e testabilidade. Cada subpontuação fica entre zero e um."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o modelo de linguagem mock usa um bucket de temperatura como chave em vez do float bruto?",
+      "options": [
+        "Porque buckets discretizam o cronograma, fazendo pequenas mudanças de temperatura selecionarem outro rascunho",
+        "Porque a etapa de embedding exige uma chave discreta de temperatura para consultar cada vetor semente",
+        "Porque o parser exige um campo inteiro de temperatura dentro de cada bloco de rascunho lido",
+        "Porque floats não podem ser usados em hash, impedindo o modelo mock de indexar seus rascunhos prontos"
+      ],
+      "correct": 0,
+      "explanation": "Buckets discretizam o cronograma contínuo. Duas temperaturas adjacentes podem cair em buckets diferentes e puxar rascunhos distintos do banco preparado, simulando amostragem variada."
+    },
+    {
+      "stage": "check",
+      "question": "O que acontece se todos os rascunhos do modelo mock falharem no parser?",
+      "options": [
+        "O gerador lança um erro fatal e o runner interrompe antes do primeiro experimento",
+        "A fila fica vazia e cada passada registra uma rejeição de parse, tornando o modo de falha auditável",
+        "O limiar de novidade é reduzido automaticamente até que pelo menos um rascunho sobreviva",
+        "O runner tenta novamente com um novo prompt em temperatura mais alta até que algum rascunho passe"
+      ],
+      "correct": 1,
+      "explanation": "Falhas de parser são registradas em logs com motivo de rejeição de parse. A fila pode voltar vazia sem travar o loop, e os logs explicam o motivo."
+    }
+  ]
+}

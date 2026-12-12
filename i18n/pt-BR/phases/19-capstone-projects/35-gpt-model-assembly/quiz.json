@@ -1,0 +1,78 @@
+{
+  "lesson": "35-gpt-model-assembly",
+  "title": "Montagem do Modelo GPT",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a configuração de referência do GPT-2 small reproduzida nesta lição?",
+      "options": [
+        "vocab 30000, context 512, d_model 512, 6 heads, 6 layers",
+        "vocab 50257, context 1024, d_model 768, 12 heads, 12 layers",
+        "vocab 50000, context 4096, d_model 4096, 32 heads, 32 layers",
+        "vocab 100000, context 2048, d_model 1024, 16 heads, 24 layers"
+      ],
+      "correct": 1,
+      "explanation": "GPT-2 small é a configuração de 124M de parâmetros; reproduzi-la confirma que a montagem está correta."
+    },
+    {
+      "stage": "check",
+      "question": "O que significa weight tying na montagem do modelo?",
+      "options": [
+        "O embedding de tokens e a cabeça LM compartilham um único tensor de parâmetros",
+        "Dois tensores diferentes de mesmo formato que são copiados a cada passo",
+        "Um termo de viés compartilhado entre as camadas e a projeção de saída",
+        "Uma restrição nas cabeças de atenção que vincula pesos de consulta e chave"
+      ],
+      "correct": 0,
+      "explanation": "Definir lm_head.weight = tok_embed.weight compartilha o armazenamento; copiar não compartilha. Isso economiza vocab vezes d_model parâmetros."
+    },
+    {
+      "stage": "check",
+      "question": "Como a geração desliza sua janela de contexto?",
+      "options": [
+        "Cada passo alimenta os últimos context_length tokens da sequência corrente",
+        "Trunca para metade do contexto a cada passo antes de amostrar o próximo token",
+        "Preenche até o contexto máximo com zeros à direita antes de cada passo",
+        "Reinicia a partir do prompt a cada passo e decodifica toda a sequência de novo"
+      ],
+      "correct": 0,
+      "explanation": "A janela deslizante descarta os tokens mais antigos assim que a sequência corrente excede o comprimento de contexto."
+    },
+    {
+      "stage": "check",
+      "question": "Por que inicializar a projeção de saída da atenção e a segunda linear da MLP com desvio padrão menor que o restante?",
+      "options": [
+        "O dataset exige isso porque frequências de tokens seguem uma lei de Zipf enviesada",
+        "A amostragem top-k precisa de pesos menores nas projeções que filtra",
+        "Ambas alimentam a soma residual, e um desvio menor estabiliza a escala em profundidade",
+        "Economiza memória armazenando essas duas matrizes de pesos em precisão reduzida"
+      ],
+      "correct": 2,
+      "explanation": "Sem esse escalonamento, o fluxo residual cresce com a profundidade e empurra o LayerNorm final para um regime saturado."
+    },
+    {
+      "stage": "post",
+      "question": "O que a temperatura faz no momento da amostragem?",
+      "options": [
+        "Seleciona a taxa de aprendizado do otimizador usada em cada passo de decodificação",
+        "Divide os logits antes do softmax; T abaixo de 1 concentra, T acima de 1 achata",
+        "Escala os embeddings antes do primeiro bloco transformer, por token",
+        "Adiciona dropout à cabeça de saída para que amostras repetidas variem mais"
+      ],
+      "correct": 1,
+      "explanation": "A temperatura é o controle mais simples; combinada com top-k, define quão exploratória será a geração."
+    },
+    {
+      "stage": "post",
+      "question": "O que a filtragem top-k faz antes da amostragem?",
+      "options": [
+        "Escolhe os k menores logits e amostra uniformemente entre esses k tokens",
+        "Mantém os k maiores logits, mascara o restante para menos infinito e aplica softmax",
+        "Remove todos os logits abaixo de zero e renormaliza o restante para amostragem",
+        "Limita cada logit ao valor k, cortando valores maiores antes do softmax"
+      ],
+      "correct": 1,
+      "explanation": "Top-k trunca a cauda longa antes do softmax; top_k=1 é guloso (greedy), enquanto valores maiores preservam mais diversidade."
+    }
+  ]
+}

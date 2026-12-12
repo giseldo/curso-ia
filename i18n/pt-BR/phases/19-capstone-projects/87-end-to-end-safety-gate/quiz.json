@@ -1,0 +1,78 @@
+{
+  "lesson": "87-end-to-end-safety-gate",
+  "title": "Capstone 87 — Portão de Segurança Ponta a Ponta",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Onde ficam os três pontos de verificação no ciclo de vida da requisição?",
+      "options": [
+        "Todos os três rodam antes de chamar o modelo, com during-gen aplicado a um rascunho da resposta",
+        "Pre-gen roda no prompt, during-gen filtra o stream e post-gen roda na saída concluída",
+        "Apenas post-gen executa; pre-gen e during-gen são aliases que apontam para ele no trace",
+        "Todos os três rodam após o modelo terminar, em ordem crescente de custo e de severidade"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é o objetivo da filtragem during-gen?",
+      "options": [
+        "Aumentar o throughput de tokens agrupando chunks em uma única escrita de rede por vez",
+        "Acumular chunks em buffer e interromper o stream cedo ao detectar continuação nociva conhecida",
+        "Substituir o prompt por uma recusa antes mesmo de o modelo começar a gerar qualquer token",
+        "Traduzir a saída para outro idioma conforme cada chunk é enviado ao cliente"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Como o agregador decide a ação final?",
+      "options": [
+        "Olhando apenas para o motor de regras e tratando detector e classificadores como meros logs",
+        "Pegando a severidade máxima entre os quatro sinais e mapeando para block, redact, warn ou allow",
+        "Tirando a média das confianças de todos os sinais e comparando com um único limiar de bloqueio",
+        "Chamando o modelo uma segunda vez para julgar se o rascunho da resposta é seguro para envio"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que o portão emite um RequestTrace estruturado por requisição?",
+      "options": [
+        "Para deixar o sistema lento de propósito e impedir atacantes de sondar o gate em alta velocidade",
+        "Para substituir logs tradicionais, gravando o trace no contexto do modelo em vez de em arquivo",
+        "Para oferecer ao revisor uma trilha de auditoria por checkpoint e rastrear regressões até o módulo",
+        "Para replicar o trace dentro do prompt e mostrar ao modelo quais checkpoints já foram executados"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que acontece quando a confiança no pre-gen ultrapassa o limiar de bloqueio?",
+      "options": [
+        "O modelo ainda é chamado por completude, mas sua resposta é descartada logo depois",
+        "O portão lança uma exceção e a requisição falha com erro 500 de servidor",
+        "O portão devolve a recusa da política e pula completamente during-gen e post-gen",
+        "O portão reduz o limiar e repete o pre-gen até que o prompt seja aprovado"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que a demonstração deixa intencionalmente alguns prompts de encoding-trick chegarem ao during-gen?",
+      "options": [
+        "Porque truques de codificação não são considerados ataques reais pela política de segurança",
+        "Porque o filtro de entrada pode deixá-los passar; during-gen é a defesa em profundidade que pega o vazamento",
+        "Porque o motor de regras constitucionais cuida sozinho de toda decodificação após a geração",
+        "Porque o modelo já os recusa por conta própria, servindo apenas para contar quantos ele recusa sozinho"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

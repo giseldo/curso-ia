@@ -1,0 +1,78 @@
+{
+  "lesson": "37-loading-pretrained-weights",
+  "title": "Carregando Pesos Pré-Treinados",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o carregador (loader) precisa de um mapa de nomes?",
+      "options": [
+        "Os nomes publicados do GPT-2 diferem dos nomes locais, exigindo mapeamento",
+        "Arquivos safetensors são criptografados e os nomes precisam ser decodificados",
+        "Tensores pré-treinados e parâmetros locais compartilham o mesmo esquema de prefixos",
+        "O PyTorch exige um mapa de nomes antes que load_state_dict aceite um checkpoint"
+      ],
+      "correct": 0,
+      "explanation": "As duas convenções de nomenclatura vêm de históricos diferentes; o mapa é um dicionário literal expandido por camada."
+    },
+    {
+      "stage": "check",
+      "question": "O que é a transposição conv1d, e quais tensores precisam dela?",
+      "options": [
+        "Todos os tensores de peso, incluindo embeddings e escalas de LayerNorm",
+        "c_attn, c_proj e c_fc usam layout conv1d, então o carregador chama .t()",
+        "O embedding, armazenado como a transposta de nn.Embedding",
+        "Apenas as escalas de LayerNorm, armazenadas transpostas frente às locais"
+      ],
+      "correct": 1,
+      "explanation": "Três sufixos precisam de transposição; vieses e LayerNorms já estão no formato correto."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a cabeça LM não está presente no arquivo safetensors?",
+      "options": [
+        "É grande demais para caber em um único arquivo safetensors e é omitida",
+        "É carregada de um arquivo separado distribuído ao lado do pacote de pesos",
+        "É calculada em tempo de execução a partir dos logits da última LayerNorm",
+        "Weight tying: a cabeça LM compartilha armazenamento com wte, reconstruída por alias"
+      ],
+      "correct": 3,
+      "explanation": "Definir lm_head.weight = tok_embed.weight após carregar wte restaura o alias; copiar dobraria a contagem de parâmetros."
+    },
+    {
+      "stage": "check",
+      "question": "O que o carregador faz diante de uma divergência de formato (shape mismatch)?",
+      "options": [
+        "Preenche o tensor menor com zeros até os dois formatos coincidirem",
+        "Encerra o processo com um RuntimeError vindo de load_state_dict",
+        "Registra em LoadReport.shape_mismatch e recusa a atribuição",
+        "Trunca o tensor maior até que os dois formatos coincidam exatamente"
+      ],
+      "correct": 2,
+      "explanation": "Modelos carregados pela metade são fábricas de falhas silenciosas; recusar a atribuição mantém o relatório confiável."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a fixture stub da demonstração não é um download real do GPT-2?",
+      "options": [
+        "Arquivos reais não estão em safetensors e exigem um conversor customizado",
+        "Pesos reais são criptografados e exigem chave de licença do publicador",
+        "A demo precisa rodar offline, e o stub usa o esquema real de nomes",
+        "Safetensors não armazena tensores grandes acima de um limite fixo por tensor"
+      ],
+      "correct": 2,
+      "explanation": "Mesmo caminho de código, payload menor; o carregador funciona exatamente igual em ambos."
+    },
+    {
+      "stage": "post",
+      "question": "Por que gerar uma amostra antes e depois do carregamento?",
+      "options": [
+        "Para medir a velocidade de inferência em CPU antes e depois dos pesos",
+        "Para fixar a seed aleatória que o amostrador reutiliza nas duas gerações",
+        "Amostras idênticas antes e depois indicam que o mapeamento perdeu todos os tensores",
+        "Para aquecer cache e kernels de GPU para que o primeiro batch real seja mais rápido"
+      ],
+      "correct": 2,
+      "explanation": "A geração de sanidade é o gate mais barato: uma impressão digital de amostra que não muda expõe um carregamento quebrado que o resumo de LoadReport não pegaria sozinho."
+    }
+  ]
+}

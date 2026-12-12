@@ -1,0 +1,78 @@
+{
+  "lesson": "54-paper-writer",
+  "title": "Redator de Artigos Científicos",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o redator declara seções, figuras e citações como dados antes de gerar qualquer texto?",
+      "options": [
+        "Porque o BibTeX não resolve referências futuras se cada chave não for declarada antes da primeira citação",
+        "Porque o LaTeX exige declaração antecipada de todas as seções antes de compilar qualquer parágrafo",
+        "Porque o modelo precisa de um system prompt listando os nomes das seções antes de começar a responder",
+        "Porque a estrutura é o contrato: o harness valida a completude antes de a prosa existir"
+      ],
+      "correct": 3,
+      "explanation": "Começar pela estrutura permite ao harness validar unicidade, cobertura de citações e cobertura de figuras antes de invocar o gerador de texto. O esqueleto é o contrato."
+    },
+    {
+      "stage": "pre",
+      "question": "O que a etapa de injeção de figuras produz a partir de um manifesto de experimento?",
+      "options": [
+        "Uma lista de registros Figure com IDs estáveis e caminhos normalizados para o diretório do artigo",
+        "Um esboço de bibliografia com uma entrada BibTeX por figura, indexada pelo texto da legenda",
+        "Um PDF compilado a partir dos artefatos, com cada figura embutida em sua resolução original",
+        "Um prompt de modelo com descrições de figuras usado pelo gerador para escrever cada legenda"
+      ],
+      "correct": 0,
+      "explanation": "read_experiment_manifest retorna registros Figure. Os IDs são determinísticos, os caminhos são normalizados e as legendas vêm do manifesto."
+    },
+    {
+      "stage": "check",
+      "question": "Qual falha de validação dispara PaperValidationError antes que qualquer arquivo seja gravado?",
+      "options": [
+        "Um resumo com mais de 200 palavras após remover espaços extras",
+        "Um número ímpar de autores listados no bloco de metadados do artigo",
+        "Uma seção que cita uma chave não declarada na bibliografia",
+        "Um caminho de figura que não existe em disco no momento da validação"
+      ],
+      "correct": 2,
+      "explanation": "Chaves de bibliografia ausentes, IDs de figuras duplicados, título vazio, resumo vazio e referências desconhecidas a figuras disparam PaperValidationError. A existência em disco não é verificada aqui porque o compilador LaTeX checa isso depois."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o gerador de prosa é um callable injetado em PaperWriter em vez de um método interno?",
+      "options": [
+        "Porque os testes podem trocar uma chamada de modelo por um MockProseGenerator determinístico",
+        "Porque o LaTeX exige um callback para expandir a macro de cada seção durante a compilação",
+        "Porque a dataclass não pode manter estado, exigindo que todos os métodos fiquem fora dela",
+        "Porque o Python não permite que métodos recebam uma instância de Paper como argumento"
+      ],
+      "correct": 0,
+      "explanation": "O redator recebe o gerador de prosa como dependência. Os testes injetam MockProseGenerator e a produção injeta uma chamada de modelo, sem alterar o PaperWriter."
+    },
+    {
+      "stage": "post",
+      "question": "Quais três arquivos PaperWriter.write gera em caso de sucesso?",
+      "options": [
+        "paper.tex, references.bib, manifest.json",
+        "manifest.json, prose.txt, paper.pdf",
+        "paper.tex, paper.pdf, references.bib",
+        "outline.json, paper.tex, figures.tar"
+      ],
+      "correct": 0,
+      "explanation": "paper.tex é o código-fonte LaTeX. references.bib é a bibliografia. manifest.json é o artefato estruturado que o loop de crítica lê em seguida."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o manifesto faz parte do contrato do redator em vez de gerar apenas o arquivo LaTeX?",
+      "options": [
+        "Porque ferramentas posteriores (críticos, dashboards) leem manifestos estruturados, não LaTeX",
+        "Porque manifest.json é o único arquivo que o BibTeX aceita como fonte bibliográfica",
+        "Porque arquivos LaTeX são grandes demais para o harness abrir dentro do limite de memória",
+        "Porque compiladores LaTeX rejeitam seções sem tipo quando não há um manifesto declarando seus tipos"
+      ],
+      "correct": 0,
+      "explanation": "O manifesto é uma interface estável para etapas posteriores. Críticos e dashboards inspecionam manifest.json. O LaTeX é o artefato legível por humanos, não a interface de máquina."
+    }
+  ]
+}

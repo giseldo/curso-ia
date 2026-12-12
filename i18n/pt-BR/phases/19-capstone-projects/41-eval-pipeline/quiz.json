@@ -1,0 +1,78 @@
+{
+  "lesson": "phase-19/41-eval-pipeline",
+  "title": "Pipeline Completo de Avaliação",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Antes de ler: um colega relata que seu modelo tem perplexidade 4,2 no conjunto reservado e pergunta se o modelo é bom. Qual é a resposta mais defensável?",
+      "options": [
+        "Sim: perplexidade abaixo de 5 significa que o modelo já serve para produção.",
+        "Perplexidade mede ajuste de linguagem, não seguimento de instruções nem corretude de respostas.",
+        "Perplexidade não faz sentido sem um prompt explícito e um template de chat fixo.",
+        "Apenas modelos juízes podem responder a isso, pois humanos discordam sobre qualidade."
+      ],
+      "correct": 1,
+      "explanation": "Perplexidade é apenas uma dimensão. Um modelo pode ter baixa perplexidade e ainda errar tarefas factuais, ou ter perplexidade razoável e gerar respostas ruins. São necessárias várias avaliações, cada uma medindo uma dimensão diferente."
+    },
+    {
+      "stage": "check",
+      "question": "A avaliação de perplexidade soma a log-verossimilhança negativa por token nas posições sem padding e divide pelo total de tokens sem padding. Por que não tirar a média das perplexidades por batch?",
+      "options": [
+        "Perplexidade é indefinida em batches, salvo quando todas as sequências têm o mesmo tamanho.",
+        "Fazer a média das perplexidades por batch é matematicamente equivalente aqui, só mais lento.",
+        "A média por batch dá peso igual aos batches, fazendo tokens de batches curtos pesarem mais.",
+        "Batches contêm tokens de padding que precisam sempre entrar na média da métrica."
+      ],
+      "correct": 2,
+      "explanation": "A agregação por token é a definição clássica e evita vieses de tamanho de batch e comprimento. Tirar média por batch é um bug comum; em uma fixture com comprimentos variados produz um número diferente do correto."
+    },
+    {
+      "stage": "check",
+      "question": "O F1 de tokens retorna 1,0 quando tanto a previsão quanto a referência são vazias. Qual outro caso precisa retornar um valor específico?",
+      "options": [
+        "Quando pred é vazio mas a referência não é vazia, o F1 deve ser 1,0.",
+        "Quando pred contém exatamente um token coincidente, o F1 deve ser 0,5.",
+        "Quando pred não é vazio mas a referência é vazia, o F1 deve ser indefinido.",
+        "Quando apenas um entre pred ou referência é vazio, o F1 deve ser 0,0."
+      ],
+      "correct": 3,
+      "explanation": "Vazio com vazio é um acerto por vacuidade. Vazio com não vazio é o caso inequívoco de erro: há conteúdo de um lado e nada do outro. A convenção do SQuAD é F1 = 0 nesse caso."
+    },
+    {
+      "stage": "check",
+      "question": "O agregador normaliza a perplexidade com `1 / (1 + log(max(ppl, 1.0)))`. O que isso garante sobre a pontuação normalizada?",
+      "options": [
+        "Fica sempre em [0, 1] e decresce monotonicamente conforme a perplexidade bruta cresce.",
+        "Fica sempre em [0, 1] e cresce monotonicamente conforme a perplexidade bruta cresce.",
+        "É ilimitada superiormente.",
+        "Retorna apenas 0 ou 1 (binária)."
+      ],
+      "correct": 0,
+      "explanation": "Perplexidade 1 (piso teórico) mapeia para 1,0. Infinito mapeia para 0. A pontuação fica em [0, 1] e menor perplexidade é melhor, alinhando-se à direção das demais métricas normalizadas."
+    },
+    {
+      "stage": "post",
+      "question": "Você substitui o juiz mock por um modelo juiz real de fronteira. Qual é a mudança mínima no pipeline?",
+      "options": [
+        "Reescrever o agregador para aceitar outra faixa de pontuação e reescalá-la.",
+        "Adicionar uma nova entrada em DEFAULT_WEIGHTS.",
+        "Substituir judge_fn por uma função de mesma assinatura que retorne JudgeVerdict.",
+        "Migrar toda a suíte de avaliação para I/O assíncrono para permitir chamadas paralelas à API."
+      ],
+      "correct": 2,
+      "explanation": "A interface do juiz é `(instruction, prediction, reference) -> JudgeVerdict`. Qualquer função com essa assinatura se encaixa direto. O pipeline é desacoplado da implementação do juiz por essa fronteira, que é justamente o objetivo."
+    },
+    {
+      "stage": "post",
+      "question": "Sua pontuação agregada é 0,72, mas exact-match é 0,40 e o juiz dá 4,5/5. Qual trade-off o modelo está fazendo?",
+      "options": [
+        "Ele erra a string literal com frequência, mas o juiz avalia bem suas respostas abertas.",
+        "O modelo está sofrendo overfitting no corpus de LM.",
+        "O agregado foi mal calculado porque os pesos não somam um.",
+        "O juiz está desalinhado com o exact-match por definição."
+      ],
+      "correct": 0,
+      "explanation": "EM baixo com nota alta do juiz sugere paráfrase: as respostas estão corretas em conteúdo, mas não caractere por caractere frente ao gabarito. Essa é exatamente a dimensão que o EM perde e o juiz captura. O trade-off é informativo, não um bug."
+    }
+  ]
+}

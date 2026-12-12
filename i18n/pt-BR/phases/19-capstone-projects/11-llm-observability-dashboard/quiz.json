@@ -1,0 +1,90 @@
+{
+  "lesson": "11-llm-observability-dashboard",
+  "title": "Capstone 11 — Dashboard de Observabilidade e Avaliação de LLMs",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Para qual esquema de ingestão Langfuse, Phoenix e OpenLLMetry convergem?",
+      "options": [
+        "Formato de exposição do Prometheus via endpoint /metrics",
+        "Convenções semânticas OpenTelemetry GenAI sobre OTLP",
+        "Esquemas JSON proprietários definidos separadamente por cada fornecedor",
+        "Arquivos de log CSV simples enviados a cada hora ao object storage"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "Por que separar ClickHouse e Postgres na camada de armazenamento?",
+      "options": [
+        "Eles são intercambiáveis, então o OTel Collector escolhe um aleatoriamente por lote",
+        "Postgres é mais rápido para ingestão de spans",
+        "ClickHouse atende análise colunar de spans; Postgres guarda usuários e metadados da app",
+        "ClickHouse não armazena strings, então textos de usuário e sessão ficam no Postgres"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que o processador tail-sampling faz no OpenTelemetry Collector?",
+      "options": [
+        "Mantém ou descarta um trace inteiro após sua conclusão, com base em regras",
+        "Reproduz traces antigos no Postgres para reconstruir os dashboards",
+        "Transmite todos os bytes incondicionalmente para o exportador do ClickHouse",
+        "Trunca spans com duração abaixo de 100ms"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Como o dashboard detecta drift ao longo das semanas?",
+      "options": [
+        "Conta IDs únicos de traces por semana e sinaliza grandes oscilações de volume",
+        "Calcula PSI ou divergência KL em embeddings de prompts e monitora pontuações de eval",
+        "Inspeção visual manual do dashboard pelo engenheiro de plantão toda semana",
+        "Lê o timestamp do último deploy e o compara com o da release anterior"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a meta de tempo até detecção (MTTD) do entregável para uma regressão injetada de vazamento de PII?",
+      "options": [
+        "Menos de 1 hora",
+        "Em até 24 horas",
+        "Menos de 5 minutos do deploy ao alerta no Slack",
+        "Dentro do próximo turno de plantão após o deploy"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Quais famílias de SDK precisam produzir spans GenAI canônicos para atender à rubrica de cobertura de traces?",
+      "options": [
+        "OpenAI e Anthropic, como os dois provedores hospedados",
+        "Qualquer um dos SDKs basta, pois os spans compartilham o mesmo esquema",
+        "Apenas vLLM, já que o servidor auto-hospedado emite todos os spans",
+        "Pelo menos seis, de OpenAI e Anthropic a LangChain e vLLM"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Como os resultados de avaliação são vinculados de volta à chamada original do LLM?",
+      "options": [
+        "Como uma tabela separada no Postgres indexada por um hash da saída",
+        "Como um CSV enviado por e-mail toda noite para a lista de responsáveis por avaliação",
+        "Apenas como mensagens no Slack publicadas pelo worker de eval a cada execução",
+        "Como spans de avaliação filhos do trace pai"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

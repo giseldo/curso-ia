@@ -1,0 +1,78 @@
+{
+  "lesson": "phase-19/26-sandbox-runner-denylist",
+  "title": "Executor de Sandbox com Denylist e Jail de Caminhos",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Antes de ler a lição: qual é o motivo mais forte para um sandbox verificar padrões de argv para invocações de interpretadores como python3 -c?",
+      "options": [
+        "O modelo escreve código melhor sem eles, segundo o benchmark.",
+        "Interpretadores não podem ser isolados em sandbox de forma alguma nessa plataforma.",
+        "Interpretadores são lentos e desperdiçam orçamento do agente no tempo de inicialização.",
+        "python3 -c é uma chamada de shell disfarçada que contorna a denylist."
+      ],
+      "correct": 3,
+      "explanation": "python3 -c, bash -c, node -e e similares equivalem funcionalmente a entregar um shell ao modelo. Bloquear apenas o nome do executável não basta."
+    },
+    {
+      "stage": "check",
+      "question": "O sandbox está configurado com project_root=/work. Um argumento de caminho chega como ./src/main.py. Como a verificação do jail é executada?",
+      "options": [
+        "os.path.realpath do caminho absoluto combinado é verificado quanto ao prefixo /work.",
+        "O sandbox recusa todo caminho relativo.",
+        "Comparação literal de prefixo de string com /work.",
+        "O sandbox inicia o subprocesso e verifica o diretório de trabalho depois."
+      ],
+      "correct": 0,
+      "explanation": "realpath resolve symlinks. Uma verificação literal de prefixo é contornada por um symlink dentro da raiz do projeto apontando para fora. realpath combinado com prefixo-ou-igual é a verificação segura."
+    },
+    {
+      "stage": "check",
+      "question": "Um SandboxResult retorna com denied=True, timed_out=False e exit_code=-100. Qual é a interpretação canônica?",
+      "options": [
+        "O subprocesso nunca foi iniciado; a chamada foi recusada antes do exec.",
+        "O subprocesso retornou -100 explicitamente em seu próprio exit.",
+        "O subprocesso iniciou e foi encerrado por SIGKILL no timeout.",
+        "O timeout de tempo de relógio disparou antes de o processo gerar saída."
+      ],
+      "correct": 0,
+      "explanation": "O valor sentinela exit_code -100 combinado com denied=True indica que o sandbox fez curto-circuito antes de chamar subprocess.run."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o sandbox prefere shell=False por padrão e recusa metacaracteres de shell?",
+      "options": [
+        "subprocess não aceita shell=True no macOS nem no Windows.",
+        "Isso simplifica a suíte de testes e reduz o tamanho das fixtures.",
+        "O parsing de shell expõe toda a DSL do shell diretamente ao modelo.",
+        "shell=True é mais lento no CPython."
+      ],
+      "correct": 2,
+      "explanation": "shell=True transforma argv em uma string interpretada pelo shell. Pipes, redirecionamentos, substituição de comandos e globbing ficam disponíveis. O sandbox não consegue recusar um payload com segurança depois que o parsing do shell acontece."
+    },
+    {
+      "stage": "post",
+      "question": "Você quer adicionar um limite de memória por processo ao sandbox. O sandbox da lição não implementa isso. Qual é o próximo passo correto?",
+      "options": [
+        "Ignorar: uma denylist basta para bombas de memória e loops de fork.",
+        "Aumentar o timeout de tempo de relógio para compensar o crescimento de memória.",
+        "Usar os.setrlimit(RLIMIT_AS) em um preexec_fn passado para subprocess.run.",
+        "Adicionar o limite à denylist como string e recarregar a política."
+      ],
+      "correct": 2,
+      "explanation": "subprocess.run aceita preexec_fn (POSIX) ou mecanismo equivalente. setrlimit(RLIMIT_AS) limita o espaço de endereçamento do processo filho. O sandbox desta lição não inclui isso; a demonstração ponta a ponta da lição 29 discute como empilhar limites em nível de container."
+    },
+    {
+      "stage": "post",
+      "question": "O modelo invoca o sandbox com argv=['cat', 'src/../src/main.py']. O arquivo existe sob project_root. A chamada deve passar pelo jail de caminhos?",
+      "options": [
+        "Depende se o usuário é root ou se o sandbox roda como root.",
+        "Sim: realpath colapsa src/../src para src, dentro de project_root.",
+        "Não: argv é rejeitado pelo gate de regex antes de chegar ao sandbox.",
+        "Não, qualquer .. em um caminho causa recusa automática na checagem do jail."
+      ],
+      "correct": 1,
+      "explanation": "realpath normaliza o caminho. O sandbox não recusa tokens .. de forma indiscriminada; ele verifica o destino resolvido. Isso é intencional: caminhos legítimos às vezes passam por .. legitimamente."
+    }
+  ]
+}

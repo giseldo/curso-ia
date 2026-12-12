@@ -1,0 +1,78 @@
+{
+  "lesson": "44-cosine-lr-warmup",
+  "title": "Taxa de Aprendizado Cosseno com Warmup Linear",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o agendador cosseno com warmup começa em zero em vez de começar em lr_max?",
+      "options": [
+        "Atualizações iniciais são ruidosas; uma rampa mantém passos pequenos enquanto Adam estabiliza",
+        "Porque lr_max é inválido no passo zero na implementação do Adam no PyTorch",
+        "Tradição herdada de artigos antigos de treinamento de redes recorrentes",
+        "Porque o Adam exige taxa de aprendizado zero para inicializar seus buffers de momento"
+      ],
+      "correct": 0,
+      "explanation": "O warmup mantém pequenas as atualizações iniciais mais frágeis; sem isso, o modelo diverge ou entra em platô."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o agendador é implementado como uma única função sobre o passo em vez de três segmentos colados?",
+      "options": [
+        "Segmentos colados quebram continuidade quando lr_max muda; uma função única não",
+        "Linters exigem isso porque segmentos colados violam a regra de complexidade ciclomática",
+        "Escolha arbitrária feita quando o módulo de treino foi rascunhado pela equipe",
+        "Funções únicas são menores e compilam para bytecode mais rápido no CPython 3.12"
+      ],
+      "correct": 0,
+      "explanation": "A continuidade em lr(warmup_steps) e lr(total_steps) decorre diretamente da forma fechada."
+    },
+    {
+      "stage": "check",
+      "question": "O que acontece no agendador para step > total_steps?",
+      "options": [
+        "Retorna nan, que o treinador detecta para interromper a execução com um aviso",
+        "Lança uma exceção que o treinador captura para encerrar a execução mais cedo",
+        "Dá a volta para o passo zero e reinicia a rampa de warmup a partir de lr zero",
+        "Fixa em lr_min; o agendador não extrapola além de total_steps"
+      ],
+      "correct": 3,
+      "explanation": "Um piso fixo mantém um treinador que passe do limite em um estado documentado em vez de falhar."
+    },
+    {
+      "stage": "check",
+      "question": "Por que registrar a norma L2 do gradiente ao lado da taxa de aprendizado?",
+      "options": [
+        "Tradição vinda da configuração de logging do artigo original do otimizador Adam",
+        "A norma mostra a saúde do treino: divergência gera picos nela antes da loss",
+        "Fica visualmente bonito nos dashboards ao lado da curva de loss e da linha de lr",
+        "O Adam exige esse valor para calcular a estimativa de segundo momento por passo"
+      ],
+      "correct": 1,
+      "explanation": "Registrar ambos juntos torna agendadores patológicos visíveis em tempo de execução, não apenas depois."
+    },
+    {
+      "stage": "post",
+      "question": "Por que configurar warmup_steps como uma fração de total_steps em produção?",
+      "options": [
+        "Frações são mais limpas em arquivos de configuração e mais fáceis de comparar em diff",
+        "Uma contagem fixa adequada a uma execução curta fica desprezível em uma execução longa",
+        "Requisito de hardware imposto pelo comportamento de rampa de clock do acelerador",
+        "Preferência arbitrária do time que escreveu o primeiro esquema de configuração"
+      ],
+      "correct": 1,
+      "explanation": "Contagens absolutas de warmup se comportam mal quando a escala de duração do treinamento muda."
+    },
+    {
+      "stage": "post",
+      "question": "Por que um lr_min diferente de zero é típico em produção?",
+      "options": [
+        "Um piso perto de 10 por cento de lr_max mantém o aprendizado ativo na cauda",
+        "Estabilidade numérica do termo cosseno ao se aproximar do passo final",
+        "Compatibilidade retroativa com checkpoints e configurações antigas de treino",
+        "O Adam exige taxa de aprendizado não nula para atualizar o segundo momento"
+      ],
+      "correct": 0,
+      "explanation": "A cauda do agendamento é onde ocorrem os refinamentos finais; zerá-la desperdiça esse sinal."
+    }
+  ]
+}

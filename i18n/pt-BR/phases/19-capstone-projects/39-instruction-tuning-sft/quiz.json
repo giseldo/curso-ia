@@ -1,0 +1,78 @@
+{
+  "lesson": "phase-19/39-instruction-tuning-sft",
+  "title": "Ajuste de Instruções por Fine-Tuning Supervisionado (SFT)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Antes de ler: você envia a um modelo base comum o prompt 'Qual é a capital da França?'. Ele responde 'E quanto à Itália e à Espanha também?'. O que melhor diagnostica essa lacuna?",
+      "options": [
+        "O modelo desconhece o fato sobre Paris e outras capitais europeias.",
+        "O modelo tem comportamento de modelo de linguagem, mas não o contrato de seguir instruções.",
+        "O modelo precisa de um vocabulário maior para representar corretamente a palavra capital.",
+        "O modelo base precisa ser reinicializado e pré-treinado de novo em um corpus bruto maior."
+      ],
+      "correct": 1,
+      "explanation": "O modelo base sabe continuar texto, mas nunca aprendeu que uma instrução espera uma resposta correspondente. O SFT ensina o contrato de formato: ver instrução, emitir resposta."
+    },
+    {
+      "stage": "check",
+      "question": "A função collate define labels[i] = -100 nas posições de instrução e de padding. Por que a entropia cruzada do PyTorch trata essas posições corretamente?",
+      "options": [
+        "O PyTorch normaliza pelo comprimento da sequência para que posições mascaradas se anulem.",
+        "ignore_index=-100 é respeitado: essas posições geram loss zero e gradiente zero.",
+        "A entropia cruzada descarta silenciosamente qualquer valor alvo negativo da loss do batch.",
+        "A saída do modelo nessas posições é definida como NaN automaticamente pelo autograd."
+      ],
+      "correct": 1,
+      "explanation": "ignore_index é um argumento documentado de F.cross_entropy. Alvos iguais a ele contribuem zero para a loss e zero para os gradientes. -100 é o valor padrão convencional."
+    },
+    {
+      "stage": "check",
+      "question": "Por que `shifted_loss` fatia `logits[:, :-1, :]` e `labels[:, 1:]` em vez de usá-los nas mesmas posições?",
+      "options": [
+        "É uma otimização opcional; usar rótulos na mesma posição também funciona.",
+        "Para excluir automaticamente a posição final de padding.",
+        "Porque o modelo na posição i prevê o token na posição i+1.",
+        "Para deixar os tensores do mesmo tamanho após a etapa de collate."
+      ],
+      "correct": 2,
+      "explanation": "Um LM causal treina a posição i para prever o token i+1. O fatiamento alinha a previsão na posição i com o rótulo de referência na posição i+1, que é o objetivo padrão de próximo token."
+    },
+    {
+      "stage": "check",
+      "question": "Você treina sem a máscara: labels são iguais a input_ids, sem -100. O modelo treina, mas o exact-match na resposta fica pior do que com a máscara. Qual a causa mais provável?",
+      "options": [
+        "O modelo não consegue aprender o token de fronteira sem a máscara.",
+        "O otimizador sofre overfitting nos tokens de resposta em poucas épocas.",
+        "A entropia cruzada fica instável quando a loss inclui tokens especiais.",
+        "A maior parte do sinal de gradiente vai para prever a instrução."
+      ],
+      "correct": 3,
+      "explanation": "Quando posições da instrução entram na loss, elas dominam o gradiente por geralmente serem mais numerosas que os tokens da resposta. A taxa de aprendizado efetiva na parte que importa (a resposta) cai, e o modelo gasta capacidade reconstruindo entradas que o usuário sempre fornece."
+    },
+    {
+      "stage": "post",
+      "question": "O exact-match é 0,85 no conjunto reservado. Um revisor diz que o modelo parafraseia respostas corretas e o exact-match deixa de pontuá-las. Qual métrica você adiciona para capturar isso?",
+      "options": [
+        "Comprimento médio de sequência das respostas geradas pelo modelo por prompt.",
+        "Entropia cruzada da referência sob o modelo, em média por token.",
+        "F1 em nível de token contra a referência, que pontua sobreposição parcial.",
+        "Loss no conjunto reservado, calculada sobre a instrução completa e a resposta."
+      ],
+      "correct": 2,
+      "explanation": "O F1 em nível de token (calculado entre tokens previstos e de referência após normalização) dá crédito ao modelo quando ele acerta a maior parte da resposta mesmo variando a forma superficial. Esse é o papel da lição 41."
+    },
+    {
+      "stage": "post",
+      "question": "Você quer usar o modelo SFT em um chatbot que suporta diálogo multiturno. Qual é a mudança mínima necessária nos dados e na máscara?",
+      "options": [
+        "Nenhuma: modelos SFT sempre lidam com diálogo multiturno prontamente sem alterações.",
+        "Adicionar marcadores de papel por turno e mascarar tudo exceto o turno do assistente treinado.",
+        "Trocar a loss para erro quadrático médio nos logits dos tokens do assistente por turno.",
+        "Aumentar o vocabulário para incluir um token distinto para cada marcador de turno extra."
+      ],
+      "correct": 1,
+      "explanation": "O SFT multiturno generaliza o template de turno único. Cada turno recebe um marcador de papel. A máscara é a união de todas as posições que não são do assistente mais o padding. O objetivo de treinamento permanece o mesmo."
+    }
+  ]
+}

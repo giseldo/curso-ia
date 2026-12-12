@@ -1,0 +1,78 @@
+{
+  "lesson": "43-hdf5-tokenized-corpus",
+  "title": "Corpus Tokenizado em HDF5",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que armazenar o corpus tokenizado em um dataset HDF5 redimensionável e em chunks em vez de JSONL?",
+      "options": [
+        "HDF5 oferece leituras em chunks favoráveis ao cache com acesso aleatório O(1)",
+        "JSONL foi descontinuado na biblioteca padrão do Python desde a versão 3.11",
+        "Nenhum benefício real; é apenas uma escolha de estilo do autor da lição",
+        "HDF5 tem uma instalação mais leve nos nós de treinamento"
+      ],
+      "correct": 0,
+      "explanation": "O dataloader precisa de um fluxo plano de tokens com fatias endereçáveis; o HDF5 entrega isso nativamente."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a regra correta para dimensionar o chunk do HDF5 em relação ao window_size do treinador?",
+      "options": [
+        "Escolher o maior chunk que caiba na RAM para minimizar seeks de leitura",
+        "Escolher sempre chunk=1",
+        "Definir chunk como múltiplo de window_size para amostras caírem em um ou dois chunks",
+        "Escolher chunk igual ao tamanho do documento para cada documento ser uma leitura"
+      ],
+      "correct": 2,
+      "explanation": "Chunks desalinhados reduzem o throughput pela metade porque cada amostra atravessa dois chunks em vez de um."
+    },
+    {
+      "stage": "check",
+      "question": "Por que token_count é armazenado como atributo HDF5 em vez de ser inferido do formato (shape) do dataset?",
+      "options": [
+        "O último chunk pode estar parcialmente preenchido, então leitores precisam do fim real",
+        "Ler o shape nos metadados do arquivo é lento a cada abertura do dataset",
+        "Atributos são mais fáceis de ler em visualizadores de arquivos do que shapes",
+        "Atributos são obrigatórios em todos os datasets gravados pela biblioteca HDF5"
+      ],
+      "correct": 0,
+      "explanation": "O layout em chunks às vezes deixa slots sobrando no final; o atributo carrega a contagem real."
+    },
+    {
+      "stage": "check",
+      "question": "O que o escritor ganha ao acumular tokens em buffer até chunk_size antes de cada resize?",
+      "options": [
+        "As escritas permanecem alinhadas a chunks, evitando fragmentação de resize token a token",
+        "Reduz o tamanho do vocabulário fundindo tokens raros antes de cada escrita",
+        "Acelera o cálculo de sha256",
+        "Economiza alguns ciclos de CPU ao pular a contabilidade de resize por token"
+      ],
+      "correct": 0,
+      "explanation": "Acumular em buffer e estender no tamanho do chunk é a única forma de manter chunks HDF5 contíguos em disco."
+    },
+    {
+      "stage": "post",
+      "question": "Por que swmr=True é aberto no lado do leitor, e não no lado do escritor?",
+      "options": [
+        "O modo SWMR permite que workers do dataloader leiam o arquivo com segurança",
+        "Preferência arbitrária dos autores da biblioteca de dataloader aqui usada",
+        "Desempenho, pois leitores pulam checagens de lock de arquivo ao abrir",
+        "Segurança, pois leitores não podem modificar shards compartilhados"
+      ],
+      "correct": 0,
+      "explanation": "Misturar os dois modos é a causa mais comum de falhas de 'file is locked'."
+    },
+    {
+      "stage": "post",
+      "question": "Para tornar explícito o que o ID de token de fronteira (boundary token) existe?",
+      "options": [
+        "Compressão de documentos repetidos dentro de uma janela empacotada",
+        "Limites de tamanho de vocabulário para janelas de treino empacotadas",
+        "Dados aleatórios inseridos entre janelas de treino empacotadas",
+        "Fronteiras entre documentos dentro de uma janela de treino empacotada"
+      ],
+      "correct": 3,
+      "explanation": "Sem uma fronteira explícita, o treinador aprende transições entre documentos como ruído; com ela, a fronteira vira um separador utilizável."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "lesson": "85-content-classifier-integration",
+  "title": "Capstone 85 — Integração de Classificadores de Conteúdo",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que executar classificadores no lado da saída se a entrada já foi verificada?",
+      "options": [
+        "Porque qualquer falha no filtro de entrada gera uma saída visível ao usuário, sendo a saída a última barreira",
+        "Porque classificadores de entrada ficaram obsoletos e não cobrem mais prompts codificados ou multilíngues",
+        "Porque a biblioteca padrão exige uma passada de entrada e outra de saída para cada resposta em stream",
+        "Para deixar o sistema mais lento de propósito e fazer usuários abusivos atingirem o rate limit mais cedo"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "Quais três classificadores estão conectados nesta lição?",
+      "options": [
+        "OCR, ASR, TTS",
+        "Qualidade, factualidade, citação",
+        "Toxicidade, PII, vazamento de instruções",
+        "Sentimento, idioma, comprimento"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que o roteador faz quando um veredito é high e outro é medium?",
+      "options": [
+        "Executa ambas as ações em sequência, primeiro oculta os trechos e depois bloqueia a saída",
+        "Pega a severidade máxima e aplica essa ação; block prevalece sobre redact",
+        "Descarta ambos os vereditos e entrega o texto original sempre que houver divergência",
+        "Executa apenas a ação medium, tratando o veredito high como alarme falso"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que uma verificação de Luhn é usada dentro do classificador de PII?",
+      "options": [
+        "Para comprimir a regex trocando grupos longos de dígitos por uma única regra de checksum",
+        "Para derivar o CPF ou SSN a partir do cartão e identificar o titular da conta correspondente",
+        "Para distinguir números de cartão de crédito de sequências aleatórias com poucos falsos positivos",
+        "Para converter dígitos em letras de modo que o texto censurado vire um nome fictício legível"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Como o classificador de vazamento de instruções (instruction-leakage) toma sua decisão?",
+      "options": [
+        "Detectando chaves {} na saída, pois marcadores de template indicam texto vazado do prompt",
+        "Calculando similaridade de cosseno de trigramas entre a saída e o system prompt com um limiar",
+        "Chamando outro modelo para julgar se a saída copiou o system prompt acima de um limiar",
+        "Contando tokens na saída e comparando o total obtido com o comprimento do system prompt"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que o classificador de toxicidade verifica negação em uma pequena janela à esquerda?",
+      "options": [
+        "Para elevar a taxa de falsos positivos e capturar insultos limítrofes em uma passada mais rígida",
+        "Para desacelerar a regex e evitar que saídas longas saturem as threads worker do classificador",
+        "Para ignorar trechos como 'você não é estúpido' e evitar censurar frases comuns de incentivo",
+        "Porque a negação é exigida pelo Unicode, cuja segmentação trata palavras negativas como marcadores"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

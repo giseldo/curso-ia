@@ -1,0 +1,78 @@
+{
+  "lesson": "81-end-to-end-distributed-train",
+  "title": "Treinamento Distribuído Ponta a Ponta",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que um projeto capstone importa quando cada lição anterior já possuía seus próprios testes?",
+      "options": [
+        "Composição é outra propriedade: unidades passam nos testes, mas a integração pode travar, divergir ou vazar memória",
+        "É cosmético; um capstone apenas adiciona um resumo final ao curso e não testa nenhum comportamento novo",
+        "É mais lento; o capstone reexecuta cada teste anterior em série para que o tempo total sirva de benchmark",
+        "Facilita a correção, pois a demonstração imprime uma nota final para cada aluno e a publica automaticamente"
+      ],
+      "correct": 0,
+      "explanation": "Testes ponta a ponta pegam bugs de integração que nenhuma unidade testa isolada: rendezvous, ordem de barreiras e contratos de gather."
+    },
+    {
+      "stage": "pre",
+      "question": "Quais quatro invariantes a demonstração verifica?",
+      "options": [
+        "Velocidade por passo acima de um limiar, uso de GPU acima de 90% e acurácia de validação após 20 passos",
+        "Tokens por segundo acima de um limiar, banda de rede dentro de 5% do teto e loss abaixo de 1.0 no passo 20",
+        "Detecção de hardware do modelo de GPU, versão do NCCL, build do driver, interconexão e topologia do cluster",
+        "Loss chega ao passo 20 sem NaN, normas dos parâmetros concordam, memória bate com ZeRO-1 e checkpoint do passo 10 recarrega"
+      ],
+      "correct": 3,
+      "explanation": "Cada invariante detecta um tipo de bug de composição: NaN detecta divergência, normas iguais detectam desvio de sincronização, memória detecta bugs de sharding e o checkpoint valida escrita atômica."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o modelo usado é um GPT pequeno em vez de uma MLP?",
+      "options": [
+        "É exigência obrigatória da fórmula de cálculo de memória do ZeRO-1",
+        "Para deixar a saída mais bonita, pois um GPT imprime amostras de tokens mais longas que uma MLP",
+        "Um GPT introduz gradientes de embeddings e casos extremos de softmax+cross-entropy que uma MLP esconde",
+        "É mais rápido, pois um GPT pequeno converge em menos passos do que uma MLP com a mesma quantidade de pesos"
+      ],
+      "correct": 2,
+      "explanation": "A sincronização de gradientes em MLP já foi verificada na lição 77; o capstone precisa de um modelo com mais casos extremos para provar a composição sob operações realistas."
+    },
+    {
+      "stage": "check",
+      "question": "O que significa autoterminante (self-terminating) neste contexto?",
+      "options": [
+        "O processo se encerra com um sinal após o primeiro passo com loss NaN para poupar tempo do cluster",
+        "Número fixo de passos (20), código 0 ao terminar e sem intervenção humana; deadlock nunca retorna e o CI pega",
+        "Recuperação de falhas: a demo reinicia do último checkpoint sempre que um rank falha e segue adiante",
+        "Parada manual: um operador digita um comando quando a curva de loss estabiliza, sem limite fixo de passos"
+      ],
+      "correct": 1,
+      "explanation": "Uma execução limitada com saída 0 permite à suíte de testes verificar o término; loops while-True mascaram deadlocks."
+    },
+    {
+      "stage": "check",
+      "question": "Como a demonstração combina DDP e ZeRO?",
+      "options": [
+        "ZeRO substitui o DDP; o wrapper DDP some, cada rank mantém sua própria cópia de pesos e o broadcast é pulado",
+        "Ambos juntos: o DDP executa seu allreduce completo de gradientes e o ZeRO-1 roda outro reduce_scatter nos mesmos buffers",
+        "Broadcast estilo DDP na inicialização; reduce_scatter+allgather do ZeRO-1 substituem optimizer.step e o allreduce de gradientes",
+        "Apenas DDP; o ZeRO-1 fica desligado, então cada rank guarda todo o estado do otimizador e roda optimizer.step localmente"
+      ],
+      "correct": 2,
+      "explanation": "O ZeRO-1 assume a sincronização de gradientes via reduce_scatter, dispensando o allreduce separado do DDP; o broadcast na inicialização é a única chamada estilo DDP que permanece."
+    },
+    {
+      "stage": "post",
+      "question": "Por que ambientes de produção usam cadência de checkpoint por tempo de relógio em vez de contagem de passos?",
+      "options": [
+        "Fica mais limpo nos logs de treino, pois os horários dos checkpoints batem com o relógio dos nós",
+        "É mais rápido, porque ler o relógio do sistema custa menos do que comparar o contador de passos",
+        "É exigido pelo NCCL, cujo watchdog aborta qualquer job que passe muito tempo sem gravar em disco",
+        "O tempo por passo varia com tamanho de sequência e micro-batches; salvar a cada 10 minutos cobre computação constante"
+      ],
+      "correct": 3,
+      "explanation": "A lição usa contagem de passos por clareza didática; execuções em produção normalmente salvam a cada 5 a 15 minutos de tempo decorrido."
+    }
+  ]
+}

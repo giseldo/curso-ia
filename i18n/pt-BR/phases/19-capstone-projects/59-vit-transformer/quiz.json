@@ -1,0 +1,78 @@
+{
+  "lesson": "59-vit-transformer",
+  "title": "Codificador Vision Transformer",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o bloco ViT padrão posiciona a LayerNorm antes (pre-LayerNorm) em vez de depois (post-LayerNorm)?",
+      "options": [
+        "Pre-LN roda mais rápido porque elimina uma das duas LayerNorms de cada bloco",
+        "Post-LN consome mais memória porque guarda duas cópias de cada ativação residual",
+        "Pre-LN treina com estabilidade em profundidade sem warmup, enquanto post-LN diverge após cerca de 6 camadas",
+        "Post-LN é patenteado, levando implementações abertas a adotarem pre-LN por padrão"
+      ],
+      "correct": 2,
+      "explanation": "Pre-LN normaliza a entrada de cada subcamada, mantendo as normas dos gradientes controladas à medida que a profundidade aumenta."
+    },
+    {
+      "stage": "pre",
+      "question": "Com hidden=768 e heads=12, qual é a dimensão por cabeça e por que isso importa?",
+      "options": [
+        "12, definida pelo número de cabeças para que cada cabeça caiba na memória compartilhada da GPU",
+        "96, herdada diretamente da arquitetura padrão de blocos residuais da ResNet-50",
+        "768, porque todas as doze cabeças compartilham uma projeção inteira e a dividem depois",
+        "64, que define a largura sobre a qual cada cabeça aplica atenção em paralelo"
+      ],
+      "correct": 3,
+      "explanation": "head_dim = hidden / heads = 64. Cada cabeça projeta o token em seus próprios vetores q/k/v de 64 dimensões e calcula seu mapa de atenção."
+    },
+    {
+      "stage": "check",
+      "question": "O codificador ViT precisa de uma máscara causal de atenção?",
+      "options": [
+        "Não: o codificador é bidirecional, então cada token presta atenção em todos os outros",
+        "Apenas durante o treino, para impedir cada patch de ler os patches que vêm depois dele",
+        "Sim, como um decodificador GPT, para patches não lerem patches posteriores em ordem raster",
+        "Somente na linha do CLS, para que ele não leia os patches posicionados depois dele"
+      ],
+      "correct": 0,
+      "explanation": "Codificadores de visão são bidirecionais. O mascaramento causal aparece mais adiante, quando um decodificador de texto consome a saída da cross-attention."
+    },
+    {
+      "stage": "check",
+      "question": "O que o estado oculto final do token CLS representa após todos os 12 blocos?",
+      "options": [
+        "Um vetor resumo aprendido da imagem inteira, projetado por cabeças em logits ou embeddings",
+        "Apenas o último patch da grade; a atenção desloca o resumo da imagem para aquela posição",
+        "Ruído aleatório: o token CLS não recebe gradientes e mantém seus valores iniciais",
+        "Uma cópia do embedding de entrada, pois as conexões residuais o repassam sem alteração"
+      ],
+      "correct": 0,
+      "explanation": "O token CLS começa sem conteúdo específico e acumula informação de todos os patches via self-attention ao longo dos 12 blocos."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a camada feed-forward é expandida para 4x a dimensão oculta?",
+      "options": [
+        "Reduz os FLOPs pela metade porque a camada larga permite usar menos cabeças de atenção",
+        "É uma restrição obrigatória do PyTorch para otimizar multiplicações matriciais em GPU",
+        "É um ponto ideal empírico desde o Transformer original; menor faz underfitting, maior faz overfitting",
+        "Dispensa a necessidade de atenção porque a camada mais larga mistura informações entre tokens"
+      ],
+      "correct": 2,
+      "explanation": "O fator 4x se mantém sólido em Transformers de linguagem e visão desde 2017, onde a capacidade por parâmetro atinge um bom equilíbrio."
+    },
+    {
+      "stage": "post",
+      "question": "Qual extensão da família mantém a matemática do bloco intacta mas adiciona tokens aprendidos no início?",
+      "options": [
+        "Mascaramento causal, ocultando patches posteriores em relação aos anteriores",
+        "Rotação RoPE aplicada aos vetores de query e key dentro de cada cabeça",
+        "Tokens de registro (DINOv2): vetores aprendidos após o CLS que capturam estatísticas globais",
+        "Mixture-of-Experts, que troca cada camada feed-forward por especialistas roteados"
+      ],
+      "correct": 2,
+      "explanation": "Tokens de registro estabilizam a atenção sem alterar a matemática do bloco; eles funcionam apenas como posições extras na sequência."
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "lesson": "10-multi-agent-software-team",
+  "title": "Capstone 10 — Equipe Multiagente de Engenharia de Software",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que um harness de agente único atinge um teto em tarefas grandes mesmo com contexto de 200k tokens?",
+      "options": [
+        "Um único contexto não comporta plano, trechos de código e saída de testes juntos",
+        "Agentes únicos não conseguem chamar ferramentas quando a tarefa passa de 200k tokens",
+        "Modelos carecem de suporte nativo para operações git além de diffs simples",
+        "Sandboxes recusam hospedar mais de um processo por vez em cada repositório"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "O que o papel de arquiteto assume nesse formato de fábrica?",
+      "options": [
+        "Executar a suíte completa de testes em um sandbox limpo após cada merge",
+        "Ler a issue e emitir um plano com interfaces explícitas",
+        "Revisar o diff mesclado em busca de alucinações e desvio de estilo",
+        "Forçar o merge de branches quando programadores divergem em um arquivo compartilhado"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que cada agente programador trabalha em sua própria git worktree com um sandbox Daytona?",
+      "options": [
+        "O arquiteto exige IDs de worktree no plano para atribuir cada subtarefa",
+        "Daytona é o único sandbox que suporta SSH diretamente em git worktrees",
+        "Árvores isoladas permitem que N programadores trabalhem em paralelo sem sobrescrever arquivos",
+        "Worktrees são mais rápidas de clonar do que branches por pularem o histórico"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual restrição é imposta ao revisor para mantê-lo imparcial?",
+      "options": [
+        "Ele não pode aprovar diffs que ele mesmo escreveu ou propôs",
+        "Ele só pode rodar depois que o testador der aprovação",
+        "Ele precisa aprovar todo diff que lê",
+        "Ele precisa usar o mesmo modelo do arquiteto"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que a rubrica compara a eficiência de tokens contra um baseline de agente único?",
+      "options": [
+        "O agente único não tem estratégia de observabilidade para traces do Langfuse",
+        "Multiagente é sempre mais barato porque os papéis usam prompts menores",
+        "Passagens de bastão somam tokens de resumo, então a fábrica precisa vencer por dólar",
+        "O custo de tokens não tem relação com o desempenho nas tarefas do benchmark"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual artefato é gerado a partir de cada issue falha durante o post-mortem?",
+      "options": [
+        "Um novo template de plano do arquiteto escrito a partir da execução que falhou",
+        "Uma especificação atualizada do protocolo A2A publicada no registro compartilhado",
+        "Um histograma de falhas de handoff mostrando qual fronteira entre papéis quebrou",
+        "Um log de force-push listando cada branch reescrita pelos programadores"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual conjunto de avaliação o capstone usa para pontuar pass@1 entre os papéis?",
+      "options": [
+        "Conjunto de problemas HumanEval-Java",
+        "Conjunto de repositórios MigrationBench",
+        "MT-Bench-v2",
+        "Subconjunto de 50 issues do SWE-bench Pro"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

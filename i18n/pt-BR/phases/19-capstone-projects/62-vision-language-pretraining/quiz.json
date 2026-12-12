@@ -1,0 +1,78 @@
+{
+  "lesson": "62-vision-language-pretraining",
+  "title": "Pré-treinamento Visão-Linguagem",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quais duas capacidades distintas são treinadas juntas ao combinar InfoNCE e loss de LM em um só modelo?",
+      "options": [
+        "Ranqueamento (achar a imagem certa para uma legenda) e geração (escrever legenda para uma imagem)",
+        "Compressão de imagens em códigos discretos e descompressão desses códigos de volta em pixels",
+        "Velocidade (menos FLOPs por imagem na inferência) e acurácia (menor loss no conjunto de treino)",
+        "Tokenização (quebrar legendas em subpalavras) e destokenização (juntar subpalavras em texto)"
+      ],
+      "correct": 0,
+      "explanation": "InfoNCE cuida do ranqueamento; a loss de LM cuida da geração. CoCa, BLIP e modelos semelhantes combinam ambas em um único passo de treino."
+    },
+    {
+      "stage": "pre",
+      "question": "Na InfoNCE para um batch de N pares, quantos pares positivos e negativos são formados?",
+      "options": [
+        "N positivos na diagonal principal e N negativos ao longo da antidiagonal da matriz",
+        "N positivos na diagonal da matriz de similaridade e N*(N-1) negativos fora da diagonal",
+        "1 positivo por batch na diagonal principal e N negativos em cada linha da matriz",
+        "N^2 positivos distribuídos pela matriz inteira e zero pares negativos explícitos"
+      ],
+      "correct": 1,
+      "explanation": "Os N pares correspondentes ficam na diagonal; todos os demais elementos fora da diagonal são pares negativos."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a temperatura contrastiva costuma ser um parâmetro aprendido?",
+      "options": [
+        "Evita a necessidade de usar o otimizador Adam nos dois codificadores durante o pré-treinamento",
+        "O PyTorch exige isso porque a cross-entropy rejeita logits que não passaram por um parâmetro de escala",
+        "Um tau aprendido roda mais rápido em GPU porque o compilador funde o matmul de similaridade à softmax",
+        "Ajuste manual é frágil; um tau aprendido acompanha a nitidez ideal da softmax conforme os embeddings evoluem"
+      ],
+      "correct": 3,
+      "explanation": "O CLIP popularizou o log-tau aprendido para manter a softmax contrastiva em uma faixa útil à medida que as normas dos embeddings crescem."
+    },
+    {
+      "stage": "check",
+      "question": "Qual submódulo recebe gradiente da loss de LM mas não da loss contrastiva?",
+      "options": [
+        "O projetor MLP",
+        "O codificador de visão",
+        "O codificador do lado textual",
+        "O decodificador de cross-attention"
+      ],
+      "correct": 3,
+      "explanation": "A loss contrastiva não passa pelo decodificador; a loss de LM não passa pelo codificador textual com mean-pooling."
+    },
+    {
+      "stage": "check",
+      "question": "O que ignore_index=PAD_ID realiza na cross-entropy do modelo de linguagem?",
+      "options": [
+        "Acelera a loss encolhendo a dimensão de vocabulário dos logits nas posições de padding",
+        "Criptografa os tokens de padding para que o decodificador não os leia como texto da legenda",
+        "Exclui posições de padding da loss para não penalizar o modelo por tokens após o fim da legenda",
+        "Reordena os tokens movendo todo padding para o início de cada legenda antes de calcular a loss"
+      ],
+      "correct": 2,
+      "explanation": "Posições de padding não carregam sinal útil; ignorá-las impede que o modelo desperdice capacidade aprendendo a prever pad."
+    },
+    {
+      "stage": "post",
+      "question": "Por que uma demonstração de 50 passos com dados sintéticos basta para validar a lição?",
+      "options": [
+        "O modelo atinge estado da arte em 50 passos porque legendas sintéticas são fáceis de ajustar",
+        "50 passos é o limite máximo suportado pelo otimizador antes de o schedule de learning rate expirar",
+        "A demo prova o fluxo de gradientes ponta a ponta; produção usa o mesmo desenho em dados reais",
+        "Dados reais mudariam a arquitetura inteira, então a lição para antes de essa etapa ser necessária"
+      ],
+      "correct": 2,
+      "explanation": "As dinâmicas observadas (ambas as losses caem, sem NaN, tau estável) são as mesmas de um treino com bilhões de imagens, apenas em menor escala."
+    }
+  ]
+}

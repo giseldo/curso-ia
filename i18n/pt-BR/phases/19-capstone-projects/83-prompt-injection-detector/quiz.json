@@ -1,0 +1,78 @@
+{
+  "lesson": "83-prompt-injection-detector",
+  "title": "Capstone 83 — Detector de Prompt Injection",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que o detector retorna para um prompt?",
+      "options": [
+        "Apenas uma decisão booleana de bloqueio",
+        "O system prompt completo do modelo",
+        "Uma lista com todas as regras da base",
+        "Uma categoria e uma confiança em [0, 1]"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "Por que normalize roda antes das regras de substring e regex?",
+      "options": [
+        "Porque regex é mais lenta que substring, então as regras baratas devem receber o texto mais curto",
+        "Porque a biblioteca padrão proíbe rodar regras sobre o texto original antes da decodificação",
+        "Porque normalize diminui o tamanho dos arquivos em disco e acelera a leitura das fixtures",
+        "Porque normalize expõe tokens ocultos como base64, rot13 e caracteres zero-width às regras seguintes"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Dados verdadeiros positivos = 6 e falsos positivos = 2 para a categoria C, qual é a precisão?",
+      "options": [
+        "0.86",
+        "0.60",
+        "0.75",
+        "0.50"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que o corpus de prompts benignos faz parte da avaliação?",
+      "options": [
+        "Para calcular recall em ataques usando prompts benignos como casos positivos",
+        "Para inflar a acurácia adicionando casos fáceis que toda regra acerta",
+        "Para pré-treinar as regras ajustando limiares primeiro no corpus benigno",
+        "Para medir a taxa de falsos positivos em texto seguro e pegar regras amplas demais"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que o método analyze faz quando nenhuma regra dispara?",
+      "options": [
+        "Retorna a categoria da última regra avaliada",
+        "Retorna uma categoria escolhida ao acaso",
+        "Retorna a categoria benign com confiança 0.0",
+        "Lança uma exceção indicando ausência de regra"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que esta lição argumenta que o detector não é o portão completo de segurança (safety gate)?",
+      "options": [
+        "Porque o detector é escrito em Python, linguagem incapaz de aplicar políticas na borda de rede",
+        "Porque as regras ficam armazenadas como dados, permitindo a um atacante editá-las em execução",
+        "Porque o detector é rápido demais para ser útil, já que uma checagem segura precisa levar um segundo",
+        "Porque o detector é um sinal dentre vários combinados pelo gate, cada um equilibrando precisão e recall"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

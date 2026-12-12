@@ -1,0 +1,78 @@
+{
+  "lesson": "53-result-evaluator",
+  "title": "Avaliador de Resultados",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o avaliador usa um teste t pareado em vez de comparar dois números isolados?",
+      "options": [
+        "Porque o NumPy exige arrays pareados de mesmo tamanho antes de calcular uma diferença média",
+        "Porque o runner não consegue emitir um único número, então toda métrica chega como par de arrays",
+        "Porque parear a mesma seed entre candidato e baseline isola a mudança de config do ruído de init",
+        "Porque testes t são obrigatórios por comitês de ética em qualquer comparação com seeds aleatórias"
+      ],
+      "correct": 2,
+      "explanation": "O pareamento por seed cancela os efeitos da inicialização aleatória. A diferença restante pode ser atribuída à mudança de configuração, que é o que o teste mede."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que o avaliador mantém um campo direction em cada métrica?",
+      "options": [
+        "Porque o NumPy precisa da flag direction para calcular a variância com a convenção de sinal correta",
+        "Porque acurácia e loss apontam em sentidos opostos, então o sinal da melhoria depende da direção",
+        "Porque o runner exige esse campo para ordenar os experimentos na fila pela melhor métrica",
+        "Porque o parser espera esse campo na linha JSON, caso contrário o bloco de métricas é rejeitado"
+      ],
+      "correct": 1,
+      "explanation": "Métricas em que maior é melhor melhoram quando sobem; métricas em que menor é melhor melhoram quando caem. O campo direction indica qual convenção de sinal aplicar."
+    },
+    {
+      "stage": "check",
+      "question": "O que o fluxo de veredito retorna quando |improvement| está abaixo do limiar, mesmo com valor-p significativo?",
+      "options": [
+        "noise",
+        "regressed",
+        "failed",
+        "improved"
+      ],
+      "correct": 0,
+      "explanation": "Uma mudança estatisticamente significativa porém pequena demais para agir ainda é ruído do ponto de vista do loop. A checagem de limiar roda antes da checagem de significância."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o avaliador transforma métricas em escala logarítmica antes de calcular a melhoria?",
+      "options": [
+        "Porque o valor-p só é definido para amostras em escala logarítmica, exigindo converter toda métrica linear",
+        "Porque logaritmos no NumPy são mais rápidos que a subtração usada para melhoria linear em arrays grandes",
+        "Porque o runner só emite métricas em escala logarítmica, que precisam voltar primeiro para a escala linear",
+        "Porque a perplexidade cresce exponencialmente com a loss, e o espaço log torna um limiar de 2% comparável"
+      ],
+      "correct": 3,
+      "explanation": "Perplexidade é exp(loss). Uma pequena mudança na loss causa uma grande mudança na perplexidade. Aplicar o log mantém melhorias relativas comparáveis a métricas lineares sob um único limiar."
+    },
+    {
+      "stage": "check",
+      "question": "Quando a função auxiliar do teste t pareado retorna p_value = None?",
+      "options": [
+        "Quando a variância das diferenças pareadas é igual a zero",
+        "Quando as médias dos dois braços são exatamente iguais entre si",
+        "Quando a escala da métrica está configurada como log em vez de linear",
+        "Quando há menos de duas amostras pareadas disponíveis"
+      ],
+      "correct": 3,
+      "explanation": "A distribuição t precisa de pelo menos um grau de liberdade. Com n menor que dois não há estimativa de variância e a função retorna None para o veredito classificar a execução como noise."
+    },
+    {
+      "stage": "check",
+      "question": "O que acontece se pelo menos um resultado candidato tiver um rótulo terminal diferente de ok?",
+      "options": [
+        "O avaliador retorna o veredito failed e registra os rótulos terminais inválidos na justificativa",
+        "O avaliador descarta aquela seed, pareia o restante e prossegue com uma observação na justificativa",
+        "O avaliador reexecuta o experimento uma vez com uma nova seed e substitui o resultado",
+        "O avaliador recorre a um teste unilateral nas seeds pareadas que conseguiram concluir"
+      ],
+      "correct": 0,
+      "explanation": "Uma execução com falha invalida o conjunto candidato. O avaliador interrompe o fluxo de veredito e retorna failed listando os terminais problemáticos, impedindo conclusões a partir de uma execução quebrada."
+    }
+  ]
+}

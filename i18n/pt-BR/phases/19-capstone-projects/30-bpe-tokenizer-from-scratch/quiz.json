@@ -1,0 +1,78 @@
+{
+  "lesson": "30-bpe-tokenizer-from-scratch",
+  "title": "Tokenizer BPE do Zero",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que um tokenizer BPE em nível de bytes começa com um alfabeto de 256 símbolos?",
+      "options": [
+        "É o menor alfabeto que dá suporte ao idioma inglês",
+        "Garante que qualquer entrada UTF-8 seja representável antes de qualquer merge",
+        "Elimina a necessidade de armazenar uma tabela de merges na inferência",
+        "Corresponde ao tamanho de warp de GPU na maioria dos aceleradores e CPUs"
+      ],
+      "correct": 1,
+      "explanation": "Os 256 IDs de bytes brutos cobrem qualquer entrada UTF-8 possível. Nenhum token desconhecido é necessário porque toda entrada pode ser expressa como uma sequência de bytes."
+    },
+    {
+      "stage": "check",
+      "question": "O que cada passo de treinamento BPE faz?",
+      "options": [
+        "Reduz o vocabulário removendo o ID menos comum a cada passo",
+        "Treina uma pequena rede neural para pontuar subpalavras candidatas por passo",
+        "Divide uma palavra aleatória do corpus e atribui um novo ID às partes",
+        "Conta pares adjacentes no corpus e faz merge do mais frequente"
+      ],
+      "correct": 3,
+      "explanation": "Cada passo encontra o par adjacente de maior frequência em todo o corpus, funde-o em um novo símbolo e registra o merge."
+    },
+    {
+      "stage": "check",
+      "question": "Ao codificar um novo texto, em que ordem os merges são aplicados?",
+      "options": [
+        "Por posição na entrada, da esquerda para a direita, ignorando o rank de treino",
+        "Pelo rank que o merge recebeu no treino, do menor rank primeiro",
+        "Pelos bytes do par, ordenados alfabeticamente",
+        "Em ordem aleatória até nenhum se aplicar"
+      ],
+      "correct": 1,
+      "explanation": "A inferência aplica os merges na ordem em que foram aprendidos. O merge mais antigo na tabela vence quando vários merges poderiam ser aplicados."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o comportamento do codificador em uma string de token especial quando allow_special é False?",
+      "options": [
+        "Lança um erro",
+        "Codifica os bytes literais da string",
+        "Ignora a string silenciosamente",
+        "Mapeia a string para seu ID reservado"
+      ],
+      "correct": 1,
+      "explanation": "Com allow_special desativado, uma string como <|endoftext|> é tratada como bytes brutos e passa pelo loop de merges como qualquer outra entrada."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o decodificador nunca precisa de um ID de token desconhecido?",
+      "options": [
+        "Cada token aprendido é a junção de dois tokens conhecidos, até chegar a bytes individuais",
+        "O codificador remove tokens desconhecidos antes de a decodificação começar",
+        "O decodificador sempre retorna a string vazia para IDs desconhecidos",
+        "O modelo rejeita IDs desconhecidos durante a amostragem na inferência"
+      ],
+      "correct": 0,
+      "explanation": "Todo ID resolve para um byte bruto ou para dois IDs previamente conhecidos. A expansão recursiva sempre termina em bytes, que decodificam para UTF-8."
+    },
+    {
+      "stage": "post",
+      "question": "O que acontece com o comprimento codificado de uma frase fixa conforme o vocabulário alvo cresce?",
+      "options": [
+        "Tende a encolher, pois vocabulários maiores cobrem mais subpalavras",
+        "Oscila aleatoriamente porque merges BPE são não determinísticos",
+        "Permanece constante porque cada ID codifica um único byte de texto",
+        "Cresce linearmente com o tamanho do vocabulário conforme os IDs ficam maiores"
+      ],
+      "correct": 0,
+      "explanation": "Vocabulários maiores aprendem mais merges, de modo que subpalavras comuns colapsam em IDs únicos e a sequência codificada fica mais curta."
+    }
+  ]
+}

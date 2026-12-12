@@ -1,0 +1,78 @@
+{
+  "lesson": "68-rag-eval-precision-recall",
+  "title": "Avaliação de RAG: Precisão, Recall, MRR, nDCG, Fidelidade e Relevância da Resposta",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que recall@k costuma ser a métrica principal de recuperação em RAG em produção?",
+      "options": [
+        "Recall ignora a ordenação, mantendo-se estável quando o reranker reordena os chunks recuperados",
+        "Recall é exigido pela especificação OpenAPI em qualquer endpoint que retorne chunks recuperados",
+        "Recall equivale exatamente à precisão em RAG sempre que o corte top-k é mantido constante",
+        "A geração consegue descartar chunks irrelevantes, mas não responde a partir de um chunk que nunca viu"
+      ],
+      "correct": 3,
+      "explanation": "Um recuperador que perde o chunk correto não pode ser consertado nas etapas seguintes; chunks extras gastam tokens, mas raramente arruínam a resposta."
+    },
+    {
+      "stage": "pre",
+      "question": "O que o MRR calcula?",
+      "options": [
+        "A contagem de tokens da resposta dividida pelo número de chunks recuperados",
+        "A média geométrica da similaridade de cosseno entre todos os chunks recuperados",
+        "A posição mediana do segundo documento relevante em todo o conjunto de consultas",
+        "A média de 1 / posição-do-primeiro-documento-relevante ao longo das consultas"
+      ],
+      "correct": 3,
+      "explanation": "O MRR é dominado pelo topo da lista: posição 1 contribui 1.0, posição 2 contribui 0.5 e posição 10 contribui 0.1."
+    },
+    {
+      "stage": "check",
+      "question": "Quando você deve escolher nDCG em vez de recall@k?",
+      "options": [
+        "Quando o recuperador não devolve scores e só as posições no ranking podem ser premiadas",
+        "Quando os rótulos têm relevância graduada (doc A vale 3, doc B vale 2) e métricas binárias perdem isso",
+        "Nunca, porque recall@k já contabiliza o quão alto cada documento relevante aparece no ranking",
+        "Quando o corpus é pequeno o bastante para rotular manualmente cada documento como relevante ou não"
+      ],
+      "correct": 1,
+      "explanation": "O nDCG usa ganhos graduados e desconto por posição; o recall achata tudo para uma decisão binária."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a diferença entre fidelidade (faithfulness) e relevância da resposta (answer relevance)?",
+      "options": [
+        "Fidelidade é uma métrica de recuperação por chunk, e relevância é uma métrica de chunking por documento",
+        "São a mesma métrica com dois nomes, pois ambas comparam a resposta gerada ao texto da resposta-ouro",
+        "Fidelidade mede a precisão dos chunks recuperados; relevância mede o recall dos chunks-ouro",
+        "Fidelidade checa se a resposta se apoia no contexto; relevância checa se ela responde à pergunta"
+      ],
+      "correct": 3,
+      "explanation": "Uma resposta fiel porém fora do assunto pontua alto em fidelidade e baixo em relevância; uma relevante sem suporte no contexto pontua alto em relevância e baixo em fidelidade."
+    },
+    {
+      "stage": "check",
+      "question": "Um pipeline apresenta bom recall@5, mas MRR baixo. Qual estágio você deve investigar primeiro?",
+      "options": [
+        "O gerador, porque ele está ignorando o chunk correto depois que este é recuperado",
+        "O chunker, porque ele divide a resposta e faz o chunk correto ficar mal ranqueado",
+        "O ingestor do corpus, porque ele indexa o chunk correto com um embedding obsoleto",
+        "O reranker, porque o chunk correto entra no top-k mas não chega ao topo da lista"
+      ],
+      "correct": 3,
+      "explanation": "Recall@5 alto indica que o documento-ouro está no top-5; MRR baixo mostra que ele não está nas primeiras posições. Corrigir isso é papel do reranker."
+    },
+    {
+      "stage": "post",
+      "question": "Qual risco operacional torna um arquivo qrels congelado perigoso ao longo do tempo?",
+      "options": [
+        "A suíte de avaliação esgota o disco porque toda execução anexa uma cópia completa dos qrels ao log",
+        "Vetores de embedding expiram após um prazo fixo, fazendo qrels congelados apontarem para vetores ausentes",
+        "O recuperador para de funcionar após seis meses porque o arquivo qrels congelado trava o snapshot do índice",
+        "Os qrels apodrecem: o corpus muda, o documento-ouro fica obsoleto e as métricas medem rótulos antigos"
+      ],
+      "correct": 3,
+      "explanation": "Agende revisões trimestrais dos qrels; caso contrário, suas métricas passarão a avaliar a coisa errada à medida que o corpus evolui."
+    }
+  ]
+}

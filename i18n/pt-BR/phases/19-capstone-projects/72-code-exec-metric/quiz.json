@@ -1,0 +1,78 @@
+{
+  "lesson": "72-code-exec-metric",
+  "title": "Métrica de Execução de Código",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o runner inicia um novo subprocesso Python por candidato em vez de chamar exec diretamente?",
+      "options": [
+        "Evita poluir builtins, já que exec reescreve os builtins de forma permanente para testes seguintes",
+        "Porque exec está obsoleto no Python moderno e será removido na próxima versão secundária",
+        "É mais rápido que exec porque um interpretador novo pula a etapa de compilação por candidato",
+        "Isola timeouts, excesso de saída e imports perigosos do processo principal de avaliação"
+      ],
+      "correct": 3,
+      "explanation": "Um loop infinito ou alocação descontrolada de memória no código candidato derruba apenas o subprocesso, enquanto o processo avaliador continua rodando."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é a pontuação para uma tarefa com três asserções quando duas passam e uma falha?",
+      "options": [
+        "0.667",
+        "1.0",
+        "0.0",
+        "0.5"
+      ],
+      "correct": 0,
+      "explanation": "A pontuação é acertos divididos pelo total. Dois de três resulta em 0.667, e o código de saída é assertion_fail."
+    },
+    {
+      "stage": "check",
+      "question": "Qual código de saída o runner retorna quando o código candidato não consegue ser parseado?",
+      "options": [
+        "syntax_error",
+        "error",
+        "timeout",
+        "assertion_fail"
+      ],
+      "correct": 0,
+      "explanation": "compile() lança SyntaxError dentro do runner; o script interno captura o erro e grava exit_code=syntax_error."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o timeout de relógio é o controle principal e não a lista de bloqueio de imports?",
+      "options": [
+        "Imports não podem ser bloqueados em Python sem recompilar o interpretador com um hook customizado",
+        "subprocess.run não suporta listas de bloqueio de módulos para o processo filho em nenhum nível",
+        "A maioria das falhas são loops infinitos, e um adversário determinado contorna qualquer denylist interna",
+        "O tempo de relógio é checado na compilação, rejeitando candidatos lentos antes de executarem"
+      ],
+      "correct": 2,
+      "explanation": "Listas de bloqueio barram código descuidado; timeouts barram loops infinitos. A denylist é uma barreira extra, mas o timeout é a base da proteção."
+    },
+    {
+      "stage": "check",
+      "question": "O que pass_at_k(n, c, k) retorna quando n - c < k?",
+      "options": [
+        "Um, porque a amostra contém obrigatoriamente pelo menos uma solução aprovada",
+        "c / n, que corresponde à taxa empírica simples de aprovação",
+        "Zero, porque a amostra fica indefinida quando menos de k soluções falham",
+        "Lança ValueError, pois k não pode superar o número de amostras com falha"
+      ],
+      "correct": 0,
+      "explanation": "Se há menos falhas que o tamanho k da amostra, toda amostra de tamanho k inclui necessariamente ao menos uma aprovação, logo a probabilidade é 1."
+    },
+    {
+      "stage": "post",
+      "question": "Como o runner expõe um estouro de saída (output overflow) e por que o limite é de 256 KB?",
+      "options": [
+        "Apenas via stderr, capturado e truncado após o filho sair; 256 KB coincide com o buffer padrão do pipe",
+        "Pelo valor do score em porcentagem com duas casas; 256 KB é o limite de tamanho do arquivo de resultados",
+        "Via streaming do stdout; ao passar de 256 KB acumulados, o filho é encerrado e registrado como output overflow",
+        "Pelo tamanho do código candidato, limitado para caber com folga na janela de prompt de 256 KB"
+      ],
+      "correct": 2,
+      "explanation": "O teto protege o host. Código candidato que inunda o stdout é encerrado durante o streaming; o runner normaliza o resultado em exit_code=error com detalhe \"output overflow\" sem criar outro código."
+    }
+  ]
+}

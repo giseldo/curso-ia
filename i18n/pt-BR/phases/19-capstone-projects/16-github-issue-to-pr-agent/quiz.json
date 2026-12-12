@@ -1,0 +1,90 @@
+{
+  "lesson": "16-github-issue-to-pr-agent",
+  "title": "Capstone 16 — Agente Autônomo de Issue para PR no GitHub",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Como o agente assíncrono de programação na nuvem é disparado em produção?",
+      "options": [
+        "Um webhook do GitHub acionado por label em issue ou comentário em PR",
+        "Upload manual de um arquivo compactado do repositório em um console web",
+        "Uma sessão SSH de longa duração em uma VM consultando o repositório",
+        "Um cron job agendado consultando o repositório em intervalo fixo"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "Por que o agente deve executar com um token de instalação de curta duração de GitHub App em vez de um personal access token?",
+      "options": [
+        "Personal access tokens não conseguem abrir PRs a partir de um worker em sandbox",
+        "Tokens de App fornecem credenciais com escopo e vida curta para workers por tarefa",
+        "Apps eliminam totalmente os rate limits do GitHub nos repositórios instalados",
+        "Apps exigem menos código de configuração do que PATs para autenticar e clonar"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Quais duas proteções impedem o agente de sobrescrever a branch main?",
+      "options": [
+        "Desabilitar git no worker e fazer commits pela API REST de conteúdo",
+        "Proteção de branch bloqueia pushes diretos, com o app fora da lista de bypass",
+        "Exigir um captcha por push, resolvido pelo dispatcher antes de cada commit",
+        "Criptografar o repositório antes do clone, com a chave mantida no dispatcher"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que a proteção por caminho para .github/workflows é aplicada no worker em vez de ser uma permissão do GitHub App?",
+      "options": [
+        ".github/workflows é um caminho virtual",
+        "Permissões de App não têm escopo por caminho, então o worker filtra caminhos do diff",
+        "Escopo por caminho é impossível em qualquer forma para tokens emitidos a um App",
+        "Workflows ficam armazenados fora do repositório, nas configurações da organização"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual verificação ocorre após o término do loop do agente, antes de abrir um PR?",
+      "options": [
+        "O modelo revisor reescreve o diff para ajustar estilo antes de abrir o PR",
+        "O PR abre imediatamente sem checagens, e o CI roda depois no GitHub",
+        "O CI completo roda e a cobertura é calculada; regressões recebem a label needs-review",
+        "O repositório recebe force-push na main assim que os testes unitários locais passam"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Quais controles de orçamento o dispatcher aplica por repositório por dia?",
+      "options": [
+        "Um limite de turnos por loop do agente, definido na configuração do dispatcher",
+        "Um teto em dólar por PR somado a um número máximo de PRs diários por repositório",
+        "PRs e custo ilimitados, restritos apenas pelos rate limits do GitHub",
+        "Apenas um limite de tempo de relógio por tarefa, definido na configuração do dispatcher"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que vai no corpo do PR que o agente publica?",
+      "options": [
+        "O diff, já que revisores leem a justificativa em um ticket",
+        "Justificativa, resumo do diff, URL do trace, custo e contagem de turnos",
+        "Nada; o PR tem corpo vazio e apenas uma label de bot",
+        "Somente um changelog gerado, copiado das mensagens de commit"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

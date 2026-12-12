@@ -1,0 +1,90 @@
+{
+  "lesson": "20-agent-harness-loop-contract",
+  "title": "Contrato de Loop do Harness de Agente",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que modelar o loop do harness como uma máquina de estados explícita em vez de um loop while com flags?",
+      "options": [
+        "É o único formato de loop que o modelo consegue chamar pela API de ferramentas",
+        "Dispensa a necessidade de testes, pois os estados são verificados estaticamente",
+        "Permite que o harness rejeite transições ilegais em um único ponto",
+        "É mais rápido no CPython porque o dispatch evita buscas em flags"
+      ],
+      "correct": 2,
+      "explanation": "Uma máquina de estados concentra as regras de legalidade em uma única função de transição. A mesma sequência de entradas reproduz o mesmo estado, que é o que viabiliza o replay de sessões."
+    },
+    {
+      "stage": "pre",
+      "question": "O que um pull point representa no loop?",
+      "options": [
+        "Um temporizador que dispara a cada N segundos para consultar novas entradas",
+        "Um ponto em que o loop cede o controle e aguarda entrada do chamador",
+        "Um assinante de hook que modifica o payload antes de cada chamada",
+        "Uma chamada ao modelo que retorna o nome de uma ferramenta e seus argumentos"
+      ],
+      "correct": 1,
+      "explanation": "Pull points são retornos, não exceções. O chamador busca o que o harness solicitou e chama resume()."
+    },
+    {
+      "stage": "check",
+      "question": "Qual estado é o único pull point legal para uma chamada de ferramenta?",
+      "options": [
+        "PLANNING",
+        "AWAITING_TOOL",
+        "EXECUTING",
+        "REFLECTING"
+      ],
+      "correct": 1,
+      "explanation": "Apenas AWAITING_TOOL produz um pull point de ferramenta. EXECUTING faz transição para ele quando um passo exige uma ferramenta."
+    },
+    {
+      "stage": "check",
+      "question": "O que acontece quando um hook lança HookAbort em before_tool_call?",
+      "options": [
+        "O hook é removido do registro e a chamada de ferramenta segue inalterada",
+        "A chamada de ferramenta é pulada, on_error dispara e REFLECTING vem a seguir",
+        "A sessão faz transição imediata para DONE com um código de erro",
+        "O orçamento é reiniciado e o loop recomeça no estado PLANNING"
+      ],
+      "correct": 1,
+      "explanation": "HookAbort cancela o dispatch da ferramenta em andamento, dispara on_error com o motivo do aborto e continua o fluxo."
+    },
+    {
+      "stage": "check",
+      "question": "Por que hooks e eventos são mantidos como responsabilidades separadas?",
+      "options": [
+        "Porque tipos de evento são bytes enquanto nomes de hook são strings simples",
+        "Hooks podem modificar ou abortar o fluxo, enquanto eventos são observacionais",
+        "Porque o script de auditoria proíbe assinantes no barramento de eventos",
+        "Porque o log de eventos não consegue armazenar dicts nem payloads aninhados"
+      ],
+      "correct": 1,
+      "explanation": "Hooks alteram comportamento. Eventos descrevem comportamento. Misturá-los acopla política e telemetria, que é justamente o bug que estamos evitando."
+    },
+    {
+      "stage": "post",
+      "question": "Quando o orçamento de tempo de relógio (wall-clock) é excedido, qual é o próximo estado?",
+      "options": [
+        "DONE — a sessão é encerrada e o log de eventos é descarregado",
+        "IDLE — um pull point é retornado com motivo budget_exceeded",
+        "PLANNING — um novo plano é elaborado sob um teto de orçamento reduzido",
+        "EXECUTING — o loop repete a última chamada de ferramenta após uma pausa"
+      ],
+      "correct": 1,
+      "explanation": "O esgotamento de orçamento é um yield. O harness faz transição para IDLE, dispara on_budget_exceeded e retorna um PullRequest para que o chamador decida se estende ou encerra."
+    },
+    {
+      "stage": "post",
+      "question": "Por que esta lição cria um stub para o planejador em vez de chamar um modelo real?",
+      "options": [
+        "Porque modelos são lentos para chamar localmente e exigem uma máquina com GPU",
+        "Para manter o contrato do loop testável e determinístico antes de plugar um modelo",
+        "Para economizar tokens enquanto os testes da lição rodam repetidamente no CI",
+        "Porque modelos não conseguem retornar chamadas de ferramentas em formato estruturado estável"
+      ],
+      "correct": 1,
+      "explanation": "Fixar primeiro o contrato do loop permite que lições posteriores pluguem planejadores, registros e dispatchers reais sem renegociar a máquina de estados."
+    }
+  ]
+}

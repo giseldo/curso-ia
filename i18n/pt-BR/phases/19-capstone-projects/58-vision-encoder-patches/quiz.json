@@ -1,0 +1,78 @@
+{
+  "lesson": "58-vision-encoder-patches",
+  "title": "Patches do Codificador de Visão",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que um Vision Transformer usa patches em vez de alimentar um pixel por token?",
+      "options": [
+        "Patches são exigidos pelo PyTorch porque Conv2d não aceita um único pixel como entrada",
+        "Sequências de um pixel por token fazem o custo da atenção crescer quadraticamente com os tokens",
+        "Patches melhoram a qualidade da imagem tirando a média de pixels vizinhos em um valor suave",
+        "Evita o uso de um tokenizador, já que o vocabulário de texto não indexa valores de pixel"
+      ],
+      "correct": 1,
+      "explanation": "Uma imagem 224x224 tem 150.528 tokens de pixel. A atenção é quadrática no comprimento, então dividir em patches 16x16 reduz a sequência para 196 tokens e torna o modelo tratável."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é a relação entre Conv2d com kernel = stride = patch_size e achatar seguido de camada linear?",
+      "options": [
+        "Conv2d adiciona não linearidade automática entre os pixels de cada patch",
+        "Produzem saídas diferentes porque o kernel se sobrepõe aos patches vizinhos",
+        "Conv2d é uma forma mais rápida de expressar a mesma projeção linear em cada patch",
+        "Achatar e projetar é impossível porque patches não podem ser remodelados em vetores"
+      ],
+      "correct": 2,
+      "explanation": "Cada posição de saída da Conv2d faz o produto escalar dos pixels do patch por um filtro, operação matematicamente idêntica a achatar e aplicar uma camada linear."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o embedding posicional senoidal 2D é determinístico em vez de aprendido?",
+      "options": [
+        "Sinais fixos de seno e cosseno se estendem bem a grades inéditas quando a resolução muda",
+        "Inicialização aleatória faria as posições da grade mudarem entre execuções do mesmo modelo treinado",
+        "Garante maior acurácia na resolução de treino porque seno/cosseno sempre supera tabelas aprendidas",
+        "Posições aprendidas violam o artigo original do ViT, que obriga o uso de tabelas senoidais fixas"
+      ],
+      "correct": 0,
+      "explanation": "Posições senoidais fixas são determinísticas em qualquer resolução e permitem que o mesmo codificador rode em entradas de resoluções não vistas no treino."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o comprimento da sequência de saída de uma imagem 224x224 com patch_size=16 e um token CLS?",
+      "options": [
+        "224",
+        "256",
+        "196",
+        "197"
+      ],
+      "correct": 3,
+      "explanation": "224/16 = 14, portanto 14x14 = 196 patches, mais um token CLS totalizando 197 tokens."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a reconstrução (unfold seguido de unflatten) é uma boa verificação de sanidade no front-end de patches?",
+      "options": [
+        "Acelera a inferência ao manter em cache os patches desdobrados para passes futuros",
+        "Ir e voltar dos pixels via patch-flatten sem projeção deve reproduzir exatamente a entrada",
+        "Melhora a acurácia ao regularizar o embedding de patches em direção à função identidade",
+        "É exigida pela exportação ONNX, que recusa rastrear um unfold sem essa checagem"
+      ],
+      "correct": 1,
+      "explanation": "A etapa de patches é invertível quando não há projeção. Se o ciclo de ida e volta divergir, a lógica de unfold tem bug e o restante do codificador não é confiável."
+    },
+    {
+      "stage": "post",
+      "question": "O que muda ao trocar um embedding posicional aprendido pelo senoidal 2D nesta lição?",
+      "options": [
+        "Nada muda nas saídas, pois ambos adicionam exatamente a mesma informação a cada patch",
+        "As posições senoidais passam a ser reamostradas aleatoriamente a cada passo de treino",
+        "Posições aprendidas ajustam-se melhor a uma resolução fixa; senoidais transferem para novas resoluções",
+        "As posições senoidais consomem mais parâmetros treináveis na tabela de embeddings"
+      ],
+      "correct": 2,
+      "explanation": "Posições aprendidas são flexíveis em uma resolução fixa. Posições senoidais não gastam parâmetros extras e resistem a mudanças de resolução."
+    }
+  ]
+}

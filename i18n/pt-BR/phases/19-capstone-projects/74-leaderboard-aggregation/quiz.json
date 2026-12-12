@@ -1,0 +1,78 @@
+{
+  "lesson": "74-leaderboard-aggregation",
+  "title": "Agregação de Leaderboard",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o agregador exige que toda pontuação de entrada esteja no intervalo [0, 1]?",
+      "options": [
+        "Sem uma escala comum, uma única métrica na faixa 0-100 domina a média do modelo",
+        "O NumPy exige isso porque sua função de média rejeita valores fora do intervalo unitário",
+        "É o intervalo dos bins de ECE, que o agregador reutiliza para agrupar pontuações por decil",
+        "A renderização em Markdown exige exatamente duas casas decimais em cada célula da tabela"
+      ],
+      "correct": 0,
+      "explanation": "Se a taxa de acerto está em [0, 1] e o BLEU está em [0, 100], o segundo domina a média. A normalização pertence à camada de métricas e é validada aqui."
+    },
+    {
+      "stage": "pre",
+      "question": "Que informação a média de pontuações oculta e a taxa de vitórias (win-rate) expõe?",
+      "options": [
+        "O intervalo bootstrap, que a taxa de vitórias reporta e a média de pontuações omite",
+        "Se o modelo está bem calibrado ao comparar confiança prevista com acurácia empírica",
+        "Vitórias por tarefa resistem a outliers e mudanças de escala; a média é sensível a ambos",
+        "O número de tarefas concluídas, que a taxa de vitórias conta e a média de pontuações omite"
+      ],
+      "correct": 2,
+      "explanation": "Win-rate conta vitórias tarefa a tarefa. Um modelo pode ter média alta por causa de uma tarefa fácil e ainda assim perder a maioria das comparações pareadas."
+    },
+    {
+      "stage": "check",
+      "question": "Como bootstrap_mean_ci estima o intervalo de confiança?",
+      "options": [
+        "Assumindo distribuição normal para a média e somando ou subtraindo 1,96 erros-padrão",
+        "Reamostrando scores com reposição, tirando cada média e os percentis alpha/2 e 1 - alpha/2",
+        "Calculando o desvio-padrão analiticamente e dividindo pela raiz quadrada do total de tarefas",
+        "Chamando diretamente scipy.stats.bootstrap sobre a matriz de pontuações do leaderboard"
+      ],
+      "correct": 1,
+      "explanation": "Trata-se de bootstrap não paramétrico por percentil sobre os scores por tarefa, sem suposição distribucional e sem depender de scipy."
+    },
+    {
+      "stage": "check",
+      "question": "Quando o IC da diferença pareada reporta `significant`?",
+      "options": [
+        "Quando ambos os modelos têm mais de trinta tarefas",
+        "Quando o intervalo de confiança não contém zero",
+        "Quando as taxas de vitória são diferentes entre si",
+        "Quando a diferença entre as médias supera 0.1"
+      ],
+      "correct": 1,
+      "explanation": "Um intervalo de confiança que exclui estritamente o zero indica que a diferença dificilmente é nula no nível escolhido; essa é a definição operacional usada na lição."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o bootstrap pareado é usado em vez do bootstrap independente na comparação entre dois modelos?",
+      "options": [
+        "Respeita o fato de a mesma tarefa alimentar ambos os modelos; as diferenças saem por tarefa primeiro",
+        "É o único modo de bootstrap suportado nativamente pelos geradores aleatórios do NumPy",
+        "Roda mais rápido porque precisa de metade das reamostragens para atingir a mesma largura de intervalo",
+        "O bootstrap independente não é permitido em Python quando os dois arrays possuem o mesmo comprimento"
+      ],
+      "correct": 0,
+      "explanation": "O bootstrap pareado reduz o ruído: reamostramos tarefas, não modelos separados, garantindo que toda iteração compare ambos no mesmo conjunto de tarefas."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o agregador retorna médias por categoria junto com o número principal?",
+      "options": [
+        "A média geral mascara fraquezas por categoria (bom no geral, ruim em código); o recorte expõe isso",
+        "As médias por categoria rodam mais rápido do que a média geral em conjuntos grandes de tarefas",
+        "É obrigatório pelo JSON Schema, que rejeita qualquer envelope de leaderboard sem o objeto categories",
+        "A renderização em Markdown exige ao menos uma coluna separada para cada rótulo de categoria"
+      ],
+      "correct": 0,
+      "explanation": "Um modelo pode liderar no agregado sendo razoável em tudo ou dominando uma única categoria. O detalhamento por categoria mostra ao consumidor qual é o caso."
+    }
+  ]
+}

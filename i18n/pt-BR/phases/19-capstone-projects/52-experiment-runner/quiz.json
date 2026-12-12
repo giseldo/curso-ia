@@ -1,0 +1,78 @@
+{
+  "lesson": "52-experiment-runner",
+  "title": "Executor de Experimentos",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o runner cria um subprocesso em vez de importar o script do experimento no mesmo processo?",
+      "options": [
+        "Porque iniciar um subprocesso é mais rápido que import, pois o interpretador pula a compilação de bytecode",
+        "Porque um processo separado dá ao runner um handle de encerramento e isola falhas do orquestrador",
+        "Porque o Python proíbe importar scripts que chamem sys.exit ou argparse no nível do módulo",
+        "Porque o formato de métricas exige que cada experimento escreva em um fluxo stdout exclusivo"
+      ],
+      "correct": 1,
+      "explanation": "Um processo separado é o isolamento mais simples oferecido pela linguagem. O pai mantém o handle para encerrar o filho e um espaço de endereçamento independente, evitando que um crash derrube o orquestrador."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que o limite de memória é descrito como suave (soft)?",
+      "options": [
+        "Porque se aplica apenas ao heap, deixando pilha e arquivos mapeados em memória de fora da conta",
+        "Porque o poller tem intervalo diferente de zero, permitindo picos acima do limite entre medições",
+        "Porque o sistema operacional sempre o sobrescreve com seu próprio limite quando a memória fica baixa",
+        "Porque o NumPy ignora o limite e aloca arrays em um segmento separado de memória compartilhada"
+      ],
+      "correct": 1,
+      "explanation": "O limite é aplicado por polling, não por um teto no kernel. O intervalo do poller define a resolução do controle, e picos curtos podem ultrapassar o teto antes da próxima leitura."
+    },
+    {
+      "stage": "check",
+      "question": "Qual rótulo terminal o runner retorna quando stdout contém as métricas mas o código de saída é diferente de zero?",
+      "options": [
+        "timeout",
+        "crash",
+        "ok",
+        "oom"
+      ],
+      "correct": 1,
+      "explanation": "O estado terminal só é ok quando o código de saída é zero e as métricas foram parseadas. Código de saída diferente de zero é crash mesmo que métricas tenham sido capturadas antes da falha."
+    },
+    {
+      "stage": "check",
+      "question": "Como o runner identifica o bloco final de métricas dentro do stdout?",
+      "options": [
+        "Varre o stderr atrás de uma linha JSON cujas chaves cubram metric_keys e ignora o stdout",
+        "Espera exatamente uma linha de saída e marca a execução como falha se stdout tiver qualquer outra linha",
+        "Lê a última linha JSON cujas chaves cobrem todas as metric_keys obrigatórias; as anteriores são intermediárias",
+        "Lê a primeira linha JSON cujas chaves cobrem todas as metric_keys obrigatórias e descarta o restante"
+      ],
+      "correct": 2,
+      "explanation": "As métricas finais vêm da última linha válida em JSON que inclui todas as chaves obrigatórias. Linhas anteriores que também cobrem essas chaves são guardadas como métricas intermediárias para curvas de aprendizado."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o auxiliar de ablação varia um parâmetro por vez em vez de fazer um fatorial completo?",
+      "options": [
+        "Porque variar um parâmetro por vez gera um eixo limpo para o avaliador plotar, enquanto o fatorial cresce exponencialmente",
+        "Porque a seed fica amarrada a um parâmetro, então uma grade fatorial reutilizaria a mesma seed em cada célula",
+        "Porque o runner não pode lançar mais de um subprocesso por varredura, impedindo executar a grade em paralelo",
+        "Porque o NumPy não suporta produto cartesiano de mais de duas listas de parâmetros ao mesmo tempo"
+      ],
+      "correct": 0,
+      "explanation": "Varreduras de um parâmetro por vez mantêm o resultado interpretável. O custo do fatorial completo cresce exponencialmente com a quantidade de parâmetros e gera tabelas difíceis de analisar."
+    },
+    {
+      "stage": "check",
+      "question": "Que garantia o repasse de spec.seed para config['__seed'] oferece ao avaliador?",
+      "options": [
+        "Menor consumo de memória, pois uma seed fixa permite ao runner reutilizar tensores em cache entre execuções",
+        "Menor tempo de relógio, pois uma seed fixa permite ao runner pular a fase de warmup em cada reexecução",
+        "Um teste de significância gratuito, pois a mesma seed faz o runner reportar um valor-p por métrica",
+        "Determinismo, para que reexecuções com a mesma seed deem métricas idênticas e mudanças reais se destaquem do ruído"
+      ],
+      "correct": 3,
+      "explanation": "A seed fixa a inicialização aleatória no experimento. Duas execuções com a mesma seed produzem métricas idênticas, permitindo ao avaliador distinguir uma regressão real de outro sorteio."
+    }
+  ]
+}

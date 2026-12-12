@@ -1,0 +1,78 @@
+{
+  "lesson": "60-projection-layer-modality-align",
+  "title": "Camada de Projeção para Alinhamento de Modalidades",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o codificador de visão produz tokens que o decodificador de texto não consegue consumir diretamente?",
+      "options": [
+        "Tokens de imagem são criptografados pelo codificador de visão antes de sair da camada final",
+        "Tokens de imagem têm sequência curta demais para preencher o contexto do decodificador",
+        "Eles ficam em outro formato de arquivo, pois o codificador os grava como blocos JPEG em disco",
+        "Tokens de imagem vivem em uma base aprendida na visão, sem vínculo com os vetores do decodificador"
+      ],
+      "correct": 3,
+      "explanation": "Os dois codificadores aprendem bases independentes; é preciso um módulo ponte para alinhá-los em um espaço compartilhado."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que uma MLP de duas camadas basta na prática para o alinhamento de modalidades?",
+      "options": [
+        "Projeções de uma camada são proibidas porque um mapa linear único não muda a dimensão do vetor",
+        "O PyTorch exige duas camadas em qualquer módulo que mapeia entre dois tamanhos de embedding",
+        "Uma GELU entre duas projeções lineares basta empiricamente para alinhar features estilo CLIP ao texto",
+        "Projeções mais profundas violam a licença dos pesos congelados do codificador de visão"
+      ],
+      "correct": 2,
+      "explanation": "LLaVA e seus derivados usam essa MLP de duas camadas porque a não linearidade corrige discrepâncias de curvatura que uma projeção linear única não resolve."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o codificador de visão fica congelado durante esse estágio de alinhamento?",
+      "options": [
+        "O codificador é um stub vazio nesta lição, portanto não possui pesos que possam ser atualizados",
+        "O codificador de 86M de parâmetros não cabe no corpus mock, mas a projeção de 1,3M consegue alinhar",
+        "Congelar acelera o tempo de relógio, pois o backward pula o codificador e reduz cada passo à metade",
+        "O PyTorch não permite treinar o codificador depois que seus pesos são carregados de um checkpoint"
+      ],
+      "correct": 1,
+      "explanation": "Congelar o codificador e a tabela de texto faz da projeção a única parte treinável, formato operacional padrão de todo VLM baseado em adaptador."
+    },
+    {
+      "stage": "check",
+      "question": "O que cosine_alignment_loss(image_emb, text_emb) retorna quando os dois vetores apontam em direções opostas?",
+      "options": [
+        "Infinito",
+        "1.0",
+        "0.0",
+        "2.0"
+      ],
+      "correct": 3,
+      "explanation": "A loss é 1 - cos(ângulo). Vetores antiparalelos têm cos = -1, então a loss é 1 - (-1) = 2.0."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o CLS pooling é usado para gerar um único vetor por imagem a partir de 197 tokens?",
+      "options": [
+        "Economiza espaço em disco porque os outros 196 tokens deixam de ser gravados no cache de features",
+        "O PyTorch soma os tokens automaticamente na saída do codificador, e o CLS entra nessa soma",
+        "Tokens de patch ficam sem uso após o codificador, logo qualquer token carrega o sinal da imagem",
+        "Legendas têm um vetor por amostra, então a imagem precisa de um; CLS é o resumo nativo do codificador"
+      ],
+      "correct": 3,
+      "explanation": "O alinhamento compara um vetor de imagem com um vetor de legenda; o CLS pooling gera esse vetor de imagem sem parâmetros extras."
+    },
+    {
+      "stage": "post",
+      "question": "Qual sistema em produção corresponde mais diretamente ao padrão da lição 60?",
+      "options": [
+        "LLaVA 1.5: codificador de visão congelado, LLM congelado e treino apenas de uma projeção MLP de duas camadas",
+        "PaLM: um modelo de linguagem decodificador somente de texto sem codificador de visão nem camada de projeção",
+        "AlphaFold: um modelo de estrutura proteica que prevê coordenadas 3D a partir de sequências de aminoácidos",
+        "Stable Diffusion: um modelo de difusão latente que remove ruído de imagens a partir de um prompt de texto"
+      ],
+      "correct": 0,
+      "explanation": "O estágio 1 de treino do LLaVA é exatamente isso: codificador e LM congelados com uma ponte MLP de duas camadas como única peça treinável."
+    }
+  ]
+}

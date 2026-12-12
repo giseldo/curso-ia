@@ -1,0 +1,78 @@
+{
+  "lesson": "73-perplexity-calibration",
+  "title": "Perplexidade e Calibração",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que uma perplexidade de 1.0 implica sobre um modelo de linguagem no corpus de teste?",
+      "options": [
+        "O modelo está quebrado, porque uma perplexidade tão baixa indica estouro dos logits",
+        "O modelo atribui probabilidade 1 a todo token real; trata-se de um modelo perfeito",
+        "O modelo é uniforme sobre o vocabulário e atribui a mesma probabilidade a cada token",
+        "O corpus está vazio, então a média sobre zero tokens é definida como um por convenção"
+      ],
+      "correct": 1,
+      "explanation": "Perplexidade é exp(média da log-verossimilhança negativa). Quando cada token recebe probabilidade 1, a NLL é zero e exp(0) vale 1."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que o harness exige log-probabilidades negativas não negativas (valores >= 0) do adaptador?",
+      "options": [
+        "O NumPy trava com negativos: suas rotinas exp lançam erro para qualquer entrada abaixo de zero",
+        "As bordas dos bins no ECE pressupõem positividade, deixando negativos fora de todos os bins",
+        "A perplexidade é indefinida para negativos porque a exponencial de uma soma negativa fica menor que um",
+        "Log-probabilidades negativas são não negativas por definição; valor negativo indica que o adaptador enviou log p"
+      ],
+      "correct": 3,
+      "explanation": "-log p de uma probabilidade é sempre não negativo. Um valor negativo viola o contrato e geraria silenciosamente perplexidade < 1, o que é impossível."
+    },
+    {
+      "stage": "check",
+      "question": "O que o erro de calibração esperado (ECE) mede?",
+      "options": [
+        "A diferença média entre confiança e acurácia por bin, ponderada pelo tamanho de cada bin",
+        "A cross-entropy das predições, tirada como média entre bins e ponderada por seus tamanhos",
+        "A distância média absoluta entre rótulos previstos e reais, calculada sobre todas as predições",
+        "A variância da saída da softmax, tirada como média entre bins e ponderada pelo tamanho deles"
+      ],
+      "correct": 0,
+      "explanation": "O ECE agrupa predições por confiança em bins, mede a distância entre confiança média e acurácia média em cada bin e pondera pelo tamanho do bin."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a implementação também retorna populated_bins junto com o valor de ECE?",
+      "options": [
+        "É o denominador do Brier score quando os bins são agregados entre diferentes tarefas",
+        "É exigido pelo NumPy para alocar o array de histograma que guarda as contagens de bins",
+        "Sinaliza quando poucos bins têm amostras para confiar em um único número resumido",
+        "É exigido pelos diagramas de confiabilidade, que o harness salva como arquivos PNG por modelo"
+      ],
+      "correct": 2,
+      "explanation": "Com poucos bins preenchidos, o ECE fica dominado por ruído. Reportar populated_bins permite ao runner recusar publicar um número enganoso."
+    },
+    {
+      "stage": "check",
+      "question": "O que o Brier score captura que o ECE não captura?",
+      "options": [
+        "Não precisa de rótulos reais porque compara as predições do modelo apenas entre si",
+        "É mais rápido de calcular porque faz uma única passagem sobre os rótulos em vez de duas",
+        "Funciona apenas em resultados binários, impedindo avaliar tarefas multiclasse com ele",
+        "Penaliza descalibração local diretamente, pois mede o erro quadrático por predição"
+      ],
+      "correct": 3,
+      "explanation": "O ECE olha apenas médias por bin. O Brier eleva ao quadrado o erro de cada predição, detectando casos em que erros se cancelam dentro de um bin cuja média parece boa."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a calibração é um relatório por modelo e não uma métrica por tarefa?",
+      "options": [
+        "Calibração é lenta demais para rodar por tarefa, então executa uma vez por modelo ao final de tudo",
+        "Tarefas não têm probabilidades, exigindo que o adaptador do modelo produza os números de calibração",
+        "O ECE exige que o runner conheça a arquitetura do modelo, que varia entre tarefas em uma mesma execução",
+        "Tarefas isoladas têm poucas predições para estimar bins, então o relatório agrega toda a avaliação"
+      ],
+      "correct": 3,
+      "explanation": "Calibração por tarefa fica dominada por ruído. O runner reúne pares de confiança e acerto de todas as tarefas antes de calcular ECE, Brier e o diagrama de confiabilidade."
+    }
+  ]
+}

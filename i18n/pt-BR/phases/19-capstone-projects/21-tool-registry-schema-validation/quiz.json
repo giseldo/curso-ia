@@ -1,0 +1,78 @@
+{
+  "lesson": "21-tool-registry-schema-validation",
+  "title": "Registro de Ferramentas com Validação de Esquema",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que registrar o esquema de uma ferramenta separadamente do seu handler?",
+      "options": [
+        "Porque handlers não conseguem retornar JSON sem um esquema anexado",
+        "Para que o validador opere sobre dados puros e o handler permaneça opaco",
+        "Porque esquemas precisam ser compilados antes de os handlers serem carregados",
+        "Porque esquemas precisam viver em arquivos YAML ao lado de cada handler"
+      ],
+      "correct": 1,
+      "explanation": "Manter o esquema como dados e o handler como código permite que o validador seja uma função pura sobre a árvore do esquema."
+    },
+    {
+      "stage": "check",
+      "question": "Quais palavras-chave ficam intencionalmente fora do subconjunto que esta lição implementa?",
+      "options": [
+        "items, enum",
+        "oneOf, anyOf, $ref, allOf",
+        "minLength, maxLength, pattern",
+        "type, properties, required"
+      ],
+      "correct": 1,
+      "explanation": "As palavras-chave omitidas introduzem ciclos e resolução de referências. Mantemos o subconjunto linear para que o validador continue sendo uma única travessia recursiva."
+    },
+    {
+      "stage": "check",
+      "question": "Por que register() rejeita duplicatas por padrão?",
+      "options": [
+        "Porque o esquema não pode ser revalidado",
+        "Sobrescritas silenciosas causam drift no catálogo de ferramentas em produção",
+        "Porque o registro não consegue armazenar mais de um registro por nome",
+        "Porque handlers não podem ser substituídos"
+      ],
+      "correct": 1,
+      "explanation": "Exigir override=True evidencia os casos em que duas partes do código tentam assumir o mesmo nome de ferramenta."
+    },
+    {
+      "stage": "check",
+      "question": "O que o validador faz quando um esquema especifica type integer mas recebe o valor True?",
+      "options": [
+        "Converte para inteiro silenciosamente e repassa ao handler",
+        "Trata como 1 e repassa ao handler como inteiro",
+        "Lança uma exceção não tratada que interrompe o loop do dispatcher",
+        "Retorna um erro de tipo, já que bool não é inteiro aqui"
+      ],
+      "correct": 3,
+      "explanation": "Em Python, bool é subclasse de int, mas o validador filtra bool fora da verificação de inteiros. Em JSON, booleanos e inteiros são distintos."
+    },
+    {
+      "stage": "post",
+      "question": "Quando o objeto de entrada é {'user': {'email': 0}} e o esquema exige que user.email seja string, qual é o caminho do erro?",
+      "options": [
+        "/user",
+        "/user/email",
+        "/",
+        "user.email"
+      ],
+      "correct": 1,
+      "explanation": "O JSON Pointer codifica a descida por user e depois email como /user/email."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o registro não é uma fronteira de segurança?",
+      "options": [
+        "Porque handlers são assíncronos e podem executar em outra thread",
+        "Porque handlers ainda podem se comportar mal depois que a validação passa",
+        "Porque o registro roda no mesmo processo e compartilha memória com o handler",
+        "Porque o esquema está em JSON e pode ser editado em tempo de execução"
+      ],
+      "correct": 1,
+      "explanation": "O registro verifica formato. Comportamento, timeouts e isolamento são responsabilidade do dispatcher e do sandbox."
+    }
+  ]
+}

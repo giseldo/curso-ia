@@ -1,0 +1,78 @@
+{
+  "lesson": "32-token-positional-embeddings",
+  "title": "Embeddings de Token e Posicionais",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual formato (shape) o estágio de embedding produz a partir de IDs (B, T)?",
+      "options": [
+        "(B, T, D), onde D é a dimensão do modelo",
+        "(B, V)",
+        "(B, T, V), onde V é o tamanho do vocabulário",
+        "(B, T)"
+      ],
+      "correct": 0,
+      "explanation": "Cada ID é mapeado para um vetor de dimensão D. O batch mantém B e T e ganha uma nova dimensão de features D."
+    },
+    {
+      "stage": "check",
+      "question": "Como embeddings de token e posicionais são combinados nesta lição?",
+      "options": [
+        "Por uma projeção linear extra dos vetores concatenados",
+        "Tomando o máximo elemento a elemento dos dois vetores de embedding",
+        "Por soma elemento a elemento, fazendo broadcast das posições ao longo do batch",
+        "Por concatenação ao longo do eixo de features, dobrando d_model"
+      ],
+      "correct": 2,
+      "explanation": "Os dois tensores de formato (B, T, D) e (T, D) são somados. O broadcasting replica a tabela posicional ao longo do eixo de batch."
+    },
+    {
+      "stage": "check",
+      "question": "Quantos parâmetros treináveis uma SinusoidalPositionalEmbedding adiciona?",
+      "options": [
+        "max_context_length * d_model",
+        "Zero",
+        "max_context_length",
+        "d_model"
+      ],
+      "correct": 1,
+      "explanation": "A tabela senoidal é calculada por fórmula e armazenada como buffer. Ela não adiciona nenhum parâmetro treinável."
+    },
+    {
+      "stage": "check",
+      "question": "Qual codificação posicional não consegue aceitar uma sequência maior que seu limite de construção?",
+      "options": [
+        "Embedding posicional senoidal",
+        "Nenhuma das duas",
+        "Ambas",
+        "Embedding posicional aprendido"
+      ],
+      "correct": 2,
+      "explanation": "Na implementação desta lição, ambas as classes impõem max_context_length no forward. A aprendida é inerentemente limitada por tabela; a senoidal aqui também é limitada porque usa uma tabela pré-construída."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o esquema senoidal usa tanto sin quanto cos em pares adjacentes de features?",
+      "options": [
+        "Para que o vetor na posição p+k seja uma função linear do vetor em p",
+        "Porque cos isoladamente não permite backpropagation confiável",
+        "Porque sin sozinho não é periódico em uma janela de contexto longa",
+        "Porque isso dobra a contagem de parâmetros da tabela de embeddings"
+      ],
+      "correct": 0,
+      "explanation": "Parear sin e cos no mesmo comprimento de onda faz com que um deslocamento de posição por k seja uma rotação, que é um mapeamento linear. Assim a atenção consegue aprender deslocamentos relativos por projeções lineares."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o backward do embedding atualiza apenas as linhas da tabela de tokens que apareceram no batch?",
+      "options": [
+        "Linhas não usadas no forward recebem gradiente zero pela regra da cadeia",
+        "O otimizador ignora linhas que não viu em passos anteriores",
+        "O PyTorch só armazena gradientes para entradas não nulas de um tensor",
+        "IDs de tokens são armazenados em uma estrutura esparsa pelo loader"
+      ],
+      "correct": 0,
+      "explanation": "Uma linha que não contribuiu para nenhuma saída tem derivada zero em relação à loss, portanto seu gradiente é zero naquele passo."
+    }
+  ]
+}

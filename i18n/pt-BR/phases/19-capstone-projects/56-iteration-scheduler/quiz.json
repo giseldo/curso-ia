@@ -1,0 +1,78 @@
+{
+  "lesson": "56-iteration-scheduler",
+  "title": "Agendador de Iterações",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o agendador usa pontuação UCB em vez de escolher sempre o melhor ramo atual?",
+      "options": [
+        "Porque a fila não pode ser ordenada de outra forma quando os ramos têm contagens desiguais",
+        "Porque o asyncio exige pontuações UCB para decidir qual task será aguardada em seguida",
+        "Porque o UCB é mais rápido de calcular que uma média quando há muitos ramos em execução",
+        "Porque escolhas gananciosas nunca exploram; o UCB equilibra explotação com exploração"
+      ],
+      "correct": 3,
+      "explanation": "A escolha gananciosa fica presa no primeiro líder. A uniforme nunca explota. O UCB escolhe o líder enquanto reserva capacidade para ramos menos explorados via termo sqrt(ln N / n)."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual pontuação um ramo com zero execuções concluídas recebe no UCB1?",
+      "options": [
+        "Infinito positivo, garantindo que ramos ainda não testados sejam escolhidos primeiro",
+        "A recompensa média de todos os outros ramos, empatando com o restante",
+        "Zero, fazendo ramos não testados aguardarem até que todos os outros sejam podados",
+        "A constante de exploração c, fazendo ramos não testados empatarem na mesma pontuação"
+      ],
+      "correct": 0,
+      "explanation": "A lição atribui +inf para runs=0. Isso garante que todo ramo seja testado ao menos uma vez antes de revisitar qualquer outro."
+    },
+    {
+      "stage": "check",
+      "question": "Como o agendador mantém múltiplos slots ocupados?",
+      "options": [
+        "Usa asyncio.create_task por hipótese e aguarda FIRST_COMPLETED no conjunto em execução",
+        "Executa cada chamada ao runner em um thread pool executor e aguarda as threads após cada batch",
+        "Bloqueia o event loop em uma chamada sleep e faz polling em cada experimento uma vez por segundo",
+        "Usa multiprocessing com um processo worker por slot e uma fila compartilhada de hipóteses"
+      ],
+      "correct": 0,
+      "explanation": "Cada hipótese despachada vira uma task. O loop principal aguarda FIRST_COMPLETED para que qualquer slot liberado receba imediatamente outra hipótese."
+    },
+    {
+      "stage": "check",
+      "question": "Quando o agendador emite um evento paper.trigger para um ramo?",
+      "options": [
+        "Toda vez que chega um resultado naquele ramo cuja média está acima do limiar de artigo",
+        "Quando o piso de poda é atingido e o ramo concluiu seu número mínimo de execuções",
+        "Apenas no final da execução, uma vez para o ramo com a melhor recompensa média",
+        "No primeiro resultado cuja média do ramo atinge o limiar de artigo, e só uma vez por ramo"
+      ],
+      "correct": 3,
+      "explanation": "O gatilho dispara uma única vez por ramo, na primeira vez que a média do ramo cruza o limiar. A flag paper_triggered em BranchStats impede repetições."
+    },
+    {
+      "stage": "post",
+      "question": "O que acontece com um ramo cuja recompensa média fica abaixo do piso de poda após o mínimo de execuções?",
+      "options": [
+        "Nada; o UCB acaba escolhendo outro ramo quando sua pontuação cai abaixo dos demais",
+        "O piso de recompensa é reduzido automaticamente até a média do ramo voltar a superá-lo",
+        "O ramo é marcado como podado e suas hipóteses restantes saem da fila",
+        "O agendador lança uma exceção e interrompe a execução antes do próximo despacho"
+      ],
+      "correct": 2,
+      "explanation": "A poda remove o ramo do agendamento futuro. Poda é separada do seletor: o UCB ranqueia, a poda elimina."
+    },
+    {
+      "stage": "post",
+      "question": "Quais dois orçamentos o agendador impõe como limites rígidos?",
+      "options": [
+        "Tetos de memória e CPU aplicados em cada subprocesso de experimento",
+        "Gatilhos de artigo e contagem de podas, somados em todos os ramos",
+        "Slots e profundidade da fila, verificados antes de cada volta do loop",
+        "max_experiments (total de execuções) e max_seconds (tempo de relógio)"
+      ],
+      "correct": 3,
+      "explanation": "Ambos disparam como motivos de parada. max_experiments limita o trabalho total e max_seconds limita o tempo decorrido. O trace registra qual deles parou a execução."
+    }
+  ]
+}

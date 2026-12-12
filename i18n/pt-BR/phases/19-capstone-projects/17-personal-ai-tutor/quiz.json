@@ -1,0 +1,90 @@
+{
+  "lesson": "17-personal-ai-tutor",
+  "title": "Capstone 17 — Tutor Pessoal de IA (Adaptativo, Multimodal e com Memória)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que uma política de tutor socrático faz quando o aluno pede a resposta direta?",
+      "options": [
+        "Muda para outro nó de conceito e retorna ao anterior mais tarde",
+        "Registra o pedido e fica em silêncio até o aluno tentar novamente",
+        "Faz uma pergunta orientadora que conduz gradualmente até a resposta",
+        "Fornece a resposta imediatamente e avança para o próximo nó"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "Qual estrutura o grafo curricular codifica?",
+      "options": [
+        "Apenas o nó estudado mais recentemente e seus vizinhos",
+        "Um embaralhamento aleatório de tópicos reordenado após cada sessão",
+        "Um grafo direcionado de conceitos com arestas de pré-requisito",
+        "Uma lista plana de conceitos não relacionados ordenados por dificuldade"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que o modelo do aluno atualiza após cada interação?",
+      "options": [
+        "O esquema do grafo curricular e os pesos de suas arestas de pré-requisito",
+        "Os pesos do LLM base, aplicando um pequeno passo de LoRA por sessão",
+        "A probabilidade de domínio por conceito via Bayesian knowledge tracing",
+        "A janela da política de retenção COPPA para cada conta de aluno"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Como a memória é dividida entre armazenamentos episódico e semântico?",
+      "options": [
+        "O episódico guarda interações brutas; o semântico guarda preferências destiladas",
+        "O episódico serve ao painel dos pais; o semântico serve ao aluno",
+        "O episódico armazena embeddings; o semântico armazena áudio bruto de cada sessão",
+        "São duplicatas dos mesmos dados mantidas em dois bancos para failover"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual restrição molda a retenção de memória para alunos do ensino básico (K-12)?",
+      "options": [
+        "Retenção compatível com COPPA, com exclusão automática e acesso parental",
+        "Retenção dimensionada pelo tamanho de contexto do modelo e orçamento de tokens",
+        "Retenção permanente sem exclusão, para preservar o histórico de domínio",
+        "Apenas GDPR, com janela de retenção definida pelo controlador"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual é a estrutura do estudo de eficácia usado para validar o entregável?",
+      "options": [
+        "Uma única sessão de uma hora com um aluno e sem grupo de controle",
+        "Pesquisa anônima online com pais coletada um mês após o lançamento",
+        "Um teste A/B de 30 segundos",
+        "Teste pré/pós durante duas semanas, 10 alunos, versus uma coorte de controle"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Quais caminhos multimodais de entrada o tutor expõe ao aluno?",
+      "options": [
+        "Foto via modelo OCR customizado treinado em listas de exercícios de matemática",
+        "Texto digitado, voz via LiveKit + Whisper e foto de matemática via dots.ocr",
+        "Apenas texto, já que voz e foto elevam o risco de COPPA no K-12",
+        "Apenas voz sem texto nem foto, roteada por um gateway PSTN"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

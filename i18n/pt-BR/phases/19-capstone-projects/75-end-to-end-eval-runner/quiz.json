@@ -1,0 +1,78 @@
+{
+  "lesson": "75-end-to-end-eval-runner",
+  "title": "Executor de Avaliação Ponta a Ponta",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a menor superfície possível para a interface ModelAdapter?",
+      "options": [
+        "complete(prompt), embed(text), classify(text, labels) e summarise(document, length)",
+        "init(config), login(token), generate(prompt, task) e close() em um handle de sessão",
+        "generate(prompt, task) retornando texto mais confidence e nll por token opcionais",
+        "load_weights, generate e save_weights para gerenciar o ciclo de vida do modelo"
+      ],
+      "correct": 2,
+      "explanation": "Um único método cobre qualquer adaptador. Todo o resto é opcional. O runner não precisa de uma interface mais complexa."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que o runner aceita uma flag parallel em vez de rodar sempre em paralelo?",
+      "options": [
+        "Testes precisam de execução determinística; a flag permite alternar para o modo sequencial",
+        "Execução paralela é insegura em CPython por corromper dicionários compartilhados",
+        "Execução paralela exige uma GPU disponível para despachar threads de avaliação",
+        "ThreadPoolExecutor não é da biblioteca padrão, então a flag protege um import opcional"
+      ],
+      "correct": 0,
+      "explanation": "Testes precisam de reprodutibilidade e produção precisa de throughput. A flag separa essas necessidades sem duplicar o código."
+    },
+    {
+      "stage": "check",
+      "question": "Como o runner define a flag de acerto (correct) para o buffer de calibração?",
+      "options": [
+        "Usa limiar 1.0 em métricas estilo exact_match e limiar 0.5 em métricas graduadas por padrão",
+        "Chama o adaptador duas vezes com seeds diferentes e verifica igualdade exata entre os textos",
+        "Usa a confiança média do bin da tarefa e compara esse valor com um corte fixo de 0.9",
+        "Usa a decomposição do Brier em confiabilidade e resolução para separar acertos de erros"
+      ],
+      "correct": 0,
+      "explanation": "O limiar depende da métrica: métricas estilo exact_match usam um corte próximo de 1.0, enquanto métricas graduadas usam 0.5 por padrão."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o runner monta registros EvalRun e os entrega ao agregador em vez de calcular o leaderboard inline?",
+      "options": [
+        "Mantém o runner agnóstico ao agregador, permitindo evoluir o leaderboard sem alterar o runner",
+        "O agregador é mais rápido em arrays NumPy do que em dataclasses ao calcular reamostragens bootstrap",
+        "EvalRun é exigido pelo JSON Schema que valida o envelope gravado em disco pelo runner ao encerrar",
+        "EvalRun gasta menos memória que um dict de leaderboard porque guarda apenas um float por linha"
+      ],
+      "correct": 0,
+      "explanation": "Composição em vez de acoplamento inline. O runner gera registros; o agregador cuida da matemática do leaderboard. Cada lição assume uma responsabilidade."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o papel do bloco perplexity no envelope JSON final?",
+      "options": [
+        "É calculado a partir do IC bootstrap dos scores das tarefas e anexado a cada modelo",
+        "Traz o valor de modelagem de linguagem em texto fora do treino por modelo, à parte das tarefas",
+        "Serve de entrada para o relatório de calibração, que agrupa a perplexidade de cada predição",
+        "É obrigatório para o ranqueamento do leaderboard, que ordena modelos por perplexidade crescente"
+      ],
+      "correct": 1,
+      "explanation": "A perplexidade fica ao lado do leaderboard, não dentro dele, usando a NLL por token e as contagens de tokens retornadas pelo adaptador."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é o critério de saída limpa da demonstração autoterminante?",
+      "options": [
+        "Todas as tarefas validadas e pontuadas, calibração agregada e adaptador por regras acima do aleatório",
+        "Todas as tarefas acima de 0.9 no adaptador por regras e acima de 0.5 no adaptador aleatório sempre",
+        "ECE abaixo de 0.05 para todos os modelos e perplexidade abaixo de 10 no adaptador por regras",
+        "IC bootstrap excluindo zero para todos os pares de modelos e todas as categorias no leaderboard"
+      ],
+      "correct": 0,
+      "explanation": "A demonstração verifica o contrato de ponta a ponta: todas as camadas executaram e o adaptador mais preciso ficou ranqueado acima."
+    }
+  ]
+}

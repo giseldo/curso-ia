@@ -1,0 +1,90 @@
+{
+  "lesson": "01-terminal-native-coding-agent",
+  "title": "Capstone 01 — Agente de Programação Nativo de Terminal",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual formato de loop os agentes de programação de terminal de 2026 compartilham?",
+      "options": [
+        "Buscar, gerar embeddings, ranquear, sintetizar",
+        "Planejar, agir, observar, recuperar",
+        "Treinar, avaliar, implantar, monitorar",
+        "Codificar, decodificar, amostrar, transmitir em stream"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "Por que o harness executa cada tarefa dentro de um sandbox E2B ou Daytona?",
+      "options": [
+        "Para habilitar acesso à GPU no loop do agente e acelerar a inferência local",
+        "Para contornar rate limits do provedor distribuindo chamadas entre IPs do sandbox",
+        "Para isolar a execução de ferramentas do host e permitir descartar a worktree",
+        "Para medir o throughput de tokens em caches frios antes do início de cada tarefa"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual hook nativo é o ponto natural para bloquear comandos destrutivos de shell antes de serem executados?",
+      "options": [
+        "Stop",
+        "PostToolUse",
+        "PreToolUse",
+        "SessionStart"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O capstone limita cada resultado de ferramenta a cerca de 4k tokens. Qual modo de falha isso previne principalmente?",
+      "options": [
+        "Overfitting do modelo aos traces de chamadas de ferramentas vistos no fine-tuning",
+        "Escape de sandbox por meio de metacaracteres maliciosos de shell nos argumentos",
+        "Estado de plano desatualizado em sessões retomadas após reinício no meio da execução",
+        "Envenenamento de contexto e custo descontrolado quando uma ferramenta retorna um dump grande"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que o hook PreCompact faz ao atingir a marca de 150k tokens?",
+      "options": [
+        "Cancela a execução e estorna a parcela não utilizada do orçamento do usuário",
+        "Faz force-push da branch atual para um remoto como backup do progresso",
+        "Resume turnos anteriores em um bloco de estado prévio para o plano continuar cabendo",
+        "Troca o modelo principal por um modelo draft menor para economizar tokens"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Com qual baseline o capstone compara seu harness em um subconjunto de 30 issues do SWE-bench Pro?",
+      "options": [
+        "Aider",
+        "mini-swe-agent",
+        "Live-SWE-agent",
+        "OpenCode"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual conjunto de métricas o entregável mede?",
+      "options": [
+        "WER, MOS e latência do primeiro áudio por turno",
+        "MRR@10 e nDCG@10",
+        "Perplexidade, BLEU e ROUGE-L em texto reservado",
+        "pass@1, turnos por tarefa e custo em dólar por tarefa"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

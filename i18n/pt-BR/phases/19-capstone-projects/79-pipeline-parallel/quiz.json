@@ -1,0 +1,78 @@
+{
+  "lesson": "79-pipeline-parallel",
+  "title": "Paralelismo de Pipeline e Análise de Bolha",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "O que é a bolha de pipeline (pipeline bubble)?",
+      "options": [
+        "Um pacote de rede que leva ativações entre dois estágios e aguarda no buffer de envio da NIC",
+        "Um bug no NCCL que trava envios ponto a ponto sempre que dois estágios vizinhos trocam tensores",
+        "Tempo ocioso no início e no fim do pipeline enquanto estágios esperam o primeiro ou último micro-batch",
+        "Vazamento de memória nos buffers de ativação que cresce a cada micro-batch mantido por um estágio"
+      ],
+      "correct": 2,
+      "explanation": "Com M micro-batches e N estágios, a fração de bolha por estágio é (N-1)/(M+N-1). Escolher M muito maior que N reduz essa ociosidade."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que a memória de ativações do GPipe é proporcional a M?",
+      "options": [
+        "Limite de hardware: o alocador da GPU reserva um bloco de ativação por micro-batch no início do treino",
+        "Limite do compilador: o compilador de grafo desenrola o agendamento por micro-batch e guarda tudo",
+        "Um bug no agendamento original do GPipe que retém uma cópia extra de ativação após cada backward",
+        "As ativações de todos os M micro-batches ficam retidas até o backward correspondente; nada libera antes"
+      ],
+      "correct": 3,
+      "explanation": "O GPipe preenche o pipeline com todos os forwards antes de iniciar qualquer backward. Cada micro-batch em voo mantém suas ativações vivas até seu backward rodar."
+    },
+    {
+      "stage": "check",
+      "question": "Como o agendamento 1F1B melhora em relação ao GPipe?",
+      "options": [
+        "Maior throughput: o 1F1B elimina totalmente a bolha ao intercalar forward e backward",
+        "Mesma bolha, mas memória de ativação limitada; o backward do mb 0 começa assim que seu forward termina",
+        "Modelo menor: o 1F1B armazena apenas metade das camadas em cada rank do pipeline",
+        "Menor bolha, porque o 1F1B inicia o backward mais cedo e reduz a rampa ociosa inicial"
+      ],
+      "correct": 1,
+      "explanation": "Megatron-LM e PipeDream usam 1F1B para limitar a memória de ativações pela profundidade do pipeline, não pela quantidade de micro-batches."
+    },
+    {
+      "stage": "check",
+      "question": "Por que equilibrar computação por estágio é mais importante do que equilibrar a contagem de parâmetros?",
+      "options": [
+        "Alinhamento de memória: computação igual garante que toda GPU guarde os mesmos bytes de pesos",
+        "Estética: computação igual gera uma linha do tempo plana no gráfico de agendamento mais fácil de ler",
+        "O estágio mais lento trava todo ciclo, e camadas de embedding têm muitos parâmetros mas pouca computação",
+        "Mais fácil de programar, pois dividir por computação dispensa profiling ou modelo de custo das camadas"
+      ],
+      "correct": 2,
+      "explanation": "O Megatron-LM expõe --num-layers-per-stage como lista justamente para permitir contagens desiguais de camadas quando o custo computacional por camada varia."
+    },
+    {
+      "stage": "check",
+      "question": "O que dá errado se todos os estágios chamarem send antes de recv?",
+      "options": [
+        "Bolha maior: cada estágio espera um ciclo extra antes de enviar suas ativações",
+        "Transferências lentas, pois envios e recebimentos são serializados no agendador de streams do NCCL",
+        "Deadlock na rede; a correção padrão intercala ranks pares com send primeiro e ímpares com recv primeiro",
+        "Vazamento de memória: envios sem par mantêm seus buffers de ativação alocados para sempre"
+      ],
+      "correct": 2,
+      "explanation": "Pares síncronos de send/recv exigem que um lado esteja recebendo enquanto o outro envia. A lição agenda os ranks explicitamente para deixar esse padrão claro."
+    },
+    {
+      "stage": "post",
+      "question": "Quais dois ganhos de memória a combinação de Pipeline com ZeRO-1 reúne?",
+      "options": [
+        "Apenas memória de ativações, porque ambas as técnicas liberam cada micro-batch antes do backward",
+        "Nenhum; as duas técnicas particionam o mesmo estado do otimizador e não geram economia adicional",
+        "Particionamento de parâmetros por estágio (cada rank tem um estágio) mais 1/N do otimizador no estágio",
+        "Compressão das ativações e quantização do estado do otimizador para int8 em cada rank do estágio"
+      ],
+      "correct": 2,
+      "explanation": "O paralelismo de pipeline particiona camadas entre ranks; o ZeRO particiona o estado do otimizador dentro do grupo data-parallel de cada estágio. Os dois ganhos se multiplicam."
+    }
+  ]
+}

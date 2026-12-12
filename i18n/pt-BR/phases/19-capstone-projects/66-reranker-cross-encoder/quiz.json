@@ -1,0 +1,78 @@
+{
+  "lesson": "66-reranker-cross-encoder",
+  "title": "Reranker com Cross-Encoder",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a diferença arquitetural entre um bi-encoder e um cross-encoder?",
+      "options": [
+        "Um bi-encoder codifica consulta e documento separados; um cross-encoder os lê concatenados com atenção plena",
+        "Bi-encoders são treinados com pares rotulados, enquanto cross-encoders funcionam prontos sem fine-tuning",
+        "Bi-encoders pontuam pares com similaridade de cosseno; cross-encoders pontuam com produto escalar simples",
+        "Cross-encoders rodam apenas em GPUs, enquanto bi-encoders também rodam em CPUs e no navegador"
+      ],
+      "correct": 0,
+      "explanation": "A atenção cruzada sobre o par concatenado é o que confere alta precisão ao cross-encoder; o bi-encoder nunca vê consulta e documento juntos."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que um cross-encoder não pode servir como recuperador primário em um corpus de 10 milhões de documentos?",
+      "options": [
+        "Não consegue codificar textos com mais de 128 tokens, fazendo a maioria dos documentos falhar",
+        "Exige um forward pass por par (consulta, documento), totalizando 10 milhões de passagens por consulta",
+        "Não suporta pontuações negativas, impedindo ranquear documentos irrelevantes abaixo dos relevantes",
+        "Exige o token CLS no final da sequência, algo que o índice padrão do corpus não armazena"
+      ],
+      "correct": 1,
+      "explanation": "O throughput colapsa na escala do corpus; o cross-encoder executa uma vez por par em tempo de consulta em vez de uma vez por documento na indexação."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o papel do parâmetro N em um pipeline de dois estágios (recuperar e depois reranquear)?",
+      "options": [
+        "É o tamanho do vocabulário que o tokenizador do cross-encoder usa para dividir consultas",
+        "É a dimensão oculta do cross-encoder usada ao projetar o token final para um score",
+        "É a quantidade de camadas do cross-encoder mantidas congeladas durante a reavaliação",
+        "É o número de candidatos retornados pelo bi-encoder para o cross-encoder reordenar"
+      ],
+      "correct": 3,
+      "explanation": "N define o pool de reranqueamento; limita a qualidade (o cross-encoder não supera o recall@N do bi-encoder) e a latência (executa N forward passes)."
+    },
+    {
+      "stage": "check",
+      "question": "Por que é preciso escolher N estritamente maior que K (em geral 3x ou mais)?",
+      "options": [
+        "O BM25 exige isso no cálculo do IDF, que precisa de mais candidatos do que os devolvidos",
+        "Um N menor reduz a dimensionalidade dos embeddings do bi-encoder abaixo do necessário",
+        "O cross-encoder exige que N seja múltiplo de K para que seus batches se dividam exatamente",
+        "Se N for igual a K, o cross-encoder não pode trocar itens, apenas reponderar; o ganho zera"
+      ],
+      "correct": 3,
+      "explanation": "Com N = K não há margem para promover candidatos melhores de fora do corte; o papel do cross-encoder é escolher os K melhores dentre N, exigindo N > K."
+    },
+    {
+      "stage": "check",
+      "question": "O que a cabeça de mean-pooling do cross-encoder faz nesta lição?",
+      "options": [
+        "Agrega a distribuição do vocabulário em cada posição e devolve a verossimilhança do primeiro token",
+        "Calcula a softmax sobre as posições do documento e retorna o peso de atenção da posição CLS",
+        "Tira a média das saídas da última camada nas posições válidas e aplica uma linear para o score escalar",
+        "Soma os índices de embedding de todos os tokens e repassa o total a uma camada linear final"
+      ],
+      "correct": 2,
+      "explanation": "Faz-se mean-pooling nas posições não-pad e uma única camada linear produz o escalar de relevância; CLS-pooling é uma alternativa de qualidade parecida."
+    },
+    {
+      "stage": "post",
+      "question": "Qual modo de falha em produção registrar o score do rank-1 do cross-encoder ajuda a detectar?",
+      "options": [
+        "Consultas fora de domínio: score top-1 abaixo de um limiar do corpus indica que nada responde à consulta",
+        "Quedas de rede: quando o score top-1 cai a zero, o serviço de recuperação provavelmente está fora do ar",
+        "Desvio de vocabulário no tokenizador: quando o score top-1 cai, palavras novas estão sendo fragmentadas",
+        "Corrupção de índice no bi-encoder: quando o score top-1 fica baixo, os vetores armazenados estão corrompidos"
+      ],
+      "correct": 0,
+      "explanation": "Um score consistentemente baixo no rank-1 é o cross-encoder avisando que o pool recuperado não tem a resposta; exponha isso ao LLM como baixa confiança."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "lesson": "34-transformer-block",
+  "title": "Bloco Transformer do Zero",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Quais duas subcamadas existem dentro de um único bloco transformer decoder?",
+      "options": [
+        "Um encoder e um decoder RNN, cada um envolvido por conexão residual",
+        "Consulta de embedding e softmax, cada uma envolvida por conexão residual",
+        "Atenção causal multi-cabeça e uma MLP por posição, ambas com residuais",
+        "Convolução e porta recorrente, cada uma envolvida por skip connection"
+      ],
+      "correct": 2,
+      "explanation": "Todo bloco decoder de LLM moderno é composto por atenção mais MLP, cada qual com seu próprio caminho residual e seu próprio LayerNorm."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a diferença central entre pre-LN e post-LN em redes profundas?",
+      "options": [
+        "Pre-LN usa matemática de atenção diferente, calculando scores antes da norma",
+        "Pre-LN funciona só em encoders, pois decoders exigem a norma após residuais",
+        "Pre-LN mantém o residual sem normalização para gradientes fluírem bem em profundidade",
+        "Post-LN é mais rápido em GPU por fundir a norma na soma residual"
+      ],
+      "correct": 2,
+      "explanation": "Pre-LN treina de forma estável sem warmup em taxas de aprendizado comuns; post-LN foi o padrão do artigo de 2017 e exigia warmup."
+    },
+    {
+      "stage": "check",
+      "question": "O que a máscara causal na atenção multi-cabeça faz?",
+      "options": [
+        "Descarta tokens aleatórios de cada sequência durante passos de treino",
+        "Define o triângulo superior dos logits como menos infinito",
+        "Normaliza os scores de atenção para que cada linha some um",
+        "Seleciona a maior sequência do batch e preenche as demais até ela"
+      ],
+      "correct": 1,
+      "explanation": "Esquecer a máscara causal treina um modelo capaz de ler tokens futuros; a máscara é o único componente que impõe causalidade."
+    },
+    {
+      "stage": "check",
+      "question": "Por que usar uma projeção QKV fundida em vez de três camadas lineares separadas?",
+      "options": [
+        "Evita um softmax ao dobrar juntas as projeções de consulta e chave",
+        "Altera a expressividade do modelo ao misturar cabeças na projeção",
+        "Remove completamente a conexão residual em torno da subcamada de atenção",
+        "Uma linear 3*d_model troca três matmuls por uma e segue o GPT-2"
+      ],
+      "correct": 3,
+      "explanation": "Mesma matemática, menos kernels; implementações de referência de GPT-2, LLaMA e Mistral trazem a projeção fundida."
+    },
+    {
+      "stage": "post",
+      "question": "Onde o dropout NÃO deve ser colocado em um bloco transformer?",
+      "options": [
+        "No caminho identidade do residual, o que quebra o fluxo de gradiente em profundidade",
+        "Dentro da expansão feed-forward, entre as duas camadas lineares",
+        "Na saída do softmax de atenção, antes da multiplicação pela matriz de valores",
+        "Após a segunda linear da MLP, logo antes da adição residual"
+      ],
+      "correct": 0,
+      "explanation": "Dropout pertence à saída da atenção e à atualização residual da MLP, nunca ao ramo identidade do residual."
+    },
+    {
+      "stage": "post",
+      "question": "Por que registrar a máscara causal como buffer em vez de alocá-la a cada chamada forward?",
+      "options": [
+        "Buffers rodam só na GPU, mantendo a máscara fora da CPU entre chamadas",
+        "Buffers são criptografados, impedindo adulteração da máscara no checkpoint",
+        "Buffers melhoram a precisão numérica do softmax sobre entradas mascaradas",
+        "A máscara depende só do contexto máximo; construa uma vez e fatie por chamada"
+      ],
+      "correct": 3,
+      "explanation": "Aloque uma única vez com register_buffer e fatie a cada forward; caso contrário, a máscara vira custo de alocação a cada chamada."
+    }
+  ]
+}

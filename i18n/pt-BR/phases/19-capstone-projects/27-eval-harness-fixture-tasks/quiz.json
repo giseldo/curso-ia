@@ -1,0 +1,78 @@
+{
+  "lesson": "phase-19/27-eval-harness-fixture-tasks",
+  "title": "Harness de Avaliação com Tarefas Fixture",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Antes de ler a lição: de qual propriedade um bom verificador de avaliação de agentes precisa acima de todas as outras?",
+      "options": [
+        "Determinismo entre execuções.",
+        "Velocidade na faixa de milissegundos.",
+        "Uma explicação em linguagem natural do veredito.",
+        "Cobertura de cada linha do código candidato."
+      ],
+      "correct": 0,
+      "explanation": "O determinismo é o que torna uma regressão detectável. Um verificador não determinístico transforma toda falha em cara ou coroa."
+    },
+    {
+      "stage": "check",
+      "question": "Um candidato obtém 3 aprovações em 5 amostras em uma única tarefa. Qual valor a fórmula de pass@5 da lição retorna (arredondado para duas casas decimais)?",
+      "options": [
+        "0.75",
+        "1.00",
+        "0.99",
+        "0.60"
+      ],
+      "correct": 2,
+      "explanation": "pass@k = 1 - (1 - p)^k = 1 - (1 - 0,6)^5 = 1 - 0,4^5 = 1 - 0,01024 = 0,98976, que arredonda para 0,99. A taxa bruta por amostra (0,6) é o valor da opção (d), mas a fórmula a amplifica ao longo de k amostras. O estimador não viesado da lição 72 resulta em 1,00 para as mesmas contagens, porque com n = k = 5 qualquer acerto faz o valor ser 1."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a lição inclui tanto pass@1 quanto pass@k no relatório?",
+      "options": [
+        "pass@1 é a versão suportada pelo registro de verificadores; pass@k fica reservado para verificadores futuros.",
+        "pass@k pode ocultar um modelo raramente correto, então pass@1 ancora a qualidade na primeira tentativa.",
+        "pass@1 é o valor exibido no dashboard; pass@k serve para depuração interna.",
+        "pass@k e pass@1 são matematicamente idênticos para k > 1."
+      ],
+      "correct": 1,
+      "explanation": "pass@k faz modelos que acertam uma vez em muitas tentativas parecerem fortes; pass@1 é o piso da primeira tentativa. Reportar ambos evita exageros nos resultados."
+    },
+    {
+      "stage": "check",
+      "question": "O harness chama _prepare_scratch antes de cada amostra. Por que isso é importante para pass@k > 1?",
+      "options": [
+        "É relevante apenas para verificadores de shell que escrevem arquivos em disco.",
+        "Evita condições de corrida em diretórios temporários compartilhados entre workers.",
+        "É puramente uma otimização de desempenho que aquece o cache de arquivos.",
+        "Garante que cada amostra parta do cenário com bug, não da saída anterior."
+      ],
+      "correct": 3,
+      "explanation": "Sem um scratch limpo, a amostra N+1 começaria a partir da saída da amostra N. O harness mediria 'limpeza em segunda tentativa' em vez de sucesso na primeira tentativa."
+    },
+    {
+      "stage": "post",
+      "question": "Você adiciona um novo verificador 'pytest_passes' que executa pytest no diretório scratch. Em qual verificador existente você deve baseá-lo?",
+      "options": [
+        "É impossível expressar pytest como um verificador.",
+        "shell_exit_zero, porque o pytest sinaliza aprovação via código de saída 0.",
+        "file_equals, porque o pytest grava um arquivo de resultados.",
+        "regex_match, porque a saída do pytest contém a palavra 'passed'."
+      ],
+      "correct": 1,
+      "explanation": "O pytest retorna 0 quando passa e diferente de zero quando falha. shell_exit_zero é a primitiva adequada. Em produção, a chamada é roteada pelo sandbox da lição 26."
+    },
+    {
+      "stage": "post",
+      "question": "Um revisor pergunta: 'esta regressão está no modelo ou no harness?' Qual artefato responde a essa pergunta?",
+      "options": [
+        "O SampleResult por tarefa e por amostra junto da mensagem de detalhe do verificador",
+        "Os arquivos JSON de fixture que definem cada bug e seus testes unitários",
+        "A transcrição de chain-of-thought do agente para a amostra que falhou",
+        "O código-fonte do registro de verificadores e seu histórico recente no git"
+      ],
+      "correct": 0,
+      "explanation": "Latência por amostra, detalhe do verificador e aprovação/reprovação permitem a triagem: mesmas fixtures com vereditos diferentes indicam mudança no modelo; mesmos vereditos com latência diferente indicam mudança em outra camada."
+    }
+  ]
+}

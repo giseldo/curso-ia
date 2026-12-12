@@ -1,0 +1,78 @@
+{
+  "lesson": "80-checkpoint-sharded-resume",
+  "title": "Checkpoint Particionado e Retomada Atômica",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que reunir tudo e gravar em um só rank (gather-then-write) é o padrão errado de checkpoint em escala?",
+      "options": [
+        "Todo estado passa pelo rank 0; a banda de escrita fica limitada a um link, e gravar terabytes leva horas",
+        "Exige hardware especial, pois o rank 0 precisa de uma placa de rede mais rápida que todos os outros ranks",
+        "Consome CPU demais, pois o rank 0 precisa serializar e comprimir o shard de cada outro rank do modelo",
+        "Polui os logs de treinamento, pois o rank 0 imprime uma linha separada para cada shard que coleta"
+      ],
+      "correct": 0,
+      "explanation": "A escrita particionada escala com o cluster: 64 ranks gravando em paralelo concluem em 1/64 do tempo que um único rank levaria gravando o estado reunido."
+    },
+    {
+      "stage": "pre",
+      "question": "O que o manifesto registra que os arquivos de shard isolados não conseguem informar?",
+      "options": [
+        "world_size, versão do schema, sha256 por shard e posse dos shards, permitindo validar antes de carregar",
+        "O hostname do nó que gravou cada shard, permitindo conectar por ssh e buscar o arquivo se faltar",
+        "Números aleatórios sorteados para cada shard no salvamento, para detectar mudança de seed na retomada",
+        "Nome do sistema de arquivos e opções de montagem de cada shard, para escolher o tamanho de buffer de leitura"
+      ],
+      "correct": 0,
+      "explanation": "Sem o manifesto, o carregador teria que adivinhar qual shard pertence a qual rank e confiar que a contagem de arquivos está correta."
+    },
+    {
+      "stage": "check",
+      "question": "Por que gravar em <nome>.tmp e depois renomear em vez de gravar diretamente no arquivo final?",
+      "options": [
+        "Exigência do PyTorch, cuja função save lança erro quando o caminho de destino já existe em disco",
+        "É mais rápido, pois o arquivo temporário fica em disco RAM e é copiado para o destino depois",
+        "Economiza memória, pois a operação de renomear libera o page cache ocupado pelo arquivo temporário",
+        "O rename POSIX no mesmo sistema de arquivos é atômico, deixando o arquivo anterior intacto em caso de falha"
+      ],
+      "correct": 3,
+      "explanation": "Sem escrita atômica, uma gravação parcial combinada com um manifesto atualizado apontando para ela corrompe o estado no próximo carregamento."
+    },
+    {
+      "stage": "check",
+      "question": "Contra o que o sha256 por shard protege?",
+      "options": [
+        "Lentidão do loop de treino, pulando shards que não mudaram desde o salvamento anterior",
+        "Ataques de rede, pois o hash autentica cada shard com uma chave secreta mantida só pelo rank 0",
+        "Gravações parciais ou corrompidas; a checagem no carregamento pega shards truncados antes do modelo",
+        "Vazamento de memória no carregador, liberando o buffer de cada shard logo após a leitura"
+      ],
+      "correct": 2,
+      "explanation": "Sem verificação de sha256, um shard truncado carrega silenciosamente e corrompe o otimizador, aparecendo depois como loss NaN."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o fluxo de carregamento rejeita explicitamente uma divergência de world_size?",
+      "options": [
+        "Carregar um layout de 4 ranks em 8 atribui shards errados silenciosamente; é preciso rebalancear antes",
+        "O hardware exige isso, pois cada GPU é vinculada a um índice fixo de shard pelo driver na inicialização",
+        "É mais simples de programar, evitando ter um ramo no carregador para quando world_size mudar",
+        "É cosmético; a checagem apenas muda o texto do erro impresso pelo carregador antes de encerrar"
+      ],
+      "correct": 0,
+      "explanation": "Rebalancear entre tamanhos diferentes de world_size é uma operação separada; fatiar silenciosamente shards de tamanho errado corrompe o estado."
+    },
+    {
+      "stage": "post",
+      "question": "Por que sistemas em produção rotacionam checkpoints (mantendo apenas os últimos K)?",
+      "options": [
+        "Compressão: checkpoints antigos são fundidos em um único arquivo compactado para poupar espaço",
+        "Estética: uma lista curta de checkpoints recentes facilita a leitura do diretório pelos operadores",
+        "Na verdade não rotacionam; a produção guarda todo checkpoint para poder reexecutar qualquer passo antigo",
+        "Sem rotação o disco enche no meio do treino e o próximo save falha; apagar o mais antigo fixa o uso"
+      ],
+      "correct": 3,
+      "explanation": "Treinos reais mantêm de 3 a 5 checkpoints recentes; o mais antigo é removido a cada novo salvamento para manter o consumo de disco limitado."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "lesson": "42-large-corpus-downloader",
+  "title": "Downloader de Grandes Corpora",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o downloader mantém um checkpoint .partial.json separado para cada shard?",
+      "options": [
+        "Para manter o diretório de cache organizado para operadores humanos",
+        "Para que a retomada verifique o prefixo sha256 antes de anexar bytes",
+        "Para guardar a URL caso o arquivo de shard seja movido ou renomeado",
+        "Porque o urllib exige isso para seguir redirecionamentos entre mirrors"
+      ],
+      "correct": 1,
+      "explanation": "O checkpoint registra verified_bytes e o sha256 desses bytes; a retomada só prossegue quando o hash em disco coincide."
+    },
+    {
+      "stage": "check",
+      "question": "O que o esquema de bandas LSH oferece que a deduplicação por hash exato não oferece?",
+      "options": [
+        "Uso constante de memória conforme o corpus cresce, pois assinaturas são mantidas",
+        "Compressão sem perdas dos conjuntos de shingles armazenados em cada banda",
+        "Busca sublinear que identifica quase-duplicatas com alta similaridade de Jaccard",
+        "Cálculo mais rápido de sha256"
+      ],
+      "correct": 2,
+      "explanation": "MinHash combinado com LSH detecta paráfrases e variações de boilerplate que a deduplicação por hash exato deixa passar."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o checkpoint é gravado antes de os bytes serem anexados, e não depois?",
+      "options": [
+        "Se falhar entre escritas, o checkpoint fica atrás e a retomada reanexa",
+        "Economiza espaço em disco, mantendo o arquivo de checkpoint menor",
+        "É conveniente: a API de checkpoint precisa primeiro da contagem de bytes",
+        "É mais rápido porque a escrita do checkpoint é agrupada com a leitura"
+      ],
+      "correct": 0,
+      "explanation": "Gravar o checkpoint primeiro equivale a um write-ahead log: uma queda deixa o offset verificado atrás ou igual ao arquivo, nunca à frente."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o papel do arquivo de lock sha256 do manifesto?",
+      "options": [
+        "Acelera leituras permitindo que etapas pulem o recálculo de hash dos shards",
+        "É um backup do manifesto mantido para recuperação de desastres no storage",
+        "Etapas posteriores recusam iniciar salvo se o manifesto coincidir com o hash",
+        "Registra a data e a hora em que cada shard foi baixado pela última vez"
+      ],
+      "correct": 2,
+      "explanation": "Fixar o hash do manifesto transforma o vínculo entre código e dados em um contrato endereçado por conteúdo."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a deduplicação fica antes da tokenização em vez de ficar depois?",
+      "options": [
+        "Tokenizers rejeitam duplicatas e lançam erro ao encontrar entradas repetidas",
+        "Tokenizar é caro, então descartar duplicatas antes evita tokenizar duas vezes",
+        "O tokenizer precisa antes de um vocabulário, e a deduplicação define seus merges",
+        "O tokenizer não lê JSONL, então os registros precisam virar texto antes"
+      ],
+      "correct": 1,
+      "explanation": "A deduplicação é o primeiro estágio em que cada documento duplicado descartado poupa uma passagem do tokenizer."
+    },
+    {
+      "stage": "post",
+      "question": "O que marcar com tombstone uma duplicata descartada preserva que uma exclusão silenciosa não preserva?",
+      "options": [
+        "Taxa de compressão dos shards armazenados após cada passada de dedup",
+        "Espaço em disco liberado pela remoção do texto duplicado nos shards",
+        "Estabilidade do sha256 do manifesto",
+        "O vínculo entre uma duplicata e o documento mantido, mais trilha de auditoria"
+      ],
+      "correct": 3,
+      "explanation": "Tombstones permitem que uma passada futura revise o limiar de deduplicação; exclusões simples perdem a evidência."
+    }
+  ]
+}

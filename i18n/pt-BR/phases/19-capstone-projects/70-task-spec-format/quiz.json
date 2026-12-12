@@ -1,0 +1,78 @@
+{
+  "lesson": "70-task-spec-format",
+  "title": "Formato de Especificação de Tarefas",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que congelar o schema do registro de tarefa antes de escrever o código de pontuação?",
+      "options": [
+        "Trava o contrato para que métricas, runners e pós-processadores concordem nos nomes dos campos",
+        "Permite adicionar novos nomes de métricas livremente sem precisar alterar nada no runner",
+        "Deixa o parser JSON mais rápido porque campos desconhecidos não precisam mais ser ignorados",
+        "Elimina a necessidade de um validador porque todo registro passa a ser gerado a partir do schema"
+      ],
+      "correct": 0,
+      "explanation": "O schema é o contrato lido por todos os consumidores posteriores. Travá-lo permite evoluir cada componente de forma independente sem quebrar o restante."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é o vocabulário fechado aceito pelo campo metric_name?",
+      "options": [
+        "Qualquer string escolhida pelo autor da tarefa",
+        "Apenas exact_match e f1",
+        "Qualquer nome que o runner estiver configurado para reconhecer",
+        "exact_match, f1, bleu_4, rouge_l, accuracy, code_exec"
+      ],
+      "correct": 3,
+      "explanation": "A lição fixa o vocabulário de métricas em seis nomes. Incluir uma nova exige uma nova lição e uma entrada correspondente no validador."
+    },
+    {
+      "stage": "check",
+      "question": "O que o validador faz ao encontrar um campo desconhecido no nível raiz de um registro?",
+      "options": [
+        "Registra um aviso, mas ainda aceita o registro inteiro",
+        "Remove o campo desconhecido e mantém o registro como válido",
+        "Renomeia o campo automaticamente para metadata.unknown",
+        "Retorna um erro de validação e rejeita o registro"
+      ],
+      "correct": 3,
+      "explanation": "Campos desconhecidos representam risco para a compatibilidade futura. O validador os rejeita para manter o schema como única fonte de verdade."
+    },
+    {
+      "stage": "check",
+      "question": "Por que exemplos few-shot são anexados ao registro da tarefa em vez de montados pelo runner?",
+      "options": [
+        "Exemplos few-shot só são usados durante fine-tuning, nunca na avaliação",
+        "A intenção do autor faz parte da avaliação; fixá-los na tarefa elimina variação de prompt entre modelos",
+        "Economiza disco porque o runner apaga cada exemplo assim que o primeiro modelo o consome",
+        "O runner não tem acesso a operações de leitura e gravação de arquivos em disco"
+      ],
+      "correct": 1,
+      "explanation": "A composição few-shot faz parte da definição da avaliação, não da interface do modelo. Mantê-la na tarefa garante que todo modelo receba o mesmo prompt."
+    },
+    {
+      "stage": "check",
+      "question": "Qual par categoria-métrica é inválido segundo o validador?",
+      "options": [
+        "code_exec + code_exec",
+        "summary + rouge_l",
+        "arithmetic + exact_match",
+        "mcq + bleu_4"
+      ],
+      "correct": 3,
+      "explanation": "BLEU sobre uma única letra não faz sentido. O validador exige que tarefas mcq usem apenas exact_match ou accuracy."
+    },
+    {
+      "stage": "post",
+      "question": "O que a regra de pós-processamento extract_letter retorna quando a geração é `Answer: C is correct`?",
+      "options": [
+        "Answer",
+        "Uma string vazia",
+        "A string completa sem alteração",
+        "C"
+      ],
+      "correct": 3,
+      "explanation": "extract_letter devolve o primeiro caractere que casa com [A-E] na geração. A letra C aparece logo no início do corpo da resposta."
+    }
+  ]
+}

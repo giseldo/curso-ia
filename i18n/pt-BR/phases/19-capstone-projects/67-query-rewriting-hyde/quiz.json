@@ -1,0 +1,78 @@
+{
+  "lesson": "67-query-rewriting-hyde",
+  "title": "Reescrita de Consultas: HyDE, Multi-Query e Decomposição",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é o mecanismo central do HyDE (Hypothetical Document Embeddings)?",
+      "options": [
+        "Codificar a consulta em um modelo maior e tirar a média do vetor com o centroide do corpus",
+        "Fazer hash da consulta para buscá-la em um cache de respostas anteriores e pular a recuperação",
+        "Rodar a consulta em vários recuperadores em paralelo e ficar com o de maior score no topo",
+        "Gerar uma resposta hipotética com um LLM, gerar seu embedding e buscar usando esse vetor"
+      ],
+      "correct": 3,
+      "explanation": "O HyDE escreve uma passagem no formato de documento com o estilo do corpus e faz a busca com esse embedding, substituindo o vetor da consulta."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que é aceitável que o documento hipotético gerado pelo LLM no HyDE esteja factualmente errado?",
+      "options": [
+        "O reranker corrige erros factuais do documento hipotético antes de escolher a passagem final",
+        "A chamada ao LLM é desfeita quando o hipotético erra e a consulta é reenviada ao modelo",
+        "O recuperador olha a distribuição de tokens, não fatos, então o vetor cai perto da passagem real",
+        "O usuário nunca vê o documento hipotético, logo um erro factual nele não chega à resposta final"
+      ],
+      "correct": 2,
+      "explanation": "A recuperação mede similaridade no espaço de embeddings; se o vocabulário do texto hipotético bater com o corpus, o vetor cai na região certa."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é a diferença entre expansão multi-query e decomposição de consulta?",
+      "options": [
+        "Multi-query cria N paráfrases de uma pergunta; decomposição cria subperguntas para uma consulta multitema",
+        "Decomposição roda localmente com um modelo pequeno; multi-query exige um modelo remoto para cada paráfrase",
+        "Ambas produzem saídas idênticas e diferem apenas na redação do prompt enviado ao LLM reescritor",
+        "Multi-query busca por similaridade de cosseno no índice denso; decomposição busca exclusivamente com BM25"
+      ],
+      "correct": 0,
+      "explanation": "Paráfrases preservam a mesma intenção; subperguntas quebram uma consulta de vários tópicos em partes respondíveis de forma independente."
+    },
+    {
+      "stage": "check",
+      "question": "Quando a decomposição de consulta fragmenta demais e prejudica a recuperação?",
+      "options": [
+        "Quando a recuperação lexical BM25 está desativada no pipeline híbrido",
+        "Quando o corpus é pequeno demais para conter mais de um chunk por tópico indexado",
+        "Quando a consulta é atômica, o decompositor inventa subperguntas e as buscas trazem o mesmo documento",
+        "Quando a consulta passa do limite de contexto do LLM e o decompositor trunca as subperguntas"
+      ],
+      "correct": 2,
+      "explanation": "Decompor uma consulta atômica gera subperguntas artificiais; suas buscas diluem a fusão e empurram o documento certo para baixo no ranking."
+    },
+    {
+      "stage": "check",
+      "question": "Por que as três estratégias de reescrita usam RRF em vez de interpolação de scores?",
+      "options": [
+        "A interpolação de scores exige calibração por corpus; o RRF combina rankings sem precisar disso",
+        "A interpolação de scores não suporta mais de duas listas porque seus pesos precisam somar exatamente um",
+        "O RRF executa em GPUs enquanto a interpolação não, fazendo a fusão das reescritas terminar mais rápido",
+        "O RRF é a única operação presente na biblioteca padrão do Python para mesclar listas ranqueadas"
+      ],
+      "correct": 0,
+      "explanation": "É o mesmo argumento da lição 65: a fusão baseada em ranking dispensa ajuste fino de alfa por corpus e permanece estável entre diferentes reescritores."
+    },
+    {
+      "stage": "post",
+      "question": "Qual é o piso de latência ao executar os três reescritores em paralelo?",
+      "options": [
+        "Três chamadas de LLM em série, cada uma aguardando o reescritor anterior",
+        "A busca mais lenta isolada, pois as reescritas já ficam prontas antes de qualquer chamada",
+        "Uma chamada de LLM (os reescritores e as buscas rodam em paralelo; o LLM define o piso)",
+        "Zero: os reescritores colocam tudo em cache e respondem direto da memória"
+      ],
+      "correct": 2,
+      "explanation": "Todos os três reescritores disparam chamadas de modelo; em paralelo, o piso é a latência de uma chamada ao LLM, seguida pelas buscas também em paralelo."
+    }
+  ]
+}

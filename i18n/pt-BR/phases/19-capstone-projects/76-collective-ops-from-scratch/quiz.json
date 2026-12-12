@@ -1,0 +1,78 @@
+{
+  "lesson": "76-collective-ops-from-scratch",
+  "title": "Operações Coletivas do Zero",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é o custo de largura de banda por rank do ring allreduce para um tensor de T bytes em N ranks?",
+      "options": [
+        "N * T bytes",
+        "T log2(N) bytes",
+        "T bytes",
+        "2T(N-1)/N bytes"
+      ],
+      "correct": 3,
+      "explanation": "O ring allreduce trafega N-1 pedaços de tamanho T/N duas vezes (reduce-scatter e depois allgather); o total por rank é 2T(N-1)/N, independente do tamanho do cluster."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que a malha de filas (queue mesh) nesta lição é uma boa aproximação didática do NCCL em um cluster real?",
+      "options": [
+        "Ela delega reduções via hardware para a placa de rede da mesma forma que o NCCL faz no cluster",
+        "Ela usa o mesmo padrão na rede, envios ponto a ponto ordenados em anel; só o meio físico muda",
+        "Ela executa em núcleos CUDA usando os mesmos kernels que o NCCL lança para reduções no cluster",
+        "Ela comprime mensagens com o mesmo codec que o NCCL aplica a cada mensagem em um cluster real"
+      ],
+      "correct": 1,
+      "explanation": "A corretude algorítmica depende do padrão de comunicação, não do meio físico; o anel de filas expõe as mesmas condições de corrida e o mesmo agendamento de chunks do ring allreduce no NCCL."
+    },
+    {
+      "stage": "check",
+      "question": "Após a metade reduce-scatter do ring allreduce, o que o rank r mantém?",
+      "options": [
+        "A soma reduzida de um chunk (1/N do tensor)",
+        "A soma reduzida de dois chunks, um de cada vizinho do anel",
+        "O tensor completo ainda sem redução, igual ao início do passo",
+        "Nada ainda; os valores reduzidos só chegam na metade gather"
+      ],
+      "correct": 0,
+      "explanation": "O reduce-scatter deposita a soma final de um chunk em cada rank; a metade allgather então rotaciona esses chunks concluídos ao redor do anel."
+    },
+    {
+      "stage": "check",
+      "question": "Por que usar tree broadcast em vez de N-1 envios diretos a partir da origem?",
+      "options": [
+        "Árvores são obrigatórias no PyTorch porque o backend c10d rejeita envios ponto a ponto diretos",
+        "Envios diretos perdem pacotes sempre que a origem mantém mais de duas mensagens pendentes na fila",
+        "Árvores dobram o conjunto de detentores por rodada; a profundidade é log2(N), escalando em log e não em N",
+        "Árvores consomem menos memória porque os ranks folha não precisam armazenar uma cópia do tensor"
+      ],
+      "correct": 2,
+      "explanation": "log2(N) saltos dominam quando a latência por salto é o gargalo; N-1 envios sequenciais pagam esse piso de latência N vezes."
+    },
+    {
+      "stage": "check",
+      "question": "Por que validar a implementação contra o backend gloo do torch.distributed com a mesma entrada?",
+      "options": [
+        "Porque o gloo é sempre mais rápido do que o anel escrito manualmente em Python puro",
+        "O gloo é a referência de semântica coletiva; saída idêntica byte a byte prova aderência à especificação",
+        "Porque o gloo dispensa configuração e roda coletivas sem nenhum grupo de processos ou rendezvous",
+        "Porque o gloo grava JSONL automaticamente para comparar linha a linha com os logs da malha de filas"
+      ],
+      "correct": 1,
+      "explanation": "Sem uma referência, a primitiva parece funcionar até o passo 10.000 de um treino real; o gloo oferece referência exata byte a byte em CPU."
+    },
+    {
+      "stage": "post",
+      "question": "Quando o tree allreduce supera o ring allreduce?",
+      "options": [
+        "Em clusters grandes: log2(N) saltos vencem o anel para qualquer tamanho de mensagem",
+        "Quando as mensagens são grandes, porque a árvore trafega cada byte por menos links que o anel",
+        "Em mensagens pequenas ou links de alta latência; os log2(N) saltos vencem o termo de banda do anel",
+        "Nunca: o anel tem menor custo de largura de banda em absolutamente todo tamanho de mensagem"
+      ],
+      "correct": 2,
+      "explanation": "O NCCL escolhe anel acima de ~1 MB e árvore abaixo disso; o ponto de cruzamento depende do equilíbrio entre largura de banda e latência na topologia do cluster."
+    }
+  ]
+}

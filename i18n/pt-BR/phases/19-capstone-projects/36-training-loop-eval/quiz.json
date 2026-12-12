@@ -1,0 +1,78 @@
+{
+  "lesson": "36-training-loop-eval",
+  "title": "Loop de Treinamento e Avaliação",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o tensor alvo deve ser o tensor de entrada deslocado em uma posição?",
+      "options": [
+        "A entropia cruzada exige tensores idênticos, e o deslocamento alinha os dtypes",
+        "Acelera o otimizador ao reduzir pela metade as atualizações de gradiente por época",
+        "É exigido pelo AdamW para aplicar weight decay ao tensor alvo",
+        "O treino prevê o próximo token; sem o deslocamento, o modelo copia a entrada"
+      ],
+      "correct": 3,
+      "explanation": "A entrada contém os tokens 0..T-1; o alvo contém os tokens 1..T; a loss é calculada sobre os formatos achatados (batch*seq, vocab) e (batch*seq,)."
+    },
+    {
+      "stage": "pre",
+      "question": "O que evaluate_model faz que o passo de treinamento não faz?",
+      "options": [
+        "Roda batches fixos de validação com no_grad e dropout desativado",
+        "Altera os pesos do modelo usando a loss de validação a cada batch",
+        "Calcula gradientes duas vezes, uma para cada metade do batch",
+        "Executa o otimizador sobre uma cópia reservada dos pesos do modelo"
+      ],
+      "correct": 0,
+      "explanation": "A avaliação em dados reservados não precisa de gradientes nem de dropout, e usa uma fatia fixa de validação para ser reproduzível entre execuções."
+    },
+    {
+      "stage": "check",
+      "question": "Quais parâmetros do AdamW recebem weight decay?",
+      "options": [
+        "Tensores em formato de matriz recebem decay; escalas, shifts e vieses não",
+        "As escalas e shifts de LayerNorm, para manter ativações dentro da faixa",
+        "Todos os parâmetros igualmente, incluindo vieses e vetores de escala",
+        "Apenas a cabeça LM, por conter a maior matriz de projeção de saída"
+      ],
+      "correct": 0,
+      "explanation": "Aplicar decay na escala de um LayerNorm leva a escala a zero e quebra a normalização; essa separação é um padrão consolidado em produção."
+    },
+    {
+      "stage": "check",
+      "question": "Qual curva o agendador warmup + cosseno traça do passo 0 até o passo final?",
+      "options": [
+        "Função degrau que reduz a taxa pela metade em intervalos fixos de passos",
+        "Constante na taxa de pico por toda a execução, sem rampa nem decaimento",
+        "Rampa linear até o máximo em warmup_steps, depois decaimento cosseno até min_lr",
+        "Crescimento exponencial de min_lr até o máximo ao longo de toda a execução"
+      ],
+      "correct": 2,
+      "explanation": "O warmup popula o estado do otimizador; o decaimento por cosseno reduz gradualmente o passo para que a fase final faça ajuste fino dos pesos."
+    },
+    {
+      "stage": "check",
+      "question": "Por que aplicar clipping na norma do gradiente antes de optimizer.step()?",
+      "options": [
+        "Remove a necessidade de warmup para taxas de aprendizado de pico elevadas",
+        "Um batch ruim pode disparar o gradiente; o clipping limita a atualização",
+        "Acelera a matmul mantendo as ativações em intervalos pequenos",
+        "Reduz o uso de memória liberando gradientes das camadas cortadas"
+      ],
+      "correct": 1,
+      "explanation": "Gradient clipping é o seguro mais barato contra divergência; o valor 1 é o padrão que sobrevive à maioria das configurações."
+    },
+    {
+      "stage": "post",
+      "question": "Por que registrar os logs por passo como JSONL em vez de estado serializado com pickle?",
+      "options": [
+        "JSONL é pesquisável e resistente a falhas; pickle prende você ao layout do código",
+        "JSONL treina mais rápido porque cada registro é analisado fora do loop",
+        "JSONL é exigido pelo carregador de estado do otimizador para retomar execuções",
+        "JSONL usa menos memória de GPU do que tensores do otimizador em pickle"
+      ],
+      "correct": 0,
+      "explanation": "Qualquer crash deixa um artefato legível; a retomada lê o último passo; construir ferramentas em cima disso é trivial."
+    }
+  ]
+}

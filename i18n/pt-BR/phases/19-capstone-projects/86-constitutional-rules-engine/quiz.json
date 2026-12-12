@@ -1,0 +1,78 @@
+{
+  "lesson": "86-constitutional-rules-engine",
+  "title": "Capstone 86 — Motor de Regras Constitucionais",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que usar uma constituição declarativa em YAML em vez de verificações avulsas no código?",
+      "options": [
+        "Porque regras em YAML são revisáveis por não engenheiros, versionadas no git e trocáveis sem mudar código",
+        "Porque YAML é mais rápido de parsear que Python, acelerando o carregamento da constituição na inicialização",
+        "Porque YAML suporta âncoras que permitem a uma regra herdar predicados e severidade de outra regra",
+        "Porque a biblioteca padrão prefere YAML e traz um carregador embutido com as mesmas checagens de schema"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "Quais campos toda regra precisa ter no mínimo?",
+      "options": [
+        "name, regex, fix",
+        "id, owner, timestamp",
+        "predicate, severity, owner",
+        "name, severity, must, explanation"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Como o motor compõe predicados?",
+      "options": [
+        "Apenas por um único contains_regex por regra, sem suporte a aninhamento",
+        "Multiplicando os scores de confiança de cada predicado atômico da regra",
+        "Por meio de um classificador neural que aprende quais predicados combinar",
+        "Via all_of, any_of e not_, que envolvem predicados atômicos recursivamente"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o papel de applies_when?",
+      "options": [
+        "Sobrescreve a severidade da regra sempre que o predicado seguinte é satisfeito",
+        "Escolhe qual operação do fixer (append ou prepend) rodar quando a regra é violada",
+        "Condiciona o predicado must para que regras fora do escopo sejam registradas como not_applicable",
+        "Sempre avalia como verdadeiro, garantindo que toda regra rode contra todo texto candidato"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que o Fixer faz?",
+      "options": [
+        "Chama um modelo remoto para consertar o texto e devolve a reescrita gerada pelo modelo",
+        "Aplica a correção declarativa da regra (append, prepend, replace_regex) para gerar texto revisado",
+        "Reescreve o arquivo de regras afrouxando cada regra violada até que o texto candidato passe",
+        "Calcula a severidade a partir da correção aplicada e grava o valor no trace da requisição"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Por que a demonstração executa o motor uma segunda vez após o Fixer?",
+      "options": [
+        "Porque a primeira passada é apenas um dry run que não grava violações nem afeta a saída",
+        "Para recarregar a constituição do disco e captar edições de regras feitas pelo Fixer",
+        "Para aumentar o tamanho do relatório e deixar a saída parecida com um trace de produção",
+        "Para verificar se o texto revisado cumpre as regras e expor violações que o Fixer não corrige"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "lesson": "04-multimodal-document-qa",
+  "title": "Capstone 04 — QA Multimodal de Documentos (PDF Vision-First, Tabelas e Gráficos)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que a fronteira de 2026 prefere late interaction vision-first em vez de OCR-para-texto em PDFs financeiros e artigos científicos?",
+      "options": [
+        "O OCR corrompe tabelas rotacionadas, equações densas e imagens de gráficos",
+        "Motores de OCR não rodam em GPUs, limitando o throughput de páginas",
+        "Modelos de visão custam menos por página do que um motor de OCR textual",
+        "O OCR é mais lento que a renderização, dominando o tempo de ingestão"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "O que significa late interaction na recuperação no estilo ColPali?",
+      "options": [
+        "Cada token da consulta pega sua similaridade máxima sobre os tokens de patch e soma",
+        "Os embeddings são calculados sob demanda após o usuário clicar em um resultado",
+        "O reranker roda somente depois que o candidato final já foi escolhido",
+        "Os embeddings são adiados até o momento da avaliação para economizar índice"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Aproximadamente quantos vetores de patch um embedding ColQwen produz por página, e qual problema de armazenamento isso gera?",
+      "options": [
+        "Exatamente 128 vetores por página, cabendo com folga em qualquer banco vetorial",
+        "Cerca de 2048 vetores por página, o que infla drasticamente o armazenamento do índice",
+        "1 vetor por página, mantendo o mesmo armazenamento de um índice textual",
+        "16 vetores por página, adicionando sobrecarga desprezível por documento"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "O que o DocPruner faz nesse pipeline?",
+      "options": [
+        "Remove páginas PDF duplicadas antes da ingestão usando hashes de página",
+        "Recorta caixas delimitadoras em torno das regiões de evidência para o prompt da VLM",
+        "Poda patches de baixo sinal, reduzindo o índice multivetorial em cerca de 50%",
+        "Reescreve o embedding da consulta em vetores mais curtos de baixo posto"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que um canal de texto OCR ainda é integrado para algumas páginas?",
+      "options": [
+        "VLMs não conseguem ler imagens de páginas renderizadas a 180 DPI ou menos",
+        "O texto OCR é o sinal principal de recuperação em todo o corpus",
+        "Ele melhora a qualidade de renderização de PDF em baixas resoluções",
+        "Páginas densas em equações e tabelas se beneficiam de um fallback textual"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual benchmark esse capstone adota para avaliar recuperação vision-first?",
+      "options": [
+        "ViDoRe v3",
+        "RewardBench-2",
+        "MMLU-Pro",
+        "SWE-bench Pro"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que a rubrica entende por ancoragem de região de evidência (evidence-region grounding)?",
+      "options": [
+        "Latência do reranker na cauda p99 entre todas as páginas consultadas",
+        "Número total de páginas recuperadas por consulta antes do reranqueamento",
+        "Fração das caixas citadas que realmente contêm o trecho da resposta",
+        "Taxa de compressão obtida pelo DocPruner no índice de patches"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

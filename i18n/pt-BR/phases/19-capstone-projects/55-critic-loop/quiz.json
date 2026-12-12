@@ -1,0 +1,78 @@
+{
+  "lesson": "55-critic-loop",
+  "title": "Loop de Crítica",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o crítico pontua cinco dimensões fixas em vez de retornar um parágrafo em texto livre?",
+      "options": [
+        "Porque os modelos não geram parágrafos de forma confiável o suficiente para o revisor lê-los",
+        "Porque o revisor só aceita entrada JSON e rejeita qualquer texto fora de cinco chaves numéricas",
+        "Porque o LaTeX exige um campo de pontuação no preâmbulo do documento antes de compilar o artigo",
+        "Porque um vetor fixo permite ao harness detectar regressões por dimensão entre rodadas"
+      ],
+      "correct": 3,
+      "explanation": "Um vetor fixo de dimensões transforma a crítica em dados estruturados que o harness compara entre rodadas. Críticas em texto livre não são verificáveis; vetores tornam regressões visíveis."
+    },
+    {
+      "stage": "pre",
+      "question": "Em que ordem o loop verifica as condições de parada ao final de uma rodada?",
+      "options": [
+        "Platô, depois meta, depois orçamento",
+        "Orçamento, depois platô, depois meta",
+        "A que disparar primeiro por desempate aleatório",
+        "Meta, depois platô, depois orçamento"
+      ],
+      "correct": 3,
+      "explanation": "A meta atingida vence (o trabalho foi concluído). Em seguida vem o platô (sem mais progresso possível). Depois o orçamento (limite rígido). A ordem torna o resultado determinístico quando mais de uma condição dispara."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a detecção de platô exige duas rodadas seguidas sem melhora em vez de uma?",
+      "options": [
+        "Porque o modelo retorna pontuações não determinísticas que precisam ficar em cache por duas rodadas",
+        "Porque as pontuações carregam ruído por rodada, então uma rodada estável não basta como sinal",
+        "Porque a dataclass exige uma lista de pelo menos duas pontuações em cada registro do trace",
+        "Porque o dashboard espera dois pontos por série antes de conseguir traçar uma linha"
+      ],
+      "correct": 1,
+      "explanation": "Mesmo a saída de um avaliador determinístico oscila entre rodadas conforme as sugestões aplicadas. Exigir duas rodadas estáveis filtra esse ruído."
+    },
+    {
+      "stage": "check",
+      "question": "O que o revisor recebe como entrada em cada rodada?",
+      "options": [
+        "O código-fonte LaTeX bruto",
+        "Um parágrafo gerado pelo modelo",
+        "O objeto Critique completo com pontuações",
+        "O artigo e a lista de registros Suggestion"
+      ],
+      "correct": 3,
+      "explanation": "Reviser.__call__ recebe (paper, suggestions). Cada Suggestion traz dimensão, seção-alvo e instrução de edição. O revisor não vê as pontuações, permitindo trocar qualquer lado sem afetar o outro."
+    },
+    {
+      "stage": "post",
+      "question": "O que o trace contém para cada rodada?",
+      "options": [
+        "Apenas o rascunho final do artigo e o manifesto da última rodada",
+        "Somente o veredito de convergência e a contagem de rodadas em que ocorreu",
+        "O prompt do modelo e o texto completado de cada chamada ao crítico",
+        "Número da rodada, vetor de pontuações, média, sugestões aplicadas e veredito"
+      ],
+      "correct": 3,
+      "explanation": "O trace é o log de eventos por rodada. Dashboards o renderizam como gráfico de pontuação ao longo do tempo; a etapa seguinte o lê para decidir se vale manter o ramo."
+    },
+    {
+      "stage": "post",
+      "question": "Um crítico que continua emitindo sugestões que nunca melhoram nenhuma pontuação produzirá qual veredito terminal?",
+      "options": [
+        "converged, porque as sugestões foram aplicadas e o loop ficou sem novas opções",
+        "target, porque o orçamento oculta o bug e a meta de pontuação é atingida mesmo assim",
+        "plateau ou budget, porque o harness detecta a falta de progresso",
+        "Uma exceção, porque o loop quebra quando nenhuma sugestão altera qualquer pontuação"
+      ],
+      "correct": 2,
+      "explanation": "Dispara plateau (duas rodadas sem ganho) ou budget (limite rígido). Ambos os vereditos expõem o problema. O loop nunca reporta sucesso silenciosamente."
+    }
+  ]
+}

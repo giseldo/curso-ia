@@ -1,0 +1,78 @@
+{
+  "lesson": "47-checkpoint-save-resume",
+  "title": "Salvamento e Retomada de Checkpoints",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual conjunto descreve melhor um checkpoint de treinamento completo?",
+      "options": [
+        "Qualquer objeto que torch.save() consiga serializar, incluindo descritores de arquivo abertos e o data loader ativo",
+        "Estado do modelo, otimizador e scheduler, contadores de passos, histórico de loss e todo estado de RNG em uso",
+        "Apenas os pesos do modelo, já que o estado do otimizador e do scheduler é reconstruído a partir deles na retomada",
+        "Apenas o histórico de loss e o contador de passos, já que os pesos podem ser reproduzidos a partir dos logs"
+      ],
+      "correct": 1,
+      "explanation": "A retomada precisa percorrer a mesma trajetória. Sem os momentos do otimizador, a posição do scheduler e o estado do RNG, a loss retomada segue uma curva diferente."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que o mecanismo de salvamento grava em um arquivo temporário e depois renomeia em vez de gravar direto no nome final?",
+      "options": [
+        "Para obter I/O mais rápido ao evitar verificações de bloqueio no arquivo de destino",
+        "O rename POSIX no mesmo diretório é atômico, então uma falha no meio mantém o arquivo anterior íntegro",
+        "Para deduplicar o arquivo fazendo hash da cópia temporária e criando hard links entre shards idênticos",
+        "Para dispensar o fsync, já que renomear força o kernel a sincronizar os blocos de dados em disco"
+      ],
+      "correct": 1,
+      "explanation": "atomic_save chama os.replace a partir de um arquivo temporário no mesmo diretório. Renomeações entre dispositivos diferentes perdem a atomicidade, por isso o temporário precisa ficar no diretório de destino."
+    },
+    {
+      "stage": "check",
+      "question": "Por que um checkpoint particionado (sharded) armazena um sha256 por shard no index.json?",
+      "options": [
+        "Para o carregador detectar shards truncados ou adulterados em vez de mesclar silenciosamente um state_dict corrompido",
+        "Porque torch.load se recusa a abrir um shard sem que um digest correspondente esteja gravado no índice",
+        "Para que shards idênticos possam ser deduplicados entre execuções por endereçamento de conteúdo em um repositório compartilhado",
+        "Para comprimir cada shard substituindo blocos repetidos de tensores por uma referência ao digest"
+      ],
+      "correct": 0,
+      "explanation": "load_sharded_checkpoint compara o hash real de cada shard com o registrado, além do hash do arquivo de metadados, e lança exceção antes de mesclar se houver divergência. Corrupção silenciosa é o pior modo de falha."
+    },
+    {
+      "stage": "check",
+      "question": "Como a retomada continua no deslocamento exato dentro da época atual?",
+      "options": [
+        "Pula para a fronteira da próxima época e reaplica as atualizações da época parcial a partir do log",
+        "Consulta um pequeno banco de dados com IDs de amostras consumidas e as filtra do data loader a cada época",
+        "Sempre reinicia do passo 0 e deixa o warmup do scheduler recuperar o progresso perdido",
+        "TrainState registra (epoch, batch_in_epoch) e o RNG é restaurado, permitindo que o loader pule os batches já consumidos"
+      ],
+      "correct": 3,
+      "explanation": "Sem (epoch, batch_in_epoch) você salta para a próxima época e desperdiça trabalho. Sem o RNG você recebe batches diferentes. Ambos são necessários."
+    },
+    {
+      "stage": "check",
+      "question": "O que o campo schema no payload garante?",
+      "options": [
+        "Um checksum dos pesos para rejeitar arquivos cujos tensores foram modificados manualmente",
+        "Compressão adaptativa: o carregador escolhe o codec a partir da string de schema",
+        "Um gancho de migração: mudanças de formato atualizam a string de schema e o carregador despacha com base nela",
+        "Um prefixo de nome de arquivo para a política de rotação ordenar e descartar checkpoints antigos por versão"
+      ],
+      "correct": 2,
+      "explanation": "A lição usa ckpt.v1; a próxima versão é ckpt.v2 com uma função de migração. Sem esse campo, evoluir o formato exige quebra de compatibilidade."
+    },
+    {
+      "stage": "post",
+      "question": "Lendo o resumo da demonstração de retomada, o que max_loss_diff_after_resume próximo de 0 comprova?",
+      "options": [
+        "Que o arquivo de checkpoint foi gravado rápido o suficiente para nenhum passo de treino ser perdido durante o salvamento",
+        "Que a trajetória de loss retomada bate com o baseline ininterrupto, provando que RNG e otimizador foram restaurados",
+        "Que o modelo retomado supera o baseline ininterrupto em acurácia de validação após o mesmo número de passos",
+        "Que a execução retomada lê batches mais rápido que o baseline porque os shards permanecem no page cache"
+      ],
+      "correct": 1,
+      "explanation": "Se você esquecer o RNG, obtém outra curva e uma diferença relevante. Se esquecer o estado do otimizador, a diferença fica enorme. O valor próximo de zero valida o contrato."
+    }
+  ]
+}

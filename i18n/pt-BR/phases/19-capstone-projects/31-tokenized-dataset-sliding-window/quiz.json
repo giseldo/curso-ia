@@ -1,0 +1,78 @@
+{
+  "lesson": "31-tokenized-dataset-sliding-window",
+  "title": "Dataset Tokenizado com Janela Deslizante",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é o contrato de dimensões (shape) para um batch de treinamento de LM causal?",
+      "options": [
+        "IDs de entrada (B, T) e alvos (B, T) deslocados em uma posição à esquerda",
+        "Vetores one-hot (B, V) sobre o vocabulário",
+        "Máscaras de atenção (B, T, T) com os IDs de entrada na diagonal",
+        "Pares (B, 2) de ID de entrada e rótulo"
+      ],
+      "correct": 0,
+      "explanation": "O treinamento de LM causal lê IDs de entrada de formato (B, T) e prevê IDs alvo do mesmo formato, em que target[t] = input[t+1]."
+    },
+    {
+      "stage": "check",
+      "question": "Quantas janelas de comprimento T+1 cabem em um fluxo de IDs de comprimento N com stride S?",
+      "options": [
+        "max(0, 1 + (N - (T + 1)) // S)",
+        "N - T - S",
+        "(N - T) * S",
+        "N // (T + 1)"
+      ],
+      "correct": 0,
+      "explanation": "A primeira janela começa em 0. Janelas subsequentes começam em múltiplos de S. A última janela ainda precisa cobrir T+1 IDs."
+    },
+    {
+      "stage": "check",
+      "question": "Qual efeito reduzir o stride pela metade causa no dataset?",
+      "options": [
+        "Reduz pela metade o número de exemplos de treino por época",
+        "Remove a sobreposição entre janelas consecutivas",
+        "Aproximadamente dobra o número de exemplos de treino por época",
+        "Não tem efeito porque janelas nunca se sobrepõem"
+      ],
+      "correct": 2,
+      "explanation": "Um stride menor produz mais janelas sobrepostas, aumentando a quantidade de exemplos e a diversidade de fronteiras ao custo de mais computação por época."
+    },
+    {
+      "stage": "check",
+      "question": "Por que passar um torch.Generator explícito ao DataLoader?",
+      "options": [
+        "Torna o embaralhamento reproduzível para a mesma seed",
+        "Elimina a necessidade de padding no batch para caudas irregulares",
+        "Habilita treino data parallel em múltiplas GPUs no mesmo host",
+        "Acelera o carregamento de dados fazendo prefetch do próximo batch"
+      ],
+      "correct": 0,
+      "explanation": "Um gerador com seed reproduz o mesmo embaralhamento. Reexecuções com a mesma seed veem os batches na mesma ordem, o que é necessário para comparação justa de hiperparâmetros."
+    },
+    {
+      "stage": "post",
+      "question": "Por que o dataset retorna (input[:-1], input[1:]) a partir de cada janela de tamanho T+1?",
+      "options": [
+        "Descarta um ID por janela para economizar memória de GPU",
+        "Remove um token especial da janela de entrada",
+        "É uma peculiaridade da indexação e das views de tensores do PyTorch",
+        "Constrói o alvo deslocado em um para a loss de próximo token"
+      ],
+      "correct": 3,
+      "explanation": "O alvo na posição t é a entrada na posição t+1. Fatiar a janela em [:-1] e [1:] expressa esse contrato."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a lição descarta janelas finais incompletas em vez de aplicar padding?",
+      "options": [
+        "Descartar mantém todos os exemplos com o mesmo tamanho, dispensando máscara de loss",
+        "Os dados descartados são recuperados nas janelas embaralhadas da próxima época",
+        "Aplicar padding alteraria o tamanho do vocabulário e a tabela de embeddings",
+        "Tokens de padding não são suportados pela camada de embedding do modelo"
+      ],
+      "correct": 0,
+      "explanation": "Todos os exemplos têm exatamente T tokens por construção, então o batch é um tensor retangular limpo e a loss é aplicada uniformemente sem máscara."
+    }
+  ]
+}

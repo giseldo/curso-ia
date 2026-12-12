@@ -1,0 +1,90 @@
+{
+  "lesson": "09-code-migration-agent",
+  "title": "Capstone 09 — Agente de Migração de Código (Atualização de Linguagem / Runtime no Repositório)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o pipeline combina um substrato determinístico com uma camada de agente em vez de usar apenas um dos dois?",
+      "options": [
+        "Agentes sozinhos são mais rápidos que receitas, então a camada determinística é opcional",
+        "Receitas tratam reescritas mecânicas barato, deixando ao agente a cauda ambígua",
+        "O determinismo é necessário apenas para o sistema de build e atualizações de lockfile",
+        "Receitas determinísticas são mais lentas que chamadas de LLM por exigirem builds completos"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "Qual sinal o pipeline usa como verdade fundamental (ground truth) para uma migração bem-sucedida?",
+      "options": [
+        "Autoavaliação do agente em uma rubrica pontuada após cada etapa da migração",
+        "Aprovação do revisor no PR após leitura manual de todo o diff",
+        "Tamanho do diff abaixo de um limite rígido de linhas por repositório e linguagem",
+        "CI verde no sandbox sem regressão de cobertura além de um limiar"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Quais limites de orçamento o loop do agente impõe por repositório?",
+      "options": [
+        "30 minutos de relógio, custo de $8 e 20 turnos do agente",
+        "1 hora de relógio e 100 turnos",
+        "Tempo e custo ilimitados; aborta apenas em caso de erros",
+        "Sem limite de turnos, teto de $100"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual gate dispara quando a cobertura cai mais de cerca de 2% após a migração?",
+      "options": [
+        "O substrato determinístico reaplica suas receitas com flags mais restritas",
+        "O repositório é registrado como falha coverage_regression, não como PR limpo",
+        "O agente faz force-push automático de uma correção na branch de migração",
+        "O revisor é ignorado e o PR sofre auto-merge após um intervalo"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que a taxonomia de falhas é tratada como um entregável e não como um artefato secundário?",
+      "options": [
+        "Ela substitui a suíte de testes nos repositórios que falham na migração Java",
+        "Ela é exigida pelas regras de proteção de branch do GitHub em repositórios migrados",
+        "Ela cumpre um checklist de conformidade para o time de auditoria corporativa",
+        "Ela agrupa repositórios com falha por classe para autores de receitas atacarem o topo"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual benchmark público o capstone adota para migração de Java 8 para 17?",
+      "options": [
+        "MMLU-Pro",
+        "MigrationBench",
+        "ViDoRe v3",
+        "SWE-bench Pro"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que a rubrica de integração do agente mede sobre a distribuição das correções?",
+      "options": [
+        "Número de dependências fixadas nos arquivos de build migrados",
+        "A proporção de correções vindas do OpenRewrite versus a camada de agente",
+        "O número de force-pushes por repositório durante a execução da migração",
+        "A velocidade de tokenização do arquivo-fonte no prompt de LLM do agente"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

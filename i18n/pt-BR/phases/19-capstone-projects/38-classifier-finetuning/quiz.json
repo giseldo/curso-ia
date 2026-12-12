@@ -1,0 +1,78 @@
+{
+  "lesson": "phase-19/38-classifier-finetuning",
+  "title": "Fine-Tuning de Classificador por Troca de Cabeça",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Antes de ler: um modelo de linguagem pré-treinado tem um corpo com 5M de parâmetros e uma cabeça de saída que projeta para um vocabulário de 30K. Você quer um classificador de 2 classes. Qual é o primeiro passo mais defensável?",
+      "options": [
+        "Congelar a cabeça e treinar apenas o corpo.",
+        "Descartar o corpo e treinar um novo transformer do zero nos 800 exemplos rotulados.",
+        "Manter a cabeça original, mas mascarar todos os logits de saída exceto dois.",
+        "Substituir apenas a cabeça por uma camada linear de 2 classes e decidir depois se treina o corpo."
+      ],
+      "correct": 3,
+      "explanation": "O corpo é a parte cara e codifica estrutura útil do pré-treinamento. Troque a cabeça primeiro. Congelar ou não o corpo é uma decisão separada, guiada pelo volume de dados e pelo drift de domínio."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a lição usa mean pooling ponderado pela máscara de atenção em vez de uma média simples ao longo do eixo de sequência?",
+      "options": [
+        "A média simples ignora a dimensão de batch e faz média sobre todos os exemplos.",
+        "Mean pooling exige máscara por convenção mesmo quando não há posições de padding.",
+        "A média simples é matematicamente indefinida para saídas de transformers com atenção.",
+        "Posições de padding acrescentam estados ocultos irrelevantes que diluem o vetor agregado."
+      ],
+      "correct": 3,
+      "explanation": "Tokens de padding não carregam sinal, mas o corpo ainda produz estados ocultos para eles. Sem máscara, posições com padding corrompem a representação agregada, especialmente em sequências curtas dentro de um batch preenchido até o maior exemplo."
+    },
+    {
+      "stage": "check",
+      "question": "Em `train_classifier`, o otimizador é construído com `[p for p in model.parameters() if p.requires_grad]`. O que esse idioma impõe?",
+      "options": [
+        "Otimiza apenas o subconjunto treinável, unificando o fluxo de head-only e full-FT.",
+        "Instruiu o PyTorch a rodar autograd pelos parâmetros congelados mesmo assim, para logging.",
+        "Ignora silenciosamente a cabeça quando o corpo está congelado, economizando memória do otimizador.",
+        "É obrigatório no construtor do Adam, que rejeita parâmetros congelados imediatamente."
+      ],
+      "correct": 0,
+      "explanation": "O otimizador só atualiza os parâmetros presentes em sua lista. Ao filtrar por `requires_grad`, a mesma função de treinamento serve para ambos os regimes; a alternância ocorre na chamada de congelamento, não no loop."
+    },
+    {
+      "stage": "check",
+      "question": "A precisão é 0.9 e o recall é 0.6 na classe spam. Qual é o F1?",
+      "options": [
+        "0.30",
+        "0.50",
+        "0.75",
+        "0.72"
+      ],
+      "correct": 3,
+      "explanation": "O F1 é a média harmônica de precisão e recall: 2 * 0,9 * 0,6 / (0,9 + 0,6) = 1,08 / 1,5 = 0,72."
+    },
+    {
+      "stage": "post",
+      "question": "Você retreina o modelo com full fine-tuning na mesma taxa de aprendizado usada no treino head-only. O F1 despenca de 0,90 para 0,55. Qual é a causa mais provável?",
+      "options": [
+        "O PyTorch desativa gradientes silenciosamente durante o full fine-tuning.",
+        "Os parâmetros do corpo precisavam de uma taxa de aprendizado menor do que a da cabeça.",
+        "A loss de entropia cruzada não é definida para problemas de duas classes.",
+        "O Adam é incompatível com objetivos de classificação."
+      ],
+      "correct": 1,
+      "explanation": "Um corpo pré-treinado geralmente precisa de uma taxa de aprendizado menor do que uma cabeça nova. Um padrão comum é usar dois grupos de parâmetros: LR alta na cabeça e LR menor no corpo. A mesma LR nos dois destrói o sinal do pré-treinamento."
+    },
+    {
+      "stage": "post",
+      "question": "Sua equipe quer implantar o classificador e pergunta como registrar qual regime produziu o checkpoint de produção. Qual artefato responde a isso de forma reproduzível?",
+      "options": [
+        "O valor final da loss, pois a loss de head-only é sempre maior que a de full-FT.",
+        "A contagem `trainable` em `TrainReport`, que difere por ordens de grandeza entre regimes.",
+        "A matriz de confusão, que identifica o regime de maneira única.",
+        "A tripla precisão-recall-F1."
+      ],
+      "correct": 1,
+      "explanation": "`trainable` registra o número de parâmetros que receberam gradientes durante o treinamento. Head-only fica na ordem de `hidden * num_classes`; full FT abrange o modelo inteiro. Esse número é a trilha de auditoria."
+    }
+  ]
+}

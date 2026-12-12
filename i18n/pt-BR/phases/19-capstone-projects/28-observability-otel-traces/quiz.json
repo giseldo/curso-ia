@@ -1,0 +1,78 @@
+{
+  "lesson": "phase-19/28-observability-otel-traces",
+  "title": "Observabilidade: Spans OTel GenAI e Métricas Prometheus",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Antes de ler a lição: qual é o benefício prático de emitir os spans do seu harness no formato de atributos OTel GenAI?",
+      "options": [
+        "Todo backend compatível com OTel consegue lê-los sem um parser customizado.",
+        "OTel é um padrão exclusivo de Python, dando type hints ao harness.",
+        "É exigido pela regulamentação HIPAA.",
+        "Spans OTel comprimem melhor em disco."
+      ],
+      "correct": 0,
+      "explanation": "As convenções formam um contrato com o ecossistema mais amplo. Honeycomb, Grafana Tempo, Jaeger e Datadog interpretam atributos gen_ai.* nativamente."
+    },
+    {
+      "stage": "check",
+      "question": "Uma exceção é lançada dentro de um contexto SpanBuilder.span(). O que o builder da lição registra?",
+      "options": [
+        "status permanece UNSET e a exceção é silenciada.",
+        "O span é descartado para evitar poluir o trace com erros.",
+        "status=ERROR com o texto da exceção, além de um evento 'exception'",
+        "O span é renomeado para 'error' e seu status permanece inalterado."
+      ],
+      "correct": 2,
+      "explanation": "Status ERROR somado a um evento de exceção segue a especificação OTel. A exceção é relançada para que o código chamador possa reagir."
+    },
+    {
+      "stage": "check",
+      "question": "A exposição Prometheus para um histograma inclui linhas _bucket, _sum e _count. Por que as contagens de buckets são cumulativas (cada bucket le inclui todos os buckets menores)?",
+      "options": [
+        "Contagens cumulativas reduzem erro de ponto flutuante quando buckets são somados.",
+        "Contagens cumulativas permitem que scrapers derivem contagens por bucket por subtração",
+        "Contagens cumulativas são o único formato que o Grafana suporta para histogramas.",
+        "Elas não são cumulativas; a exposição da lição é uma variante fora do padrão."
+      ],
+      "correct": 1,
+      "explanation": "Escolha de design do Prometheus: o backend lê contagens cumulativas e calcula diferenças por bucket. Isso permite que a série temporal seja um simples contador monotônico por bucket."
+    },
+    {
+      "stage": "check",
+      "question": "O harness envolve a execução de uma ferramenta em um span. Quais chaves de atributo a identificam como uma chamada de ferramenta nas convenções GenAI?",
+      "options": [
+        "operation + tool.name.",
+        "agent.harness.tool + agent.harness.call.",
+        "gen_ai.system + gen_ai.request.model.",
+        "gen_ai.tool.name + gen_ai.tool.call.id."
+      ],
+      "correct": 3,
+      "explanation": "gen_ai.tool.name e gen_ai.tool.call.id são as chaves canônicas para execuções de ferramentas nas convenções GenAI."
+    },
+    {
+      "stage": "post",
+      "question": "Você quer consultar 'qual é a latência p95 das chamadas a read_file'. Qual artefato você consulta?",
+      "options": [
+        "O campo status_message de cada span, agregado por nome da ferramenta",
+        "O contador tools_called_total, dividido pela janela de tempo.",
+        "O histograma Prometheus tool_latency_ms{tool=\"read_file\"}",
+        "O campo duration_ms de cada span em traces.jsonl, processado por um script."
+      ],
+      "correct": 2,
+      "explanation": "Histogramas são a ferramenta adequada para percentis. O contador apenas conta; o trace contém spans brutos, mas não está pré-agregado."
+    },
+    {
+      "stage": "post",
+      "question": "Um revisor pergunta por que a lição implementa manualmente em vez de importar opentelemetry-sdk. Qual resposta está correta?",
+      "options": [
+        "Implementar à mão ensina o formato no fio; o SDK entra no lugar depois",
+        "A implementação manual é mais rápida em runtime que os exportadores do SDK.",
+        "O SDK exige conexão de rede no import para baixar esquemas",
+        "O SDK ainda não suporta as convenções GenAI em Python"
+      ],
+      "correct": 0,
+      "explanation": "As convenções são estáveis entre implementações. A versão manual existe por clareza didática; em produção pluga-se o SDK reutilizando as mesmas chaves gen_ai.*."
+    }
+  ]
+}

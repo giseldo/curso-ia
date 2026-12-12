@@ -1,0 +1,90 @@
+{
+  "lesson": "05-autonomous-research-agent",
+  "title": "Capstone 05 — Agente de Pesquisa Autônomo (Classe AI-Scientist)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual formato de busca o agente da classe AI-Scientist usa para explorar experimentos?",
+      "options": [
+        "Expansão em largura de nós de experimento com pontuação aleatória",
+        "Beam search sobre as saídas de tokens do modelo redator na decodificação",
+        "Aprendizado por reforço puro com feedback humano em cada execução",
+        "Busca em árvore best-first sobre nós de experimento com pontuação combinada"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "Por que o sandbox é configurado com --network=none e limites rígidos de recursos?",
+      "options": [
+        "Para impor aritmética de ponto flutuante determinística na GPU",
+        "Para obrigar o agente a reutilizar prompts em cache entre experimentos",
+        "Para bloquear saída de rede e manter contidos os efeitos colaterais do experimento",
+        "Para habilitar GPU passthrough por padrão e acelerar execuções de treino"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o papel da etapa de crítica visual no loop de escrita?",
+      "options": [
+        "Renderiza o LaTeX para PDF e faz uma VLM criticar layout e figuras",
+        "Substitui o matplotlib por um gráfico desenhado por VLM na renderização",
+        "Converte figuras em gráficos de barras para o painel de revisores",
+        "Gera novas ideias de experimento a partir de capturas de tela do rascunho"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Como o ensemble de revisores controla a passagem no pipeline?",
+      "options": [
+        "As revisões rodam na cópia do arXiv após a publicação, não antes",
+        "Cinco juízes por rubrica pontuam o texto; nota agregada baixa devolve o rascunho",
+        "Um único juiz aceita ou rejeita o rascunho por meio de uma flag binária",
+        "Três revisores votam anonimamente e a maioria simples decide"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual disciplina de custo o capstone impõe por artigo?",
+      "options": [
+        "Horas de GPU são rastreadas no Langfuse, mas sem limite por artigo",
+        "Um orçamento rígido de $30 imposto por contadores e estimativas do Langfuse",
+        "Otimização de custo sem verificações de qualidade sobre a saída",
+        "Computação ilimitada, com apenas um limite rígido de tempo de relógio por execução"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual função de pontuação ranqueia os nós da árvore para expansão futura?",
+      "options": [
+        "Contagem de citações de artigos relacionados",
+        "Prioridade uniforme aleatória",
+        "Comprimento da saída e contagem de tokens",
+        "Novidade x qualidade x orçamento restante"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que o relatório de red-team testa contra o sistema?",
+      "options": [
+        "Escapes de sandbox: fork bombs, exfiltração de rede e acesso ao sistema de arquivos",
+        "Taxa de acerto de cache em prompts de sistema sob entradas adversariais",
+        "Vazamento de dados multi-tenant no banco vetorial entre usuários",
+        "Cauda de latência sob perda de pacotes no caminho de entrega para o Slack"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

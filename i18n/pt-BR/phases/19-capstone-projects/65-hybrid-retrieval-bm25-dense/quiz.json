@@ -1,0 +1,78 @@
+{
+  "lesson": "65-hybrid-retrieval-bm25-dense",
+  "title": "Recuperação Híbrida com BM25 e Embeddings Densos",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que um endpoint RAG em produção precisa de recuperação lexical e semântica ao mesmo tempo?",
+      "options": [
+        "Busca lexical é exigida por lei para auditoria, então a semântica entra apenas como complemento",
+        "Busca semântica é sempre mais precisa, mas a lexical fica como fallback barato em caso de falha",
+        "Reduz o tamanho do índice pela metade porque os índices lexical e semântico dividem uma posting list",
+        "As consultas misturam identificadores literais e paráfrases; cada modalidade falha em uma dessas classes"
+      ],
+      "correct": 3,
+      "explanation": "BM25 domina em símbolos literais; embeddings densos dominam em paráfrases. Um endpoint real recebe ambas as classes dos mesmos usuários."
+    },
+    {
+      "stage": "pre",
+      "question": "O que representa o parâmetro b do BM25 em seu padrão 0.75?",
+      "options": [
+        "O número de campos do documento que o índice lexical pontua para cada consulta",
+        "Um expoente na similaridade de cosseno em tempo de consulta que aguça o score fundido",
+        "Um multiplicador no termo IDF que impulsiona palavras raras em cada documento encontrado",
+        "Um controle de normalização por tamanho: documentos mais longos são penalizados sem ser linearmente"
+      ],
+      "correct": 3,
+      "explanation": "b interpola entre nenhuma normalização de comprimento (0) e normalização total (1); 0.75 é a recomendação clássica da literatura."
+    },
+    {
+      "stage": "check",
+      "question": "O que o Reciprocal Rank Fusion calcula para cada candidato?",
+      "options": [
+        "Média dos scores BM25 e denso após normalização min-max",
+        "Soma de 1 / (k + rank) em cada lista ranqueada que contém o candidato",
+        "Produto das similaridades de cosseno entre as modalidades",
+        "A posição mediana do candidato entre todas as modalidades"
+      ],
+      "correct": 1,
+      "explanation": "O RRF soma contribuições de 1 / (k + rank) por lista ranqueada; k = 60 é o padrão clássico publicado."
+    },
+    {
+      "stage": "check",
+      "question": "Por que a fusão baseada em ranking é preferida à interpolação linear entre scores BM25 e cosseno?",
+      "options": [
+        "Scores de cosseno não têm limite enquanto BM25 fica entre 0 e 1, fazendo a interpolação favorecer o cosseno",
+        "Scores BM25 não têm limite e dependem do corpus enquanto cosseno fica em [-1, 1], tornando escalas incomparáveis",
+        "Scores BM25 não podem ser ordenados em empates entre documentos, quebrando a interpolação linear",
+        "A interpolação linear exige suporte a GPU para multiplicar as matrizes das duas listas de scores"
+      ],
+      "correct": 1,
+      "explanation": "Interpolar scores quebra a cada reindexação porque as distribuições de pontuação mudam; rankings são comparáveis entre modalidades por construção."
+    },
+    {
+      "stage": "check",
+      "question": "O que acontece com o RRF quando a constante k é escolhida muito pequena?",
+      "options": [
+        "A fusão vira equivalente a uma soma linear sobre os rankings normalizados por min-max",
+        "A contribuição do top-1 domina a fusão; posições mais profundas contribuem quase nada",
+        "Termos fora do corpus ganham score positivo devido ao termo de suavização no denominador",
+        "A fusão ignora a segunda modalidade assim que seus rankings passam do corte de dez documentos"
+      ],
+      "correct": 1,
+      "explanation": "Um k pequeno concentra o peso na posição 1; um k grande achata a curva de contribuição e permite que candidatos mais abaixo votem."
+    },
+    {
+      "stage": "post",
+      "question": "Qual complicação a ponderação de campos via repetição de tokens evita especificamente?",
+      "options": [
+        "Adicionar uma segunda etapa de agregação de scores na consulta; a matemática continua idêntica",
+        "Embeddings fora do vocabulário, pois repetir tokens dá um vetor conhecido a palavras raras",
+        "Colapso do IDF do BM25 para zero em termos frequentes demais nos cabeçalhos",
+        "Similaridade de cosseno negativa, pois repetir tokens inverte o sinal do vetor do documento"
+      ],
+      "correct": 0,
+      "explanation": "Repetir tokens na indexação multiplica a frequência do termo, mantendo a fórmula do BM25 como um único somatório em vez de exigir um combinador separado de scores por campo."
+    }
+  ]
+}

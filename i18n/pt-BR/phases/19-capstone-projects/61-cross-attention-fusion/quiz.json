@@ -1,0 +1,78 @@
+{
+  "lesson": "61-cross-attention-fusion",
+  "title": "Fusão por Cross-Attention",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a diferença operacional entre early fusion e late fusion em modelagem visão-linguagem?",
+      "options": [
+        "Late fusion concatena tokens de imagem e texto só no bloco final; early fusion faz isso na entrada",
+        "Early fusion é proibido em modelos pré-treinados porque altera o limite de sequência do decodificador",
+        "Early fusion concatena tokens de imagem e texto em uma sequência; late fusion os liga por cross-attention",
+        "Early fusion roda primeiro no tempo de relógio e late fusion roda depois que todo o decodificador termina"
+      ],
+      "correct": 2,
+      "explanation": "Chameleon e Emu3 usam early fusion; Flamingo e BLIP-2 usam late fusion. A escolha arquitetural muda o formato das máscaras e o cache de KV."
+    },
+    {
+      "stage": "pre",
+      "question": "Em um bloco decodificador com self-attention e cross-attention, qual deles usa máscara causal?",
+      "options": [
+        "Nenhum: o mascaramento é aplicado apenas na função de loss, nunca nas camadas de atenção",
+        "Ambos: o decodificador precisa impedir consultas de texto de ler tokens de imagem futuros",
+        "Apenas cross-attention, para que consultas de texto não leiam tokens de imagem posicionados à frente",
+        "Apenas self-attention; a imagem é totalmente observada e a cross-attention não tem ordem temporal"
+      ],
+      "correct": 3,
+      "explanation": "A geração de texto é autorregressiva, logo a self-attention de texto é causal. Já os tokens da imagem estão todos visíveis antes de decodificar qualquer texto."
+    },
+    {
+      "stage": "check",
+      "question": "Por que o cache KV da cross-attention é construído uma única vez por imagem?",
+      "options": [
+        "Chaves e valores da imagem não mudam durante a decodificação, então projetá-los uma vez poupa trabalho",
+        "Evita usar a GPU no ramo de imagem mantendo a saída em cache do codificador na memória da CPU",
+        "O PyTorch exige cache porque módulos de cross-attention lançam erro sem um tensor de chaves em cache",
+        "O cache economiza espaço em disco porque as features da imagem não são gravadas ao salvar checkpoints"
+      ],
+      "correct": 0,
+      "explanation": "O codificador de visão roda uma vez e sua projeção KV é calculada uma vez. Cada token de texto reutiliza esse cache sem custo extra."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o formato (shape) de saída da cross-attention com comprimento de texto Nt=10, imagem Nv=197 e hidden=256?",
+      "options": [
+        "(B, 10, 256)",
+        "(B, 207, 256)",
+        "(B, 10, 197)",
+        "(B, 197, 256)"
+      ],
+      "correct": 0,
+      "explanation": "O formato da saída da cross-attention segue o fluxo das queries, resultando em (B, Nt, hidden) independentemente do comprimento das keys."
+    },
+    {
+      "stage": "check",
+      "question": "Por que nenhuma máscara é usada na cross-attention?",
+      "options": [
+        "Máscaras sempre causam NaN na cross-attention porque a imagem possui mais posições que o texto",
+        "Máscaras custam caro demais para montar sobre a longa sequência de keys da imagem a cada passo",
+        "A imagem já está totalmente observada antes de decodificar, então todo token de texto vê todo patch",
+        "O PyTorch não suporta máscaras de atenção quando os comprimentos de query e key têm tamanhos diferentes"
+      ],
+      "correct": 2,
+      "explanation": "Não existe ordem temporal nos patches da imagem nem vazamento futuro a impedir, então a cross-attention enxerga a imagem inteira."
+    },
+    {
+      "stage": "post",
+      "question": "Qual extensão você adicionaria para obter estabilidade no estilo Flamingo durante o treino?",
+      "options": [
+        "Remover a FFN de cada bloco de cross-attention para não transformar o fluxo da imagem duas vezes",
+        "Inserir um gate tanh aprendido no residual de cross-attention para o modelo partir do comportamento só-texto",
+        "Remover a camada de self-attention para que cada token de texto leia direto as keys e values da imagem",
+        "Usar apenas uma cabeça de atenção para a saída da cross-attention seguir um único caminho no residual"
+      ],
+      "correct": 1,
+      "explanation": "O gate tanh do Flamingo inicia em zero, preserva o comportamento puramente textual no início e cria uma rampa suave de entrada para a cross-attention."
+    }
+  ]
+}

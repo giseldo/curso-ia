@@ -1,0 +1,78 @@
+{
+  "lesson": "13-mcp-server-with-registry",
+  "title": "Capstone 13: Servidor MCP Stateless com Registry e Governança",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que este capstone usa tanto server.json quanto server/discover?",
+      "options": [
+        "server.json grava sessões em disco, enquanto server/discover as remove ao encerrar",
+        "O Registry exige que ambos os arquivos contenham datas de versão e hashes idênticos",
+        "São dois nomes para o mesmo manifesto de ferramentas, servido em dois caminhos distintos",
+        "server.json publica metadados de instalação; server/discover informa capacidades ao vivo"
+      ],
+      "correct": 3,
+      "explanation": "O registro no Registry ajuda clientes a localizar e configurar um servidor. O RPC ao vivo informa o que o processo em execução suporta. Seus esquemas e domínios de versão são independentes, mas a identidade publicada deve usar o namespace autenticado e coincidir com o serverInfo ao vivo."
+    },
+    {
+      "stage": "check",
+      "question": "O que substitui o handshake initialize na revisão 2026-07-28 do MCP?",
+      "options": [
+        "Mcp-Session-Id combinado com notifications/initialized",
+        "Cada requisição carrega versão e capacidades; clientes podem chamar server/discover",
+        "Uma requisição GET que abre um stream permanente do servidor para mudanças de lista",
+        "Um cookie de sessão enviado uma vez por conexão TCP e preso ao IP do cliente"
+      ],
+      "correct": 1,
+      "explanation": "O protocolo é stateless. Versão e capacidades são metadados da requisição, enquanto server/discover fornece descoberta de versão e capacidades ao vivo sem criar sessão."
+    },
+    {
+      "stage": "check",
+      "question": "Qual comportamento de tools/list viabiliza uma descoberta segura e eficiente?",
+      "options": [
+        "Uma resposta em cache eterno sem escopo, compartilhada entre tenants",
+        "Uma ordem aleatória de ferramentas em cada réplica para distribuir carga de cache",
+        "Uma lista local à conexão criada durante o handshake initialize",
+        "Ordem determinística combinada com ttlMs e o cacheScope adequado"
+      ],
+      "correct": 3,
+      "explanation": "Ordenação estável melhora a reprodutibilidade e o prompt caching. ttlMs comunica a validade dos dados, e cacheScope evita que resultados específicos de um usuário vazem por caches compartilhados."
+    },
+    {
+      "stage": "check",
+      "question": "Qual design de Streamable HTTP corresponde ao transporte stateless atual?",
+      "options": [
+        "Todos os clientes exigem roteamento sticky no load balancer para uma única réplica",
+        "POST cria uma sessão, GET a retoma e DELETE a encerra depois",
+        "Um stream GET independente que usa replay de Last-Event-ID ao reconectar",
+        "Cada mensagem JSON-RPC é seu próprio POST com resposta JSON ou SSE"
+      ],
+      "correct": 3,
+      "explanation": "O Streamable HTTP atual usa apenas POST para mensagens MCP e não possui sessão de protocolo, stream GET independente, DELETE de sessão nem retomada via Last-Event-ID."
+    },
+    {
+      "stage": "post",
+      "question": "O que um servidor em produção precisa validar antes que o handler de uma ferramenta aprovada por política execute?",
+      "options": [
+        "Metadados de protocolo mais emissor, audiência, expiração, escopo e aprovação do token",
+        "Que o server.json liste a URL remota, o tipo de transporte e o modo de autenticação",
+        "Apenas que um humano tenha postado uma mensagem de aprovação no canal de revisão",
+        "A anotação destructiveHint da ferramenta e a versão do esquema de entrada"
+      ],
+      "correct": 0,
+      "explanation": "Metadados de transporte, validação de token e política são gates independentes. Anotações e metadados de publicação não concedem autoridade."
+    },
+    {
+      "stage": "post",
+      "question": "Qual evidência melhor sustenta a afirmação de que o servidor escala sem sessões de protocolo?",
+      "options": [
+        "Uma entrada remota no arquivo server.json",
+        "Uma execução concorrente no nível de rede entre duas réplicas sem afinidade",
+        "Um teste unitário que monta um dicionário de resposta para cada ferramenta",
+        "Um diagrama mostrando um load balancer na frente de várias réplicas"
+      ],
+      "correct": 1,
+      "explanation": "A fronteira real de transporte e implantação precisa ser exercitada. Alternar requisições entre réplicas comprova que a corretude não depende de um único processo nem de sessão sticky."
+    }
+  ]
+}

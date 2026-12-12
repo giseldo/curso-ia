@@ -1,0 +1,78 @@
+{
+  "lesson": "77-data-parallel-ddp",
+  "title": "Data Parallel DDP do Zero",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o DDP faz broadcast dos parâmetros na inicialização em vez de confiar na mesma seed em todos os ranks?",
+      "options": [
+        "Broadcast economiza memória porque os ranks de 1 a N-1 não precisam alocar seus pesos iniciais",
+        "Broadcast é mais rápido que usar seed porque evita rodar o gerador aleatório em cada rank",
+        "O PyTorch proíbe inicialização com mesma seed em jobs distribuídos e lança erro na criação do grupo",
+        "Mesma seed pode divergir por epsilon de float entre ranks; broadcast garante pesos iguais byte a byte"
+      ],
+      "correct": 3,
+      "explanation": "Operações em ponto flutuante em hardwares diferentes (ou ordens diferentes de processo) podem divergir no nível de bits. Fazer broadcast a partir do rank 0 garante pesos idênticos em todos os ranks."
+    },
+    {
+      "stage": "pre",
+      "question": "O que o DDP faz após o backward e antes de optimizer.step?",
+      "options": [
+        "Executa allreduce-SUM no gradiente de cada parâmetro e divide por world_size para obter a média",
+        "Nada; cada rank atualiza com seu gradiente local e os pesos são resincronizados na época seguinte",
+        "Salva um checkpoint dos gradientes para que um rank com falha possa retomar do último passo",
+        "Faz broadcast dos logits do rank 0 para que todos os ranks calculem a mesma loss no próximo batch"
+      ],
+      "correct": 0,
+      "explanation": "O gradiente médio é invariante a world_size, permitindo que uma taxa de aprendizado ajustada em 1 rank funcione igualmente em N ranks."
+    },
+    {
+      "stage": "check",
+      "question": "Por que dividir por world_size após allreduce-SUM em vez de usar allreduce-MEAN?",
+      "options": [
+        "Allreduce-MEAN não existe no gloo, então a divisão precisa sempre ser codificada à parte pelo usuário",
+        "Porque o valor de world_size não fica disponível durante o backward pass distribuído",
+        "Dividir por world_size em cada rank é operação local; allreduce-MEAN faria exatamente o mesmo por baixo",
+        "A divisão gera NaN sempre que o buffer de gradiente tiver menos elementos do que world_size"
+      ],
+      "correct": 2,
+      "explanation": "Ambas as abordagens produzem a mesma aritmética. O NCCL oferece allreduce-AVG desde a versão 2.10; o gloo não, por isso dividimos localmente após o SUM."
+    },
+    {
+      "stage": "check",
+      "question": "O que o agrupamento de gradientes em buckets (gradient bucketing) alcança no DDP em produção?",
+      "options": [
+        "Agrupa muitos allreduces pequenos em um allreduce grande, amortizando o piso de latência por chamada",
+        "Libera memória de gradientes apagando o gradiente de cada parâmetro assim que seu bucket é reduzido",
+        "Quantiza todos os gradientes para int8 antes de enviá-los pela rede entre GPUs",
+        "Pula o backward dos buckets cujos parâmetros não receberam nenhum gradiente naquele passo"
+      ],
+      "correct": 0,
+      "explanation": "Um modelo de 1B de parâmetros tem milhares de tensores de gradiente; um allreduce por tensor pagaria a latência de gloo ou NCCL milhares de vezes."
+    },
+    {
+      "stage": "check",
+      "question": "Por que existe no_sync() no DDP do PyTorch?",
+      "options": [
+        "Para trocar o backend de gloo para NCCL no meio do treino sem recriar o grupo de processos",
+        "Para desligar o DDP no loop de avaliação e rodar o modelo em um único rank sem grupo",
+        "Para depurar travamentos deixando cada rank rodar o backward sem esperar o rank mais lento",
+        "Na acumulação de K micro-batches, pula o allreduce pós-backward em K-1 deles; no_sync envolve isso"
+      ],
+      "correct": 3,
+      "explanation": "Sem no_sync, o allreduce dispara K vezes por passo acumulado e o throughput despenca."
+    },
+    {
+      "stage": "post",
+      "question": "Por que a implementação de referência desta lição percorre o micro-batch de cada rank sequencialmente em um único processo?",
+      "options": [
+        "Porque essa é a única forma suportada de executar o backend gloo em ambiente CPU",
+        "Processo único é mais rápido por evitar os sockets e a latência de allreduce do gloo entre ranks",
+        "Economiza memória porque uma cópia compartilhada do modelo e do otimizador atende todos os ranks",
+        "Fornece referência byte a byte: o gradiente médio sequencial deve bater com o do DDP em todo passo"
+      ],
+      "correct": 3,
+      "explanation": "A equivalência com o loop de referência é o teste central de corretude; sem ela, bugs de sincronização de gradientes ficam escondidos até o passo 10.000."
+    }
+  ]
+}

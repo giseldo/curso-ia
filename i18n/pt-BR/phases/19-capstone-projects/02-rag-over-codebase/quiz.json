@@ -1,0 +1,90 @@
+{
+  "lesson": "02-rag-over-codebase",
+  "title": "Capstone 02 — RAG sobre Base de Código (Busca Semântica Cross-Repo)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que uma busca por similaridade de cosseno ingênua sobre chunks brutos é insuficiente para recuperação de código entre repositórios?",
+      "options": [
+        "Índices vetoriais não conseguem armazenar payloads maiores que 1KB por registro de chunk",
+        "A similaridade de cosseno não é definida para embeddings de arquivos de código-fonte",
+        "Modelos de embedding não enxergam código como tokens, apenas como bytes brutos",
+        "Código gerado e duplicatas de monorepo sufocam símbolos raramente importados"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "O que significa chunking ciente de AST no pipeline de ingestão?",
+      "options": [
+        "Dividir o código em janelas fixas de 256 tokens com pequena sobreposição",
+        "Comprimir os chunks com gzip antes de armazenar para reduzir o tamanho do índice",
+        "Recortar nos limites de nós de função e classe do tree-sitter",
+        "Remover comentários e espaços em branco antes de gerar o embedding de cada chunk"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Quais três modalidades recuperáveis cada chunk recebe nesse pipeline?",
+      "options": [
+        "Texto bruto, bytes em gzip e um hash de conteúdo por chunk",
+        "IDs de tokens, uma árvore sintática e um grafo de chamadas por chunk",
+        "Nós de AST, LLVM IR e bytecode compilado por chunk",
+        "Embedding denso, termos BM25 e um resumo em linguagem natural"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o papel do reranker cross-encoder após a etapa de recuperação híbrida?",
+      "options": [
+        "Ele pontua cada par consulta-candidato conjuntamente, superando o cosseno isolado",
+        "Ele reescreve cada chunk para remover código gerado antes do ranqueamento",
+        "Ele gera um novo embedding da consulta com um segundo modelo maior",
+        "Ele comprime os chunks antes de enviá-los ao sintetizador"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Por que o sintetizador rejeita respostas sem âncoras (repo/path:start-end)?",
+      "options": [
+        "A fidelidade de citação é exigida para que os usuários verifiquem cada afirmação",
+        "Âncoras são obrigatórias no esquema de payload do banco vetorial na escrita",
+        "Âncoras reduzem o custo de tokens na chamada de síntese ao encurtar a saída",
+        "Âncoras são necessárias para a execução posterior do reranqueamento BM25"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "O que a reindexação incremental exige para permanecer abaixo de 60 segundos em um push de 50 arquivos?",
+      "options": [
+        "Descartar totalmente o grafo de símbolos e manter apenas os embeddings",
+        "Jogar fora o índice BM25 e reconstruí-lo do zero a cada push",
+        "Gerar novamente os embeddings de todo o corpus de 2M-LOC em paralelo a cada commit",
+        "Re-embedar apenas chunks alterados e recomputar as arestas de símbolos afetadas"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Qual métrica mede se as afirmações recuperadas são verificáveis no código-fonte?",
+      "options": [
+        "Fidelidade de citação",
+        "Latência p95 de consulta",
+        "nDCG@10",
+        "MRR@10"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

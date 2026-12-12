@@ -1,0 +1,78 @@
+{
+  "lesson": "69-end-to-end-rag-system",
+  "title": "Sistema RAG Ponta a Ponta",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Por que o teste de integração é a única nota honesta de um pipeline RAG de seis componentes?",
+      "options": [
+        "Os componentes rodam em máquinas distintas, impedindo que um só processo chame os seis em ordem nos testes",
+        "O chunker é o único componente que importa, pois todo estágio seguinte herda seus erros sem poder corrigi-los",
+        "Servidores em produção não rodam testes isolados, já que cada estágio depende do índice vivo e do corpus inteiro",
+        "Métricas isoladas não preveem o sistema porque os estágios interagem; é preciso avaliar o pipeline ponta a ponta"
+      ],
+      "correct": 3,
+      "explanation": "Ganhos isolados não se compõem linearmente; o pipeline precisa ser avaliado pela saída conjunta de todos os estágios."
+    },
+    {
+      "stage": "pre",
+      "question": "Qual é o papel da recusa por baixa confiança (refuse-on-low-confidence) no gerador de respostas?",
+      "options": [
+        "Grava cada recusa em disco para que o gerador de respostas consiga reproduzi-la na próxima consulta parecida",
+        "Retorna 'Não sei' quando o score top-1 do reranker fica abaixo de um limiar, evitando respostas sem suporte",
+        "Bloqueia consultas com mais de 100 tokens antes da recuperação, já que consultas longas confundem o reranker",
+        "Dispara uma nova recuperação com outro chunker sempre que o score top-1 do reranker cai abaixo do limiar"
+      ],
+      "correct": 1,
+      "explanation": "Um score consistentemente baixo no rank-1 é o modelo sinalizando que nada no corpus responde à consulta; recusar é melhor do que alucinar."
+    },
+    {
+      "stage": "check",
+      "question": "Por que as triplas de treino do reranker são mantidas disjuntas das consultas de avaliação?",
+      "options": [
+        "Para evitar vazamento treino-teste; se consultas de avaliação entrarem no treino, a avaliação fica ilusória",
+        "Porque o RRF não funde listas sobrepostas, então qualquer duplicata entre treino e avaliação gera erro",
+        "Porque o cross-encoder exige vocabulários distintos para suas triplas de treino e consultas de avaliação",
+        "Para economizar memória de GPU deixando as consultas de avaliação fora dos batches vistos pelo reranker"
+      ],
+      "correct": 0,
+      "explanation": "Separação estrita é higiene básica; sem ela, a métrica de reranqueamento não prevê o comportamento real em produção."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o propósito do código de saída da demonstração autoterminante?",
+      "options": [
+        "É exigido pelo Python, que se recusa a encerrar um script sem um código de saída definido explicitamente",
+        "O reranker o usa como sinal de treino para a próxima rodada, com zero indicando acerto e um indicando erro",
+        "É apenas cosmético e altera a cor da linha de resumo impressa pela demonstração no final no terminal",
+        "Codifica aprovação/reprovação nos limiares de métricas; um smoke test no CI bloqueia merge com saída não zero"
+      ],
+      "correct": 3,
+      "explanation": "Código de saída 0 indica que os limiares foram atingidos; diferente de zero indica regressão. Esse é o contrato que um gate de CI consome."
+    },
+    {
+      "stage": "check",
+      "question": "Qual é o formato de uma âncora de citação neste pipeline?",
+      "options": [
+        "Envelope JSON-RPC",
+        "[doc_id:chunk_index]",
+        "Link Markdown com a URL de origem",
+        "O vetor literal de embedding"
+      ],
+      "correct": 1,
+      "explanation": "O gerador emite o par (doc_id, chunk_index) como âncora para que uma interface ou auditor mapeie cada afirmação de volta ao chunk de origem."
+    },
+    {
+      "stage": "post",
+      "question": "Qual modo de falha é invisível no gerador mock e precisa ser testado com um LLM real antes de ir para produção?",
+      "options": [
+        "Latência das etapas de recuperação e reranqueamento, que o gerador mock infla com atrasos artificiais",
+        "Alucinação: o gerador mock só emite texto retirado dos chunks recuperados e não consegue inventar conteúdo",
+        "Incompatibilidades de tokenização entre o gerador mock e o chunker executados em tempo de consulta",
+        "Crescimento do tamanho do índice vetorial conforme o corpus aumenta, que o gerador mock não mede"
+      ],
+      "correct": 1,
+      "explanation": "O mock não consegue testar a resistência do gerador contra conteúdo alucinado; apenas a substituição por um modelo real testa isso."
+    }
+  ]
+}

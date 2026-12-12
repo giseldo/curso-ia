@@ -1,0 +1,90 @@
+{
+  "lesson": "24-plan-execute-control-flow",
+  "title": "Fluxo de Controle Plan-Execute",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Qual é a responsabilidade do planejador em um agente plan-execute?",
+      "options": [
+        "Tratar o transporte JSON-RPC entre o modelo e as ferramentas",
+        "Produzir uma lista ordenada de passos tipados para o executor",
+        "Aplicar timeouts em cada passo enquanto o executor o executa",
+        "Chamar o dispatcher em cada passo e coletar os resultados"
+      ],
+      "correct": 1,
+      "explanation": "O planejador emite planos estruturados. O executor os executa. Misturar os dois é a armadilha do chain-of-thought da qual esta lição se afasta."
+    },
+    {
+      "stage": "pre",
+      "question": "Por que expected_outcome faz parte do formato de Step mesmo que o executor não o verifique?",
+      "options": [
+        "Porque fornece a replanejadores e tracers uma condição explícita de sucesso",
+        "Porque o modelo treina sobre esse campo em rodadas futuras de fine-tuning",
+        "Porque o dispatcher o usa como chave de cache para resultados de passos",
+        "Porque o registro exige esse campo para cadastrar o esquema de cada ferramenta"
+      ],
+      "correct": 0,
+      "explanation": "O replanejador lê esse campo ao revisar o plano. O tracer o renderiza na linha do tempo. É um contrato legível por humanos para o passo."
+    },
+    {
+      "stage": "check",
+      "question": "Quando um passo falha e o replanejador retorna um novo plano, o que o executor emite no fluxo de eventos?",
+      "options": [
+        "session.complete com status=failed",
+        "tool.error seguido de session.start",
+        "plan.diff com os ids de passos removidos, adicionados e revisados",
+        "Nada — o replanejamento é silencioso"
+      ],
+      "correct": 2,
+      "explanation": "plan.diff torna a revisão visível. Uma reescrita silenciosa é justamente o bug que estamos evitando."
+    },
+    {
+      "stage": "check",
+      "question": "Por que manter max_steps e max_replans como orçamentos separados?",
+      "options": [
+        "Porque steps limitam a execução enquanto replans limitam chamadas ao planejador",
+        "Porque o dispatcher rejeita planos ilimitados na etapa de validação",
+        "Porque o asyncio exige ambos os limites para agendar cada tarefa",
+        "Porque o registro contabiliza replans e steps em uma única tabela"
+      ],
+      "correct": 0,
+      "explanation": "max_replans barra um planejador que insiste em devolver o mesmo plano quebrado. max_steps barra um plano descontrolado que não para de crescer."
+    },
+    {
+      "stage": "check",
+      "question": "Qual motivo é retornado quando o planejador devolve uma lista vazia na primeira chamada?",
+      "options": [
+        "replan_budget",
+        "step_budget",
+        "no_plan",
+        "goal_met"
+      ],
+      "correct": 2,
+      "explanation": "Sem plano, sem execução. A sessão termina com reason=no_plan e status=failed."
+    },
+    {
+      "stage": "post",
+      "question": "O que contém PlanDiff.revised?",
+      "options": [
+        "IDs de passos que o planejador pediu para pular",
+        "IDs de passos cujo tool_name ou args mudaram entre revisões",
+        "IDs de passos no novo plano que não estavam no anterior",
+        "IDs de passos que estavam no plano anterior e não estão no novo"
+      ],
+      "correct": 1,
+      "explanation": "revised é o conjunto de IDs cuja assinatura (tool_name, args) mudou de uma revisão para outra."
+    },
+    {
+      "stage": "post",
+      "question": "Quando o executor esgota max_replans, qual é o SessionResult.reason resultante?",
+      "options": [
+        "step_budget",
+        "replan_budget",
+        "no_plan",
+        "goal_met"
+      ],
+      "correct": 1,
+      "explanation": "replan_budget. O status é failed. O histórico mantém todos os passos executados, incluindo as falhas que dispararam replanejamentos."
+    }
+  ]
+}
