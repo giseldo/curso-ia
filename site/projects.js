@@ -45,7 +45,9 @@
     if (!stored) {
       try { stored = localStorage.getItem('theme') || ''; } catch (_) {}
     }
-    var theme = stored || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    var theme = stored === 'light' || stored === 'dark' || stored === 'matrix'
+      ? stored
+      : (stored === 'system' ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : 'matrix');
     root.setAttribute('data-theme', theme);
     var icon = document.getElementById('themeIcon');
     if (icon) icon.textContent = theme === 'light' ? 'N' : 'D';

@@ -2,12 +2,12 @@
   var root = document.documentElement;
   var storedTheme = null;
   try { storedTheme = localStorage.getItem('theme'); } catch (_) {}
-  if (storedTheme) {
+  if (storedTheme === 'light' || storedTheme === 'dark' || storedTheme === 'matrix') {
     root.setAttribute('data-theme', storedTheme);
-  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    root.setAttribute('data-theme', 'dark');
+  } else if (storedTheme === 'system') {
+    root.setAttribute('data-theme', window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   } else {
-    root.setAttribute('data-theme', 'light');
+    root.setAttribute('data-theme', 'matrix');
   }
 
   var PREREQS = typeof ROADMAP_PREREQS !== 'undefined' ? ROADMAP_PREREQS : null;

@@ -44,9 +44,11 @@
   function savedTheme() {
     try {
       var value = localStorage.getItem('theme');
-      return value === 'light' || value === 'dark' ? value : null;
+      if (value === 'light' || value === 'dark' || value === 'matrix') return value;
+      if (value === 'system') return null;
+      return 'matrix';
     } catch (error) {
-      return null;
+      return 'matrix';
     }
   }
 

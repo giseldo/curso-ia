@@ -1163,12 +1163,12 @@
       var root = document.documentElement;
       var stored = '';
       try { stored = localStorage.getItem('theme') || ''; } catch (_) {}
-      if (stored) {
+      if (stored === 'light' || stored === 'dark' || stored === 'matrix') {
         root.setAttribute('data-theme', stored);
-      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        root.setAttribute('data-theme', 'dark');
+      } else if (stored === 'system') {
+        root.setAttribute('data-theme', window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       } else {
-        root.setAttribute('data-theme', 'light');
+        root.setAttribute('data-theme', 'matrix');
       }
 
       function updateIcon() {

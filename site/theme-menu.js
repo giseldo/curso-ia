@@ -2,11 +2,11 @@
   'use strict';
 
   var KEY = 'theme';
-  var MODES = ['system', 'light', 'dark'];
-  var LABELS = { system: 'System', light: 'Light', dark: 'Dark' };
+  var MODES = ['matrix', 'system', 'light', 'dark'];
+  var LABELS = { matrix: 'Matrix', system: 'System', light: 'Light', dark: 'Dark' };
 
   function modeFrom(stored) {
-    return stored === 'light' || stored === 'dark' ? stored : 'system';
+    return stored === 'light' || stored === 'dark' || stored === 'system' || stored === 'matrix' ? stored : 'matrix';
   }
 
   function resolve(mode, prefersDark) {
@@ -15,7 +15,8 @@
   }
 
   function storageValue(mode) {
-    return mode === 'light' || mode === 'dark' ? mode : null;
+    var m = modeFrom(mode);
+    return m === 'matrix' || m === 'light' || m === 'dark' || m === 'system' ? m : 'matrix';
   }
 
   var api = { KEY: KEY, MODES: MODES, LABELS: LABELS, modeFrom: modeFrom, resolve: resolve, storageValue: storageValue };
@@ -31,6 +32,7 @@
   var query = root.matchMedia ? root.matchMedia('(prefers-color-scheme: dark)') : null;
   var SVG = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true" focusable="false">';
   var ICONS = {
+    matrix: SVG + '<rect x="1.5" y="2.25" width="13" height="11.5"/><path d="M4.5 6.25L7 8.5L4.5 10.75M8.5 10.75h3"/></svg>',
     system: SVG + '<rect x="1.75" y="2.75" width="12.5" height="8.5"/><path d="M5.5 14h5M8 11.25V14"/></svg>',
     light: SVG + '<circle cx="8" cy="8" r="2.75"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4"/></svg>',
     dark: SVG + '<path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1z"/></svg>'
@@ -56,7 +58,7 @@
 
   function stored() {
     if (session) return session;
-    try { return modeFrom(root.localStorage.getItem(KEY)); } catch (e) { return 'system'; }
+    try { return modeFrom(root.localStorage.getItem(KEY)); } catch (e) { return 'matrix'; }
   }
 
   function save(mode) {
@@ -257,6 +259,13 @@
       sync();
     });
 
+    var hasUrlTheme = false;
+    try { hasUrlTheme = !!(root.location && new URLSearchParams(root.location.search).get('theme')); } catch (e) {}
+    if (!hasUrlTheme) {
+      var initialMode = stored();
+      var resolvedInitial = resolve(initialMode, !!(query && query.matches));
+      if (html.getAttribute('data-theme') !== resolvedInitial) apply(initialMode);
+    }
     sync();
   }
 

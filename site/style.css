@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light dark;
   --font-display: 'VT323', ui-monospace, 'JetBrains Mono', monospace;
   --font-body: 'Source Serif 4', 'Source Serif Pro', 'Iowan Old Style', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Consolas', monospace;
@@ -53,7 +54,12 @@
   --dot-color: var(--paper-rule);
 }
 
+[data-theme="light"] {
+  color-scheme: light;
+}
+
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #0a0d1a;
   --bg-surface: #131830;
   --bg-surface-hover: #1b2244;
@@ -79,6 +85,98 @@
   --header-bg: rgba(10, 13, 26, 0.94);
 
   --accent-hover: #8aa5ff;
+}
+
+[data-theme="matrix"] {
+  color-scheme: dark;
+  accent-color: #00ff41;
+  scrollbar-color: #20c20e #030a04;
+
+  --font-body: 'JetBrains Mono', ui-monospace, 'Consolas', monospace;
+  --bg: #030a04;
+  --bg-surface: #07150a;
+  --bg-surface-hover: #0d2612;
+  --ink: #b8ffbf;
+  --ink-soft: #6be57a;
+  --ink-mute: #4cb85b;
+  --rule: #00ff41;
+  --rule-soft: rgba(0, 255, 65, 0.28);
+  --paper-rule: rgba(0, 255, 65, 0.15);
+
+  --blueprint: #00ff41;
+  --blueprint-tint: rgba(0, 255, 65, 0.11);
+  --blueprint-tint-strong: rgba(0, 255, 65, 0.22);
+
+  --status-complete: #00ff41;
+  --status-in-progress: #7eff8d;
+  --status-planned: #26592e;
+  --warn: #d4ff4d;
+
+  --code-bg: #041207;
+  --modal-bg: #051107;
+  --overlay-bg: rgba(1, 6, 2, 0.84);
+  --header-bg: rgba(3, 10, 4, 0.94);
+
+  --accent-hover: #5cff85;
+  --shadow-color: rgba(0, 255, 65, 0.35);
+  --shadow-hard: 3px 3px 0 rgba(0, 255, 65, 0.38);
+  --shadow-hard-lg: 5px 5px 0 rgba(0, 255, 65, 0.35);
+}
+
+[data-theme="matrix"] ::selection {
+  background: #00ff41;
+  color: #030a04;
+}
+
+[data-theme="matrix"] h1,
+[data-theme="matrix"] h2,
+[data-theme="matrix"] .manual-title,
+[data-theme="matrix"] .site-logo {
+  text-shadow: 0 0 10px rgba(0, 255, 65, 0.35);
+}
+
+[data-theme="matrix"] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 255, 65, 0.03) 0 1px,
+    transparent 1px 4px
+  );
+}
+
+@supports not (scrollbar-color: auto) {
+  [data-theme="matrix"]::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  [data-theme="matrix"]::-webkit-scrollbar-thumb {
+    background: #20c20e;
+  }
+  [data-theme="matrix"]::-webkit-scrollbar-track {
+    background: #030a04;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="matrix"] body::after {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-theme="matrix"] body::after {
+    display: none;
+  }
+  [data-theme="matrix"] h1,
+  [data-theme="matrix"] h2,
+  [data-theme="matrix"] .manual-title,
+  [data-theme="matrix"] .site-logo {
+    text-shadow: none;
+  }
 }
 
 *,
@@ -2879,12 +2977,6 @@ body .lesson-layout .lesson-sidebar:not(.open) { box-shadow: none; }
     grid-template-columns: auto auto;
     gap: 8px;
     width: 100%;
-  }
-  body .lesson-action-buttons .lesson-action-google {
-    grid-column: 1 / -1;
-    justify-content: center;
-    padding: 0;
-    border: none;
   }
   body .lesson-action-buttons :is(.lesson-action-playground, .lesson-action-toggle) {
     min-height: 40px;

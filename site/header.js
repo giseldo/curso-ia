@@ -21,7 +21,7 @@
     { label: 'Learn', keys: ['how-to-learn.html', 'skills.html', 'catalog.html', 'learning-paths.html', 'index.html#contents', 'roadmap.html', 'projects.html', 'practice.html', 'interviews.html'] },
     { label: 'Reference', keys: ['manuals.html', 'cheatsheets.html', 'glossary.html', 'index.html#books', 'certifications.html', 'landscape.html', 'blogs.html'] },
     { label: 'Yours', keys: ['highlights.html'] },
-    { label: '', keys: ['free-credits.html', 'whats-new.html', 'about.html', 'sponsors.html', 'newsletter'] }
+    { label: '', keys: ['free-credits.html', 'whats-new.html', 'about.html', 'sponsors.html'] }
   ];
   var NAV_ORDER = NAV_GROUPS.reduce(function (all, group) { return all.concat(group.keys); }, []);
   var NAV_ICONS = {
@@ -239,6 +239,13 @@
   }
 
   function ensureUiI18n() {
+    if (!document.querySelector('script[data-aifs-ui-pt-br="1"]')) {
+      var ptScript = document.createElement('script');
+      ptScript.src = 'ui-pt-br.js?v=' + UI_I18N_VERSION;
+      ptScript.async = false;
+      ptScript.setAttribute('data-aifs-ui-pt-br', '1');
+      document.head.appendChild(ptScript);
+    }
     if (window.AIFSUiI18n || document.querySelector('script[data-aifs-ui-i18n="' + UI_I18N_VERSION + '"]')) return;
     var script = document.createElement('script');
     script.src = 'ui-i18n.js?v=' + UI_I18N_VERSION;
@@ -262,19 +269,6 @@
     script.src = 'theme-menu.js?v=' + THEME_MENU_VERSION;
     script.async = true;
     script.setAttribute('data-aifs-theme-menu', THEME_MENU_VERSION);
-    document.head.appendChild(script);
-  }
-
-  function ensureNewsletter() {
-    if (document.querySelector('script[data-aifs-newsletter]')) return;
-    var stylesheet = document.createElement('link');
-    stylesheet.rel = 'stylesheet';
-    stylesheet.href = 'newsletter.css?v=20260926b';
-    document.head.appendChild(stylesheet);
-    var script = document.createElement('script');
-    script.src = 'newsletter.js?v=20261118a';
-    script.async = true;
-    script.setAttribute('data-aifs-newsletter', 'true');
     document.head.appendChild(script);
   }
 
@@ -782,7 +776,6 @@
     ensureThemeMenu();
     ensureNarration();
     ensureUiI18n();
-    ensureNewsletter();
     ensureStarNudge();
   }
 

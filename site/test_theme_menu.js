@@ -7,15 +7,17 @@ const menu = require('./theme-menu.js');
 const { MODES, LABELS, modeFrom, resolve, storageValue } = menu;
 const read = (name) => fs.readFileSync(path.join(__dirname, name), 'utf8');
 
-test('the menu offers system, light, and dark in that order', () => {
-  assert.deepEqual(MODES, ['system', 'light', 'dark']);
-  assert.deepEqual(LABELS, { system: 'System', light: 'Light', dark: 'Dark' });
+test('the menu offers matrix, system, light, and dark in that order', () => {
+  assert.deepEqual(MODES, ['matrix', 'system', 'light', 'dark']);
+  assert.deepEqual(LABELS, { matrix: 'Matrix', system: 'System', light: 'Light', dark: 'Dark' });
 });
 
-test('a stored theme maps to a mode and anything else means system', () => {
+test('a stored theme maps to a mode and anything else defaults to matrix', () => {
+  assert.equal(modeFrom('matrix'), 'matrix');
+  assert.equal(modeFrom('system'), 'system');
   assert.equal(modeFrom('light'), 'light');
   assert.equal(modeFrom('dark'), 'dark');
-  for (const value of [null, '', 'system', 'auto', 'DARK', undefined]) assert.equal(modeFrom(value), 'system');
+  for (const value of [null, '', 'auto', 'DARK', undefined]) assert.equal(modeFrom(value), 'matrix');
 });
 
 test('system follows the operating system and explicit modes ignore it', () => {
@@ -23,11 +25,13 @@ test('system follows the operating system and explicit modes ignore it', () => {
   assert.equal(resolve('system', false), 'light');
   assert.equal(resolve('light', true), 'light');
   assert.equal(resolve('dark', false), 'dark');
-  assert.equal(resolve('bogus', true), 'dark');
+  assert.equal(resolve('matrix', false), 'matrix');
+  assert.equal(resolve('bogus', true), 'matrix');
 });
 
-test('system removes the stored theme so every page script falls back to the OS', () => {
-  assert.equal(storageValue('system'), null);
+test('each explicit mode persists its value in storage', () => {
+  assert.equal(storageValue('matrix'), 'matrix');
+  assert.equal(storageValue('system'), 'system');
   assert.equal(storageValue('light'), 'light');
   assert.equal(storageValue('dark'), 'dark');
 });
@@ -67,7 +71,7 @@ test('the lesson page redraws its diagrams when the theme changes from the menu'
 
 test('the menu strings are listed for translation', () => {
   const keys = JSON.parse(read('ui-strings.json')).keys;
-  for (const key of ['Change theme', 'Theme', 'System', 'Light', 'Dark']) assert.ok(keys.includes(key), key);
+  for (const key of ['Change theme', 'Theme', 'Matrix', 'System', 'Light', 'Dark']) assert.ok(keys.includes(key), key);
 });
 
 test('a page theme in the URL and a blocked storage both keep the visible choice', () => {

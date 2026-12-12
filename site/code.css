@@ -41,6 +41,30 @@
   --cb-a-white: #e8e6dc;
 }
 
+[data-theme="matrix"] {
+  --cb-bg: #041207;
+  --cb-edge: rgba(0, 255, 65, 0.30);
+  --cb-ink: #b8ffbf;
+  --cb-soft: #6be57a;
+  --cb-mute: #4cb85b;
+  --cb-accent: #00ff41;
+  --cb-k: #00ff41;
+  --cb-s: #9eff6e;
+  --cb-n: #52ffd8;
+  --cb-f: #d0ff52;
+  --cb-v: #7dff9b;
+  --cb-c: #469e54;
+  --cb-p: #74d981;
+  --cb-a-black: #4cb85b;
+  --cb-a-red: #ff8080;
+  --cb-a-green: #00ff41;
+  --cb-a-yellow: #d4ff4d;
+  --cb-a-blue: #52ffd8;
+  --cb-a-magenta: #a8ff78;
+  --cb-a-cyan: #52ffd8;
+  --cb-a-white: #d8ffdc;
+}
+
 code,
 pre,
 kbd,

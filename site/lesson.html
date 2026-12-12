@@ -3,12 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
   <script>
     (function () {
       var saved = '';
       try { saved = localStorage.getItem('theme') || ''; } catch (_) {}
       var system = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', saved === 'light' || saved === 'dark' ? saved : system);
+      var active = saved === 'light' || saved === 'dark' || saved === 'matrix'
+        ? saved
+        : (saved === 'system' ? system : 'matrix');
+      document.documentElement.setAttribute('data-theme', active);
     }());
   </script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -851,31 +855,6 @@
       align-items: center;
       gap: 8px;
     }
-
-    .lesson-action-google {
-      display: inline-flex;
-      flex-shrink: 0;
-      align-items: center;
-      gap: 6px;
-      min-height: 32px;
-      padding: 0 10px;
-      border: 1px solid var(--rule-soft);
-      color: var(--ink-soft);
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      letter-spacing: 0.04em;
-      text-decoration: none;
-      white-space: nowrap;
-      transition: border-color var(--motion-feedback) ease, color var(--motion-feedback) ease;
-    }
-
-    .lesson-action-google:hover,
-    .lesson-action-google:focus-visible {
-      border-color: var(--blueprint);
-      color: var(--ink);
-    }
-
-    .lesson-action-google:focus-visible { outline: 2px solid var(--blueprint); outline-offset: 2px; }
 
     .lesson-action-playground {
       flex-shrink: 0;
@@ -3310,19 +3289,19 @@
   <script src="header.js?v=20261207a" defer></script>
   <script src="code-copy.js?v=20261103a" defer></script>
   <script src="cmdpalette.js?v=20261103a" defer></script>
-  <script src="lesson-figures.js?v=3acd4ab62b2f"></script>
-  <script src="figure-manifest.js?v=d3c233dfdc3b"></script>
+  <script src="lesson-figures.js?v=376f1e8b3471"></script>
+  <script src="figure-manifest.js?v=3172e5b1928c"></script>
   <script>
     (function () {
       var root = document.documentElement;
       var stored = '';
       try { stored = localStorage.getItem('theme') || ''; } catch (_) {}
-      if (stored === 'light' || stored === 'dark') {
+      if (stored === 'light' || stored === 'dark' || stored === 'matrix') {
         root.setAttribute('data-theme', stored);
-      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        root.setAttribute('data-theme', 'dark');
+      } else if (stored === 'system') {
+        root.setAttribute('data-theme', window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       } else {
-        root.setAttribute('data-theme', 'light');
+        root.setAttribute('data-theme', 'matrix');
       }
       updateThemeIcon();
 
@@ -4180,15 +4159,25 @@
         return embeddedLesson.markdown;
       }
 
-      function fetchLessonDocument(lang, enPath, translatedUrl) {
+      function fetchLessonDocument(lang, enPath, translatedUrl, localTranslatedUrl) {
+        var fetchTranslated = function () {
+          var remote = function () {
+            return fetch(translatedUrl).then(function (response) {
+              if (!response.ok) throw new Error('fetch-failed');
+              return { response: response, lang: lang };
+            });
+          };
+          if (!localTranslatedUrl) return remote();
+          return fetch(localTranslatedUrl, { cache: 'no-store' }).then(function (response) {
+            if (!response.ok) throw new Error('local-i18n-missing');
+            return { response: response, lang: lang };
+          }).catch(remote);
+        };
         var lessonDocument = lang === 'en'
           ? fetchRepositoryFile(enPath).then(function (response) {
               return { response: response, lang: 'en' };
             })
-          : fetch(translatedUrl).then(function (response) {
-              if (!response.ok) throw new Error('fetch-failed');
-              return { response: response, lang: lang };
-            }).catch(function () {
+          : fetchTranslated().catch(function () {
               return fetchRepositoryFile(enPath).then(function (response) {
                 return { response: response, lang: 'en' };
               });
@@ -4257,6 +4246,10 @@
         var lang = currentLang();
         var translatedUrl = 'https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/translations/i18n/'
           + lang + '/' + path + '/docs/' + lang + '.md';
+        var isLocalPreview = !!(window.AIFSContentSource && typeof window.AIFSContentSource.isLocal === 'function' && window.AIFSContentSource.isLocal());
+        var localTranslatedUrl = isLocalPreview && lang !== 'en'
+          ? '/local-i18n/' + lang + '/' + path + '/docs/' + lang + '.md'
+          : '';
 
         if (!retried || !lessonQuizPromise) {
           lessonQuizPromise = fetchRepositoryFile(path + '/quiz.json')
@@ -4267,7 +4260,7 @@
         var embeddedMarkdown = embeddedLessonMarkdown(path, lang);
         var lessonDocument = embeddedMarkdown !== null
           ? Promise.resolve({ markdown: embeddedMarkdown, lang: lang })
-          : fetchLessonDocument(lang, enPath, translatedUrl);
+          : fetchLessonDocument(lang, enPath, translatedUrl, localTranslatedUrl);
 
         Promise.all([lessonDocument, codePromise])
           .then(function (loaded) {
@@ -4688,7 +4681,7 @@
           '<div class="lesson-action-head"><div><h2 class="lesson-action-title" id="lessonActionTitle">Act on this lesson</h2>' +
           '<p class="lesson-action-intro">Use this loop to turn reading into evidence. Each checkpoint is yours to mark and stays separate from quiz correctness.</p></div>' +
           '<div class="lesson-action-status" role="status" aria-live="polite">0 of 5 checkpoints</div>' +
-          '<div class="lesson-action-buttons"><a class="lesson-action-google" href="https://www.google.com/preferences/source?q=aiengineeringfromscratch.com" target="_blank" rel="noopener" title="Show this course first in Google results"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.23 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.18a11 11 0 0 0 0 9.9l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.05l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg><span>Prefer us on Google</span></a>' +
+          '<div class="lesson-action-buttons">' +
           (window.AIFSPlayground ? '<button class="lesson-action-playground" type="button" data-playground-open hidden>Playground</button>' : '') +
           '<button class="lesson-action-toggle" type="button" aria-expanded="false" aria-controls="lessonActionDetails">Show checklist</button></div></div>' +
           '<div class="lesson-action-details" id="lessonActionDetails" hidden>' +
@@ -5243,6 +5236,23 @@
         });
       }
 
+      function mermaidThemeVariables() {
+        if (document.documentElement.getAttribute('data-theme') === 'matrix') {
+          return {
+            fontSize: '13px',
+            darkMode: true,
+            background: '#030a04',
+            primaryColor: '#07150a',
+            primaryTextColor: '#b8ffbf',
+            primaryBorderColor: '#00ff41',
+            lineColor: '#00ff41',
+            secondaryColor: '#0d2612',
+            tertiaryColor: '#041207'
+          };
+        }
+        return { fontSize: '13px' };
+      }
+
       function updateMermaidThemeAndRerender() {
         if (!window._mermaidReady) return;
         try {
@@ -5250,7 +5260,7 @@
             startOnLoad: false,
             theme: mermaidTheme(),
             fontFamily: 'JetBrains Mono, ui-monospace, monospace',
-            themeVariables: { fontSize: '13px' },
+            themeVariables: mermaidThemeVariables(),
             flowchart: { useMaxWidth: true, htmlLabels: true, nodeSpacing: 40, rankSpacing: 50, padding: 12 }
           });
         } catch (_) {}

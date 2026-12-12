@@ -23,6 +23,12 @@
   --ink-mute: #aaaeba;
 }
 
+[data-theme="matrix"] .course-home {
+  --mesh-fill: #0b2b12;
+  --trace: #00ff41;
+  --ink-mute: #5cc46b;
+}
+
 .course-home #main { padding-top: 64px; }
 .course-home :is(.header-inner, .container) {
   width: var(--page-width);
