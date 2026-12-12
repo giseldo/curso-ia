@@ -681,7 +681,11 @@
     },
     {
       "source": "/.well-known/search",
-      "destination": "/api/v1/search"
+      "destination": "/api/v1?_v1=search"
+    },
+    {
+      "source": "/api/v1/:endpoint(catalog|search|resource|markdown)",
+      "destination": "/api/v1?_v1=:endpoint"
     },
     {
       "source": "/.well-known/agent-skills/index.json",
@@ -1360,11 +1364,6 @@
       "includeFiles": "{site/*.html,site/agent-pages/*.md}",
       "excludeFiles": "site/**/*.js"
     },
-    "api/v1/markdown.js": {
-      "maxDuration": 10,
-      "includeFiles": "{site/*.html,site/agent-pages/*.md}",
-      "excludeFiles": "site/**/*.js"
-    },
     "api/not-found.js": {
       "maxDuration": 10
     },
@@ -1376,24 +1375,14 @@
       "maxDuration": 10,
       "includeFiles": "generated/agent-content.json"
     },
-    "api/v1/catalog.js": {
-      "maxDuration": 10,
-      "includeFiles": "generated/agent-content.json"
-    },
-    "api/v1/search.js": {
-      "maxDuration": 10,
-      "includeFiles": "generated/agent-search.json"
-    },
-    "api/v1/resource.js": {
-      "maxDuration": 10,
-      "includeFiles": "generated/agent-content.json"
-    },
     "api/blogs.js": {
       "maxDuration": 10,
       "includeFiles": "site/blogs.html"
     },
-    "api/v1/index.js": {
-      "maxDuration": 10
+    "api/v1.js": {
+      "maxDuration": 10,
+      "includeFiles": "{generated/agent-{content,search}.json,site/*.html,site/agent-pages/*.md}",
+      "excludeFiles": "site/**/*.js"
     }
   },
   "trailingSlash": false,
