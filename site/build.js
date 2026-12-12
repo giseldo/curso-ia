@@ -2251,6 +2251,12 @@ function build() {
   console.log('📖 Reading source files...');
   writeBuildMeta();
   writeLangs();
+  const localPtPhases = path.join(REPO_ROOT, 'i18n', 'pt-BR', 'phases');
+  const destPtPhases = path.join(__dirname, 'local-i18n', 'pt-BR', 'phases');
+  if (fs.existsSync(localPtPhases)) {
+    fs.rmSync(destPtPhases, { recursive: true, force: true });
+    fs.cpSync(localPtPhases, destPtPhases, { recursive: true });
+  }
   writeFigureManifest();
   syncMenuTotal();
 

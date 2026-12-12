@@ -117,6 +117,7 @@ i18n/*/.cache/
 i18n/*/.translate-cache.json
 i18n/*/ui.json
 site/langs.js
+site/local-i18n/
 
 !.claude/skills/build-project/
 !.claude/skills/build-project/**

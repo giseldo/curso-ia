@@ -4246,8 +4246,7 @@
         var lang = currentLang();
         var translatedUrl = 'https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/translations/i18n/'
           + lang + '/' + path + '/docs/' + lang + '.md';
-        var isLocalPreview = !!(window.AIFSContentSource && typeof window.AIFSContentSource.isLocal === 'function' && window.AIFSContentSource.isLocal());
-        var localTranslatedUrl = isLocalPreview && lang !== 'en'
+        var localTranslatedUrl = lang !== 'en'
           ? '/local-i18n/' + lang + '/' + path + '/docs/' + lang + '.md'
           : '';
 
