@@ -126,13 +126,40 @@ nvidia-smi
 uv pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
 ```
 
-Verifique se o PyTorch reconhece a GPU:
+**AMD Radeon (Linux / WSL2 com ROCm):**
+
+```bash
+rocm-smi
+
+# Instalar o PyTorch com suporte a ROCm
+uv pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/rocm6.2
+```
+
+> No PyTorch com ROCm, a verificação também usa `torch.cuda.is_available()` (via camada HIP) — se retornar `True`, sua Radeon está pronta para acelerar tensores.
+
+**AMD Radeon (Windows nativo com DirectML):**
+
+Se você estiver rodando Python diretamente no Windows (fora do WSL2 com ROCm), use o backend DirectML:
+
+```bash
+uv pip install torch-directml
+```
+
+```python
+import torch_directml
+device = torch_directml.device()
+print(f"GPU DirectML: {torch_directml.device_name(0)}")
+```
+
+Verifique se o PyTorch reconhece a GPU (NVIDIA CUDA ou AMD ROCm):
 
 ```python
 import torch
-print(f"CUDA disponível: {torch.cuda.is_available()}")
+print(f"GPU disponível (CUDA/ROCm): {torch.cuda.is_available()}")
 if torch.cuda.is_available():
     print(f"GPU: {torch.cuda.get_device_name(0)}")
+    if getattr(torch.version, "hip", None):
+        print(f"ROCm (HIP): {torch.version.hip}")
 ```
 
 Não tem GPU? Sem problema. A maior parte das lições roda normalmente na CPU. Para lições que exigem treinamento mais pesado, você pode usar o Google Colab ou GPUs na nuvem.
