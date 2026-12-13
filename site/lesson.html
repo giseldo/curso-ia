@@ -4695,23 +4695,23 @@
           if (entry && entry.group) tags += '<span class="lesson-action-tag">Group ' + escapeHtml(entry.group) + '</span>';
         }
         panel.innerHTML =
-          '<div class="lesson-action-head"><div><h2 class="lesson-action-title" id="lessonActionTitle">Act on this lesson</h2>' +
-          '<p class="lesson-action-intro">Use this loop to turn reading into evidence. Each checkpoint is yours to mark and stays separate from quiz correctness.</p></div>' +
-          '<div class="lesson-action-status" role="status" aria-live="polite">0 of 5 checkpoints</div>' +
+          '<div class="lesson-action-head"><div><h2 class="lesson-action-title" id="lessonActionTitle">Pratique esta lição</h2>' +
+          '<p class="lesson-action-intro">Use este fluxo para transformar a leitura em evidência. Cada etapa é marcada por você e fica separada da pontuação do quiz.</p></div>' +
+          '<div class="lesson-action-status" role="status" aria-live="polite">0 de 5 etapas</div>' +
           '<div class="lesson-action-buttons">' +
           (window.AIFSPlayground ? '<button class="lesson-action-playground" type="button" data-playground-open hidden>Playground</button>' : '') +
-          '<button class="lesson-action-toggle" type="button" aria-expanded="false" aria-controls="lessonActionDetails">Show checklist</button></div></div>' +
+          '<button class="lesson-action-toggle" type="button" aria-expanded="false" aria-controls="lessonActionDetails">Mostrar checklist</button></div></div>' +
           '<div class="lesson-action-details" id="lessonActionDetails" hidden>' +
           '<div class="lesson-action-loop" aria-label="Pontos de verificação do fluxo da lição">' +
-          '<button class="lesson-action-step" type="button" data-checkpoint="read"><span class="lesson-action-step-num">01</span><span class="lesson-action-step-title">Read</span><span class="lesson-action-step-copy">Understand the claim and constraints.</span></button>' +
-          '<button class="lesson-action-step" type="button" data-checkpoint="built"><span class="lesson-action-step-num">02</span><span class="lesson-action-step-title">Build</span><span class="lesson-action-step-copy">Create or modify the lesson artifact.</span></button>' +
-          '<button class="lesson-action-step" type="button" data-checkpoint="ran"><span class="lesson-action-step-num">03</span><span class="lesson-action-step-title">Run</span><span class="lesson-action-step-copy">Execute the relevant program or exercise.</span></button>' +
-          '<button class="lesson-action-step" type="button" data-checkpoint="evidence"><span class="lesson-action-step-num">04</span><span class="lesson-action-step-title">Prove</span><span class="lesson-action-step-copy">Capture output that supports the claim.</span></button>' +
-          '<button class="lesson-action-step" type="button" data-lesson-complete="true"><span class="lesson-action-step-num">05</span><span class="lesson-action-step-title">Continue</span><span class="lesson-action-step-copy">Mark the lesson complete when you are ready.</span></button>' +
+          '<button class="lesson-action-step" type="button" data-checkpoint="read"><span class="lesson-action-step-num">01</span><span class="lesson-action-step-title">Ler</span><span class="lesson-action-step-copy">Entenda o conceito e as restrições.</span></button>' +
+          '<button class="lesson-action-step" type="button" data-checkpoint="built"><span class="lesson-action-step-num">02</span><span class="lesson-action-step-title">Construir</span><span class="lesson-action-step-copy">Crie ou modifique o artefato da lição.</span></button>' +
+          '<button class="lesson-action-step" type="button" data-checkpoint="ran"><span class="lesson-action-step-num">03</span><span class="lesson-action-step-title">Executar</span><span class="lesson-action-step-copy">Execute o programa ou exercício correspondente.</span></button>' +
+          '<button class="lesson-action-step" type="button" data-checkpoint="evidence"><span class="lesson-action-step-num">04</span><span class="lesson-action-step-title">Comprovar</span><span class="lesson-action-step-copy">Registre a saída que comprova o resultado.</span></button>' +
+          '<button class="lesson-action-step" type="button" data-lesson-complete="true"><span class="lesson-action-step-num">05</span><span class="lesson-action-step-title">Continuar</span><span class="lesson-action-step-copy">Marque a lição como concluída quando estiver pronto.</span></button>' +
           '</div><div class="lesson-action-body"><div class="lesson-action-tags">' + tags + '</div>' +
-          '<div class="lesson-action-run"><div class="lesson-action-label">Run from the repository</div>' +
-          '<div class="lesson-action-command-row"><code class="lesson-action-command">Checking for a standalone runnable file</code><button class="lesson-action-copy" type="button" hidden>Copy command</button></div>' +
-          '<p class="lesson-action-note">The page is checking the lesson code directory for a standalone entry point.</p></div>' +
+          '<div class="lesson-action-run"><div class="lesson-action-label">Executar pelo repositório</div>' +
+          '<div class="lesson-action-command-row"><code class="lesson-action-command">Verificando arquivo executável independente</code><button class="lesson-action-copy" type="button" hidden>Copiar comando</button></div>' +
+          '<p class="lesson-action-note">A página está verificando o diretório de código da lição em busca de um ponto de entrada executável.</p></div>' +
           lessonActionPathHtml() + '</div></div>';
 
         var playgroundButton = panel.querySelector('.lesson-action-playground');
@@ -4725,7 +4725,7 @@
           actionDetails.hidden = !open;
           panel.classList.toggle('is-collapsed', !open);
           actionToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-          actionToggle.textContent = open ? 'Hide checklist' : 'Show checklist';
+          actionToggle.textContent = open ? 'Ocultar checklist' : 'Mostrar checklist';
         }
         var actionOpen = false;
         try { actionOpen = window.localStorage.getItem('aifs:lesson-checklist-open') === '1'; } catch (_) {}
@@ -4789,9 +4789,9 @@
         if (complete) doneCount++;
         var ranInBrowser = !!checkpoints.ranAt && !!progress.checkpointSources && progress.checkpointSources.ran === 'browser';
         var ranCopy = panel.querySelector('[data-checkpoint="ran"] .lesson-action-step-copy');
-        if (ranCopy) ranCopy.textContent = ranInBrowser ? 'Ran in the browser. Select to unmark.' : 'Execute the relevant program or exercise.';
+        if (ranCopy) ranCopy.textContent = ranInBrowser ? 'Executado no navegador. Selecione para desmarcar.' : 'Execute o programa ou exercício correspondente.';
         var status = panel.querySelector('.lesson-action-status');
-        if (status) status.textContent = doneCount + ' of 5 checkpoints · Quiz ' + (progress && progress.quizPassedAt ? 'passed' : 'not yet passed');
+        if (status) status.textContent = doneCount + ' de 5 etapas · Quiz ' + (progress && progress.quizPassedAt ? 'aprovado' : 'ainda não concluído');
       }
 
       function certificationDisclaimerHtml() {
@@ -4820,14 +4820,14 @@
         if (entry && entry.phaseId != null) {
           var phase = document.createElement('a');
           phase.href = 'catalog.html?phase=' + encodeURIComponent(entry.phaseId);
-          phase.textContent = 'Phase ' + String(entry.phaseId).padStart(2, '0') + ' / ' + entry.phaseName;
+          phase.textContent = 'Fase ' + String(entry.phaseId).padStart(2, '0') + ' / ' + entry.phaseName;
           nav.appendChild(phase);
         }
         var links = sidebar.querySelectorAll('.toc-link:not([data-toc-id="lessonActionTitle"])');
         if (links.length) {
           var jump = document.createElement('form');
           jump.className = 'lesson-jump';
-          jump.innerHTML = '<select required aria-label="Jump to section"><option value="">On this page</option></select><button type="submit">Go</button>';
+          jump.innerHTML = '<select required aria-label="Ir para seção"><option value="">Nesta página</option></select><button type="submit">Ir</button>';
           var select = jump.querySelector('select');
           links.forEach(function (link, index) {
             select.add(new Option(link.textContent, String(index)));
@@ -6578,10 +6578,10 @@
           html += '</div>';
         });
 
-        html += '<div class="quiz-score" id="quizScore"><div class="quiz-score-number" id="quizScoreNum">0/' + questions.length + '</div><div class="quiz-score-label">Complete all questions to see your score</div></div>';
+        html += '<div class="quiz-score" id="quizScore"><div class="quiz-score-number" id="quizScoreNum">0/' + questions.length + '</div><div class="quiz-score-label">Responda todas as perguntas para ver sua pontuação</div></div>';
         var phaseArgumentMatch = phase.match(/^(\d+)/);
-        var phaseArgument = phaseArgumentMatch ? phaseArgumentMatch[1] : phase || 'current phase';
-        html += '<div class="quiz-deeper">Want a deeper quiz? In Codex use <code>check-understanding ' + escapeHtml(phaseArgument) + '</code> or choose it from <code>/skills</code>. In Claude Code use <code>/check-understanding ' + escapeHtml(phaseArgument) + '</code>. In another compatible host say: <code>Use check-understanding to quiz me on Phase ' + escapeHtml(phaseArgument) + '.</code></div>';
+        var phaseArgument = phaseArgumentMatch ? phaseArgumentMatch[1] : phase || 'fase atual';
+        html += '<div class="quiz-deeper">Quer um quiz mais aprofundado? Use <code>check-understanding ' + escapeHtml(phaseArgument) + '</code> ou escolha em <code>/skills</code>.</div>';
         html += '</div>';
 
         body.innerHTML = html;
