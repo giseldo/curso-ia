@@ -623,7 +623,7 @@
 
   function codeBlockHtml(block) {
     var head = '<div class="cb-head"><span class="cb-label">' + escapeHtml(block.label) + '</span>' + (block.extra || '') +
-      (block.copy ? '<button type="button" class="cb-copy">Copy</button>' : '') + '</div>';
+      (block.copy ? '<button type="button" class="cb-copy">Copiar</button>' : '') + '</div>';
     return '<div class="cb" data-kind="' + block.kind + '"' + (block.lang ? ' data-lang="' + escapeAttr(block.lang) + '"' : '') + '>' +
       head + '<pre><code>' + block.body + '</code></pre></div>';
   }

@@ -4046,7 +4046,7 @@
           sidebar.inert = hidden;
           if (desktop.matches) {
             toggle.setAttribute('aria-expanded', hidden ? 'false' : 'true');
-            toggle.setAttribute('aria-label', hidden ? 'Show lesson menu' : 'Hide lesson menu');
+            toggle.setAttribute('aria-label', hidden ? 'Mostrar menu da lição' : 'Ocultar menu da lição');
           } else {
             toggle.setAttribute('aria-expanded', sidebar.classList.contains('open') ? 'true' : 'false');
             toggle.setAttribute('aria-label', 'Toggle lesson menu');
@@ -4337,7 +4337,7 @@
         disposeRenderedLesson(el);
         var contextTrack = certificationContextTrack();
         var backHref = contextTrack ? 'certification?id=' + encodeURIComponent(contextTrack.id) : 'index.html';
-        var backLabel = contextTrack ? 'Back to Track' : 'Back to Home';
+        var backLabel = contextTrack ? 'Voltar para a Trilha' : 'Voltar ao Início';
         el.innerHTML = '<div class="lesson-error"><h2>' + title + '</h2><p>' + msg + '</p><a href="' + backHref + '" class="btn btn-primary">' + backLabel + '</a></div>';
       }
 
@@ -5700,14 +5700,14 @@
           : learningPathMode ? { learningPath: learningPath.id } : null;
         if (prev) {
           nav += '<a class="lesson-nav-btn prev" href="' + window.AIFSLessonUrl(prev.path, trackQuery) + '">';
-          nav += '<span class="nav-label">&larr; Previous</span>';
+          nav += '<span class="nav-label">&larr; Anterior</span>';
           nav += '<span class="nav-title">' + escapeHtml(prev.lessonName) + '</span>';
           nav += '</a>';
         }
         if (next) {
           var nextLocked = learningPathMode && learningPathEntryLocked(next);
           nav += '<a class="lesson-nav-btn next' + (learningPathMode ? learningPathGateClass(next) : '') + '" href="' + window.AIFSLessonUrl(next.path, trackQuery) + '"' + (learningPathMode ? learningPathGateAttributes(next) : '') + '>';
-          nav += '<span class="nav-label" data-learning-path-gate-label>' + (nextLocked ? 'Locked' : 'Next &rarr;') + '</span>';
+          nav += '<span class="nav-label" data-learning-path-gate-label>' + (nextLocked ? 'Bloqueada' : 'Próxima &rarr;') + '</span>';
           nav += '<span class="nav-title">' + escapeHtml(next.lessonName) + '</span>';
           nav += '</a>';
         }
@@ -5921,7 +5921,7 @@
             html += '<button class="output-btn output-install-toggle" type="button" aria-expanded="false" aria-controls="' + installId + '">Install</button>';
           }
           if (installCommand) {
-            html += '<button class="output-btn output-install-copy" data-command="' + escapeAttr(installCommand) + '">Copy install</button>';
+            html += '<button class="output-btn output-install-copy" data-command="' + escapeAttr(installCommand) + '">Copiar instalação</button>';
           }
           html += '</div>';
           if (installHint) {
@@ -5957,8 +5957,8 @@
         outputsEl.querySelectorAll('.output-install-copy').forEach(function (btn) {
           btn.addEventListener('click', function () {
             navigator.clipboard.writeText(btn.getAttribute('data-command')).then(function () {
-              btn.textContent = 'Copied!';
-              setTimeout(function () { btn.textContent = 'Copy install'; }, 1500);
+              btn.textContent = 'Copiado!';
+              setTimeout(function () { btn.textContent = 'Copiar instalação'; }, 1500);
             });
           });
         });
@@ -6029,7 +6029,7 @@
       function renderCodePanel(container) {
         var panel = document.createElement('div');
         panel.className = 'ai-panel ai-panel--compact ai-panel--code';
-        panel.innerHTML = '<div class="ai-panel-header"><div class="ai-panel-icon">C</div><div class="ai-panel-title">Run the Code</div></div><div class="ai-panel-subtitle">Requires a local clone. Run copied commands from the repository root, the directory containing README.md and phases/.</div><div id="codeContent" class="panel-loading">Loading code files...</div>';
+        panel.innerHTML = '<div class="ai-panel-header"><div class="ai-panel-icon">C</div><div class="ai-panel-title">Executar o Código</div></div><div class="ai-panel-subtitle">Requer um clone local. Execute os comandos copiados a partir da raiz do repositório (a pasta que contém README.md e phases/).</div><div id="codeContent" class="panel-loading">Carregando arquivos de código...</div>';
         container.appendChild(panel);
 
         var codeEl = panel.querySelector('#codeContent');

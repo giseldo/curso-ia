@@ -444,7 +444,7 @@
     toggle.className = 'header-menu-toggle';
     toggle.setAttribute('aria-controls', nav.id);
     toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-label', 'Open navigation');
+    toggle.setAttribute('aria-label', 'Abrir navegação');
     toggle.innerHTML = '<span class="header-menu-icon" aria-hidden="true">'
       + '<span></span><span></span><span></span></span>';
 
@@ -482,7 +482,7 @@
       var trigger = document.createElement('a');
       trigger.className = 'search-toggle';
       trigger.href = 'catalog.html#catalogSearch';
-      trigger.setAttribute('aria-label', 'Search the course');
+      trigger.setAttribute('aria-label', 'Buscar no curso');
       trigger.setAttribute('data-cmd-palette', '');
       trigger.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>';
       inner.insertBefore(trigger, toggle);
@@ -550,7 +550,7 @@
       header.classList.toggle('header-nav-open', open);
       nav.classList.toggle('header-nav-animate', open && !!animate);
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+      toggle.setAttribute('aria-label', open ? 'Fechar navegação' : 'Abrir navegação');
       nav.hidden = !open;
       if (restoreFocus && !open) toggle.focus();
     }

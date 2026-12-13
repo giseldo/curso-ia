@@ -481,7 +481,7 @@
       class: 'lf-motion-toggle lf-expand',
       type: 'button',
       'aria-expanded': 'false',
-      'aria-label': 'Open the figure in full screen'
+      'aria-label': 'Abrir figura em tela cheia'
     }, ['Expand']);
     var root = document.documentElement;
     var pageOverflow = '';
@@ -503,7 +503,7 @@
       host.classList.toggle('lf-expanded', open);
       button.textContent = open ? 'Close' : 'Expand';
       button.setAttribute('aria-expanded', open ? 'true' : 'false');
-      button.setAttribute('aria-label', open ? 'Close the full screen figure' : 'Open the figure in full screen');
+      button.setAttribute('aria-label', open ? 'Fechar figura em tela cheia' : 'Abrir figura em tela cheia');
       if (open) {
         hostLabel = host.getAttribute('aria-label');
         host.setAttribute('role', 'dialog');
