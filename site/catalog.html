@@ -1392,12 +1392,12 @@
           });
 
           var visibleRows = rows.slice(0, visibleLimit);
-          var countText = 'Showing ' + formatCount(visibleRows.length) + ' of ' + countLabel(rows.length, 'matching lesson', 'matching lessons') + '. ' + formatCount(allRows.length) + ' total.';
+          var countText = 'Exibindo ' + formatCount(visibleRows.length) + ' de ' + countLabel(rows.length, 'lição correspondente', 'lições correspondentes') + '. ' + formatCount(allRows.length) + ' no total.';
           if (countEl.textContent !== countText) countEl.textContent = countText;
           tableWrap.setAttribute('aria-busy', 'false');
 
           if (rows.length === 0) {
-            bodyEl.innerHTML = '<tr><td colspan="6" class="catalog-empty">' + (allRows.length ? 'No lessons match your filters.' : 'No lessons are published yet.') + '</td></tr>';
+            bodyEl.innerHTML = '<tr><td colspan="6" class="catalog-empty">' + (allRows.length ? 'Nenhuma lição corresponde aos seus filtros.' : 'Nenhuma lição foi publicada ainda.') + '</td></tr>';
             progressiveActions.hidden = true;
             return;
           }
@@ -1414,9 +1414,9 @@
           for (var i = 0; i < visibleRows.length; i++) {
             var r = visibleRows[i];
             if (sortCol === 'number' && r.phase !== previousPhase) {
-              var groupLabel = 'Phase ' + String(r.phase).padStart(2, '0') + ': ' + escapeHtml(r.phaseName);
-              var groupCount = countLabel(phaseCounts[r.phase], 'lesson', 'lessons');
-              if (progress) groupCount += ' · <span class="catalog-group-done">' + formatCount(phaseDone[r.phase] || 0) + ' done</span>';
+              var groupLabel = 'Fase ' + String(r.phase).padStart(2, '0') + ': <span>' + escapeHtml(r.phaseName) + '</span>';
+              var groupCount = countLabel(phaseCounts[r.phase], 'lição', 'lições');
+              if (progress) groupCount += ' · <span class="catalog-group-done">' + formatCount(phaseDone[r.phase] || 0) + ' concluídas</span>';
               html += '<tr class="catalog-group-row"><th colspan="6" scope="rowgroup"><span class="catalog-group-inner">' + (r.phaseHub ? '<a href="' + escapeHtml(r.phaseHub) + '">' + groupLabel + '</a>' : groupLabel) + '<span class="catalog-group-count">' + groupCount + '</span></span></th></tr>';
               previousPhase = r.phase;
             }
@@ -1445,8 +1445,8 @@
 
           var remaining = rows.length - visibleRows.length;
           progressiveActions.hidden = remaining <= 0;
-          progressiveNote.textContent = remaining > 0 ? countLabel(remaining, 'matching lesson remains.', 'matching lessons remain.') : '';
-          showMoreButton.textContent = 'Show next ' + formatCount(Math.min(PAGE_SIZE, remaining));
+          progressiveNote.textContent = remaining > 0 ? countLabel(remaining, 'lição correspondente restante.', 'lições correspondentes restantes.') : '';
+          showMoreButton.textContent = 'Mostrar próximas ' + formatCount(Math.min(PAGE_SIZE, remaining));
           showMoreButton.hidden = remaining <= 0;
           showAllButton.hidden = remaining <= 0;
         }
