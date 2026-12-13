@@ -50,11 +50,9 @@ function careerSectionSource() {
 test('homepage nodes open the expanded learning paths domains', () => {
   assert.match(homepage, /href="learning-paths\.html"[\s\S]*?>\s*<span>Explore Learning Paths<\/span>/);
   assert.match(homepage, /href="learning-paths\.html#career-routes">Browse career routes<\/a>/);
-  assert.match(homepage, /<figcaption class="learning-paths-compact-root">\s*<strong>AI Engineering<\/strong>\s*<span>4 connected domains<\/span>\s*<\/figcaption>/);
-  assert.match(homepage, /@media \(max-width: 600px\)[\s\S]*?\.learning-paths-figure\s*\{[\s\S]*?display: grid;[\s\S]*?gap: 8px;[\s\S]*?padding: 12px;/);
-  assert.match(homepage, /@media \(max-width: 600px\)[\s\S]*?\.learning-paths-figure picture\s*\{\s*display: none;\s*\}/);
-  assert.match(homepage, /@media \(max-width: 600px\)[\s\S]*?\.learning-paths-node\s*\{[\s\S]*?position: relative;[\s\S]*?min-height: 48px;/);
-  assert.match(homepage, /@media \(max-width: 600px\)[\s\S]*?\.learning-paths-node-label\s*\{[\s\S]*?position: static;[\s\S]*?clip: auto;/);
+  assert.match(homepage, /<div class="learning-paths-overview-root">AI Engineering<span>learn the system, the work, and the build<\/span><\/div>/);
+  assert.match(homepage, /\.learning-paths-domain-nav\s*\{/);
+  assert.match(homepage, /\.learning-paths-domain-links\s*\{/);
   for (const domain of domains) {
     assert.match(homepage, new RegExp(`href="learning-paths\\.html#${domain.id}"`));
     assert.match(learningPaths, new RegExp(`href="#${domain.id}"`));

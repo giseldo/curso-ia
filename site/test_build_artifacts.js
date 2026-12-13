@@ -1464,9 +1464,8 @@ test('repository exposes the four core AI engineering learning paths', () => {
       'phases/14-agent-engineering/54-build-the-feedback-ratchet',
     ]
   );
-  assert.match(homepage, /assets\/figures\/006-ai-engineering-learning-paths\.svg/);
-  assert.match(homepage, /assets\/figures\/006-ai-engineering-learning-paths-mobile\.svg/);
-  assert.equal((homepage.match(/class="learning-paths-node /g) || []).length, domains.length);
+  assert.match(homepage, /class="learning-paths-domain-nav"/);
+  assert.equal((homepage.match(/class="learning-paths-domain-link"/g) || []).length, domains.length);
   const homepageTargets = new Map([
     ['building-and-deploying-ai-applications', ['Building and Deploying AI Applications', 'building-and-deploying']],
     ['software-engineering-fundamentals', ['Software Engineering Fundamentals', 'software-fundamentals']],
@@ -1477,7 +1476,7 @@ test('repository exposes the four core AI engineering learning paths', () => {
     const [title, anchor] = homepageTargets.get(id);
     assert.match(
       homepage,
-      new RegExp(`class="learning-paths-node [^"]+"[^>]+href="learning-paths\\.html#${anchor}"[^>]+aria-label="Explore the competencies for ${title}"`)
+      new RegExp(`class="learning-paths-domain-link"[^>]+href="learning-paths\\.html#${anchor}"[^>]+aria-label="Explore the competencies for ${title}"`)
     );
   }
   assert.match(readme, /<!-- STATS:START[\s\S]*?<p align="center"><sub><b>[^<]+<\/b> readers[\s\S]*?<!-- STATS:END -->/);
