@@ -670,69 +670,8 @@
   }
 
   function setupBanner() {
-    var header = document.querySelector('.site-header');
-    var root = document.documentElement;
     var banner = document.querySelector('.site-banner');
-    if (!header || !header.parentNode || (banner && !banner.hasAttribute('data-announcement'))) return;
-    if (root.hasAttribute('data-poster') || bannerDismissed()) {
-      if (banner) banner.remove();
-      return;
-    }
-    if (!banner) {
-      banner = document.createElement('aside');
-      banner.className = 'site-banner';
-      banner.setAttribute('aria-label', 'Announcement');
-      header.parentNode.insertBefore(banner, header);
-    }
-    banner.removeAttribute('data-announcement');
-    banner.innerHTML = BANNER_HTML;
-    adaptRouteTree(banner);
-    root.classList.add('has-site-banner');
-
-    var height = 0;
-    var frame = 0;
-    var previousOffset = -1;
-
-    function syncOffset() {
-      frame = 0;
-      var offset = Math.max(0, height - (window.pageYOffset || root.scrollTop || 0));
-      if (offset === previousOffset) return;
-      previousOffset = offset;
-      root.style.setProperty('--site-banner-offset', offset + 'px');
-    }
-
-    function requestSync() {
-      if (previousOffset === 0 && window.pageYOffset >= height) return;
-      if (!frame) frame = window.requestAnimationFrame(syncOffset);
-    }
-
-    function measure() {
-      height = banner.offsetHeight;
-      root.style.setProperty('--site-banner-h', height + 'px');
-      syncOffset();
-    }
-
-    var resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
-    if (resizeObserver) resizeObserver.observe(banner);
-    window.addEventListener('resize', measure);
-    window.addEventListener('scroll', requestSync, { passive: true });
-    measure();
-
-    banner.querySelector('.site-banner-close').addEventListener('click', function () {
-      rememberBannerDismissed();
-      if (resizeObserver) resizeObserver.disconnect();
-      window.removeEventListener('resize', measure);
-      window.removeEventListener('scroll', requestSync);
-      if (frame) window.cancelAnimationFrame(frame);
-      var scrollY = window.pageYOffset || root.scrollTop || 0;
-      banner.parentNode.removeChild(banner);
-      root.classList.remove('has-site-banner');
-      root.style.removeProperty('--site-banner-h');
-      root.style.removeProperty('--site-banner-offset');
-      if (scrollY > 0) window.scrollTo({ top: Math.max(0, scrollY - height), behavior: 'instant' });
-      var logo = header.querySelector('.logo');
-      if (logo) logo.focus();
-    });
+    if (banner) banner.remove();
   }
 
   function setupTabBar() {
