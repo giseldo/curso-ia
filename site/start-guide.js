@@ -8,41 +8,41 @@
   var DOORS = [
     {
       id: 'new',
-      label: 'New to AI',
-      question: 'I am new to AI or machine learning.',
-      promise: 'Run your first code in two minutes. Nothing to install.'
+      label: 'Novo em IA',
+      question: 'Sou novo em IA ou machine learning.',
+      promise: 'Rode seu primeiro código em dois minutos. Nada para instalar.'
     },
     {
       id: 'builder',
-      label: 'I can code',
-      question: 'I write software and want to build with AI.',
-      promise: 'Skip what you know. Ship a working project this week.'
+      label: 'Já sei programar',
+      question: 'Eu escrevo software e quero construir com IA.',
+      promise: 'Pule o que já sabe. Entregue um projeto funcional esta semana.'
     },
     {
       id: 'advanced',
-      label: 'I work in AI',
-      question: 'I already work with models and want depth.',
-      promise: 'Find the exact lesson, manual, or API in seconds.'
+      label: 'Já trabalho com IA',
+      question: 'Já trabalho com modelos e quero profundidade.',
+      promise: 'Encontre a lição, manual ou API exata em segundos.'
     }
   ];
 
   var BEGINNER = [
-    { path: 'phases/02-ml-fundamentals/01-what-is-machine-learning', title: 'What Is Machine Learning', minutes: 45, why: 'The whole field in one lesson, with code you run in the page.' },
-    { path: 'phases/01-math-foundations/01-linear-algebra-intuition', title: 'Linear Algebra Intuition', minutes: 60, why: 'Vectors and matrices as pictures before formulas.' },
-    { path: 'phases/01-math-foundations/02-vectors-matrices-operations', title: 'Vectors, Matrices & Operations', minutes: 60, why: 'The operations every model is built from.' },
-    { path: 'phases/01-math-foundations/04-calculus-for-ml', title: 'Calculus for Machine Learning', minutes: 60, why: 'How a model knows which way to improve.' },
-    { path: 'phases/02-ml-fundamentals/02-linear-regression', title: 'Linear Regression', minutes: 90, why: 'Your first model, trained by your own code.' },
-    { path: 'phases/03-deep-learning-core/01-the-perceptron', title: 'The Perceptron', minutes: 60, why: 'The neuron that every network starts from.' }
+    { path: 'phases/02-ml-fundamentals/01-what-is-machine-learning', title: 'O que é Machine Learning', minutes: 45, why: 'Todo o campo em uma lição, com código que você roda na própria página.' },
+    { path: 'phases/01-math-foundations/01-linear-algebra-intuition', title: 'Intuição de Álgebra Linear', minutes: 60, why: 'Vetores e matrizes como imagens antes das fórmulas.' },
+    { path: 'phases/01-math-foundations/02-vectors-matrices-operations', title: 'Vetores, Matrizes e Operações', minutes: 60, why: 'As operações com as quais todo modelo é construído.' },
+    { path: 'phases/01-math-foundations/04-calculus-for-ml', title: 'Cálculo para Machine Learning', minutes: 60, why: 'Como um modelo sabe em qual direção melhorar.' },
+    { path: 'phases/02-ml-fundamentals/02-linear-regression', title: 'Regressão Linear', minutes: 90, why: 'Seu primeiro modelo, treinado pelo seu próprio código.' },
+    { path: 'phases/03-deep-learning-core/01-the-perceptron', title: 'O Perceptron', minutes: 60, why: 'O neurônio do qual toda rede parte.' }
   ];
 
-  var PYTHON_PREP = { path: 'phases/00-setup-and-tooling/13-python-for-ai-engineering', title: 'Python for AI Engineering', minutes: 120, why: 'Only if Python is new to you. It runs in the page too.' };
-  var SETUP = { path: 'phases/00-setup-and-tooling/01-dev-environment', title: 'Dev Environment', minutes: 45, why: 'Set up your computer when a lesson first needs it.' };
+  var PYTHON_PREP = { path: 'phases/00-setup-and-tooling/13-python-for-ai-engineering', title: 'Python para Engenharia de IA', minutes: 120, why: 'Apenas se Python for novidade para você. Também roda na página.' };
+  var SETUP = { path: 'phases/00-setup-and-tooling/01-dev-environment', title: 'Ambiente de Desenvolvimento', minutes: 45, why: 'Configure seu computador quando uma lição precisar pela primeira vez.' };
 
   var GOALS = [
     {
       id: 'rag',
-      title: 'Ship a RAG app',
-      outcome: 'A chatbot that answers from your own documents, with tests for its answers.',
+      title: 'Publicar um app RAG',
+      outcome: 'Um chatbot que responde com base nos seus próprios documentos, com testes para as respostas.',
       lessons: [
         'phases/11-llm-engineering/01-prompt-engineering',
         'phases/11-llm-engineering/04-embeddings',
@@ -55,8 +55,8 @@
     },
     {
       id: 'agent',
-      title: 'Build an agent',
-      outcome: 'A tool-using agent with memory, checks, and a stop condition.',
+      title: 'Construir um agente',
+      outcome: 'Um agente que usa ferramentas, com memória, verificações e condição de parada.',
       lessons: [
         'phases/13-tools-and-protocols/01-the-tool-interface',
         'phases/11-llm-engineering/09-function-calling',
@@ -69,8 +69,8 @@
     },
     {
       id: 'llm',
-      title: 'Understand how LLMs work',
-      outcome: 'A small GPT that you build, train, and evaluate yourself.',
+      title: 'Entender como LLMs funcionam',
+      outcome: 'Um pequeno GPT que você mesmo constrói, treina e avalia.',
       lessons: [
         'phases/07-transformers-deep-dive/01-why-transformers',
         'phases/07-transformers-deep-dive/02-self-attention-from-scratch',
@@ -82,8 +82,8 @@
     },
     {
       id: 'production',
-      title: 'Run AI in production',
-      outcome: 'A served model with evaluation, guardrails, tracing, and an on-call plan.',
+      title: 'Rodar IA em produção',
+      outcome: 'Um modelo servido com avaliação, guardrails, tracing e plano de plantão.',
       lessons: [
         'phases/11-llm-engineering/10-evaluation',
         'phases/11-llm-engineering/12-guardrails',
@@ -95,8 +95,8 @@
     },
     {
       id: 'tools-mcp',
-      title: 'Connect tools with MCP',
-      outcome: 'Validated tool calls and an MCP client and server you can connect to your app.',
+      title: 'Conectar ferramentas com MCP',
+      outcome: 'Chamadas de ferramentas validadas e um cliente e servidor MCP prontos para conectar ao seu app.',
       lessons: [
         'phases/13-tools-and-protocols/02-function-calling-deep-dive',
         'phases/13-tools-and-protocols/05-tool-schema-design',
@@ -112,26 +112,26 @@
   ];
 
   var PLACEMENT = [
-    { phase: 0, name: 'Python for AI', lesson: 'phases/00-setup-and-tooling/13-python-for-ai-engineering' },
-    { phase: 1, name: 'Math foundations', lesson: 'phases/01-math-foundations/02-vectors-matrices-operations' },
+    { phase: 0, name: 'Python para IA', lesson: 'phases/00-setup-and-tooling/13-python-for-ai-engineering' },
+    { phase: 1, name: 'Fundamentos de matemática', lesson: 'phases/01-math-foundations/02-vectors-matrices-operations' },
     { phase: 2, name: 'Machine learning', lesson: 'phases/02-ml-fundamentals/02-linear-regression' },
     { phase: 3, name: 'Deep learning', lesson: 'phases/03-deep-learning-core/03-backpropagation' },
     { phase: 7, name: 'Transformers', lesson: 'phases/07-transformers-deep-dive/02-self-attention-from-scratch' },
-    { phase: 10, name: 'LLMs from scratch', lesson: 'phases/10-llms-from-scratch/01-tokenizers' },
-    { phase: 11, name: 'LLM engineering', lesson: 'phases/11-llm-engineering/06-rag' },
-    { phase: 13, name: 'Tools and protocols', lesson: 'phases/13-tools-and-protocols/06-mcp-fundamentals' },
-    { phase: 14, name: 'Agent engineering', lesson: 'phases/14-agent-engineering/01-the-agent-loop' },
-    { phase: 17, name: 'Production', lesson: 'phases/17-infrastructure-and-production/04-vllm-serving-internals' }
+    { phase: 10, name: 'LLMs do zero', lesson: 'phases/10-llms-from-scratch/01-tokenizers' },
+    { phase: 11, name: 'Engenharia de LLMs', lesson: 'phases/11-llm-engineering/06-rag' },
+    { phase: 13, name: 'Ferramentas e protocolos', lesson: 'phases/13-tools-and-protocols/06-mcp-fundamentals' },
+    { phase: 14, name: 'Engenharia de agentes', lesson: 'phases/14-agent-engineering/01-the-agent-loop' },
+    { phase: 17, name: 'Produção', lesson: 'phases/17-infrastructure-and-production/04-vllm-serving-internals' }
   ];
 
   var ADVANCED = [
-    { href: 'catalog', title: 'Every lesson, filterable', detail: 'Filter by phase, language, and whether it runs in the browser.' },
-    { href: 'manuals', title: 'Manuals', detail: 'vLLM, SGLang, LangChain, A2A, Agent Substrate, Docker Sandboxes, and more.' },
-    { href: 'inside-an-llm-serving-gpu', title: 'Inside an LLM serving GPU', detail: 'One request traced through scheduler, KV cache, and kernels.' },
-    { href: 'phases/19-capstone-projects', title: 'Capstone projects', detail: 'End-to-end builds that combine several phases.', repo: true },
-    { href: 'interviews', title: 'Interview practice', detail: 'Questions and incident scenarios graded against the lessons.' },
-    { href: 'developer', title: 'API and MCP server', detail: 'Query the curriculum from your own tools and agents.' },
-    { href: 'skills', title: 'Skills for your coding agent', detail: 'Let your agent teach and test lessons inside your repository.' }
+    { href: 'catalog', title: 'Todas as lições, filtráveis', detail: 'Filtre por fase, linguagem e se roda no navegador.' },
+    { href: 'manuals', title: 'Manuais', detail: 'vLLM, SGLang, LangChain, A2A, Agent Substrate, Docker Sandboxes e mais.' },
+    { href: 'inside-an-llm-serving-gpu', title: 'Por dentro de uma GPU servindo um LLM', detail: 'Uma requisição rastreada pelo scheduler, KV cache e kernels.' },
+    { href: 'phases/19-capstone-projects', title: 'Projetos finais', detail: 'Construções completas que combinam várias fases.', repo: true },
+    { href: 'interviews', title: 'Prática de entrevistas', detail: 'Perguntas e cenários de incidentes avaliados com base nas lições.' },
+    { href: 'developer', title: 'API e servidor MCP', detail: 'Consulte o currículo a partir das suas próprias ferramentas e agentes.' },
+    { href: 'skills', title: 'Skills para seu agente de código', detail: 'Deixe seu agente ensinar e testar lições dentro do seu repositório.' }
   ];
 
   function storage() {
