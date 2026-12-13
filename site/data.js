@@ -67,12 +67,12 @@ const ROADMAP_PREREQS = {
 const PHASES = [
   {
     "id": 0,
-    "name": "Setup & Tooling",
+    "name": "Configuração e Ferramentas",
     "status": "complete",
-    "desc": "Get your environment ready for everything that follows.",
+    "desc": "Prepare seu ambiente para tudo o que vem a seguir.",
     "lessons": [
       {
-        "name": "Dev Environment",
+        "name": "Ambiente de Desenvolvimento",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Rust",
@@ -81,7 +81,7 @@ const PHASES = [
         "keywords": "Step 1: System Foundation · Step 2: Python with uv · Step 3: Node.js with pnpm · Step 4: Rust · Step 5: Julia (Optional) · Step 6: GPU Setup (If You Have One) · Step 7: Verify the route you want to start · Hints"
       },
       {
-        "name": "Git & Collaboration",
+        "name": "Git e Colaboração",
         "status": "complete",
         "type": "Learn",
         "lang": "—",
@@ -90,7 +90,7 @@ const PHASES = [
         "keywords": "Step 1: Configure git · Step 2: The daily workflow · Step 3: Branching for experiments · Step 4: Working with this course repo · Hints"
       },
       {
-        "name": "GPU Setup & Cloud",
+        "name": "Configuração de GPU e Nuvem",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -99,7 +99,7 @@ const PHASES = [
         "keywords": "Option 1: Local NVIDIA GPU · Option 2: Google Colab · Option 3: Cloud GPU · No GPU? No problem. · Hints"
       },
       {
-        "name": "APIs & Keys",
+        "name": "APIs e Chaves",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -117,7 +117,7 @@ const PHASES = [
         "keywords": "Step 1: Pick your interface · Step 2: Keyboard shortcuts that matter · Step 3: Cell types · Step 4: Magic commands · Step 5: Display rich output inline · Step 6: Google Colab · Notebooks vs Scripts: When to use which · Common traps · Hints"
       },
       {
-        "name": "Python Environments",
+        "name": "Ambientes Python",
         "status": "complete",
         "type": "Build",
         "lang": "Shell",
@@ -126,7 +126,7 @@ const PHASES = [
         "keywords": "Option 1: uv venv (Recommended) · Option 2: venv (Built-in) · Option 3: conda (When You Need It) · For This Course: Per-Phase Strategy · 1. Installing globally · 2. Mixing pip and conda · 3. Forgetting to activate · 4. Committing .venv to git · 5. CUDA version mismatch · Hints"
       },
       {
-        "name": "Docker for AI",
+        "name": "Docker para IA",
         "status": "complete",
         "type": "Build",
         "lang": "Docker",
@@ -135,7 +135,7 @@ const PHASES = [
         "keywords": "Why AI projects need Docker more than most · Key vocabulary · Common container patterns in AI · Step 1: Install Docker · Step 2: Install NVIDIA Container Toolkit (Linux with NVIDIA GPU) · Step 3: Understand base images · Step 4: Write a Dockerfile for AI development · Step 5: Volume mounts for data and models · Step 6: Docker Compose for multi-service AI apps · Step 7: Useful Docker commands for AI work · No GPU? · Hints"
       },
       {
-        "name": "Editor Setup",
+        "name": "Configuração do Editor",
         "status": "complete",
         "type": "Build",
         "lang": "—",
@@ -144,7 +144,7 @@ const PHASES = [
         "keywords": "Step 1: Install VS Code · Step 2: Install Essential Extensions · Step 3: Configure Settings · Step 4: Terminal Integration · Step 5: Remote Development (SSH into GPU Boxes) · Cursor · Windsurf · Vim/Neovim · Hints"
       },
       {
-        "name": "Data Management",
+        "name": "Gerenciamento de Dados",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -153,7 +153,7 @@ const PHASES = [
         "keywords": "Step 1: Install the datasets library · Step 2: Load a dataset · Step 3: Stream large datasets · Step 4: Dataset formats · Step 5: Data splits · Step 6: Download and cache models · Step 7: Handle large files · Step 8: Storage patterns · Hints"
       },
       {
-        "name": "Terminal & Shell",
+        "name": "Terminal e Shell",
         "status": "complete",
         "type": "Learn",
         "lang": "—",
@@ -162,7 +162,7 @@ const PHASES = [
         "keywords": "Step 1: Know your shell · Step 2: Piping and redirects · Step 3: Background processes · Step 4: tmux · Step 5: Monitoring with htop and nvtop · Step 6: SSH for remote GPU boxes · Step 7: Useful aliases for AI work · Step 8: Common AI terminal patterns · Hints"
       },
       {
-        "name": "Linux for AI",
+        "name": "Linux para IA",
         "status": "complete",
         "type": "Learn",
         "lang": "—",
@@ -171,7 +171,7 @@ const PHASES = [
         "keywords": "Moving Around · Files and Directories · Reading Files · Searching · Hints"
       },
       {
-        "name": "Debugging & Profiling",
+        "name": "Depuração e Profiling",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -180,7 +180,7 @@ const PHASES = [
         "keywords": "Part 1: Print Debugging (Yes, It Works) · Part 2: Python Debugger (pdb and breakpoint) · Part 3: Python Logging · Part 4: Timing Code Sections · Part 5: cProfile and line_profiler · Part 6: Memory Profiling · Part 7: Common AI Bugs and How to Catch Them · Part 8: TensorBoard Basics · Part 9: VS Code Debugger · Hints"
       },
       {
-        "name": "Python for AI Engineering",
+        "name": "Python para Engenharia de IA",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -193,12 +193,12 @@ const PHASES = [
   },
   {
     "id": 1,
-    "name": "Math Foundations",
+    "name": "Fundamentos Matemáticos",
     "status": "complete",
-    "desc": "The intuition behind every AI algorithm, through code.",
+    "desc": "A intuição por trás de cada algoritmo de IA, através do código.",
     "lessons": [
       {
-        "name": "Linear Algebra Intuition",
+        "name": "Intuição de Álgebra Linear",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, Julia",
@@ -207,7 +207,7 @@ const PHASES = [
         "keywords": "Vectors Are Points (and Directions) · Matrices Are Transformations · The Dot Product Measures Similarity · Linear Independence · Basis and Rank · Projection · Gram-Schmidt Process · Step 1: Vectors from scratch (Python) · Step 2: Matrices from scratch (Python) · Step 3: Why this matters for AI · Step 4: Julia version · Step 5: Linear independence and projection from scratch (Python) · Rank, Projection, and QR with NumPy · PyTorch -- Tensors Are Vectors with Autodiff · Hints"
       },
       {
-        "name": "Vectors, Matrices & Operations",
+        "name": "Vetores, Matrizes e Operações",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Julia",
@@ -216,7 +216,7 @@ const PHASES = [
         "keywords": "Vectors: ordered lists of numbers · Matrices: grids of numbers · Why shapes matter · The operations map · Element-wise vs matrix multiplication · Broadcasting · Step 1: Vector class · Step 2: Matrix class with core operations · Step 3: See it work · Step 4: Connect to neural networks · Hints"
       },
       {
-        "name": "Matrix Transformations & Eigenvalues",
+        "name": "Transformações Matriciais e Autovalores",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Julia",
@@ -225,7 +225,7 @@ const PHASES = [
         "keywords": "Transformations as matrices · Rotation · Scaling · Shearing · Reflection · Composition: chaining transformations · Eigenvalues and eigenvectors · Eigendecomposition · Why eigenvalues matter · Determinant as volume scaling factor · Step 1: Transformation matrices from scratch (Python) · Step 2: Composition of transformations · Step 3: Eigenvalues from scratch (2x2) · Step 4: Determinant as volume scaling factor · 3D rotations with NumPy · Hints"
       },
       {
-        "name": "Calculus for ML: Derivatives & Gradients",
+        "name": "Cálculo para ML: Derivadas e Gradientes",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, Julia",
@@ -234,7 +234,7 @@ const PHASES = [
         "keywords": "What is a derivative? · Partial derivatives: one variable at a time · The gradient: vector of all partial derivatives · The connection to optimization · Numerical vs analytical derivatives · Derivatives by hand for simple functions · The chain rule · The Hessian Matrix · Taylor Series Approximation · Integrals in ML · Multivariable Chain Rule in a Computation Graph · The Jacobian matrix · Why this matters for neural networks · Step 1: Numerical derivative from scratch · Step 2: Partial derivatives and gradients · Step 3: Gradient descent to find the minimum of f(x) = x^2 · Step 4: Gradient descent on a 2D function · Step 5: Comparing numerical and analytical derivatives · Step 6: Computing the Hessian numerically · Step 7: Taylor approximation in action · Step 8: Why this matters for a neural network · Hints"
       },
       {
-        "name": "Chain Rule & Automatic Differentiation",
+        "name": "Regra da Cadeia e Diferenciação Automática",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Julia",
@@ -243,7 +243,7 @@ const PHASES = [
         "keywords": "The Chain Rule · Computational Graphs · Forward Mode vs Reverse Mode · Dual Numbers for Forward Mode · Building an Autograd Engine · How PyTorch Autograd Works Under the Hood · Step 1: The Value class · Step 2: Arithmetic operations with gradient tracking · Step 3: The backward pass · Step 4: More operations for a complete engine · Step 5: Mini MLP from scratch · Step 6: Gradient checking · Step 7: Verify against manual calculation · Verify against PyTorch · A more complex expression · Hints"
       },
       {
-        "name": "Probability & Distributions",
+        "name": "Probabilidade e Distribuições",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, Julia",
@@ -252,7 +252,7 @@ const PHASES = [
         "keywords": "Events, Sample Spaces, and Probability · Conditional Probability and Independence · Probability Mass Functions vs Probability Density Functions · Common Distributions · Expected Value and Variance · Joint and Marginal Distributions · Why the Normal Distribution Shows Up Everywhere · Log Probabilities · Softmax as a Probability Distribution · Sampling · Step 1: Probability basics · Step 2: PMF and PDF from scratch · Step 3: Expected value and variance · Step 4: Sampling from distributions · Step 5: Softmax and log probabilities · Step 6: Central Limit Theorem demonstration · Step 7: Visualization · Hints"
       },
       {
-        "name": "Bayes' Theorem & Statistical Thinking",
+        "name": "Teorema de Bayes e Pensamento Estatístico",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -261,7 +261,7 @@ const PHASES = [
         "keywords": "From joint probability to Bayes · The four parts · Medical test example · Spam filter example · Naive Bayes: independence assumption · Maximum likelihood estimation (MLE) · Maximum a posteriori (MAP) · Bayesian vs frequentist: the practical difference · Why Bayesian thinking matters for ML · Step 1: Bayes theorem function · Step 2: Naive Bayes classifier · Step 3: Train on spam data · Step 4: Inspect the learned probabilities · Conjugate Priors · Sequential Bayesian Updating · Connection to A/B Testing · Hints"
       },
       {
-        "name": "Optimization: Gradient Descent Family",
+        "name": "Otimização: Família Gradiente Descendente",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Julia",
@@ -270,7 +270,7 @@ const PHASES = [
         "keywords": "What optimization means · Gradient descent (vanilla) · Learning rate: the most important hyperparameter · SGD vs batch vs mini-batch · Momentum: the ball rolling downhill · Adam: adaptive learning rates · Learning rate schedules · Convex vs non-convex · Loss landscape visualization · Step 1: Define a test function · Step 2: Vanilla gradient descent · Step 3: SGD with momentum · Step 4: Adam · Step 5: Run and compare · Hints"
       },
       {
-        "name": "Information Theory: Entropy, KL Divergence",
+        "name": "Teoria da Informação: Entropia e Divergência KL",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -279,7 +279,7 @@ const PHASES = [
         "keywords": "Information Content (Surprise) · Entropy (Average Surprise) · Cross-Entropy (The Loss Function You Use Every Day) · KL Divergence (Distance Between Distributions) · Mutual Information · Conditional Entropy · Joint Entropy · Mutual Information (Deep Dive) · Label Smoothing and Cross-Entropy · Why Cross-Entropy Is THE Classification Loss · Bits vs Nats · Perplexity · Step 1: Information content and entropy · Step 2: Cross-entropy and KL divergence · Step 3: Cross-entropy as classification loss · Step 4: Cross-entropy equals negative log-likelihood · Step 5: Mutual information · Hints"
       },
       {
-        "name": "Dimensionality Reduction: PCA, t-SNE, UMAP",
+        "name": "Redução de Dimensionalidade: PCA, t-SNE, UMAP",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -288,7 +288,7 @@ const PHASES = [
         "keywords": "The curse of dimensionality · PCA: find the directions that matter · Explained variance ratio · Choosing the number of components · t-SNE: preserve neighborhoods · UMAP: faster, better global structure · When to use which · Kernel PCA · Reconstruction Error · Step 1: PCA from scratch · Step 2: Test on synthetic data · Step 3: MNIST digits in 2D · Step 4: Compare with sklearn · Step 5: UMAP comparison · Hints"
       },
       {
-        "name": "Singular Value Decomposition",
+        "name": "Decomposição em Valores Singulares (SVD)",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Julia",
@@ -297,7 +297,7 @@ const PHASES = [
         "keywords": "What SVD does geometrically · The full decomposition · Left singular vectors, singular values, right singular vectors · Outer product form · Relationship to eigendecomposition · Truncated SVD: low-rank approximation · Image compression with SVD · SVD for recommendation systems · SVD in NLP: Latent Semantic Analysis · SVD for noise reduction · Pseudoinverse via SVD · Numerical stability advantages · Connection to PCA · Step 1: SVD from scratch using power iteration · Step 2: Test and compare with NumPy · Step 3: Image compression demo · Step 4: Noise reduction · Step 5: Pseudoinverse · Hints"
       },
       {
-        "name": "Tensor Operations",
+        "name": "Operações com Tensores",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -306,7 +306,7 @@ const PHASES = [
         "keywords": "What a tensor is · Tensor shapes in deep learning · How memory layout works · Broadcasting rules · Einsum: the universal tensor operation · Step 1: Tensor storage and strides · Step 2: Reshape, squeeze, unsqueeze · Step 3: Transpose and permute · Step 4: Element-wise operations and reductions · Step 5: Broadcasting with NumPy · Step 6: Einsum operations · Step 7: Attention mechanism via einsum · Scratch vs NumPy · Scratch vs PyTorch · Every neural network layer as a tensor operation · Hints"
       },
       {
-        "name": "Numerical Stability",
+        "name": "Estabilidade Numérica",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -315,7 +315,7 @@ const PHASES = [
         "keywords": "IEEE 754: How Computers Store Real Numbers · Why 0.1 + 0.2 != 0.3 · Catastrophic Cancellation · Overflow and Underflow · The Log-Sum-Exp Trick · Why Softmax Needs the Max-Subtraction Trick · NaN and Inf: Detection and Prevention · Numerical Gradient Checking · Mixed Precision Training · bfloat16 vs float16: Why bfloat16 Wins for Training · Gradient Clipping · Normalization Layers as Numerical Stabilizers · Common ML Numerical Bugs · Step 1: Demonstrate floating point precision limits · Step 2: Implement naive vs stable softmax · Step 3: Implement stable log-sum-exp · Step 4: Implement stable cross-entropy · Step 5: Gradient checking · Mixed precision simulation · Gradient clipping · NaN/Inf detection · Hints"
       },
       {
-        "name": "Norms & Distances",
+        "name": "Normas e Distâncias",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -324,7 +324,7 @@ const PHASES = [
         "keywords": "Norms: measuring vector magnitude · L1 Norm (Manhattan distance) · L2 Norm (Euclidean distance) · Lp Norms: the general family · L-infinity Norm (Chebyshev distance) · Cosine Similarity and Cosine Distance · Dot Product Similarity vs Cosine Similarity · Mahalanobis Distance · Jaccard Similarity (for sets) · Edit Distance (Levenshtein Distance) · KL Divergence (not a distance, but used like one) · Wasserstein Distance (Earth Mover's Distance) · Why Different Tasks Need Different Distances · Connection to Loss Functions · Connection to Regularization · Nearest Neighbor Search · Step 1: All norm and distance functions · Step 2: Same data, different distances, different neighbors · Step 3: Embedding similarity search · Hints"
       },
       {
-        "name": "Statistics for ML",
+        "name": "Estatística para ML",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -333,7 +333,7 @@ const PHASES = [
         "keywords": "Descriptive Statistics: Summarizing Your Data · Correlation: How Variables Move Together · Covariance Matrix · Hypothesis Testing · The t-test · Chi-squared Test · A/B Testing for ML Models · Statistical Significance vs Practical Significance · Multiple Comparison Problem · Bootstrap Methods · Parametric vs Non-parametric Tests · Central Limit Theorem: Practical Implications · Common Statistical Mistakes in ML Papers"
       },
       {
-        "name": "Sampling Methods",
+        "name": "Métodos de Amostragem",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -342,7 +342,7 @@ const PHASES = [
         "keywords": "Why Sampling Matters · Uniform Random Sampling · Inverse CDF Method (Inverse Transform Sampling) · Rejection Sampling · Importance Sampling · Monte Carlo Estimation · Markov Chain Monte Carlo (MCMC): Metropolis-Hastings · Gibbs Sampling · Temperature Sampling (Used in LLMs) · Top-k Sampling · Top-p (Nucleus) Sampling · Reparameterization Trick (Used in VAEs) · Gumbel-Softmax (Differentiable Categorical Sampling) · Stratified Sampling · Connection to Diffusion Models · Step 1: Uniform and inverse CDF sampling · Step 2: Rejection sampling · Step 3: Importance sampling · Step 4: Monte Carlo estimation of pi · Step 5: Metropolis-Hastings MCMC · Step 6: Gibbs sampling · Step 7: Temperature sampling · Step 8: Top-k and top-p sampling · Step 9: Reparameterization trick · Step 10: Gumbel-Softmax · Hints"
       },
       {
-        "name": "Linear Systems",
+        "name": "Sistemas Lineares",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -351,7 +351,7 @@ const PHASES = [
         "keywords": "What Ax = b means geometrically · Column picture vs row picture · Gaussian elimination · Partial pivoting: why it matters · LU decomposition · QR decomposition · Cholesky decomposition · Least squares: when Ax = b has no exact solution · Normal equations = linear regression · Pseudoinverse (Moore-Penrose) · Condition number · Iterative methods: conjugate gradient · The full picture: which method when · Connection to ML · Step 1: Gaussian elimination with partial pivoting · Step 2: LU decomposition · Step 3: Cholesky decomposition · Step 4: Least squares via normal equations · Step 5: Condition number · Hints"
       },
       {
-        "name": "Convex Optimization",
+        "name": "Otimização Convexa",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -360,7 +360,7 @@ const PHASES = [
         "keywords": "Convex sets · Convex functions · Testing for convexity · Why convexity matters · Convex vs non-convex in ML · The Hessian matrix · Newton's method · Constrained optimization · Lagrange multipliers · KKT conditions · Regularization as constrained optimization · Duality · Why deep learning works despite non-convexity · Second-order methods in practice · Step 1: Convexity checker · Step 2: Newton's method for 2D · Step 3: Lagrange multiplier solver · Step 4: Compare first-order vs second-order · Hints"
       },
       {
-        "name": "Complex Numbers for AI",
+        "name": "Números Complexos para IA",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -369,7 +369,7 @@ const PHASES = [
         "keywords": "What is a complex number? · Complex arithmetic · The complex plane · Polar form · Euler's formula · Why Euler's formula matters for ML · Connection to 2D rotations · Phasors and rotating signals · Roots of unity · Connection to the DFT · Why i is not imaginary · Complex exponentials vs trigonometric functions · Connection to transformers · Step 1: Complex class · Step 2: Polar conversion and Euler's formula · Step 3: Rotation · Step 4: DFT from complex arithmetic · Step 5: Inverse DFT · Step 6: Roots of unity · Hints"
       },
       {
-        "name": "The Fourier Transform",
+        "name": "Transformada de Fourier",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -378,7 +378,7 @@ const PHASES = [
         "keywords": "The DFT definition · What each coefficient means · Inverse DFT · The FFT: making it fast · Spectral analysis · Frequency resolution · The convolution theorem · Windowing · DFT properties · Connection to positional encodings · Connection to CNNs · Spectrograms and the Short-Time Fourier Transform · Aliasing · Zero-padding does not increase resolution · Step 1: DFT from scratch · Step 2: Inverse DFT · Step 3: FFT (Cooley-Tukey) · Step 4: Spectral analysis helpers · Hints"
       },
       {
-        "name": "Graph Theory for ML",
+        "name": "Teoria dos Grafos para ML",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -387,7 +387,7 @@ const PHASES = [
         "keywords": "Graphs: Nodes and Edges · The Adjacency Matrix · Degree · BFS and DFS · The Graph Laplacian · Spectral Properties · Message Passing · Concepts and ML Applications · Step 1: Graph class from scratch · Step 2: BFS and DFS · Step 3: Connected components and Laplacian eigenvalues · Step 4: Spectral clustering · Step 5: Message passing · numpy spectral analysis · Hints"
       },
       {
-        "name": "Stochastic Processes",
+        "name": "Processos Estocásticos",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, Julia",
@@ -400,12 +400,12 @@ const PHASES = [
   },
   {
     "id": 2,
-    "name": "ML Fundamentals",
+    "name": "Fundamentos de ML",
     "status": "complete",
-    "desc": "Classical ML — still the backbone of most production AI.",
+    "desc": "ML clássico — ainda a espinha dorsal da maioria da IA em produção.",
     "lessons": [
       {
-        "name": "What Is Machine Learning",
+        "name": "O que é Machine Learning",
         "status": "complete",
         "type": "Learn",
         "lang": "Python",
@@ -414,7 +414,7 @@ const PHASES = [
         "keywords": "Learning From Data, Not Rules · The Three Types of Machine Learning · Beyond the Big Three · Classification vs Regression · The ML Workflow · Training, Validation, and Test Splits · Overfitting vs Underfitting · The Bias-Variance Tradeoff · No Free Lunch Theorem · When NOT to Use Machine Learning · Step 1: Nearest Centroid Classifier from Scratch · Step 2: Train on Synthetic Data · Step 3: Compare Against a Baseline · Why This Matters · Step 4: What the Centroid Classifier Cannot Do"
       },
       {
-        "name": "Linear Regression from Scratch",
+        "name": "Regressão Linear do Zero",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust, Julia",
@@ -423,7 +423,7 @@ const PHASES = [
         "keywords": "The Model · The Cost Function (Mean Squared Error) · Gradient Descent · The Normal Equation (Closed-Form Solution) · Multiple Linear Regression · Polynomial Regression · R-Squared Score · Regularization Preview (Ridge Regression) · Step 1: Generate sample data · Step 2: Linear regression from scratch with gradient descent · Step 3: Normal equation (closed-form solution) · Step 4: Multiple linear regression · Step 5: Polynomial regression · Step 6: Ridge regression (L2 regularization)"
       },
       {
-        "name": "Logistic Regression & Classification",
+        "name": "Regressão Logística e Classificação",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust, Julia",
@@ -432,7 +432,7 @@ const PHASES = [
         "keywords": "Why Linear Regression Fails for Classification · The Sigmoid Function · Logistic Regression = Linear Model + Sigmoid · Binary Cross-Entropy Loss · Gradient Descent for Logistic Regression · The Decision Boundary · Multi-Class Classification with Softmax · Evaluation Metrics · Step 1: Sigmoid function and data generation · Step 2: Logistic regression from scratch · Step 3: Confusion matrix and metrics from scratch · Step 4: Decision boundary analysis · Step 5: Multi-class with softmax · Step 6: Threshold tuning"
       },
       {
-        "name": "Decision Trees & Random Forests",
+        "name": "Árvores de Decisão e Random Forests",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -441,7 +441,7 @@ const PHASES = [
         "keywords": "What a decision tree does · Split criteria: measuring impurity · How splitting works · Stopping conditions · Decision trees for regression · Random forests: the power of ensembles · Feature importance · When trees beat neural networks · Step 1: Gini impurity and entropy · Step 2: Find the best split · Step 3: Build the DecisionTree class · Step 4: Build the RandomForest class"
       },
       {
-        "name": "Support Vector Machines",
+        "name": "Support Vector Machines (SVM)",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Julia",
@@ -450,7 +450,7 @@ const PHASES = [
         "keywords": "The maximum margin classifier · Support vectors: the critical few · Soft margin: handling noise with the C parameter · Hinge loss: the SVM loss function · Training a linear SVM with gradient descent · The dual formulation and the kernel trick · SVM for regression (SVR) · Why SVMs lost to deep learning (and when they still win) · Step 1: Hinge loss and gradient · Step 2: Linear SVM via gradient descent · Step 3: Kernel functions · Step 4: Margin and support vector identification"
       },
       {
-        "name": "KNN & Distance Metrics",
+        "name": "k-NN e Métricas de Distância",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -459,7 +459,7 @@ const PHASES = [
         "keywords": "How KNN works · Choosing K · Distance metrics · Weighted KNN · The curse of dimensionality · KD-trees: fast nearest neighbor search · Ball trees: better for moderate dimensions · Lazy learning vs eager learning · KNN for regression · Step 1: Distance functions · Step 2: KNN classifier and regressor · Step 3: KD-tree for efficient search · Step 4: Feature scaling"
       },
       {
-        "name": "Unsupervised Learning: K-Means, DBSCAN",
+        "name": "Aprendizado Não Supervisionado: K-Means e DBSCAN",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -468,7 +468,7 @@ const PHASES = [
         "keywords": "Clustering: Grouping Similar Things Together · K-Means: The Workhorse · Choosing K · DBSCAN: Density-Based Clustering · Hierarchical Clustering · Gaussian Mixture Models (GMM) · When to Use Which · Anomaly Detection with Clustering · Step 1: K-Means from scratch · Step 2: Elbow method and silhouette score · Step 3: DBSCAN from scratch · Step 4: Gaussian Mixture Model (EM algorithm) · Step 5: Generate test data and run everything"
       },
       {
-        "name": "Feature Engineering & Selection",
+        "name": "Engenharia e Seleção de Features",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -477,7 +477,7 @@ const PHASES = [
         "keywords": "The Feature Pipeline · Numerical Features · Categorical Features · Text Features · Missing Values · Feature Interaction · Feature Selection · Step 1: Numerical transforms from scratch · Step 2: Categorical encoding from scratch · Step 3: Text features from scratch · Step 4: Missing value imputation from scratch · Step 5: Feature selection from scratch · Step 6: Full pipeline and demo"
       },
       {
-        "name": "Model Evaluation: Metrics, Cross-Validation",
+        "name": "Avaliação de Modelos: Métricas e Validação Cruzada",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Julia",
@@ -486,7 +486,7 @@ const PHASES = [
         "keywords": "Train, Validation, Test · K-Fold Cross-Validation · Classification Metrics · Regression Metrics · Learning Curves · Validation Curves · Common Evaluation Mistakes · Step 1: Train/validation/test split · Step 2: K-fold and stratified K-fold cross-validation · Step 3: Confusion matrix and classification metrics · Step 4: Regression metrics · Step 5: Learning curves · Step 6: A simple classifier for testing, plus the full demo"
       },
       {
-        "name": "Bias, Variance & the Learning Curve",
+        "name": "Viés, Variância e Curva de Aprendizado",
         "status": "complete",
         "type": "Learn",
         "lang": "Python",
@@ -495,7 +495,7 @@ const PHASES = [
         "keywords": "Bias: Systematic Error · Variance: Sensitivity to Training Data · The Decomposition · Model Complexity vs Error · Regularization as Bias-Variance Control · Double Descent: The Modern Perspective · Diagnosing Your Model · Practical Strategies · Ensemble Methods and Variance Reduction · Learning Curves · How to Generate Learning Curves · Step 1: Generate Synthetic Data from a Known Function · Step 2: Bootstrap Sampling and Polynomial Fitting · Step 3: Computing Bias^2, Variance Decomposition · Step 4: Learning Curves · Step 5: Regularization Sweep · Validation Curve: Sweep Model Complexity · Learning Curve: Sweep Training Set Size · Cross-Validation with Regularization Sweep · Putting It All Together: A Complete Diagnostic Workflow"
       },
       {
-        "name": "Ensemble Methods: Boosting, Bagging, Stacking",
+        "name": "Métodos Ensemble: Boosting, Bagging, Stacking",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -504,7 +504,7 @@ const PHASES = [
         "keywords": "Why Ensembles Work · Bagging (Bootstrap Aggregating) · Boosting (Sequential Error Correction) · AdaBoost · Gradient Boosting · XGBoost: Why It Dominates Tabular Data · Stacking (Meta-Learning) · Voting · Step 1: Decision Stump (Base Learner) · Step 2: AdaBoost from Scratch · Step 3: Gradient Boosting from Scratch · Step 4: Compare against sklearn · When to Use Each Method · The Production Stack for Tabular Data"
       },
       {
-        "name": "Hyperparameter Tuning",
+        "name": "Ajuste de Hiperparâmetros",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -513,7 +513,7 @@ const PHASES = [
         "keywords": "Parameters vs Hyperparameters · Grid Search · Random Search · Bayesian Optimization · Early Stopping · Learning Rate Schedulers · Hyperparameter Importance · Practical Strategy · Cross-Validation Integration · Practical Tips · Step 1: Grid Search from Scratch · Step 2: Random Search from Scratch · Step 3: Bayesian Optimization (Simplified) · Step 4: Compare All Methods · Optuna in Practice · Optuna with Pruning · sklearn's Built-in Tuners · Common Mistakes in Hyperparameter Tuning"
       },
       {
-        "name": "ML Pipelines & Experiment Tracking",
+        "name": "Pipelines de ML e Rastreamento de Experimentos",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -531,7 +531,7 @@ const PHASES = [
         "keywords": "Bayes' Theorem (Quick Review) · The Naive Independence Assumption · Why It Still Works · The Math Step by Step · Three Variants · When to Use Each Variant · Laplace Smoothing · Log-Space Computation · Naive Bayes vs Logistic Regression · Classification Pipeline · MultinomialNB · GaussianNB · Demo: Text Classification · Demo: Continuous Features · Prediction Speed · TF-IDF with Naive Bayes · BernoulliNB for Short Text · Calibrating NB Probabilities · Common Gotchas · When Naive Bayes Fails"
       },
       {
-        "name": "Time Series Fundamentals",
+        "name": "Fundamentos de Séries Temporais",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -540,7 +540,7 @@ const PHASES = [
         "keywords": "What Makes Time Series Different · Components of a Time Series · Stationarity · Autocorrelation · Lag Features: Turning Time Series into Supervised Learning · Walk-Forward Validation · ARIMA Intuition · When to Use What · Forecasting Horizons and Strategies · Common Mistakes in Time Series · Lag Feature Creator · Walk-Forward Cross-Validation · Simple Autoregressive Model · Stationarity Check · Autocorrelation · sklearn TimeSeriesSplit · Evaluation Metrics · Rolling Features · Baselines You Must Beat · Practical Tips"
       },
       {
-        "name": "Anomaly Detection",
+        "name": "Detecção de Anomalias",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -549,7 +549,7 @@ const PHASES = [
         "keywords": "Types of Anomalies · The Unsupervised Framing · Supervised vs Unsupervised: The Tradeoff · Z-Score Method · IQR Method · Isolation Forest · Local Outlier Factor (LOF) · Comparison · Evaluation Challenges · Anomaly Detection Pipeline · Z-Score Detector · IQR Detector · Isolation Forest from Scratch · Demo Scenarios · sklearn Contamination Parameter · One-Class SVM · Autoencoder Approach (Preview) · Ensemble Anomaly Detection · Production Considerations · Choosing a Threshold · Scaling to Production"
       },
       {
-        "name": "Handling Imbalanced Data",
+        "name": "Lidando com Dados Desbalanceados",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -558,7 +558,7 @@ const PHASES = [
         "keywords": "Why Accuracy Fails · Better Metrics · The Imbalanced Data Pipeline · SMOTE: Synthetic Minority Oversampling Technique · Sampling Strategies Compared · Class Weights · Threshold Tuning · Cost-Sensitive Learning · Decision Flowchart · Step 1: Generate an imbalanced dataset · Step 2: SMOTE from scratch · Step 3: Random oversampling and undersampling · Step 4: Logistic regression with class weights · Step 5: Threshold tuning · Step 6: Evaluation functions · Step 7: Compare all approaches"
       },
       {
-        "name": "Feature Selection",
+        "name": "Seleção de Features",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -567,7 +567,7 @@ const PHASES = [
         "keywords": "Three Categories of Feature Selection · Variance Threshold · Mutual Information · Recursive Feature Elimination (RFE) · L1 (Lasso) Regularization · Tree-Based Feature Importance · Permutation Importance · Comparison Table · Decision Flowchart · Step 1: Generate synthetic data with known feature structure · Step 2: Variance threshold · Step 3: Mutual information (discrete) · Step 4: Recursive Feature Elimination · Step 5: L1 feature selection · Step 6: Tree-based importance (simple decision tree) · Step 7: Run all methods and compare"
       },
       {
-        "name": "ML System Design — From Problem to Deployed Model",
+        "name": "Design de Sistemas de ML: Do Problema ao Deploy",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -576,7 +576,7 @@ const PHASES = [
         "keywords": "From a business goal to an ML task · When not to use ML · Three layers of metrics · Baselines · Data and label requirements · Latency, throughput, and cost budgets · Batch inference versus online inference · Deployment patterns · Feedback loops · Failure modes and safe defaults · The design document · Step 1: Describe the workload and the prices · Step 2: Price batch and online serving · Step 3: Compare a model with its baselines · Step 4: Score a design document · Step 5: Run it"
       },
       {
-        "name": "Monitoring Models in Production — Data Drift and Concept Drift",
+        "name": "Monitoramento de Modelos em Produção: Data Drift e Concept Drift",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -585,7 +585,7 @@ const PHASES = [
         "keywords": "What to monitor · Three kinds of drift · Delayed labels · Reference and current windows · Population Stability Index · Kolmogorov-Smirnov statistic · Chi-square test for categorical features · Alert thresholds and false alarms · Retraining triggers · Step 1: Quantile bins and PSI · Step 2: The KS statistic and its p-value · Step 3: The chi-square test · Step 4: Windows and the drift monitor · Step 5: The alert policy · Step 6: A stream with injected drift"
       },
       {
-        "name": "Feature Stores and Training-Serving Skew",
+        "name": "Feature Stores e Training-Serving Skew",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -598,12 +598,12 @@ const PHASES = [
   },
   {
     "id": 3,
-    "name": "Deep Learning Core",
+    "name": "Núcleo de Deep Learning",
     "status": "complete",
-    "desc": "Neural networks from first principles. No frameworks until you build one.",
+    "desc": "Redes neurais a partir dos primeiros princípios. Sem frameworks até você construir uma.",
     "lessons": [
       {
-        "name": "The Perceptron: Where It All Started",
+        "name": "O Perceptron: Onde Tudo Começou",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Rust, Julia",
@@ -612,7 +612,7 @@ const PHASES = [
         "keywords": "One Neuron, One Decision · The Decision Boundary · The Learning Rule · The XOR Problem · Step 1: The Perceptron class · Step 2: Train on logic gates · Step 3: Watch XOR fail · Step 4: Solve XOR with two layers · Step 5: Train a Two-Layer Network"
       },
       {
-        "name": "Multi-Layer Networks & Forward Pass",
+        "name": "Redes Multicamadas e Forward Pass",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -621,7 +621,7 @@ const PHASES = [
         "keywords": "Layers: Input, Hidden, Output · Neurons and Activations · Forward Pass: How Data Flows · Matrix Dimensions · Universal Approximation Theorem · Composability · Step 1: Sigmoid Activation · Step 2: Layer Class · Step 3: Network Class · Step 4: XOR with Hand-Tuned Weights · Step 5: Circle Classification"
       },
       {
-        "name": "Backpropagation from Scratch",
+        "name": "Backpropagation do Zero",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Rust, Julia",
@@ -630,7 +630,7 @@ const PHASES = [
         "keywords": "The Chain Rule, Applied to Networks · Computational Graphs · Forward vs Backward · Gradient Flow Through a Network · Vanishing Gradients · Deriving Gradients for a 2-Layer Network · Step 1: The Value Node · Step 2: Operations with Backward Functions · Step 3: Sigmoid and Loss · Step 4: Backward Pass · Step 5: Layer and Network · Step 6: Train on XOR · Step 7: Circle Classification"
       },
       {
-        "name": "Activation Functions: ReLU, Sigmoid, GELU & Why",
+        "name": "Funções de Ativação: ReLU, Sigmoid, GELU e Por Quê",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -639,7 +639,7 @@ const PHASES = [
         "keywords": "Why Nonlinearity Is Necessary · Sigmoid · Tanh · ReLU: The Breakthrough · Leaky ReLU · GELU: The Modern Default · Swish / SiLU · Softmax: The Output Activation · Comparison of Shapes · Gradient Flow Comparison · Which Activation When · Step 1: Implement All Activation Functions with Derivatives · Step 2: Visualize Where Gradients Die · Step 3: Vanishing Gradient Experiment · Step 4: Dead Neuron Detector · Step 5: Training Comparison -- Sigmoid vs ReLU vs GELU"
       },
       {
-        "name": "Loss Functions: MSE, Cross-Entropy, Contrastive",
+        "name": "Funções de Perda: MSE, Entropia Cruzada, Contrastiva",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -648,7 +648,7 @@ const PHASES = [
         "keywords": "Mean Squared Error (MSE) · Cross-Entropy Loss · Why MSE Fails for Classification · Label Smoothing · Contrastive Loss · Focal Loss · Loss Function Decision Tree · Loss Landscape · Step 1: MSE and Its Gradient · Step 2: Binary Cross-Entropy · Step 3: Categorical Cross-Entropy with Softmax · Step 4: Label Smoothing · Step 5: Contrastive Loss (Simplified InfoNCE) · Step 6: MSE vs Cross-Entropy on Classification"
       },
       {
-        "name": "Optimizers: SGD, Momentum, Adam, AdamW",
+        "name": "Otimizadores: SGD, Momentum, Adam, AdamW",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -657,7 +657,7 @@ const PHASES = [
         "keywords": "Stochastic Gradient Descent (SGD) · Momentum · RMSProp · Adam: Momentum + RMSProp · AdamW: Weight Decay Done Right · Learning Rate: The Most Important Hyperparameter · Optimizer Comparison · When Each Optimizer Wins · Step 1: Vanilla SGD · Step 2: SGD with Momentum · Step 3: Adam · Step 4: AdamW · Step 5: Training Comparison"
       },
       {
-        "name": "Regularization: Dropout, Weight Decay, BatchNorm",
+        "name": "Regularização: Dropout, Weight Decay, BatchNorm",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -666,7 +666,7 @@ const PHASES = [
         "keywords": "The Overfitting Spectrum · Dropout · Weight Decay (L2 Regularization) · Batch Normalization · Layer Normalization · RMSNorm · Normalization Comparison · Data Augmentation as Regularization · Early Stopping · When to Apply What · Step 1: Dropout (Train and Eval Mode) · Step 2: L2 Weight Decay · Step 3: Batch Normalization · Step 4: Layer Normalization · Step 5: RMSNorm · Step 6: Training With and Without Regularization"
       },
       {
-        "name": "Weight Initialization & Training Stability",
+        "name": "Inicialização de Pesos e Estabilidade de Treino",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -675,7 +675,7 @@ const PHASES = [
         "keywords": "The Symmetry Problem · Variance Propagation Through Layers · Xavier/Glorot Initialization · Kaiming/He Initialization · Transformer Initialization · Activation Magnitude Through 50 Layers · Choosing the Right Init · Step 1: Initialization Strategies · Step 2: Activation Functions · Step 3: Forward Pass Through 50 Layers · Step 4: The Experiment · Step 5: Symmetry Demonstration · Step 6: Layer-by-Layer Magnitude Report"
       },
       {
-        "name": "Learning Rate Schedules & Warmup",
+        "name": "Schedules de Taxa de Aprendizado e Warmup",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -684,7 +684,7 @@ const PHASES = [
         "keywords": "Constant Learning Rate · Step Decay · Cosine Annealing · Warmup: Why You Start Small · Linear Warmup + Cosine Decay · 1cycle Policy · Schedule Shapes · Decision Flowchart · Real Numbers from Published Models · Step 1: Schedule Functions · Step 2: Visualize All Schedules · Step 3: Training Network · Step 4: Compare All Schedules · Step 5: LR Too High vs Too Low"
       },
       {
-        "name": "Build Your Own Mini Framework",
+        "name": "Construa Seu Próprio Mini Framework",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -693,7 +693,7 @@ const PHASES = [
         "keywords": "The Module Abstraction · Sequential Container · Training vs Evaluation Mode · Optimizer · DataLoader · Framework Architecture · Training Loop · Module Hierarchy · Step 1: Module Base Class · Step 2: Linear Layer · Step 3: Activation Modules · Step 4: Dropout Module · Step 5: BatchNorm Module · Step 6: Sequential Container · Step 7: Loss Functions · Step 8: SGD and Adam Optimizers · Step 9: DataLoader · Step 10: Train a 4-Layer Network on Circle Classification"
       },
       {
-        "name": "Introduction to PyTorch",
+        "name": "Introdução ao PyTorch",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -702,7 +702,7 @@ const PHASES = [
         "keywords": "Why PyTorch Won · Tensors · Autograd · nn.Module · Loss Functions and Optimizers · The Training Loop · Dataset and DataLoader · GPU Training · Comparison: Mini Framework vs PyTorch vs JAX · Step 1: Load MNIST From Raw Files · Step 2: Define the Model · Step 3: Training Loop · Step 4: Wire Everything Together · Quick Comparison: Mini Framework vs PyTorch · Saving and Loading Models · Learning Rate Scheduling"
       },
       {
-        "name": "Introduction to JAX",
+        "name": "Introdução ao JAX",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -711,7 +711,7 @@ const PHASES = [
         "keywords": "The JAX Philosophy · jax.numpy: The Familiar Surface · jax.grad: Functional Autodiff · jit: Compile to XLA · vmap: Automatic Vectorization · pmap: Data Parallelism Across Devices · Pytrees: The Universal Data Structure · Functional vs Object-Oriented · The JAX Ecosystem · When to Use JAX vs PyTorch · Random Numbers in JAX · Step 1: Setup and Data · Step 2: Initialize Parameters · Step 3: Forward Pass · Step 4: JIT-Compiled Training Step · Step 5: Training Loop · Flax: The Google Standard · Equinox: The Pythonic Alternative · Optax: Composable Optimizers"
       },
       {
-        "name": "Debugging Neural Networks",
+        "name": "Depuração de Redes Neurais",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -724,12 +724,12 @@ const PHASES = [
   },
   {
     "id": 4,
-    "name": "Computer Vision",
+    "name": "Visão Computacional",
     "status": "complete",
-    "desc": "From pixels to understanding — image, video, 3D, VLMs, and world models.",
+    "desc": "De pixels à compreensão — imagem, vídeo, 3D, VLMs e modelos de mundo.",
     "lessons": [
       {
-        "name": "Image Fundamentals: Pixels, Channels, Color Spaces",
+        "name": "Fundamentos de Imagem: Pixels, Canais e Espaços de Cor",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, Julia",
@@ -738,7 +738,7 @@ const PHASES = [
         "keywords": "The full preprocessing pipeline at a glance · A pixel is a sample, not a square · Why three channels · Two layout conventions: HWC and CHW · Byte ranges and dtype · Color spaces and why they exist · Aspect ratio, resizing, and interpolation · Step 1: Build an image tensor and inspect its shape · Step 2: Split channels and re-order layout · Step 3: Grayscale and HSV conversions · Step 4: Normalize, standardize, and reverse it · Step 5: Resize from scratch"
       },
       {
-        "name": "Convolutions from Scratch",
+        "name": "Convoluções do Zero",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Julia",
@@ -747,7 +747,7 @@ const PHASES = [
         "keywords": "One kernel, sliding · Output size formula · Padding · Stride · Multiple input channels · The im2col trick · Receptive field · Step 1: Pad an array · Step 2: 2D convolution with nested loops · Step 3: Verify with a hand-designed kernel · Step 4: im2col · Step 5: Fast conv via im2col + matmul · Step 6: A bank of hand-designed kernels"
       },
       {
-        "name": "CNNs: LeNet to ResNet",
+        "name": "CNNs: da LeNet à ResNet",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -756,7 +756,7 @@ const PHASES = [
         "keywords": "The four ideas that changed vision · LeNet-5 (1998) · AlexNet (2012) · VGG (2014) · Inception (2014, same year) · The degradation problem · ResNet (2015) · Why residuals matter beyond vision · Step 1: LeNet-5 · Step 2: A VGG block · Step 3: A ResNet BasicBlock · Step 4: A tiny ResNet · Step 5: Compare parameter-to-feature efficiency"
       },
       {
-        "name": "Image Classification",
+        "name": "Classificação de Imagens",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -765,7 +765,7 @@ const PHASES = [
         "keywords": "The classification pipeline · Cross-entropy, logits, and softmax · Why augmentation works · Mixup and cutmix · Label smoothing · Evaluation beyond accuracy · Step 1: A deterministic synthetic dataset · Step 2: Normalisation and augmentation · Step 3: Mixup · Step 4: The training loop · Step 5: Put it together · Step 6: Read the confusion matrix"
       },
       {
-        "name": "Transfer Learning & Fine-Tuning",
+        "name": "Transfer Learning e Fine-Tuning",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -774,7 +774,7 @@ const PHASES = [
         "keywords": "Feature extraction vs fine-tuning · Why freezing works at all · Discriminative learning rates · The BatchNorm problem · Head design · Layer-wise LR decay · What to evaluate · Step 1: Load a pretrained backbone and inspect it · Step 2: Feature extraction — freeze everything, replace the head · Step 3: Discriminative fine-tuning · Step 4: BatchNorm handling · Step 5: A minimal end-to-end fine-tuning loop · Step 6: Progressive unfreezing"
       },
       {
-        "name": "Object Detection — YOLO from Scratch",
+        "name": "Detecção de Objetos: YOLO do Zero",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -783,7 +783,7 @@ const PHASES = [
         "keywords": "Detection as dense prediction · Why grids and anchors · Decoding predictions · IoU · Non-maximum suppression · The loss · Detection metrics · Step 1: IoU · Step 2: Non-max suppression · Step 3: Box encoding and decoding · Step 4: A minimal YOLO head · Step 5: Ground-truth assignment · Step 6: The three losses · Step 7: Inference pipeline"
       },
       {
-        "name": "Semantic Segmentation — U-Net",
+        "name": "Segmentação Semântica: U-Net",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -792,7 +792,7 @@ const PHASES = [
         "keywords": "Semantic vs instance vs panoptic · The U-Net shape · Transposed vs bilinear upsample · Cross-entropy on a pixel grid · Dice loss and why you need it · Evaluation metrics · Input resolution trade-off · Step 1: Encoder block · Step 2: Down and up blocks · Step 3: The U-Net · Step 4: Losses · Step 5: IoU metric · Step 6: Synthetic dataset for end-to-end verification · Step 7: Training loop"
       },
       {
-        "name": "Instance Segmentation — Mask R-CNN",
+        "name": "Segmentação de Instâncias: Mask R-CNN",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -801,7 +801,7 @@ const PHASES = [
         "keywords": "The architecture · Why RoIAlign, not RoIPool · The RPN in one paragraph · The mask head · Losses · Output format · Step 1: RoIAlign from scratch · Step 2: Compare to torchvision's RoIAlign · Step 3: Load a pretrained Mask R-CNN · Step 4: Run inference · Step 5: Swap the heads for a custom class count · Step 6: Freeze what does not need training"
       },
       {
-        "name": "Image Generation — GANs",
+        "name": "Geração de Imagens: GANs",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -810,7 +810,7 @@ const PHASES = [
         "keywords": "The two networks · The game · Non-saturating loss · DCGAN architecture rules · Failure modes and their signatures · Evaluation · Step 1: Generator · Step 2: Discriminator · Step 3: Training step · Step 4: Full training loop on synthetic shapes · Step 5: Sampling · Step 6: Spectral normalisation"
       },
       {
-        "name": "Image Generation — Diffusion Models",
+        "name": "Geração de Imagens: Modelos de Difusão",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -819,7 +819,7 @@ const PHASES = [
         "keywords": "The forward process · The closed-form jump · The reverse process · The training loss · The sampler (DDPM) · Why 1000 steps · DDIM: 20x faster sampling · Time conditioning · Step 1: Noise schedule · Step 2: Forward diffusion (q_sample) · Step 3: A tiny time-conditioned U-Net · Step 4: Training loop · Step 5: Sampler (DDPM) · Step 6: DDIM sampler (deterministic, ~20x faster)"
       },
       {
-        "name": "Stable Diffusion — Architecture & Fine-Tuning",
+        "name": "Stable Diffusion: Arquitetura e Fine-Tuning",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -828,7 +828,7 @@ const PHASES = [
         "keywords": "The pipeline · Classifier-free guidance (CFG) · Latent space geometry · The U-Net architecture · LoRA fine-tuning · Schedulers you will see · Step 1: Text-to-image · Step 2: Swap the scheduler · Step 3: Image-to-image · Step 4: Inpainting · Step 5: LoRA loading · Step 6: LoRA training (sketch)"
       },
       {
-        "name": "Video Understanding — Temporal Modeling",
+        "name": "Compreensão de Vídeo: Modelagem Temporal",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -837,7 +837,7 @@ const PHASES = [
         "keywords": "The three architectural families · 2D + pool · 3D convolutions · Spatio-temporal transformers · Frame sampling · Evaluation · Datasets you will meet · Step 1: Frame sampler · Step 2: A 2D+pool baseline · Step 3: An I3D-style inflated 3D conv · Step 4: Factorised (2+1)D conv"
       },
       {
-        "name": "3D Vision: Point Clouds, NeRFs",
+        "name": "Visão 3D: Nuvens de Pontos e NeRFs",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -855,7 +855,7 @@ const PHASES = [
         "keywords": "The pipeline · Patch embedding · Class token · Positional embedding · Transformer encoder block · Why pre-LN · Patch size trade-off · DeiT's recipe for training ViT on ImageNet-1k · Swin vs ConvNeXt · MAE pretraining · Step 1: Patch embedding · Step 2: Transformer block · Step 3: The ViT · Step 4: Sanity check — single image inference"
       },
       {
-        "name": "Real-Time Vision: Edge Deployment",
+        "name": "Visão em Tempo Real: Deploy em Edge",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust",
@@ -864,7 +864,7 @@ const PHASES = [
         "keywords": "The three budgets · Measurement discipline · FLOPs as a proxy · Quantisation in one paragraph · Pruning and distillation · The inference runtimes · Edge architecture picker · Step 1: Measure latency correctly · Step 2: Parameter and FLOP counts · Step 3: Post-training static quantisation · Step 4: Export to ONNX · Step 5: Benchmark and compare regimes"
       },
       {
-        "name": "Build a Complete Vision Pipeline",
+        "name": "Construa um Pipeline Completo de Visão",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -873,7 +873,7 @@ const PHASES = [
         "keywords": "The pipeline · Data contracts with Pydantic · Where latency goes · Failure modes · Batching · Step 1: Data contracts · Step 2: A minimal Pipeline class · Step 3: Wire a detector and a classifier · Step 4: FastAPI service · Step 5: Benchmark the pipeline"
       },
       {
-        "name": "Self-Supervised Vision — SimCLR, DINO, MAE",
+        "name": "Visão Autossupervisionada: SimCLR, DINO, MAE",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -882,7 +882,7 @@ const PHASES = [
         "keywords": "Three families · Contrastive learning (SimCLR) · Teacher-student (DINO) · Masked reconstruction (MAE) · Why 75% and not 15% · Linear-probe evaluation · Step 1: Two-view augmentation pipeline · Step 2: InfoNCE loss · Step 3: Sanity check InfoNCE · Step 4: MAE-style masking"
       },
       {
-        "name": "Open-Vocabulary Vision — CLIP",
+        "name": "Visão de Vocabulário Aberto: CLIP",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -891,7 +891,7 @@ const PHASES = [
         "keywords": "Two towers · The objective · SigLIP: a better loss · Zero-shot classification · Where CLIP-style models are used in 2026 · Step 1: A tiny two-tower model · Step 2: Contrastive loss · Step 3: Zero-shot classifier · Step 4: Sanity check"
       },
       {
-        "name": "OCR & Document Understanding",
+        "name": "OCR e Compreensão de Documentos",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -900,7 +900,7 @@ const PHASES = [
         "keywords": "The classical pipeline · CTC in one paragraph · Modern end-to-end models · Layout parsing · Evaluation metrics · Step 1: CTC loss + greedy decoder · Step 2: Tiny CRNN recogniser · Step 3: Synthetic OCR · Step 4: Training sketch"
       },
       {
-        "name": "Image Retrieval & Metric Learning",
+        "name": "Recuperação de Imagens e Metric Learning",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -909,7 +909,7 @@ const PHASES = [
         "keywords": "Retrieval at a glance · The four loss families · Triplet loss formally · Cosine similarity vs L2 · Recall@K · FAISS in one paragraph · Instance-level vs category-level retrieval · Step 1: Triplet loss · Step 2: Semi-hard mining · Step 3: Recall@K · Step 4: Putting it together"
       },
       {
-        "name": "Keypoint Detection & Pose Estimation",
+        "name": "Detecção de Keypoints e Estimativa de Pose",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -918,7 +918,7 @@ const PHASES = [
         "keywords": "Top-down vs bottom-up · Heatmap regression · Sub-pixel localisation · Part Affinity Fields (PAFs) · COCO keypoints · 2D vs 3D · Step 1: Gaussian heatmap target · Step 2: Tiny keypoint head · Step 3: Inference — extract keypoint coordinates · Step 4: Synthetic keypoint dataset · Step 5: Training"
       },
       {
-        "name": "3D Gaussian Splatting from Scratch",
+        "name": "3D Gaussian Splatting do Zero",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -927,7 +927,7 @@ const PHASES = [
         "keywords": "What a Gaussian carries · Rasterisation, not ray marching · The projection step · The alpha-compositing rule · Why this is differentiable · Densification and pruning · Spherical harmonics in one paragraph · The 2026 production stack · 4D and generative variants · Step 1: A 2D Gaussian · Step 2: 2D splatting rasteriser · Step 3: A trainable 2D splat scene · Step 4: Fit 2D Gaussians to a target image · Step 5: From 2D to 3D · Step 6: Spherical harmonics evaluation"
       },
       {
-        "name": "Diffusion Transformers & Rectified Flow",
+        "name": "Diffusion Transformers e Rectified Flow",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -936,7 +936,7 @@ const PHASES = [
         "keywords": "From U-Net to transformer · Rectified flow in one paragraph · AdaLN conditioning · Text encoders in SD3 and FLUX · Classifier-free guidance still holds · Consistency, Turbo, Schnell, LCM · Model landscape in 2026 · Why this phase shift matters · Step 1: A DiT block with AdaLN · Step 2: A tiny DiT · Step 3: Rectified flow training · Step 4: Euler sampler · Step 5: End-to-end smoke test"
       },
       {
-        "name": "SAM 3 & Open-Vocabulary Segmentation",
+        "name": "SAM 3 e Segmentação de Vocabulário Aberto",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -945,7 +945,7 @@ const PHASES = [
         "keywords": "The three generations · Promptable Concept Segmentation · Key architectural pieces · Training at scale · SAM 3.1 Object Multiplex · Where Grounded SAM still matters in 2026 · YOLO-World vs SAM 3 · SAM-MI efficiency · Output format for the three models · Step 1: Prompt construction · Step 2: Post-processing helpers · Step 3: A unified open-vocab segmentation interface · Step 4: Hugging Face SAM 3 usage (reference) · Step 5: Measure what Grounded SAM 2 gave you for free"
       },
       {
-        "name": "Vision-Language Models (ViT-MLP-LLM)",
+        "name": "Modelos Visão-Linguagem (ViT-MLP-LLM)",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -954,7 +954,7 @@ const PHASES = [
         "keywords": "The ViT-MLP-LLM architecture · DeepStack · Three training stages · Model family comparison (early 2026) · Visual agents · Agentic capabilities + RoPE variants · The alignment problem · Fine-tuning with LoRA / QLoRA · Spatial reasoning is still weak · Step 1: The projector · Step 2: Assemble ViT-MLP-LLM end-to-end · Step 3: CMER computation · Step 4: Toy VLM classifier (runnable)"
       },
       {
-        "name": "Monocular Depth & Geometry Estimation",
+        "name": "Estimativa Monocular de Profundidade e Geometria",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -963,7 +963,7 @@ const PHASES = [
         "keywords": "Relative vs metric depth · The encoder-decoder pattern · Why a single image produces depth at all · What monocular depth cannot do · Depth Anything V3 in 2026 · Marigold — diffusion for depth · Intrinsics and the pinhole camera · Evaluation · Step 1: Depth metrics · Step 2: Scale-and-shift alignment · Step 3: Lift depth to a point cloud · Step 4: Smoke test with a synthetic depth scene · Step 5: Depth Anything V2 usage (reference)"
       },
       {
-        "name": "Multi-Object Tracking & Video Memory",
+        "name": "Rastreamento Multi-Objeto e Memória de Vídeo",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust",
@@ -972,7 +972,7 @@ const PHASES = [
         "keywords": "Tracking-by-detection · Kalman filter in one paragraph · The Hungarian algorithm · ByteTrack's key idea · SAM 2 memory-based tracking · SAM 3.1 Object Multiplex · Three metrics to know · Step 1: IoU-based cost matrix · Step 2: Minimal SORT-style tracker · Step 3: Synthetic trajectory test · Step 4: ID-switch metric"
       },
       {
-        "name": "World Models & Video Diffusion",
+        "name": "World Models e Difusão de Vídeo",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -985,12 +985,12 @@ const PHASES = [
   },
   {
     "id": 5,
-    "name": "NLP: Foundations to Advanced",
+    "name": "NLP: Dos Fundamentos ao Avançado",
     "status": "complete",
-    "desc": "Language is the interface to intelligence.",
+    "desc": "A linguagem é a interface da inteligência.",
     "lessons": [
       {
-        "name": "Text Processing: Tokenization, Stemming, Lemmatization",
+        "name": "Processamento de Texto: Tokenização, Stemming e Lematização",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -999,7 +999,7 @@ const PHASES = [
         "keywords": "Step 1: a regex word tokenizer · Step 2: a Porter stemmer (step 1a only) · Step 3: a lookup-based lemmatizer · Step 4: pipe them together · NLTK · spaCy · When to pick which · The two failure modes nobody warns you about"
       },
       {
-        "name": "Bag of Words, TF-IDF & Text Representation",
+        "name": "Bag of Words, TF-IDF e Representação de Texto",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1008,7 +1008,7 @@ const PHASES = [
         "keywords": "Step 1: build the vocabulary · Step 2: bag of words · Step 3: term frequency and document frequency · Step 4: TF-IDF · Step 5: L2-normalize rows · When TF-IDF still wins (as of 2026) · When TF-IDF fails · Hybrid: TF-IDF weighted embeddings"
       },
       {
-        "name": "Word Embeddings: Word2Vec from Scratch",
+        "name": "Word Embeddings: Word2Vec do Zero",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Julia",
@@ -1017,7 +1017,7 @@ const PHASES = [
         "keywords": "Step 1: training pairs from a corpus · Step 2: embedding tables · Step 3: negative sampling objective · Step 4: train on a toy corpus · Step 5: the analogy trick · When Word2Vec still wins in 2026 · Where Word2Vec fails"
       },
       {
-        "name": "GloVe, FastText & Subword Embeddings",
+        "name": "GloVe, FastText e Embeddings de Subpalavras",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1026,7 +1026,7 @@ const PHASES = [
         "keywords": "GloVe: factorize the co-occurrence matrix · FastText: subword-aware embeddings · BPE: learned subword vocabulary · When to pick which"
       },
       {
-        "name": "Sentiment Analysis",
+        "name": "Análise de Sentimento",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1035,7 +1035,7 @@ const PHASES = [
         "keywords": "Step 1: a real mini-dataset · Step 2: multinomial Naive Bayes from scratch · Step 3: logistic regression from scratch · Step 4: handling negation (the failure mode) · Step 5: evaluation metrics that matter · When to reach for a transformer · The reproducibility trap (again)"
       },
       {
-        "name": "Named Entity Recognition (NER)",
+        "name": "Reconhecimento de Entidades Nomeadas (NER)",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1044,7 +1044,7 @@ const PHASES = [
         "keywords": "Step 1: BIO tagging helpers · Step 2: hand-crafted features · Step 3: a simple rule-based + dictionary baseline · Step 4: the CRF step (sketch, not full impl) · Step 5: what a BiLSTM-CRF adds · LLM-based NER (the 2026 option) · Where classical NER still wins · Where it falls apart"
       },
       {
-        "name": "POS Tagging & Syntactic Parsing",
+        "name": "POS Tagging e Análise Sintática",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1053,7 +1053,7 @@ const PHASES = [
         "keywords": "Step 1: most-frequent-tag baseline · Step 2: bigram HMM tagger · Step 3: why modern taggers beat this · Step 4: dependency parsing sketch · Where this still matters in 2026"
       },
       {
-        "name": "Text Classification — CNNs & RNNs for Text",
+        "name": "Classificação de Texto: CNNs e RNNs para Texto",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1062,7 +1062,7 @@ const PHASES = [
         "keywords": "Step 1: TextCNN in PyTorch · Step 2: LSTM classifier · Step 3: the vanishing gradient demo (intuition) · Step 4: why this still was not enough"
       },
       {
-        "name": "Sequence-to-Sequence Models",
+        "name": "Modelos Sequence-to-Sequence",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1071,7 +1071,7 @@ const PHASES = [
         "keywords": "Step 1: an encoder · Step 2: a decoder · Step 3: training loop with teacher forcing · Step 4: inference loop (greedy) · Step 5: the bottleneck, demonstrated · When to still reach for RNN-based seq2seq · Exposure bias and its mitigations"
       },
       {
-        "name": "Attention Mechanism — The Breakthrough",
+        "name": "Mecanismo de Atenção: O Grande Salto",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1080,7 +1080,7 @@ const PHASES = [
         "keywords": "Step 1: additive (Bahdanau) attention · Step 2: Luong dot and general · Step 3: a worked numerical example · Step 4: why this is the bridge to transformers · When classical attention still matters · The attention-weight-as-explanation trap"
       },
       {
-        "name": "Machine Translation",
+        "name": "Tradução Automática",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1089,7 +1089,7 @@ const PHASES = [
         "keywords": "Step 1: a pretrained MT call · Step 2: BLEU and chrF · The three-tier evaluation hierarchy (2026) · Step 3: what breaks in production · Step 4: fine-tuning for a domain"
       },
       {
-        "name": "Text Summarization",
+        "name": "Sumarização de Texto",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1098,7 +1098,7 @@ const PHASES = [
         "keywords": "Step 1: TextRank (extractive) · Step 2: abstractive with BART · Step 3: ROUGE evaluation · Beyond ROUGE (2026 summarization eval) · Step 4: the factuality problem"
       },
       {
-        "name": "Question Answering Systems",
+        "name": "Sistemas de Pergunta e Resposta",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1107,7 +1107,7 @@ const PHASES = [
         "keywords": "Step 1: extractive QA with a pretrained model · Step 2: a retrieval-augmented pipeline (sketch) · Step 3: generative with RAG · Step 4: evaluation that reflects the real world · RAGAS: the 2026 production eval framework"
       },
       {
-        "name": "Information Retrieval & Search",
+        "name": "Recuperação de Informação e Busca",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Rust",
@@ -1116,7 +1116,7 @@ const PHASES = [
         "keywords": "Step 1: BM25 from scratch · Step 2: dense retrieval with a bi-encoder · Step 3: Reciprocal Rank Fusion · Step 4: hybrid search + rerank · Step 5: evaluation · The hard-won lessons from 2026 production RAG"
       },
       {
-        "name": "Topic Modeling: LDA, BERTopic",
+        "name": "Modelagem de Tópicos: LDA, BERTopic",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -1125,7 +1125,7 @@ const PHASES = [
         "keywords": "Step 1: LDA via scikit-learn · Step 2: BERTopic (production) · Step 3: evaluation"
       },
       {
-        "name": "Text Generation",
+        "name": "Geração de Texto",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1134,7 +1134,7 @@ const PHASES = [
         "keywords": "The prediction game · Step 1: trigram counts · Step 2: Laplace smoothing · Step 3: Kneser-Ney (bigram, interpolated) · Step 4: generating text with sampling · Step 5: perplexity"
       },
       {
-        "name": "Chatbots: Rule-Based to Neural",
+        "name": "Chatbots: De Regras a Neurais",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1143,7 +1143,7 @@ const PHASES = [
         "keywords": "The scripted half-century, 1950-2001 · Step 1: rule-based pattern matching · Step 2: retrieval-based (FAQ) · Step 3: neural generation (baseline) · Step 4: LLM agent loop · Step 5: hybrid routing"
       },
       {
-        "name": "Multilingual NLP",
+        "name": "NLP Multilíngue",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1152,7 +1152,7 @@ const PHASES = [
         "keywords": "Step 1: zero-shot cross-lingual classification · Step 2: multilingual embedding space · Step 3: few-shot fine-tuning strategy · The tokenization tax (what goes wrong for low-resource languages)"
       },
       {
-        "name": "Subword Tokenization: BPE, WordPiece, Unigram, SentencePiece",
+        "name": "Tokenização por Subpalavras: BPE, WordPiece, Unigram, SentencePiece",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript, Rust",
@@ -1161,7 +1161,7 @@ const PHASES = [
         "keywords": "Step 1: BPE from scratch · Step 2: encode with the learned merges · Step 3: SentencePiece in practice · Step 4: tiktoken for OpenAI-compatible vocabs"
       },
       {
-        "name": "Structured Outputs & Constrained Decoding",
+        "name": "Saídas Estruturadas e Decodificação Restrita",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Rust",
@@ -1170,7 +1170,7 @@ const PHASES = [
         "keywords": "The counterintuitive result · The pitfall that costs you · Step 1: regex-constrained generation from scratch · Step 2: Outlines for JSON Schema · Step 3: Instructor for provider-agnostic Pydantic · Step 4: native vendor APIs"
       },
       {
-        "name": "NLI & Textual Entailment",
+        "name": "NLI e Implicação Textual",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -1179,7 +1179,7 @@ const PHASES = [
         "keywords": "Step 1: run a pretrained NLI model · Step 2: zero-shot classification · Step 3: faithfulness check for RAG · Step 4: hand-rolled NLI classifier (conceptual)"
       },
       {
-        "name": "Embedding Models Deep Dive",
+        "name": "Modelos de Embedding em Profundidade",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -1188,7 +1188,7 @@ const PHASES = [
         "keywords": "The MTEB leaderboard tells a partial story · The three-tier pattern · Step 1: baseline — dense embeddings with Sentence-BERT · Step 2: Matryoshka truncation · Step 3: BGE-M3 multi-functionality · Step 4: MTEB eval on a custom task · Step 5: hand-rolled cosine from scratch"
       },
       {
-        "name": "Chunking Strategies for RAG",
+        "name": "Estratégias de Chunking para RAG",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1197,7 +1197,7 @@ const PHASES = [
         "keywords": "The rule that beats every default · Step 1: fixed and recursive chunking · Step 2: semantic chunking · Step 3: parent-document · Step 4: contextual retrieval (Anthropic pattern) · Step 5: evaluate"
       },
       {
-        "name": "Coreference Resolution",
+        "name": "Resolução de Correferência",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -1206,7 +1206,7 @@ const PHASES = [
         "keywords": "Step 1: pretrained neural coreference (AllenNLP / spaCy-experimental) · Step 2: rule-based pronoun resolver (teaching) · Step 3: using LLMs for coreference · Step 4: evaluation"
       },
       {
-        "name": "Entity Linking & Disambiguation",
+        "name": "Ligação e Desambiguação de Entidades",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1215,7 +1215,7 @@ const PHASES = [
         "keywords": "The two measurements · Step 1: build an alias index from Wikipedia redirects · Step 2: context-based disambiguation · Step 3: embedding-based (BLINK-style) · Step 4: generative entity linking (concept) · Step 5: evaluate on AIDA-CoNLL"
       },
       {
-        "name": "Relation Extraction & Knowledge Graph Construction",
+        "name": "Extração de Relações e Construção de Grafos de Conhecimento",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1224,7 +1224,7 @@ const PHASES = [
         "keywords": "Step 1: pattern-based extraction · Step 2: supervised seq2seq relation extraction · Step 3: LLM-prompted extraction with anchoring · Step 4: canonicalize onto a closed ontology · Step 5: build a small graph and query"
       },
       {
-        "name": "LLM Evaluation: RAGAS, DeepEval, G-Eval",
+        "name": "Avaliação de LLMs: RAGAS, DeepEval, G-Eval",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1233,7 +1233,7 @@ const PHASES = [
         "keywords": "Step 1: faithfulness with NLI (RAGAS-style) · Step 2: answer relevance · Step 3: G-Eval custom metric · Step 4: CI gate · Step 5: toy eval from scratch"
       },
       {
-        "name": "Long-Context Evaluation: NIAH, RULER, LongBench, MRCR",
+        "name": "Avaliação de Contexto Longo: NIAH, RULER, LongBench, MRCR",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -1242,7 +1242,7 @@ const PHASES = [
         "keywords": "What to actually report · Step 1: a custom NIAH for your domain · Step 2: a multi-needle variant · Step 3: multi-hop variable tracing (RULER-style) · Step 4: LongBench v2 on your stack"
       },
       {
-        "name": "Dialogue State Tracking",
+        "name": "Rastreamento de Estado de Diálogo",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1255,12 +1255,12 @@ const PHASES = [
   },
   {
     "id": 6,
-    "name": "Speech & Audio",
+    "name": "Fala e Áudio",
     "status": "complete",
-    "desc": "Hear, understand, speak.",
+    "desc": "Ouvir, entender, falar.",
     "lessons": [
       {
-        "name": "Audio Fundamentals: Waveforms, Sampling, FFT",
+        "name": "Fundamentos de Áudio: Formas de Onda, Amostragem, FFT",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript, Julia",
@@ -1269,7 +1269,7 @@ const PHASES = [
         "keywords": "Step 1: read a clip and plot the waveform · Step 2: synthesize a sine wave from first principles · Step 3: compute the DFT by hand · Step 4: find the dominant frequency · Step 5: demonstrate aliasing"
       },
       {
-        "name": "Spectrograms, Mel Scale & Audio Features",
+        "name": "Espectrogramas, Escala Mel e Features de Áudio",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -1278,7 +1278,7 @@ const PHASES = [
         "keywords": "Step 1: frame the waveform · Step 2: Hann window · Step 3: STFT magnitude · Step 4: mel filterbank · Step 5: log-mel · Step 6: MFCCs"
       },
       {
-        "name": "Audio Classification",
+        "name": "Classificação de Áudio",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1287,7 +1287,7 @@ const PHASES = [
         "keywords": "Class imbalance is the real challenge · Evaluation · Step 1: featurize · Step 2: fixed-length summary · Step 3: k-NN · Step 4: upgrade to CNN on log-mels · Step 5: fine-tune a pretrained audio transformer (AST shown)"
       },
       {
-        "name": "Speech Recognition (ASR)",
+        "name": "Reconhecimento de Fala (ASR)",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1296,7 +1296,7 @@ const PHASES = [
         "keywords": "WER: the one number · Step 1: greedy CTC decode · Step 2: beam-search CTC · Step 3: WER · Step 4: inference against Whisper · Step 5: streaming with Parakeet or wav2vec 2.0"
       },
       {
-        "name": "Whisper: Architecture & Fine-Tuning",
+        "name": "Whisper: Arquitetura e Fine-Tuning",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1305,7 +1305,7 @@ const PHASES = [
         "keywords": "Variants in 2026 · Fine-tuning · Step 1: run Whisper out of the box · Step 2: chunked long-form · Step 3: fine-tune with LoRA · Step 4: inspect what each layer learns"
       },
       {
-        "name": "Speaker Recognition & Verification",
+        "name": "Reconhecimento e Verificação de Locutor",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1323,7 +1323,7 @@ const PHASES = [
         "keywords": "Vocoder evolution · Evaluation · Step 1: phonemize input · Step 2: run Kokoro (2026 CPU default) · Step 3: run F5-TTS with voice cloning · Step 4: HiFi-GAN vocoder from scratch · Step 5: the full pipeline (pseudocode)"
       },
       {
-        "name": "Voice Cloning & Voice Conversion",
+        "name": "Clonagem e Conversão de Voz",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1332,7 +1332,7 @@ const PHASES = [
         "keywords": "The ethics bit, not a bolt-on · Numbers (2026) · Step 1: decompose with recognition-synthesis (code-only demo in main.py) · Step 2: zero-shot clone with F5-TTS · Step 3: voice conversion with KNN-VC · Step 4: embed a watermark · Step 5: consent gate"
       },
       {
-        "name": "Music Generation",
+        "name": "Geração de Música",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1341,7 +1341,7 @@ const PHASES = [
         "keywords": "Token LM over neural-codec tokens · Diffusion over mels or latents · Hybrid (production) — Suno, Udio, Lyria · Evaluation · Step 1: generate with MusicGen · Step 2: melody conditioning · Step 3: FAD evaluation · Step 4: adding to the LLM-music workflow"
       },
       {
-        "name": "Audio-Language Models",
+        "name": "Modelos Áudio-Linguagem",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1350,7 +1350,7 @@ const PHASES = [
         "keywords": "The three-component template · The 2026 model map · Benchmark reality check (2026) · Where LALMs are useful in 2026 · Where they are NOT (yet) useful · Step 1: query Qwen2.5-Omni · Step 2: the projector pattern · Step 3: benchmarking MMAU / LongAudioBench"
       },
       {
-        "name": "Real-Time Audio Processing",
+        "name": "Processamento de Áudio em Tempo Real",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust",
@@ -1359,7 +1359,7 @@ const PHASES = [
         "keywords": "Common gotchas · Step 1: ring buffer · Step 2: VAD gate · Step 3: streaming ASR · Step 4: interruption handler"
       },
       {
-        "name": "Build a Voice Assistant Pipeline",
+        "name": "Construa um Pipeline de Assistente de Voz",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1368,7 +1368,7 @@ const PHASES = [
         "keywords": "The seven components · The three failure modes you will hit · 2026 production reference stacks · Step 1: mic capture with chunking (pseudocode) · Step 2: VAD-gated turn capture · Step 3: streaming STT → LLM → TTS · Step 4: tool calling inside the LLM loop · Step 5: interruption handling"
       },
       {
-        "name": "Neural Audio Codecs — EnCodec, SNAC, Mimi, DAC",
+        "name": "Codecs Neurais de Áudio: EnCodec, SNAC, Mimi, DAC",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -1377,7 +1377,7 @@ const PHASES = [
         "keywords": "The core trick: Residual Vector Quantization (RVQ) · The four codecs that matter in 2026 · Frame rates matter for language modeling · Semantic vs acoustic tokens · 2026 reconstruction quality (bits per sec, lower bitrate is better) · Step 1: encode with EnCodec · Step 2: decode and measure reconstruction · Step 3: the semantic-acoustic split (Mimi-style) · Step 4: why AR LM over codec tokens works"
       },
       {
-        "name": "Voice Activity Detection & Turn-Taking",
+        "name": "Detecção de Atividade de Voz e Troca de Turno",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Rust",
@@ -1386,7 +1386,7 @@ const PHASES = [
         "keywords": "The three-tier VAD cascade · Key parameters and their defaults · The flush trick (Kyutai 2025) · 2026 VAD comparison · Step 1: the energy gate · Step 2: Silero VAD in Python · Step 3: turn-end state machine · Step 4: the flush trick skeleton"
       },
       {
-        "name": "Streaming Speech-to-Speech — Moshi, Hibiki",
+        "name": "Speech-to-Speech em Streaming: Moshi, Hibiki",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -1395,7 +1395,7 @@ const PHASES = [
         "keywords": "The Moshi architecture · Why inner-monologue text helps · Hibiki: streaming speech-to-speech translation · The broader Kyutai stack (2026) · Sesame CSM — the cousin · 2026 performance numbers · Step 1: the interface · Step 2: the full-duplex loop · Step 3: the training objective (conceptual) · Step 4: where Moshi wins and where it doesn't"
       },
       {
-        "name": "Voice Anti-Spoofing & Audio Watermarking",
+        "name": "Anti-Spoofing de Voz e Marca d'Água em Áudio",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1404,7 +1404,7 @@ const PHASES = [
         "keywords": "ASVspoof 5 — the 2024-2025 benchmark · AASIST and RawNet2 — detection model families · AudioSeal — the 2024 watermark default · WavMark · WaveVerify (July 2025) · The gap adversaries exploit · C2PA / Content Authenticity Initiative · Step 1: a simple spectral-feature detector (toy) · Step 2: AudioSeal embed + detect · Step 3: evaluation — EER · Step 4: the production integration"
       },
       {
-        "name": "Audio Evaluation — WER, MOS, MMAU, Leaderboards",
+        "name": "Avaliação de Áudio: WER, MOS, MMAU, Leaderboards",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -1417,12 +1417,12 @@ const PHASES = [
   },
   {
     "id": 7,
-    "name": "Transformers Deep Dive",
+    "name": "Transformers em Profundidade",
     "status": "complete",
-    "desc": "The architecture that changed everything.",
+    "desc": "A arquitetura que mudou tudo.",
     "lessons": [
       {
-        "name": "Why Transformers: The Problems with RNNs",
+        "name": "Por Que Transformers: Os Problemas das RNNs",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, Julia",
@@ -1431,7 +1431,7 @@ const PHASES = [
         "keywords": "Step 1: measure serial depth · Step 2: count theoretical operations · Step 3: empirical scaling on long sequences"
       },
       {
-        "name": "Self-Attention from Scratch",
+        "name": "Self-Attention do Zero",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust, Julia",
@@ -1449,7 +1449,7 @@ const PHASES = [
         "keywords": "Step 1: split heads from the single-head attention we already have · Step 2: run scaled-dot-product attention per head · Step 3: Grouped-Query Attention variant · Step 4: probe what each head learned"
       },
       {
-        "name": "Positional Encoding: Sinusoidal, RoPE, ALiBi",
+        "name": "Codificação Posicional: Senoidal, RoPE, ALiBi",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust, Julia",
@@ -1458,7 +1458,7 @@ const PHASES = [
         "keywords": "Absolute sinusoidal · RoPE · ALiBi · What to pick in 2026 · Step 1: sinusoidal encoding · Step 2: RoPE applied to Q, K · Step 3: ALiBi slopes and bias · Step 4: verify relative-distance property of RoPE"
       },
       {
-        "name": "The Full Transformer: Encoder + Decoder",
+        "name": "O Transformer Completo: Encoder + Decoder",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Julia",
@@ -1467,7 +1467,7 @@ const PHASES = [
         "keywords": "The six pieces · Encoder block (used by BERT, T5 encoder) · Decoder block (used by GPT, T5 decoder) · Pre-norm vs post-norm · The 2026 modernized block · Parameter count · Step 1: the building blocks · Step 2: wire a 2-layer encoder and a 2-layer decoder · Step 3: run forward on a toy example · Step 4: swap in RMSNorm + SwiGLU"
       },
       {
-        "name": "BERT — Masked Language Modeling",
+        "name": "BERT: Masked Language Modeling",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust",
@@ -1476,7 +1476,7 @@ const PHASES = [
         "keywords": "The training signal · The BERT mask rules · Next Sentence Prediction (NSP) — and why it was dropped · What changed in 2026: ModernBERT · Use cases that still pick an encoder in 2026 · Step 1: masking logic · Step 2: run MLM prediction on a tiny corpus · Step 3: compare mask types · Step 4: fine-tune head"
       },
       {
-        "name": "GPT — Causal Language Modeling",
+        "name": "GPT: Causal Language Modeling",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust",
@@ -1485,7 +1485,7 @@ const PHASES = [
         "keywords": "The mask · Where the triangle comes from · Parallel training, serial inference · The loss — shift-by-one · Decoding strategies · What made the \"GPT recipe\" work · Step 1: the causal mask · Step 2: a 2-layer GPT-ish model · Step 3: next-token prediction, end-to-end · Step 4: sampling"
       },
       {
-        "name": "T5, BART — Encoder-Decoder Models",
+        "name": "T5 e BART: Modelos Encoder-Decoder",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, Rust",
@@ -1503,7 +1503,7 @@ const PHASES = [
         "keywords": "Step 1 — patchify · Step 2 — linear embedding · Step 3 — prepend `[CLS]` token, add positional embeddings · Step 4 — standard transformer encoder · Step 5 — head · Variants that mattered · Why it took a while · Step 1: fake image · Step 2: patchify · Step 3: linear embed · Step 4: count parameters for a realistic ViT"
       },
       {
-        "name": "Audio Transformers — Whisper Architecture",
+        "name": "Audio Transformers: Arquitetura do Whisper",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, Rust",
@@ -1521,7 +1521,7 @@ const PHASES = [
         "keywords": "The FFN swap · The load-balancing problem · Shared experts · Fine-grained experts · The cost profile · The catch: memory · Step 1: the router · Step 2: run 100 tokens through the router · Step 3: param count comparison"
       },
       {
-        "name": "KV Cache, Flash Attention & Inference Optimization",
+        "name": "KV Cache, Flash Attention e Otimização de Inferência",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust",
@@ -1530,7 +1530,7 @@ const PHASES = [
         "keywords": "KV cache math · Flash Attention — the tiling trick · Speculative decoding — the other latency win · Continuous batching · PagedAttention — KV cache as virtual memory · Step 1: KV cache · Step 2: tiled softmax · Step 3: compare naive vs cached decoding"
       },
       {
-        "name": "Scaling Laws",
+        "name": "Leis de Escala",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, Rust",
@@ -1539,7 +1539,7 @@ const PHASES = [
         "keywords": "The Hoffmann law · Why over-training anyway · Emergence vs smoothness · The 2026 picture · Step 1: Chinchilla loss · Step 2: compute-optimal frontier · Step 3: over-training cost · Step 4: compare to real models"
       },
       {
-        "name": "Build a Transformer from Scratch",
+        "name": "Construa um Transformer do Zero",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -1548,7 +1548,7 @@ const PHASES = [
         "keywords": "What we ship · What we don't ship · Target metrics · Step 1: data · Step 2: model · Step 3: training loop · Step 4: sample · Step 5: read the output"
       },
       {
-        "name": "Attention Variants — Sliding Window, Sparse, Differential",
+        "name": "Variantes de Atenção: Sliding Window, Esparsa, Diferencial",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust",
@@ -1557,7 +1557,7 @@ const PHASES = [
         "keywords": "Sliding Window Attention (SWA) · Sparse / Block Attention · Differential Attention (DIFF Transformer, 2024) · Variant Comparison · Step 1: full causal mask (baseline) · Step 2: sliding window causal mask · Step 3: local + strided sparse mask · Step 4: differential attention · Step 5: KV cache sizes"
       },
       {
-        "name": "Speculative Decoding — Draft, Verify, Repeat",
+        "name": "Decodificação Especulativa: Rascunho, Verificação, Repetição",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust",
@@ -1570,12 +1570,12 @@ const PHASES = [
   },
   {
     "id": 8,
-    "name": "Generative AI",
+    "name": "IA Generativa",
     "status": "complete",
-    "desc": "Create images, video, audio, 3D, and more.",
+    "desc": "Crie imagens, vídeo, áudio, 3D e muito mais.",
     "lessons": [
       {
-        "name": "Generative Models: Taxonomy & History",
+        "name": "Modelos Generativos: Taxonomia e História",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -1583,7 +1583,7 @@ const PHASES = [
         "summary": "Every image model, text model, video model, and 3D model fits in one of five buckets. Pick the wrong bucket and you will fight the math for weeks. Pick the right one and the fie…"
       },
       {
-        "name": "Autoencoders & VAE",
+        "name": "Autoencoders e VAE",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1592,7 +1592,7 @@ const PHASES = [
         "keywords": "Step 1: encoder forward · Step 2: reparameterize and decode · Step 3: the ELBO · Step 4: generate"
       },
       {
-        "name": "GANs: Generator vs Discriminator",
+        "name": "GANs: Gerador vs Discriminador",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1601,7 +1601,7 @@ const PHASES = [
         "keywords": "Step 1: non-saturating loss · Step 2: one discriminator step per generator step · Step 3: watch for mode collapse"
       },
       {
-        "name": "Conditional GANs & Pix2Pix",
+        "name": "GANs Condicionais e Pix2Pix",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1619,7 +1619,7 @@ const PHASES = [
         "keywords": "Step 1: mapping network · Step 2: adaptive instance normalization · Step 3: per-layer noise"
       },
       {
-        "name": "Diffusion Models — DDPM from Scratch",
+        "name": "Modelos de Difusão: DDPM do Zero",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1628,7 +1628,7 @@ const PHASES = [
         "keywords": "Step 1: the forward schedule (closed form) · Step 2: sample `x_t` in one shot · Step 3: one training step · Step 4: reverse sampling"
       },
       {
-        "name": "Latent Diffusion & Stable Diffusion",
+        "name": "Difusão Latente e Stable Diffusion",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1637,7 +1637,7 @@ const PHASES = [
         "keywords": "Step 1: encoder/decoder · Step 2: diffusion in `z`-space · Step 3: classifier-free guidance · Step 4: text conditioning (concept, not code)"
       },
       {
-        "name": "ControlNet, LoRA & Conditioning",
+        "name": "ControlNet, LoRA e Condicionamento",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1646,7 +1646,7 @@ const PHASES = [
         "keywords": "ControlNet (Zhang et al., 2023) · LoRA (Hu et al., 2021) · IP-Adapter (Ye et al., 2023) · Step 1: LoRA math · Step 2: zero-init side network"
       },
       {
-        "name": "Inpainting, Outpainting & Editing",
+        "name": "Inpainting, Outpainting e Edição",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1655,7 +1655,7 @@ const PHASES = [
         "keywords": "The naive approach (and why it's wrong) · The proper inpainting model · SDEdit (Meng et al., 2022) — free editing · InstructPix2Pix (Brooks et al., 2023) · RePaint (Lugmayr et al., 2022) · Step 1: 5-D DDPM data · Step 2: train denoiser over all 5 dims · Step 3: at inference, mask-aware reverse · Step 4: outpainting"
       },
       {
-        "name": "Video Generation",
+        "name": "Geração de Vídeo",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1664,7 +1664,7 @@ const PHASES = [
         "keywords": "Patchify · Spatiotemporal DiT · Text conditioning · Training · Step 1: patchify a synthetic 1-D \"video\" · Step 2: position embedding per frame · Step 3: denoiser sees the whole sequence · Step 4: temporal coherence test"
       },
       {
-        "name": "Audio Generation",
+        "name": "Geração de Áudio",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1673,7 +1673,7 @@ const PHASES = [
         "keywords": "Neural audio codecs · Two generative paradigms on top · Step 1: synthetic audio tokens · Step 2: train a tiny token predictor · Step 3: sample conditionally"
       },
       {
-        "name": "3D Generation",
+        "name": "Geração 3D",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1682,7 +1682,7 @@ const PHASES = [
         "keywords": "Representation: 3D Gaussian Splatting (Kerbl et al., 2023) · Multi-view diffusion · Text-to-3D pipelines · NeRF (for context) · Step 1: 2D Gaussian splat · Step 2: render by summing splats · Step 3: fit by gradient descent"
       },
       {
-        "name": "Flow Matching & Rectified Flows",
+        "name": "Flow Matching e Rectified Flows",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -1691,7 +1691,7 @@ const PHASES = [
         "keywords": "Straight-line flow · Sampling · Rectified flow (Liu 2022) · Why this won for images in 2024 · Step 1: training loss · Step 2: multi-step inference · Step 3: compare step counts"
       },
       {
-        "name": "Evaluation: FID, CLIP Score",
+        "name": "Avaliação: FID e CLIP Score",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1700,7 +1700,7 @@ const PHASES = [
         "keywords": "FID — sample quality · CLIP score — prompt adherence · Human preference — the ground truth · Step 1: FID in four lines · Step 2: CLIP-style cosine-similarity · Step 3: Elo aggregation"
       },
       {
-        "name": "Visual Autoregressive Modeling (VAR): Next-Scale Prediction",
+        "name": "Modelagem Autoregressiva Visual (VAR): Predição de Próxima Escala",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Julia",
@@ -1713,12 +1713,12 @@ const PHASES = [
   },
   {
     "id": 9,
-    "name": "Reinforcement Learning",
+    "name": "Aprendizado por Reforço",
     "status": "complete",
-    "desc": "The foundation of RLHF and game-playing AI.",
+    "desc": "A base do RLHF e da IA que joga.",
     "lessons": [
       {
-        "name": "MDPs, States, Actions & Rewards",
+        "name": "MDPs, Estados, Ações e Recompensas",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -1727,7 +1727,7 @@ const PHASES = [
         "keywords": "Step 1: a tiny deterministic MDP · Step 2: roll out a policy · Step 3: compute `V^π` exactly via the Bellman equation · Step 4: `γ` is a hyperparameter with physical meaning"
       },
       {
-        "name": "Dynamic Programming",
+        "name": "Programação Dinâmica",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1736,7 +1736,7 @@ const PHASES = [
         "keywords": "Step 1: build the GridWorld MDP model · Step 2: policy evaluation · Step 3: policy improvement · Step 4: stitch them together · Step 5: value iteration (the one-loop version)"
       },
       {
-        "name": "Monte Carlo Methods",
+        "name": "Métodos de Monte Carlo",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1745,7 +1745,7 @@ const PHASES = [
         "keywords": "Step 1: rollout → list of (s, a, r) · Step 2: compute returns (reverse sweep) · Step 3: first-visit MC evaluation · Step 4: ε-greedy MC control (on-policy) · Step 5: compare to DP gold standard"
       },
       {
-        "name": "Q-Learning, SARSA",
+        "name": "Q-Learning e SARSA",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1763,7 +1763,7 @@ const PHASES = [
         "keywords": "Step 1: replay buffer · Step 2: a tiny Q-network (manual MLP) · Step 3: the DQN update · Step 4: the outer loop"
       },
       {
-        "name": "Policy Gradients — REINFORCE",
+        "name": "Gradientes de Política: REINFORCE",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1772,7 +1772,7 @@ const PHASES = [
         "keywords": "Step 1: softmax policy network · Step 2: sampling and log-probability · Step 3: rollout with log-probs captured · Step 4: REINFORCE update · Step 5: baselines"
       },
       {
-        "name": "Actor-Critic — A2C, A3C",
+        "name": "Actor-Critic: A2C, A3C",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1790,7 +1790,7 @@ const PHASES = [
         "keywords": "Step 1: capture `log π_old(a | s)` at rollout time · Step 2: compute GAE advantages (Lesson 07) · Step 3: clipped surrogate update · Step 4: value and entropy · Step 5: diagnostics"
       },
       {
-        "name": "Reward Modeling & RLHF",
+        "name": "Modelagem de Recompensa e RLHF",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1799,7 +1799,7 @@ const PHASES = [
         "keywords": "Step 1: synthetic preference data · Step 2: Bradley-Terry reward model · Step 3: PPO-like policy on top of RM · Step 4: monitor the KL · Step 5: the production recipe with TRL"
       },
       {
-        "name": "Multi-Agent RL",
+        "name": "RL Multiagente",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1808,7 +1808,7 @@ const PHASES = [
         "keywords": "Step 1: the multi-agent env · Step 2: independent Q-learning · Step 3: centralized Q with decomposed-value update · Step 4: simple self-play (adversarial 2-agent)"
       },
       {
-        "name": "Sim-to-Real Transfer",
+        "name": "Transferência Sim-to-Real",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1817,7 +1817,7 @@ const PHASES = [
         "keywords": "Step 1: parameterized sim · Step 2: train with DR · Step 3: evaluate zero-shot on \"real\" slips · Step 4: compare to narrow training"
       },
       {
-        "name": "RL for Games",
+        "name": "RL para Jogos",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1830,12 +1830,12 @@ const PHASES = [
   },
   {
     "id": 10,
-    "name": "LLMs from Scratch",
+    "name": "LLMs do Zero",
     "status": "complete",
-    "desc": "Build, train, and understand large language models.",
+    "desc": "Construa, treine e entenda grandes modelos de linguagem.",
     "lessons": [
       {
-        "name": "Tokenizers: BPE, WordPiece, SentencePiece",
+        "name": "Tokenizadores: BPE, WordPiece, SentencePiece",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust",
@@ -1844,7 +1844,7 @@ const PHASES = [
         "keywords": "Three Approaches That Failed (and One That Won) · BPE: Byte Pair Encoding · Byte-Level BPE (GPT-2, GPT-3, GPT-4) · WordPiece (BERT) · SentencePiece (Llama, T5) · Vocabulary Size Tradeoffs · The Multilingual Tax · Step 1: Character-Level Tokenizer · Step 2: BPE Tokenizer from Scratch · Step 3: Encode and Decode Roundtrip · Step 4: Compare with tiktoken · Step 5: Vocabulary Analysis · tiktoken (OpenAI) · Hugging Face tokenizers · Loading Llama's Tokenizer"
       },
       {
-        "name": "Building a Tokenizer from Scratch",
+        "name": "Construindo um Tokenizador do Zero",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -1853,7 +1853,7 @@ const PHASES = [
         "keywords": "The Full Pipeline · Byte-Level BPE · Pre-Tokenization · Special Tokens · Chat Templates · Speed · Step 1: Byte-Level Encoding · Step 2: Pre-Tokenizer with Regex · Step 3: BPE on Byte Sequences · Step 4: Special Token Handling · Step 5: Full Tokenizer Class · Step 6: Multilingual Test · Comparing Real Tokenizers"
       },
       {
-        "name": "Data Pipelines for Pre-Training",
+        "name": "Pipelines de Dados para Pré-Treinamento",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust",
@@ -1862,7 +1862,7 @@ const PHASES = [
         "keywords": "Where the Data Comes From · Data Cleaning · Deduplication with MinHash · Sequence Packing · The Chinchilla Scaling Law · Step 1: Text Cleaning · Step 2: MinHash Deduplication · Step 3: Tokenize and Pack Sequences · Step 4: DataLoader for Training · Step 5: Dataset Statistics · Compare With HuggingFace Datasets"
       },
       {
-        "name": "Pre-Training a Mini GPT (124M)",
+        "name": "Pré-Treinando um Mini GPT (124M)",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust",
@@ -1871,7 +1871,7 @@ const PHASES = [
         "keywords": "The GPT Architecture · The Transformer Block · Attention: The Core Mechanism · KV Cache: Why Inference Is Fast · Prefill vs Decode: Two Phases of Inference · The Training Loop · GPT-2 Small: The Numbers · Step 1: Embedding Layer · Step 2: Self-Attention with Causal Mask · Step 3: Multi-Head Attention · Step 4: Transformer Block · Step 5: Full GPT Model · Step 6: Training Loop · Step 7: Text Generation · Full Training and Generation Demo"
       },
       {
-        "name": "Distributed Training, FSDP, DeepSpeed",
+        "name": "Treinamento Distribuído, FSDP, DeepSpeed",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -1880,7 +1880,7 @@ const PHASES = [
         "keywords": "Why Distribution is Required · Data Parallelism · Tensor Parallelism · Pipeline Parallelism · FSDP: Fully Sharded Data Parallel · DeepSpeed ZeRO · Mixed Precision Training · Megatron-LM and 3D Parallelism · Step 1: Simulate Data Parallelism · Step 2: Simulate Tensor Parallelism · Step 3: Simulate Pipeline Parallelism · Step 4: Memory Calculator · Step 5: Mixed Precision Simulation · Run All Simulations"
       },
       {
-        "name": "Instruction Tuning — SFT",
+        "name": "Instruction Tuning: SFT",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -1889,7 +1889,7 @@ const PHASES = [
         "keywords": "What SFT Actually Does · Data Formats · Why It Works · The Masked Loss · Training Hyperparameters · Catastrophic Forgetting · Real Numbers · Step 1: Instruction Dataset · Step 2: Tokenize with Chat Template · Step 3: Masked Cross-Entropy Loss · Step 4: SFT Training Loop · Step 5: Compare Base vs SFT Model · Step 6: Measure Catastrophic Forgetting · Full SFT Pipeline Demo"
       },
       {
-        "name": "RLHF — Reward Model + PPO",
+        "name": "RLHF: Reward Model + PPO",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -1898,7 +1898,7 @@ const PHASES = [
         "keywords": "The Three Stages · The Reward Model · PPO: Proximal Policy Optimization · The PPO Objective in Detail · Reward Hacking · Real RLHF Pipelines · Step 1: Synthetic Preference Data · Step 2: Reward Model Architecture · Step 3: Bradley-Terry Loss · Step 4: Simplified PPO Loop · Step 5: Reward Score Comparison · Full RLHF Pipeline Demo"
       },
       {
-        "name": "DPO — Direct Preference Optimization",
+        "name": "DPO: Otimização Direta de Preferência",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -1907,7 +1907,7 @@ const PHASES = [
         "keywords": "The Key Insight · The DPO Loss · Why DPO is Simpler · When DPO Beats RLHF · When RLHF Beats DPO · Beyond DPO: KTO, ORPO, SimPO · Real DPO Deployments · Step 1: Preference Dataset · Step 2: Sequence Log-Probability · Step 3: The DPO Loss · Step 4: DPO Training Loop · Step 5: Compare DPO vs RLHF · Step 6: Beta Sensitivity Analysis · Full DPO Pipeline Demo"
       },
       {
-        "name": "Constitutional AI & Self-Improvement",
+        "name": "Constitutional AI e Autoaprimoramento",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -1916,7 +1916,7 @@ const PHASES = [
         "keywords": "The Constitutional AI Loop · What the Constitution Actually Does · GRPO: Group-Relative Policy Optimization · Why GRPO Matters for Reasoning · Process Reward Models vs Outcome Reward Models · Self-Improvement: The Feedback Multiplier · When To Use What · Step 1: The Constitution · Step 2: Self-Critique and Revise · Step 3: Rule-Based Rewards · Step 4: Group-Relative Advantage · Step 5: GRPO Update · Step 6: Self-Improvement Round"
       },
       {
-        "name": "Evaluation — Benchmarks, Evals",
+        "name": "Avaliação: Benchmarks e Evals",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -1925,7 +1925,7 @@ const PHASES = [
         "keywords": "The Eval Landscape · Why Benchmarks Break · Perplexity: A Quick Health Check · LLM-as-Judge · ELO Ratings from Pairwise Comparisons · Eval Frameworks · Building Custom Evals · Step 1: A Minimal Eval Framework · Step 2: Scoring Functions · Step 3: ELO Rating System · Step 4: Perplexity Calculation · Step 5: Aggregate Results · Step 6: Run the Full Pipeline · Step 7: ELO Tournament · Step 8: Perplexity Comparison · lm-evaluation-harness (EleutherAI) · promptfoo · RAGAS for RAG evaluation"
       },
       {
-        "name": "Quantization: INT8, GPTQ, AWQ, GGUF",
+        "name": "Quantização: INT8, GPTQ, AWQ, GGUF",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust",
@@ -1934,7 +1934,7 @@ const PHASES = [
         "keywords": "Number Formats: What Each Bit Does · How Quantization Works · Sensitivity Hierarchy · PTQ vs QAT · GPTQ, AWQ, GGUF · Quality Measurement · Real Numbers · Step 1: Number Format Representations · Step 2: Symmetric Quantization (Per-Tensor and Per-Channel) · Step 3: Quality Measurement · Step 4: Bit-Width Sweep · Step 5: Sensitivity Experiment · Step 6: Simulated GPTQ · Step 7: AWQ Simulation · Step 8: Full Pipeline · Quantizing with GPTQModel · Quantizing to AWQ with LLM Compressor · Converting to GGUF · Serving quantized models"
       },
       {
-        "name": "Inference Optimization",
+        "name": "Otimização de Inferência",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust",
@@ -1943,7 +1943,7 @@ const PHASES = [
         "keywords": "Prefill vs Decode · KV Cache · Continuous Batching · PagedAttention · Speculative Decoding · Prefix Caching · Inference Engines · The Ops:Byte Framework · Step 1: KV Cache from Scratch · Step 2: Attention with KV Cache · Step 3: Continuous Batching Simulator · Step 4: Prefix Cache · Step 5: Speculative Decoding Simulator · Step 6: KV Cache Memory Profiler"
       },
       {
-        "name": "Building a Complete LLM Pipeline",
+        "name": "Construindo um Pipeline Completo de LLM",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust",
@@ -1952,7 +1952,7 @@ const PHASES = [
         "keywords": "The Twelve Stages · The Manifest · Artifact Typing · The Eval Gate · The Orchestrator · Experiment Tracking and Artifact Storage · Costing · Reproducibility vs Determinism · Rollback Plan · Production Recipes Observed in 2026"
       },
       {
-        "name": "Open Models: Architecture Walkthroughs",
+        "name": "Modelos Abertos: Análise de Arquiteturas",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, Rust",
@@ -1961,7 +1961,7 @@ const PHASES = [
         "keywords": "The Invariant Core · The Six Knobs That Actually Move · Knob 1: RMSNorm · Knob 2: RoPE · Knob 3: SwiGLU · Knob 4: Attention Head Sharing · Knob 5: Mixture of Experts · Knob 6: Pre-norm stays · Model-by-Model Diff · Reading a config.json · Activation memory budget · KV Cache budget · When Each Model Wins"
       },
       {
-        "name": "Speculative Decoding and EAGLE-3",
+        "name": "Decodificação Especulativa e EAGLE-3",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust",
@@ -1997,7 +1997,7 @@ const PHASES = [
         "keywords": "The sequential MTP recipe · Why sequential, not parallel · Parameter accounting · The speculative-decoding payoff · Relation to EAGLE · Step 1: shared embedding table · Step 2: the per-depth combination · Step 3: the transformer block at depth k · Step 4: the shared output head · Step 5: per-depth loss · Step 6: parameter accounting"
       },
       {
-        "name": "DualPipe Parallelism",
+        "name": "Paralelismo DualPipe",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, Rust",
@@ -2006,7 +2006,7 @@ const PHASES = [
         "keywords": "Pipeline parallelism refresher · Idea 1: chunk decomposition · Idea 2: bidirectional scheduling · A hand-traced schedule · Bubble accounting · DualPipeV — the refinement · What it means for a 14.8T-token run · Where it sits in the stack"
       },
       {
-        "name": "DeepSeek-V3 Architecture Walkthrough",
+        "name": "Análise da Arquitetura DeepSeek-V3",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, Rust",
@@ -2015,7 +2015,7 @@ const PHASES = [
         "keywords": "The invariant core, again · The twist: MLA instead of GQA · The routing: auxiliary-loss-free load balancing · The MTP: denser training + free draft · The training: DualPipe · The config, field by field · Parameter accounting · The 671B / 37B ratio · Where DeepSeek-V3 sits · The follow-on: R1, V4"
       },
       {
-        "name": "Jamba — Hybrid SSM-Transformer",
+        "name": "Jamba: SSM-Transformer Híbrido",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, Rust",
@@ -2024,7 +2024,7 @@ const PHASES = [
         "keywords": "An SSM in one page · The Jamba block · Why the 1:7 ratio · Positional encoding · The memory budget · Mamba-3: the pure-SSM baseline in 2026 · When to reach for a hybrid · The competitive landscape"
       },
       {
-        "name": "Async and Hogwild! Inference",
+        "name": "Inferência Assíncrona e Hogwild!",
         "status": "complete",
         "type": "Build",
         "lang": "Python, Rust",
@@ -2033,7 +2033,7 @@ const PHASES = [
         "keywords": "The setup · Why coordination emerges · The naming · RoPE makes this tractable · Wall-time math · Concrete example · When to reach for Hogwild! · When not to · The experimental status · Step 1: the shared cache · Step 2: the worker loop · Step 3: the coordination heuristic · Step 4: measured speedup · Step 5: stress the coordination"
       },
       {
-        "name": "Speculative Decoding and EAGLE",
+        "name": "Decodificação Especulativa e EAGLE",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -2042,7 +2042,7 @@ const PHASES = [
         "keywords": "The Two-Model Setup · The Exactness Rule · Expected Speedup · Training the Draft: Distillation · EAGLE: Tree Drafting + Feature Reuse · Tree Attention Verification · When It Wins, When It Doesn't"
       },
       {
-        "name": "Gradient Checkpointing and Activation Recomputation",
+        "name": "Gradient Checkpointing e Recomputação de Ativações",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -2055,12 +2055,12 @@ const PHASES = [
   },
   {
     "id": 11,
-    "name": "LLM Engineering",
+    "name": "Engenharia de LLMs",
     "status": "complete",
-    "desc": "Put LLMs to work in production.",
+    "desc": "Coloque LLMs para trabalhar em produção.",
     "lessons": [
       {
-        "name": "Prompt Engineering: Techniques & Patterns",
+        "name": "Engenharia de Prompt: Técnicas e Padrões",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2078,7 +2078,7 @@ const PHASES = [
         "keywords": "Zero-Shot vs Few-Shot: When Examples Beat Instructions · Example Selection: Similar Beats Random · Chain-of-Thought: Giving Models Scratch Paper · Self-Consistency: Sample Many, Vote Once · Tree-of-Thought: Branching Exploration · ReAct: Thinking + Doing · Structured Prompting: XML Tags, Delimiters, Headers · Prompt Chaining: Sequential Decomposition · Performance Comparison · Step 1: Few-Shot Example Store · Step 2: Chain-of-Thought Prompt Builder · Step 3: Self-Consistency Voting · Step 4: Tree-of-Thought Solver · Step 5: Full Pipeline · Template-Driven Few-Shot Prompts · Compiled Prompts · Comparison: From-Scratch vs Frameworks"
       },
       {
-        "name": "Structured Outputs",
+        "name": "Saídas Estruturadas",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2087,7 +2087,7 @@ const PHASES = [
         "keywords": "The Structured Output Spectrum · JSON Schema: The Contract Language · The Pydantic Pattern · Function Calling / Tool Use · Common Failure Modes · Step 1: JSON Schema Validator · Step 2: Pydantic-Style Model to Schema · Step 3: Constrained Token Filter · Step 4: Extraction Pipeline · Step 5: Run the Full Pipeline · OpenAI Structured Outputs · Anthropic Tool Use · Instructor Library"
       },
       {
-        "name": "Embeddings & Vector Representations",
+        "name": "Embeddings e Representações Vetoriais",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2096,7 +2096,7 @@ const PHASES = [
         "keywords": "What Is an Embedding? · The Word2Vec Breakthrough · From Words to Sentences · Modern Embedding Models · Similarity Metrics · Vector Databases and HNSW · Chunking Strategies · Bi-Encoders vs Cross-Encoders · Matryoshka Embeddings · Binary Quantization · Step 1: Text Chunking · Step 2: Building Embeddings from Scratch · Step 3: Similarity Functions · Step 4: Vector Index with Brute-Force Search · Step 5: The Semantic Search Engine · Step 6: Comparing Similarity Metrics"
       },
       {
-        "name": "Context Engineering",
+        "name": "Engenharia de Contexto",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2105,7 +2105,7 @@ const PHASES = [
         "keywords": "The Context Window is a Scarce Resource · Lost-in-the-Middle · Context Components · Context Compression Strategies · Memory Systems · Dynamic Context Assembly · Step 1: Token Counter · Step 2: Context Budget Manager · Step 3: Lost-in-the-Middle Reordering · Step 4: Conversation History Compressor · Step 5: Dynamic Tool Selector · Step 6: Full Context Assembly Pipeline · Harness-Managed Context · Dynamic Context Loading · Assistant Long-Term Memory · RAG as Context Engineering"
       },
       {
-        "name": "RAG: Retrieval-Augmented Generation",
+        "name": "RAG: Geração Aumentada por Recuperação",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2114,7 +2114,7 @@ const PHASES = [
         "keywords": "The RAG Pattern · Why RAG Beats Fine-Tuning · Embedding Models · Vector Similarity · Chunking Strategies · Vector Databases · The Full Pipeline · Real Numbers · Step 1: Document Chunking · Step 2: TF-IDF Embeddings · Step 3: Cosine Similarity Search · Step 4: Prompt Construction · Step 5: The Complete RAG Pipeline · Step 6: Generation (simulated)"
       },
       {
-        "name": "Advanced RAG: Chunking, Reranking",
+        "name": "RAG Avançado: Chunking e Reranking",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2123,7 +2123,7 @@ const PHASES = [
         "keywords": "Hybrid Search: Semantic + Keyword · Reciprocal Rank Fusion (RRF) · Reranking · Query Transformation · Parent-Child Chunking · Metadata Filtering · Evaluation · Step 1: BM25 Implementation · Step 2: Reciprocal Rank Fusion · Step 3: Hybrid Search Pipeline · Step 4: Simple Reranker · Step 5: HyDE (Hypothetical Document Embeddings) · Step 6: Parent-Child Chunking · Step 7: Faithfulness Evaluation"
       },
       {
-        "name": "Fine-Tuning with LoRA & QLoRA",
+        "name": "Fine-Tuning com LoRA e QLoRA",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -2132,7 +2132,7 @@ const PHASES = [
         "keywords": "LoRA: Low-Rank Adaptation · The Scaling Factor: Alpha · Where to Apply LoRA · Rank Selection · QLoRA: 4-Bit Quantization + LoRA · The Quality Question · Real-World Costs · The 2026 PEFT stack · Merging Adapters · When NOT to Fine-Tune · Step 1: The LoRA Layer · Step 2: LoRA-Wrapped Linear Layer · Step 3: Inject LoRA into a Model · Step 4: Count Parameters · Step 5: Merge Weights Back · Step 6: Simulated QLoRA Quantization · Step 7: Training Loop · Step 8: Full Demo"
       },
       {
-        "name": "Function Calling & Tool Use",
+        "name": "Function Calling e Uso de Ferramentas",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2141,7 +2141,7 @@ const PHASES = [
         "keywords": "The Function Calling Loop · Tool Definitions: The JSON Schema Contract · Provider Comparison · Tool Choice: Auto, Required, Specific · Parallel Function Calling · Structured Outputs vs Function Calling · Security: The Non-Negotiable Rules · Error Handling · MCP: Model Context Protocol · Step 1: Define the Tool Registry · Step 2: Implement 5 Tools · Step 3: Register All Tools · Step 4: Build the Function Calling Loop · Step 5: Argument Validation · Step 6: Run the Demo · OpenAI Function Calling · Anthropic Tool Use · MCP Integration"
       },
       {
-        "name": "Evaluation & Testing",
+        "name": "Avaliação e Testes",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2150,7 +2150,7 @@ const PHASES = [
         "keywords": "The Eval Taxonomy · LLM-as-Judge: The Workhorse · Rubric Design · The Eval Pipeline · Eval Datasets: The Foundation · Sample Size and Confidence · Regression Testing · Cost of Evals · Anti-Patterns · Real Tools · Step 1: Define the Eval Data Structures · Step 2: Build the LLM-as-Judge Scorer · Step 3: Build Automated Metrics · Step 4: Build the Confidence Interval Calculator · Step 5: Build the Eval Runner and Comparison Report · Step 6: Run the Demo · promptfoo Integration · DeepEval Integration · CI/CD Integration Pattern"
       },
       {
-        "name": "Caching, Rate Limiting & Cost",
+        "name": "Caching, Rate Limiting e Custo",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2159,7 +2159,7 @@ const PHASES = [
         "keywords": "The Cost Anatomy of an LLM Call · Provider Caching: Built-in Discounts · Semantic Caching: Your Custom Layer · Exact Caching: Hash and Match · Rate Limiting: Protecting Your Budget · Model Routing: Right Model for the Right Job · Cost Tracking: Know Where the Money Goes · Batching: Bulk Discounts · Budget Alerts and Circuit Breakers · The Optimization Stack · Real Savings: Before and After · Step 1: Cost Calculator · Step 2: Exact Cache · Step 3: Semantic Cache · Step 4: Rate Limiter · Step 5: Cost Tracker · Step 6: Model Router · Step 7: Run the Demo · Anthropic Prompt Caching · OpenAI Automatic Caching · OpenAI Batch API · Production Semantic Cache with Redis"
       },
       {
-        "name": "Guardrails & Safety",
+        "name": "Guardrails e Segurança",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2168,7 +2168,7 @@ const PHASES = [
         "keywords": "The Guardrail Sandwich · Attack Taxonomy · Input Guardrails · Output Guardrails · The Content Filtering Stack · Tools of the Trade · Defense-in-Depth · Real Attack Case Studies · The Honest Truth · Step 1: Input Guardrails · Step 2: Output Guardrails · Step 3: The Guardrail Pipeline · Step 4: Monitoring Dashboard · Step 5: Run the Demo · OpenAI Moderation API · LlamaGuard · NeMo Guardrails · Guardrails AI"
       },
       {
-        "name": "Building a Production LLM App",
+        "name": "Construindo um App de LLM em Produção",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2177,7 +2177,7 @@ const PHASES = [
         "keywords": "Production Architecture · The Stack · Streaming: Why It Matters · Error Handling: The Three Layers · Observability: What to Measure · A/B Testing Prompts in Production · Real Architecture Examples · Scaling · Cost Projection · The Deployment Checklist · Step 1: Core Infrastructure · Step 2: Prompt Management · Step 3: Semantic Cache · Step 4: Guardrails · Step 5: LLM Caller with Retry and Streaming · Step 6: The Request Pipeline · Step 7: Run the Full Demo · FastAPI Server (Production Deployment) · Real API Integration · Docker Deployment"
       },
       {
-        "name": "Model Context Protocol (MCP)",
+        "name": "Protocolo de contexto de modelo (MCP)",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Go",
@@ -2186,7 +2186,7 @@ const PHASES = [
         "keywords": "The three server primitives · Stateless requests replace the handshake · Discovery and version selection · Results are explicit · The wire format and transport · Client input without server-initiated requests · Step 1: register a server surface · Step 2: attach metadata to every request · Step 3: optionally discover before listing · Step 4: map the same request to HTTP · Step 5: enforce safety outside protocol state"
       },
       {
-        "name": "Prompt Caching & Context Caching",
+        "name": "Prompt Caching e Context Caching",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2195,7 +2195,7 @@ const PHASES = [
         "keywords": "The cache-friendly layout · The break-even calculation · Step 1: Anthropic prompt caching with explicit markers · Step 2: one-hour extended TTL · Step 3: OpenAI automatic caching · Step 4: Gemini explicit context caching · Step 5: measuring hit rate in production"
       },
       {
-        "name": "Agent State Machines — Graphs, Nodes, Checkpoints",
+        "name": "Máquinas de Estado de Agentes: Grafos, Nós e Checkpoints",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -2204,7 +2204,7 @@ const PHASES = [
         "keywords": "The four superpowers · Reducers are the point · The ReAct graph in four nodes · StateGraph vs Send (fanout) · Subgraphs · Step 1: state and nodes · Step 2: run with a thread · Step 3: add a human-in-the-loop interrupt · Step 4: time-travel for debugging · Step 5: swap the checkpointer for production"
       },
       {
-        "name": "Agent Framework Tradeoffs",
+        "name": "Trade-offs de Frameworks de Agentes",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -2217,12 +2217,12 @@ const PHASES = [
   },
   {
     "id": 12,
-    "name": "Multimodal AI",
+    "name": "IA Multimodal",
     "status": "complete",
-    "desc": "See, hear, read, and reason across modalities — from ViT patches to computer-use agents.",
+    "desc": "Veja, ouça, leia e raciocine entre modalidades — de patches ViT a agentes de uso de computador.",
     "lessons": [
       {
-        "name": "Vision Transformers and the Patch-Token Primitive",
+        "name": "Vision Transformers e a Primitiva Patch-Token",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -2231,7 +2231,7 @@ const PHASES = [
         "keywords": "Patches as tokens · Positional embeddings · CLS token, pooled output, and register tokens · Pretraining: supervised, contrastive, masked, self-distilled · Scaling laws · Parameter count for a ViT · 2026 production config"
       },
       {
-        "name": "CLIP and Contrastive Vision-Language Pretraining",
+        "name": "CLIP e Pré-Treinamento Contrastivo Visão-Linguagem",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2240,7 +2240,7 @@ const PHASES = [
         "keywords": "The dual encoder · InfoNCE loss · Temperature · Why sigmoid scales better (SigLIP) · Zero-shot classification · Linear probes and finetuning · SigLIP 2: NaFlex and dense features · ALIGN, BASIC, OpenCLIP, EVA-CLIP · The zero-shot ceiling"
       },
       {
-        "name": "BLIP-2 Q-Former as Modality Bridge",
+        "name": "BLIP-2 Q-Former como Ponte de Modalidade",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2249,7 +2249,7 @@ const PHASES = [
         "keywords": "Learnable queries · Architecture · Two-stage training · Parameter economics · InstructBLIP and the instruction-aware Q-Former · MiniGPT-4 and the projector-only approach · Why LLaVA went simpler · Gated cross-attention: Flamingo, the ancestor · The 2026 descendants"
       },
       {
-        "name": "Flamingo and Gated Cross-Attention",
+        "name": "Flamingo e Cross-Attention com Gate",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -2258,7 +2258,7 @@ const PHASES = [
         "keywords": "The frozen LLM · Perceiver resampler · Gated cross-attention · Masked cross-attention for interleaved inputs · In-context few-shot learning · Training data · OpenFlamingo and Otter · The descendants · Comparison to BLIP-2"
       },
       {
-        "name": "LLaVA and Visual Instruction Tuning",
+        "name": "LLaVA e Instruction Tuning Visual",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2267,7 +2267,7 @@ const PHASES = [
         "keywords": "The architecture · Stage 1: projector alignment · Stage 2: visual instruction tuning · Why the community copied this · LLaVA-1.5 and LLaVA-NeXT · LLaVA-OneVision · The comparison to Q-Former · The prompt format · Parameter economy"
       },
       {
-        "name": "Any-Resolution Vision — Patch-n'-Pack and NaFlex",
+        "name": "Visão em Qualquer Resolução: Patch-n'-Pack e NaFlex",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2276,7 +2276,7 @@ const PHASES = [
         "keywords": "NaViT and patch-n'-pack · AnyRes (LLaVA-NeXT) · M-RoPE (Qwen2-VL) · NaFlex (SigLIP 2) · The packing mask · Token budgets"
       },
       {
-        "name": "Open-Weight VLM Recipes: What Actually Matters",
+        "name": "Receitas de VLMs de Pesos Abertos: O Que Realmente Importa",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -2285,7 +2285,7 @@ const PHASES = [
         "keywords": "The five-axis design space · Axis 1: encoder > connector · Axis 2: connector design is a wash · Axis 3: LLM size sets the ceiling · Axis 4: data — detailed human captions beat distillation · Axis 5: resolution and its schedule · The Prismatic controlled comparison · A picker for 2026"
       },
       {
-        "name": "LLaVA-OneVision: Single, Multi, Video",
+        "name": "LLaVA-OneVision: Imagem Única, Múltipla e Vídeo",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2294,7 +2294,7 @@ const PHASES = [
         "keywords": "The OneVision token budget · The three-stage curriculum · Why curriculum works · Emergent cross-scenario skills · Visual-token pooling · LLaVA-OneVision-1.5 · Contrast with Qwen2.5-VL"
       },
       {
-        "name": "Qwen-VL Family and Dynamic-FPS Video",
+        "name": "Família Qwen-VL e Vídeo com FPS Dinâmico",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -2303,7 +2303,7 @@ const PHASES = [
         "keywords": "Qwen-VL (August 2023) · Qwen2-VL (September 2024) — M-RoPE and native resolution · Qwen2.5-VL (February 2025) — dynamic FPS + absolute time · Qwen3-VL (November 2025) · M-RoPE mathematically · Dynamic-FPS sampling logic · Structured agent output"
       },
       {
-        "name": "InternVL3 Native Multimodal Pretraining",
+        "name": "Pré-Treinamento Multimodal Nativo do InternVL3",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -2312,7 +2312,7 @@ const PHASES = [
         "keywords": "Native multimodal pretraining · V2PE (variable visual position encoding) · Visual Resolution Router (ViR) · Decoupled Vision-Language deployment (DvD) · Single-stage vs multi-stage quality · InternVL3.5 and InternVL-U · Trade-offs of native pretraining"
       },
       {
-        "name": "Chameleon Early-Fusion Token-Only",
+        "name": "Chameleon: Fusão Precoce Apenas com Tokens",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2321,7 +2321,7 @@ const PHASES = [
         "keywords": "VQ-VAE as image tokenizer · The shared vocabulary · Mixed-modality generation · Training stability — QK-Norm, dropout, LayerNorm ordering · The tokenizer's reconstruction ceiling · Chameleon vs BLIP-2 / LLaVA · Fuyu and AnyGPT"
       },
       {
-        "name": "Emu3 Next-Token Prediction for Generation",
+        "name": "Emu3: Predição de Próximo Token para Geração",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -2330,7 +2330,7 @@ const PHASES = [
         "keywords": "The Emu3 tokenizer · Single-loss training · Classifier-free guidance and temperature · Three roles, one model · Benchmarks · Compute cost · Why it matters"
       },
       {
-        "name": "Transfusion Autoregressive + Diffusion",
+        "name": "Transfusion: Autoregressivo + Difusão",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2339,7 +2339,7 @@ const PHASES = [
         "keywords": "The two-loss architecture · Attention mask: causal text + bidirectional image · Diffusion loss inside the transformer · MMDiT: Stable Diffusion 3's variant · Why this beats Chameleon-style · What sits downstream"
       },
       {
-        "name": "Show-o Discrete-Diffusion Unified",
+        "name": "Show-o: Difusão Discreta Unificada",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -2348,7 +2348,7 @@ const PHASES = [
         "keywords": "Masked discrete diffusion (MaskGIT) · Show-o: one transformer, hybrid mask · Parallel sampling · Tasks in one checkpoint · Masking schedule · Show-o2 · Where Show-o sits"
       },
       {
-        "name": "Janus-Pro Decoupled Encoders",
+        "name": "Janus-Pro: Encoders Desacoplados",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2357,7 +2357,7 @@ const PHASES = [
         "keywords": "Decoupled visual encoding · Why this works · Data scaling — Janus vs Janus-Pro · JanusFlow — the rectified flow variant · The shared body's job · Compared to InternVL-U · Limitations"
       },
       {
-        "name": "MIO Any-to-Any Streaming",
+        "name": "MIO: Streaming Any-to-Any",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -2366,7 +2366,7 @@ const PHASES = [
         "keywords": "Four tokenizers for four modalities · Streaming decode · Four-stage curriculum · Chain-of-visual-thought · Competitors in any-to-any · Latency budget · Why any-to-any stays hard"
       },
       {
-        "name": "Video-Language Temporal Grounding",
+        "name": "Ancoragem Temporal Vídeo-Linguagem",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2375,7 +2375,7 @@ const PHASES = [
         "keywords": "Video-LLaMA: Q-former per clip + audio branch · VideoChat and Video-LLaVA · Qwen2.5-VL and time-aligned M-RoPE · Frame sampling strategies · Pooling per frame · The four video benchmarks · Grounding output formats · 2026 best practice"
       },
       {
-        "name": "Long-Video at Million-Token Context",
+        "name": "Vídeos Longos em Contexto de Milhões de Tokens",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2384,7 +2384,7 @@ const PHASES = [
         "keywords": "Path 1: Brute context (Gemini 1.5, Claude Opus) · Path 2: Ring attention (LWM, LongVILA) · Path 3: Token compression (Video-XL, LongVA) · Path 4: Agentic retrieval (VideoAgent) · Needle-in-a-haystack benchmarks · Which path to pick · 2026 production pattern"
       },
       {
-        "name": "Audio-Language Models: Whisper to AF3",
+        "name": "Modelos Áudio-Linguagem: do Whisper ao AF3",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2393,7 +2393,7 @@ const PHASES = [
         "keywords": "Log-Mel spectrogram: the input feature · Whisper's encoder · BEATs and audio-specific encoders · Audio Q-former · The arc — SALMONN, Qwen-Audio, AF3 · Cascaded vs end-to-end · 2026 production recipe · MMAU — the audio reasoning benchmark"
       },
       {
-        "name": "Omni Models: Thinker-Talker Streaming",
+        "name": "Modelos Omni: Streaming Thinker-Talker",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2402,7 +2402,7 @@ const PHASES = [
         "keywords": "Thinker and Talker · TMRoPE — time-aligned multimodal positions · Streaming speech synthesis · VAD and turn-taking · Qwen3-Omni (November 2025) · Production latency budget · Token-rate math"
       },
       {
-        "name": "Embodied VLAs: RT-2, OpenVLA, π0, GR00T",
+        "name": "VLAs Incorporados: RT-2, OpenVLA, π0, GR00T",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -2411,7 +2411,7 @@ const PHASES = [
         "keywords": "Action tokenization (RT-2) · OpenVLA — the open 7B reference · FAST tokenizer — faster action decode · π0 and flow-matching actions · GR00T N1 — dual-system for humanoids · Open X-Embodiment · Co-fine-tuning vs robot-only · Safety and action limits"
       },
       {
-        "name": "Document and Diagram Understanding",
+        "name": "Compreensão de Documentos e Diagramas",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2420,7 +2420,7 @@ const PHASES = [
         "keywords": "Era 1 — OCR pipeline (pre-2021) · TrOCR (2021) · Era 2 — OCR-free (2022-2023) · LayoutLMv3 (2022) · DocLLM (2023) · Era 3 — VLM-native (2024+) · The Claude 4.7 / GPT-5 frontier · Math equations and LaTeX output · Handwriting · 2026 recipe"
       },
       {
-        "name": "ColPali Vision-Native Document RAG",
+        "name": "ColPali: RAG de Documentos Nativo em Visão",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2429,7 +2429,7 @@ const PHASES = [
         "keywords": "ColBERT (2020) · ColPali · ColQwen2 and ColSmol · VisRAG · M3DocRAG · ViDoRe — the benchmark · The end-to-end RAG pipeline · Storage math · When text-RAG still wins"
       },
       {
-        "name": "Multimodal RAG and Cross-Modal Retrieval",
+        "name": "RAG Multimodal e Recuperação Cross-Modal",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2438,7 +2438,7 @@ const PHASES = [
         "keywords": "Cross-modal retrieval · Fusion strategies · Generation grounding · The 2025 surveys · MuRAG — the foundational paper · A production trip-planner example · Agentic multimodal RAG · Evaluation"
       },
       {
-        "name": "Multimodal Agents and Computer-Use (Capstone)",
+        "name": "Agentes Multimodais e Computer-Use (Capstone)",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2451,12 +2451,12 @@ const PHASES = [
   },
   {
     "id": 13,
-    "name": "Tools & Protocols",
+    "name": "Ferramentas e Protocolos",
     "status": "complete",
-    "desc": "The interfaces between AI and the real world.",
+    "desc": "As interfaces entre a IA e o mundo real.",
     "lessons": [
       {
-        "name": "The Tool Interface",
+        "name": "A Interface de Ferramentas",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -2465,7 +2465,7 @@ const PHASES = [
         "keywords": "Step one: describe · Step two: decide · Step three: execute · Step four: observe · The trust split · Where the loop lives · Why not just prompt the model to emit JSON? · Circuit breakers · Where Phase 13 goes from here"
       },
       {
-        "name": "Function Calling Deep Dive",
+        "name": "Function Calling em Profundidade",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2474,7 +2474,7 @@ const PHASES = [
         "keywords": "The common structure · Shape diffs, field by field · Limits you will actually hit · `tool_choice` behavior · Parallel calls · Streaming · Errors and repair · The translator pattern"
       },
       {
-        "name": "Parallel and Streaming Tool Calls",
+        "name": "Chamadas de Ferramentas em Paralelo e Streaming",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Go",
@@ -2483,7 +2483,7 @@ const PHASES = [
         "keywords": "Enabling parallel · Id correlation · Running calls concurrently · Streaming tool calls · Partial JSON and the parse-early trap · Out-of-order completion · Benchmark: sequential vs parallel · Streaming fan-out wall-clock"
       },
       {
-        "name": "Structured Output",
+        "name": "Saída Estruturada",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2492,7 +2492,7 @@ const PHASES = [
         "keywords": "JSON Schema 2020-12 — the lingua franca · Pydantic, the Python binding · Zod, the TypeScript binding · Refusals · Constrained decoding in the open · The three failure modes · Retry strategy · Small-model support"
       },
       {
-        "name": "Tool Schema Design",
+        "name": "Design de Schemas de Ferramentas",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -2501,7 +2501,7 @@ const PHASES = [
         "keywords": "Naming rules · Description pattern · Atomic vs monolithic · Parameter design · Error messages as teaching signals · Versioning · Tool poisoning prevention · Benchmarks"
       },
       {
-        "name": "MCP Fundamentals: Stateless Requests and JSON-RPC",
+        "name": "Fundamentos de MCP: Requisições Stateless e JSON-RPC",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -2510,7 +2510,7 @@ const PHASES = [
         "keywords": "Server primitives · JSON-RPC envelopes · Required request metadata · Complete results and server identity · Discovery without a handshake · One request lifecycle · Explicit legacy compatibility"
       },
       {
-        "name": "Building an MCP Server: Stateless Python and TypeScript",
+        "name": "Construindo um Servidor MCP: Python e TypeScript Stateless",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Go",
@@ -2519,7 +2519,7 @@ const PHASES = [
         "keywords": "The modern dispatch loop · Request validation · Mandatory discovery · Tools · Resources · Prompts · Every successful result is typed · No server-initiated requests · Explicit legacy compatibility"
       },
       {
-        "name": "Building an MCP Client: Discovery, Routing, and Dual-Era Fallback",
+        "name": "Construindo um Cliente MCP: Descoberta, Roteamento e Fallback Dual-Era",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2528,7 +2528,7 @@ const PHASES = [
         "keywords": "A peer, not a protocol session · Build every modern request from scratch · Modern discovery · The stdio compatibility probe · Allowlisting is operator intent, not evidence · Legacy is a compatibility branch · Discovering and caching tools · Collision-safe namespace merge · Routing a call · Notifications and subscriptions · No server-initiated requests"
       },
       {
-        "name": "MCP Transports: stdio and Stateless Streamable HTTP",
+        "name": "Transportes MCP: stdio e Streamable HTTP Stateless",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript, Go",
@@ -2537,7 +2537,7 @@ const PHASES = [
         "keywords": "stdio · Streamable HTTP in 2026-07-28 · POST-only means POST-only · Origin validation · Required HTTP metadata headers · Request-scoped SSE · Long-lived changes use subscriptions/listen · Explicit application state · HTTP dual-era compatibility"
       },
       {
-        "name": "MCP Resources and Prompts: Addressable Context for Stateless Servers",
+        "name": "Recursos e Prompts MCP: Contexto Endereçável para Servidores Stateless",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2546,7 +2546,7 @@ const PHASES = [
         "keywords": "Resource templates · Content is not trusted instruction"
       },
       {
-        "name": "MCP Model Input: Sampling Migration and Stateless MRTR",
+        "name": "Entrada de Modelo MCP: Migração de Sampling e MRTR Stateless",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2555,7 +2555,7 @@ const PHASES = [
         "keywords": "New server: integrate with a model provider directly · Existing Sampling workflow: migrate it to MRTR"
       },
       {
-        "name": "Explicit Scope and Stateless Elicitation",
+        "name": "Escopo Explícito e Elicitação Stateless",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2564,7 +2564,7 @@ const PHASES = [
         "keywords": "The three-layer rule"
       },
       {
-        "name": "MCP Tasks Extension: Durable Work on a Stateless Core",
+        "name": "Extensão de Tarefas MCP: Trabalho Durável em um Núcleo Stateless",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2573,7 +2573,7 @@ const PHASES = [
         "keywords": "Input needed before task creation · Input needed after task creation · Protocol error · Task execution outcome"
       },
       {
-        "name": "MCP Apps on the Stateless Protocol",
+        "name": "Apps MCP no Protocolo Stateless",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2582,7 +2582,7 @@ const PHASES = [
         "keywords": "Two protocols, one feature · Discover before rendering · Declare the UI on the tool definition · Return data, then let the host bind the view · Serve the app as a resource · Cache UI resources as executable content · Reject wire ambiguity before feature policy · The sandbox is a boundary, not a trust verdict · The Apps bridge has its own lifecycle · Host context, actions, and revocation · Fallback is part of the contract"
       },
       {
-        "name": "MCP Security: Poisoned Metadata, Routing, and MRTR State",
+        "name": "Segurança MCP: Metadados Envenenados, Roteamento e Estado MRTR",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -2591,7 +2591,7 @@ const PHASES = [
         "keywords": "Seven attack surfaces worth checking · The current request envelope is evidence, not identity · Validate routing before policy · Pin the whole descriptor · Static scanning is a tripwire · Namespace before merging · Capabilities are compatibility declarations · Protect stateless MRTR confirmation · Rule of two for high-risk calls · Reduce authority before execution · Current and legacy interaction paths · Stateless transport checks"
       },
       {
-        "name": "MCP Authorization: CIMD, Issuer Binding, PKCE, and Step-Up",
+        "name": "Autorização MCP: CIMD, Issuer Binding, PKCE e Step-Up",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Go",
@@ -2600,7 +2600,7 @@ const PHASES = [
         "keywords": "Know the three roles · Authorization applies to HTTP · Start with protected-resource metadata · Verify authorization server metadata · Follow the registration priority · Prefer Client ID Metadata Documents · DCR is a compatibility path · Bind credentials to the issuer · Authorization code with PKCE · Validate `iss` exactly · Validate audience at the MCP server · Request the smallest current scope · Authorization and the stateless MCP wire · No token passthrough · Refresh tokens"
       },
       {
-        "name": "Stateless MCP Gateways and Registry Admission",
+        "name": "Gateways MCP Stateless e Admissão no Registry",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript, Go",
@@ -2609,7 +2609,7 @@ const PHASES = [
         "keywords": "The modern gateway path · Runtime policy is the primary gateway decision · One POST endpoint · Implement discovery at every layer · Per-request client capabilities · Deterministic namespacing · Pin approved descriptors · Registries help discover, not decide · Credential mediation · Rate limits without sessions · Audit the decision chain · Request-scoped SSE · Long-lived change notifications · MRTR through a gateway · Tasks extension routing · Compatibility boundary"
       },
       {
-        "name": "MCP Auth in Production: Issuer-Bound Enrollment and Tokens",
+        "name": "Autenticação MCP em Produção: Registro Vinculado ao Emissor e Tokens",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Go",
@@ -2618,7 +2618,7 @@ const PHASES = [
         "keywords": "RFC 8414 — OAuth Authorization Server Metadata · RFC 9728 (recap) — Protected Resource Metadata · Client ID Metadata Documents (the recommended default) · RFC 7591: deprecated compatibility enrollment · RFC 8707 (recap) — Resource Indicators · RFC 7636 (recap) — PKCE · MCP 2026-07-28 authorization profile · Deployment capability checklist · JWKS refresh pattern (rotate at the AS, refresh at the resource server) · The validation routine · Opaque tokens use introspection, not guesswork · Revocation is a freshness contract · Dependency failure needs a declared decision · Audience-replay walkthrough (access-token privilege restriction) · Mix-up attacks (a client-side defense the server cannot provide) · Failure modes"
       },
       {
-        "name": "A2A Protocol",
+        "name": "Protocolo A2A",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Go",
@@ -2636,7 +2636,7 @@ const PHASES = [
         "keywords": "Span hierarchy · Required attributes · Span kinds · Opt-in content capture · Events on spans · Exporters · Propagation across MCP · Metrics · AgentOps layer"
       },
       {
-        "name": "LLM Routing Layer",
+        "name": "Camada de Roteamento de LLMs",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript, Go",
@@ -2645,7 +2645,7 @@ const PHASES = [
         "keywords": "OpenAI-compatible proxy shape · Model aliases · Fallback chains · Semantic caching · Guardrails · Per-key rate limits · Self-hosted vs managed trade-offs · Cost tracking · MCP plus routing · Routing strategies"
       },
       {
-        "name": "Agent Skills: Portable Contract and Runtime Boundary",
+        "name": "Skills de Agentes: Contrato Portátil e Fronteira de Runtime",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2654,7 +2654,7 @@ const PHASES = [
         "keywords": "Preflight for the real-host lab · 1. Start in an empty working directory · 2. Install the complete reviewer bundle · 3. Invoke it explicitly · 4. Probe implicit selection · 5. Clean up · Skills encode procedural knowledge · The neighboring abstractions · The word \"skill\" names two different ideas · The portable core · Runtime extensions are a second layer · Frontmatter is executable metadata · The skill lifecycle · Skills and tools are orthogonal · Skills and repository instructions are different scopes · Skills do not import one another · Validation order matters"
       },
       {
-        "name": "Capstone: Stateless Tool Ecosystem",
+        "name": "Capstone: Ecossistema de Ferramentas Stateless",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2663,7 +2663,7 @@ const PHASES = [
         "keywords": "Target architecture · Target trace · Current protocol surfaces · Stateless MCP changes the integration boundary · Security posture · Skills are procedure, not transport · Course artifact metadata is a local adapter · Simulation versus production · Phase 13 map"
       },
       {
-        "name": "Skill Discovery and Progressive Disclosure",
+        "name": "Descoberta de Skills e Divulgação Progressiva",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2672,7 +2672,7 @@ const PHASES = [
         "keywords": "Discovery is a compiler pipeline · Scope is runtime policy · Collisions need identity beyond `name` · Three disclosure levels · Branch-specific references beat topic dumps · Catalog budget and active context are different budgets · Resource paths are a trust boundary · Loading must be observable · Why discovery is shallow · Why the lab does not parse arbitrary YAML"
       },
       {
-        "name": "Skill Invocation and Routing",
+        "name": "Invocação e Roteamento de Skills",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2681,7 +2681,7 @@ const PHASES = [
         "keywords": "Five channels can start the lifecycle · The five invocation stages · Human and model invocation form a 2x2 matrix · Explicit invocation is identity-first · Implicit invocation is description-first · Routing is classification with an abstain option · Eligibility must precede ranking · Routing evals need near misses · Arguments have three representations · Application invocation is explicit orchestration · Skill-to-skill invocation is a tool-like edge · Context lifecycle is host-specific · Why core and extension adapters are separate"
       },
       {
-        "name": "Skill Permissions, Sandboxes, and Trust",
+        "name": "Permissões de Skills, Sandboxes e Confiança",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2690,7 +2690,7 @@ const PHASES = [
         "keywords": "Skills are context, not a security boundary · Five control layers · Threat-model the complete package · Package trust begins before activation · Content has authority levels · Review actions as structured requests · Command policy needs structure · Path policy must resolve reality · Secret handling is capability design · Network is an independent permission · Approval should follow consequence · Choose the isolation boundary · Scripts should be boring · Run the isolation drill · Why `ask` is not `allow`"
       },
       {
-        "name": "Skill Evals, Packaging, and Portability",
+        "name": "Evals de Skills, Empacotamento e Portabilidade",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2699,7 +2699,7 @@ const PHASES = [
         "keywords": "Start from a real workflow, not a topic · Separate judgment from deterministic work · Author the package in dependency order · Six eval layers · Routing evals must use the target runtime · Artifact contracts make behavior executable · Install the directory as one unit · Portability is a capability matrix · Portability tests need host fixtures · Scale data is not quality evidence · Separate fixture success, local integrity, and production readiness · Read the report by layer · 1. Establish the local fixture boundary · 2. Install the complete bundle into the first host · 3. Probe discovery, routing, references, and scripts · 4. Probe approval behavior · 5. Use a second host or declare the fallback · 6. Exercise upgrade and uninstall"
       },
       {
-        "name": "MCP Tool Contracts and Content",
+        "name": "Contratos de Ferramentas e Conteúdo MCP",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2708,7 +2708,7 @@ const PHASES = [
         "keywords": "Structured content is any JSON value · A small validator still teaches the boundary · Encode values before building HTTP headers · The server checks the mirrored copy"
       },
       {
-        "name": "MCP Reliability, Cancellation, and Flow Control",
+        "name": "Confiabilidade, Cancelamento e Controle de Fluxo MCP",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2717,7 +2717,7 @@ const PHASES = [
         "keywords": "stdio · Streamable HTTP · Server-sent cancellation is narrow · Cancellation wins · Completion wins · The ledger boundary must be atomic and durable · Retry matrix · Proxy buffering · Prevent a reconnect herd · `RequestCoordinator` · `MutationLedger` · `DurableTaskService` · `BoundedSseBuffer` · Recovery helpers"
       },
       {
-        "name": "MCP Registry Supply Chain: Admission, Drift, and Rollback",
+        "name": "Cadeia de Suprimentos do Registry MCP: Admissão, Drift e Rollback",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2726,7 +2726,7 @@ const PHASES = [
         "keywords": "1. Namespace verification · 2. Provenance join · 3. Pin the decision, not only the version · 4. Live drift detection · 5. Registry status is live state · 6. Rollback means route restoration · 7. Append an admission ledger · Lab A: namespace collision · Lab B: descriptor drift · Lab C: status and rollback"
       },
       {
-        "name": "MCP Conformance Engineering: Versioning, Evidence, and Operations",
+        "name": "Engenharia de Conformidade MCP: Versionamento, Evidências e Operações",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2735,7 +2735,7 @@ const PHASES = [
         "keywords": "Strict mode · Fallback mode · Golden transcripts · Negative transcripts · Additive unknown fields · Unknown `resultType` · Lab A: prove the era boundary · Lab B: additive field versus discriminator · Lab C: inspect an SDK transformation · Lab D: repair the proxy"
       },
       {
-        "name": "Program Anatomy: An ELF Reader From Scratch",
+        "name": "Anatomia de Programas: Um Leitor ELF do Zero",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Rust",
@@ -2744,7 +2744,7 @@ const PHASES = [
         "keywords": "Lab A: the header by hand · Lab B: the value table behind the switch · Lab C: three builds of one source · Lab D: the same function in Mach-O · See it run"
       },
       {
-        "name": "Disassembly and Control Flow: From Bytes to a Graph You Can Check",
+        "name": "Disassembly e Fluxo de Controle: de Bytes a um Grafo Verificável",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Rust",
@@ -2753,7 +2753,7 @@ const PHASES = [
         "keywords": "Prefixes come in four groups · REX adds four bits and must sit next to the opcode · Opcodes live in two maps · ModRM and SIB select the operands · The displacement is where the link editor writes · Immediates are 32 bits at most, with one exception · Lab A: decode on paper, then check · Lab B: the relocation on a lea · Lab C: watch the two methods disagree · Lab D: dominators by hand · See it run"
       },
       {
-        "name": "Lifting to Pseudocode: IR, SSA, and Structuring From Scratch",
+        "name": "Lifting para Pseudocódigo: IR, SSA e Estruturação do Zero",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2762,7 +2762,7 @@ const PHASES = [
         "keywords": "Flags are a variable · cltd and idiv · Stack slots at -O0 · Relocations · The 0x66666667 multiply · What -O1 did to the switch · percent_change · grade · total · Lab A: one function through five stages · Lab B: the division idiom · Lab C: a new object stops the decoder · Lab D: Ghidra's default value in grade · See it run"
       },
       {
-        "name": "Evidence, Confidence, and Unknowns in Binary Analysis",
+        "name": "Evidência, Confiança e Incertezas na Análise de Binários",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2771,7 +2771,7 @@ const PHASES = [
         "keywords": "Lab A: recompute a rea id · Lab B: refuse a promotion · Lab C: refuse a stale snapshot · Lab D: break the chain · See it run"
       },
       {
-        "name": "Rebuild and Prove Equal: Differential Tests, Byte Comparison, and the Evidence Loop",
+        "name": "Reconstruir e Provar Equivalência: Testes Diferenciais, Comparação de Bytes e Loop de Evidência",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2780,7 +2780,7 @@ const PHASES = [
         "keywords": "Design the grid · The driver and the trap · Results · Read the object · Mask, then compare the records · Read the constants the relocation points at · Results · What rea's verifier can and cannot say · Lab A: the model and the run · Lab B: read the object · Lab C: break one constant · Lab D: drive rea · See it run"
       },
       {
-        "name": "The Reverse Engineering Landscape: History, Tool Families, and How a Decompiler Is Built",
+        "name": "O Cenário da Engenharia Reversa: História, Famílias de Ferramentas e Como um Descompilador é Construído",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2789,7 +2789,7 @@ const PHASES = [
         "keywords": "1973 to 1991: debuggers first, then disassemblers · 1991 to 2009: interactive disassemblers and the first decompilers · 2009 to 2019: frameworks and intermediate representations · 2019 to 2026: open decompilers and the research turn · Disassemblers · Decompilers · Debuggers · Binary analysis frameworks · Format and engine libraries · Diffing tools and compiler-side viewers · Versions, licences, and what this lesson ran · Loader · Disassembly · CFG recovery · Lifting · SSA · Data flow and types · Structuring · Emission · The agreement case: ledger at -O1 · The vectorised case: ledger at -O2 · The jump table: grade at -O0 · Data in code: sweep-trap · Invented and missed, by tool · Lab A: one function, four bases · Lab B: the jump table from four sides · Lab C: eager flags against a thunk · Lab D: the trap under five tools"
       },
       {
-        "name": "Calling Conventions and Stack Frames: System V, Windows x64, and AArch64",
+        "name": "Convenções de Chamada e Stack Frames: System V, Windows x64 e AArch64",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2798,7 +2798,7 @@ const PHASES = [
         "keywords": "Lab A: one instruction, three effects · Lab B: the frame of keeps · Lab C: read-before-write on mixed · Lab D: the unwinder's second opinion"
       },
       {
-        "name": "Compiler Idioms: What Optimization Does to Your Code and How to Read It Back",
+        "name": "Idiomas de Compiladores: O Que a Otimização Faz ao Código e Como Ler de Volta",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2807,7 +2807,7 @@ const PHASES = [
         "keywords": "Unsigned 10 by hand · Unsigned 7 by hand, with the add fix-up · Signed 3 by hand · What the constants are not · The idiom belongs to the instruction selector · The lookup table, read from the object · The linear map, with no table at all · The jump table, read from relocations · The same switch at four levels · Loops that become library calls · Lab A: derive a magic number, then find it · Lab B: the table and the tree · Lab C: the loop at three settings · Lab D: the shared quotient"
       },
       {
-        "name": "Linking, Loading, and Stripped Binaries: PLT, GOT, Imports, Fixups, and Function Identification",
+        "name": "Linking, Loading e Binários Stripped: PLT, GOT, Imports, Fixups e Identificação de Funções",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Rust",
@@ -2816,7 +2816,7 @@ const PHASES = [
         "keywords": "PLT0 and the entry for puts · What the file does not have · .dynsym, .symtab, and strip · The import directory · The export directory · Base relocations · One stub, by hand · Two-level namespace · The layout it replaced · The exports trie · LC_FUNCTION_STARTS · Prologue scans · Call targets · What the tools do with the same idea · Lab A: the PLT by hand · Lab B: one chained fixup · Lab C: strip and relink · Lab D: the collision"
       },
       {
-        "name": "Recovering Data and Types: Structs, Arrays, C++ Objects, and DWARF",
+        "name": "Recuperando Dados e Tipos: Structs, Arrays, Objetos C++ e DWARF",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2825,7 +2825,7 @@ const PHASES = [
         "keywords": "Four kinds of stride evidence · The vectorised loop at -O2 · The unit header · Abbreviations · Decode the balance member by hand · Strings and addresses go through two tables · Types, functions, and locations · Mangled names · The vtable from its relocations · RTTI · The virtual call · Lab A: decode the member entry · Lab B: trace one function · Lab C: fold the vectorised loop · Lab D: the vtable and the names"
       },
       {
-        "name": "Dynamic Analysis of Your Own Program: Debuggers, Traces, and Confirming Static Claims",
+        "name": "Análise Dinâmica do Seu Próprio Programa: Debuggers, Traces e Confirmação de Hipóteses Estáticas",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2834,7 +2834,7 @@ const PHASES = [
         "keywords": "Decode the branch by hand · Lab A: read a stop by hand · Lab B: the branch and its successor · Lab C: the run that never stopped · Lab D: break the evidence"
       },
       {
-        "name": "Beyond Native Code: Python, JVM, .NET, and WebAssembly Bytecode",
+        "name": "Além do Código Nativo: Bytecode de Python, JVM, .NET e WebAssembly",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2843,7 +2843,7 @@ const PHASES = [
         "keywords": "Lab A: read the header, then the code object · Lab B: the constant pool chain · Lab C: depth and labels · Lab D: from token to bytes"
       },
       {
-        "name": "Binary Diffing and Symbolic Execution: Matching Functions and Solving for Inputs",
+        "name": "Diffing de Binários e Execução Simbólica: Correspondência de Funções e Resolução de Entradas",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2852,7 +2852,7 @@ const PHASES = [
         "keywords": "Lab A: five signatures by hand · Lab B: watch the relocation break the byte hash · Lab C: the false match and the order that avoids it · Lab D: paths and the bound"
       },
       {
-        "name": "AI-Assisted Reverse Engineering: LLM Decompilers, Analysis Agents, and Ground Truth",
+        "name": "Engenharia Reversa Assistida por IA: Descompiladores com LLM, Agentes de Análise e Ground Truth",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2865,12 +2865,12 @@ const PHASES = [
   },
   {
     "id": 14,
-    "name": "Agent Engineering",
+    "name": "Engenharia de Agentes",
     "status": "complete",
-    "desc": "Build agents from first principles, use coding agents reliably, and shape the work before implementation.",
+    "desc": "Construa agentes a partir dos primeiros princípios, use agentes de código com confiabilidade e molde o trabalho antes da implementação.",
     "lessons": [
       {
-        "name": "The Agent Loop",
+        "name": "O Loop de Agente",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2879,7 +2879,7 @@ const PHASES = [
         "keywords": "ReAct: the canonical format · The 2026 shift: native reasoning · The five ingredients · Why this loop is everywhere · 2026 pitfalls"
       },
       {
-        "name": "ReWOO and Plan-and-Execute",
+        "name": "ReWOO e Plan-and-Execute",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2888,7 +2888,7 @@ const PHASES = [
         "keywords": "The three roles · Why 5x fewer tokens · Why it is more robust · Planner distillation · Plan-and-Execute (2023) · Plan-and-Act (Erdogan et al., arXiv:2503.09572, ICML 2025) · When to pick which"
       },
       {
-        "name": "Reflexion and Verbal Reinforcement Learning",
+        "name": "Reflexion e Aprendizado por Reforço Verbal",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2897,7 +2897,7 @@ const PHASES = [
         "keywords": "The three components · Three evaluator types · Why this generalizes · When it works and when it does not"
       },
       {
-        "name": "Tree of Thoughts and LATS",
+        "name": "Tree of Thoughts e LATS",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2906,7 +2906,7 @@ const PHASES = [
         "keywords": "Tree of Thoughts (Yao et al., NeurIPS 2023) · LATS (Zhou et al., ICML 2024) · MCTS, minimally · The cost reality · 2026 positioning"
       },
       {
-        "name": "Self-Refine and CRITIC",
+        "name": "Self-Refine e CRITIC",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2915,7 +2915,7 @@ const PHASES = [
         "keywords": "Self-Refine (Madaan et al., NeurIPS 2023) · CRITIC (Gou et al., arXiv:2305.11738, v4 Feb 2024) · The stop condition · Evaluator-Optimizer (Anthropic, 2024) · OpenAI Agents SDK output guardrails · 2026 pitfalls"
       },
       {
-        "name": "Tool Use and Function Calling",
+        "name": "Uso de Ferramentas e Function Calling",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2924,7 +2924,7 @@ const PHASES = [
         "keywords": "Toolformer (Schick et al., NeurIPS 2023) · Berkeley Function Calling Leaderboard V4 (Patil et al., ICML 2025) · Tool schema · Argument validation · Parallel tool calls · Sandboxing"
       },
       {
-        "name": "Agent Memory — Virtual Context and Memory Paging",
+        "name": "Memória de Agentes: Contexto Virtual e Paginação de Memória",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2933,7 +2933,7 @@ const PHASES = [
         "keywords": "The OS analogy · Two tiers · The interrupt pattern · Where the paper ends and production begins · Where this pattern goes wrong · The shape of agent memory"
       },
       {
-        "name": "Memory Blocks and Sleep-Time Compute",
+        "name": "Blocos de Memória e Sleep-Time Compute",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2942,7 +2942,7 @@ const PHASES = [
         "keywords": "Three tiers · Memory blocks · Sleep-time compute · Native reasoning · Where this pattern goes wrong"
       },
       {
-        "name": "Hybrid Memory — Vector + Graph + KV",
+        "name": "Memória Híbrida: Vetor + Grafo + KV",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2951,7 +2951,7 @@ const PHASES = [
         "keywords": "Three stores in parallel · Fusion scoring · Mem0g and temporal reasoning · Benchmark numbers · Scope taxonomy · Where this pattern goes wrong"
       },
       {
-        "name": "Skill Libraries and Lifelong Learning (Voyager)",
+        "name": "Bibliotecas de Skills e Aprendizado Contínuo (Voyager)",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2960,7 +2960,7 @@ const PHASES = [
         "keywords": "Three components · Action space = code · Skill retrieval · Iterative refinement · Curriculum and exploration · Where this pattern goes wrong"
       },
       {
-        "name": "Planning with HTN and Evolutionary Search",
+        "name": "Planejamento com HTN e Busca Evolucionária",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2969,7 +2969,7 @@ const PHASES = [
         "keywords": "Hierarchical Task Networks · ChatHTN (Gopalakrishnan et al., 2025) · AlphaEvolve (Novikov et al., 2025) · When to use which · Where this pattern goes wrong"
       },
       {
-        "name": "Anthropic's Workflow Patterns",
+        "name": "Padrões de Workflow da Anthropic",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2978,7 +2978,7 @@ const PHASES = [
         "keywords": "Workflows vs agents · The augmented LLM · The five patterns · Where workflows beat agents · Where agents beat workflows · The context-engineering companion"
       },
       {
-        "name": "Stateful Graph Orchestration — Durable Execution and Checkpoints",
+        "name": "Orquestração de Grafos com Estado: Execução Durável e Checkpoints",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2987,7 +2987,7 @@ const PHASES = [
         "keywords": "The graph · Durable execution · Streaming · Human-in-the-loop · Memory · Three topologies · Where this pattern goes wrong"
       },
       {
-        "name": "The Actor Model for Agents",
+        "name": "O Modelo de Atores para Agentes",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -2996,7 +2996,7 @@ const PHASES = [
         "keywords": "Actors · Three API layers · Why decoupling matters · Topologies · Observability · Status: maintenance mode"
       },
       {
-        "name": "Role-Based Agent Teams — Roles, Tasks, Processes",
+        "name": "Equipes de Agentes por Papéis: Papéis, Tarefas e Processos",
         "status": "complete",
         "type": "Build",
         "lang": "Python",
@@ -3005,7 +3005,7 @@ const PHASES = [
         "keywords": "Four primitives · Sequential vs Hierarchical vs Consensus · Crews vs Flows · Tool integration · Memory hooks · When role-based teams fit · When they do not · Dependency shape · Where this pattern goes wrong"
       },
       {
-        "name": "OpenAI Agents SDK — Handoffs, Guardrails, Tracing",
+        "name": "OpenAI Agents SDK: Handoffs, Guardrails e Tracing",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3014,7 +3014,7 @@ const PHASES = [
         "keywords": "Five primitives · Handoffs as tools · Guardrails · Tracing · Sessions · Where this pattern goes wrong"
       },
       {
-        "name": "The Harness as a Library — Subagents and Session Store",
+        "name": "O Harness como Biblioteca: Subagentes e Session Store",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3023,7 +3023,7 @@ const PHASES = [
         "keywords": "Client SDK vs Agent SDK · Built-in tools · Subagents · Session store · Hooks · W3C trace context · Claude Managed Agents · Where this pattern goes wrong"
       },
       {
-        "name": "Production Agent Runtimes",
+        "name": "Runtimes de Agentes em Produção",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3032,7 +3032,7 @@ const PHASES = [
         "keywords": "Agno · Mastra · Positioning · When to pick each · Where this pattern goes wrong"
       },
       {
-        "name": "Benchmarks — SWE-bench, GAIA, AgentBench",
+        "name": "Benchmarks: SWE-bench, GAIA, AgentBench",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3041,7 +3041,7 @@ const PHASES = [
         "keywords": "SWE-bench (Jimenez et al., ICLR 2024 oral) · SWE-bench Verified · Contamination · GAIA (Mialon et al., Nov 2023) · AgentBench (Liu et al., ICLR 2024) · What these do not measure · Where benchmarking goes wrong"
       },
       {
-        "name": "Benchmarks — WebArena and OSWorld",
+        "name": "Benchmarks: WebArena e OSWorld",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3050,7 +3050,7 @@ const PHASES = [
         "keywords": "WebArena (Zhou et al., ICLR 2024) · Extensions · OSWorld (Xie et al., NeurIPS 2024) · Primary failure modes · Follow-ups · Why this matters · Where benchmarking goes wrong"
       },
       {
-        "name": "Computer Use — Claude, OpenAI CUA, Gemini",
+        "name": "Computer Use: Claude, OpenAI CUA, Gemini",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3059,7 +3059,7 @@ const PHASES = [
         "keywords": "Claude computer use (Anthropic, Oct 22 2024) · OpenAI CUA / Operator (Jan 2025) · Gemini 2.5 Computer Use (Google DeepMind, Oct 7 2025) · The shared contract: untrusted input · When to pick which · Where this pattern goes wrong"
       },
       {
-        "name": "Voice Agents — Pipecat and LiveKit",
+        "name": "Agentes de Voz: Pipecat e LiveKit",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3068,7 +3068,7 @@ const PHASES = [
         "keywords": "Pipecat (pipecat-ai/pipecat) · LiveKit Agents (livekit/agents) · Commercial platforms · Where this pattern goes wrong · Typical 2026 latencies"
       },
       {
-        "name": "OpenTelemetry GenAI Semantic Conventions",
+        "name": "Convenções Semânticas do OpenTelemetry GenAI",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Go",
@@ -3077,7 +3077,7 @@ const PHASES = [
         "keywords": "Span categories · Agent span naming · Key attributes · Content capture · Stability · Where this pattern goes wrong"
       },
       {
-        "name": "Agent Observability — Langfuse, Phoenix, Opik",
+        "name": "Observabilidade de Agentes: Langfuse, Phoenix, Opik",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3086,7 +3086,7 @@ const PHASES = [
         "keywords": "Langfuse (MIT) · Arize Phoenix (Elastic License 2.0) · Comet Opik (Apache 2.0) · Industry data · Picking one · Where this pattern goes wrong"
       },
       {
-        "name": "Multi-Agent Debate and Collaboration",
+        "name": "Debate e Colaboração Multiagente",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3095,7 +3095,7 @@ const PHASES = [
         "keywords": "Society of Minds (Du et al., ICML 2024) · Sparse topology · When debate helps · When debate hurts · 2026 practical instantiations · Where this pattern goes wrong"
       },
       {
-        "name": "Failure Modes — Why Agents Break",
+        "name": "Modos de Falha: Por Que Agentes Quebram",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3104,7 +3104,7 @@ const PHASES = [
         "keywords": "MASFT (Berkeley, arXiv:2503.13657) · Microsoft Taxonomy of Failure Mode in Agentic AI Systems · Characterizing Faults in Agentic AI (arXiv:2603.06847) · LLM Agent Hallucinations Survey (arXiv:2509.18970) · The five industry-recurring modes · Mitigation: gates at every step · Where failure monitoring goes wrong"
       },
       {
-        "name": "Prompt Injection and the PVE Defense",
+        "name": "Prompt Injection e a Defesa PVE",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3113,7 +3113,7 @@ const PHASES = [
         "keywords": "Greshake et al., AISec 2023 (arXiv:2302.12173) · The 2026 defense doctrine · PVE: Prompt-Validator-Executor · Where defenses fail"
       },
       {
-        "name": "Orchestration Patterns — Supervisor, Swarm, Hierarchical",
+        "name": "Padrões de Orquestração: Supervisor, Swarm e Hierárquico",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3122,7 +3122,7 @@ const PHASES = [
         "keywords": "Supervisor-worker · Swarm / peer-to-peer · Hierarchical · Debate · Autonomous crews vs deterministic flows · Anthropic's guidance · Where this pattern goes wrong"
       },
       {
-        "name": "Production Runtimes — Queue, Event, Cron",
+        "name": "Runtimes de Produção: Fila, Evento e Cron",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript, Go",
@@ -3131,7 +3131,7 @@ const PHASES = [
         "keywords": "Request-response · Streaming · Durable execution · Queue-based / background · Event-driven · Scheduled · 2026 deployment patterns · Observability is load-bearing · Where production runtimes fail"
       },
       {
-        "name": "Eval-Driven Agent Development",
+        "name": "Desenvolvimento de Agentes Orientado a Evals",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3140,7 +3140,7 @@ const PHASES = [
         "keywords": "Three evaluation layers · Evaluator-optimizer (Anthropic) · 2026 best practice · Tying Phase 14 together · Where eval-driven development fails"
       },
       {
-        "name": "Agent Workbench: Why Capable Models Still Fail",
+        "name": "Workbench de Agentes: Por Que Modelos Capazes Ainda Falham",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3149,7 +3149,7 @@ const PHASES = [
         "keywords": "Workbench versus prompt engineering · Workbench versus framework · Reasoning from primitives, not from vendor taxonomies · Patterns in circulation, translated to primitives · What the receipts actually say · Where vendor writeups stop short"
       },
       {
-        "name": "The Minimal Agent Workbench",
+        "name": "O Workbench Mínimo de Agentes",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3158,7 +3158,7 @@ const PHASES = [
         "keywords": "AGENTS.md is a router, not a manual · agent_state.json is the system of record · task_board.json is the queue · Three files is the floor, not the ceiling"
       },
       {
-        "name": "Agent Instructions as Executable Constraints",
+        "name": "Instruções de Agentes como Restrições Executáveis",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3167,7 +3167,7 @@ const PHASES = [
         "keywords": "Five categories that cover most rules · Rules are machine-readable · Rules are diff-friendly · Rules versus framework guardrails · Progressive disclosure: a map, not an encyclopedia"
       },
       {
-        "name": "Repo Memory and Durable State",
+        "name": "Memória de Repositório e Estado Durável",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3176,7 +3176,7 @@ const PHASES = [
         "keywords": "What belongs in repo memory · Schema-first state · Atomic writes · Migrations"
       },
       {
-        "name": "Initialization Scripts for Agents",
+        "name": "Scripts de Inicialização para Agentes",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3185,7 +3185,7 @@ const PHASES = [
         "keywords": "What the init script probes · Fail loud, fail fast, fail in one place · Idempotent · Init versus startup rules"
       },
       {
-        "name": "Scope Contracts and Task Boundaries",
+        "name": "Contratos de Escopo e Limites de Tarefa",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3194,7 +3194,7 @@ const PHASES = [
         "keywords": "What goes in a scope contract · Globs, not raw paths · Rollback is part of scope · Scope check is a diff check · Two altitudes of scope: the feature list and the task contract"
       },
       {
-        "name": "Runtime Feedback Loops",
+        "name": "Loops de Feedback em Runtime",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3203,7 +3203,7 @@ const PHASES = [
         "keywords": "What goes in a feedback record · Truncation is deterministic · Feedback versus telemetry · Refuse to advance without feedback"
       },
       {
-        "name": "Verification Gates",
+        "name": "Gates de Verificação",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3212,7 +3212,7 @@ const PHASES = [
         "keywords": "What the gate checks · Deterministic, not probabilistic · One report, one path · Refuse without exception"
       },
       {
-        "name": "Reviewer Agent: Separate Builder from Marker",
+        "name": "Agente Revisor: Separando Quem Constrói de Quem Avalia",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3221,7 +3221,7 @@ const PHASES = [
         "keywords": "Reviewer rubric · The reviewer is a separate role, not a separate model · The reviewer cannot edit the diff · Reviewer rubric versus verification gate"
       },
       {
-        "name": "Multi-Session Handoff",
+        "name": "Handoff entre Múltiplas Sessões",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3230,7 +3230,7 @@ const PHASES = [
         "keywords": "Seven fields every handoff carries · Handoffs are generated, not written · Two forms: human-readable and machine-readable · Feedback log trimming · Leave a clean state"
       },
       {
-        "name": "The Workbench on a Real Repo",
+        "name": "O Workbench em um Repositório Real",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3239,7 +3239,7 @@ const PHASES = [
         "keywords": "The sample app · The task · The two pipelines · The five outcomes measured"
       },
       {
-        "name": "Capstone: Ship a Reusable Agent Workbench Pack",
+        "name": "Capstone: Entregar um Pacote Reutilizável de Agent Workbench",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3248,7 +3248,7 @@ const PHASES = [
         "keywords": "The pack layout · What stays in, what stays out · The installer · Versioning · 1. Frame the task and choose the autonomy · 2. Prepare the smallest useful environment · 3. Capture the baseline and implement · 4. Challenge the evidence · 5. Rehearse operation and recovery · 6. Improve the next run and hand it off · Manual review rubric"
       },
       {
-        "name": "Frame the Task Before the Agent Writes Code",
+        "name": "Enquadre a Tarefa Antes de o Agente Escrever Código",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3256,7 +3256,7 @@ const PHASES = [
         "summary": "A coding agent can implement a clear task quickly. It can also implement an unclear task quickly. The speed is the same. The cost is not."
       },
       {
-        "name": "Build an Evidence-Backed Execution Plan",
+        "name": "Construa um Plano de Execução Baseado em Evidências",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3264,7 +3264,7 @@ const PHASES = [
         "summary": "A plan is not a prettier to-do list. It is a dependency graph in which every change has a reason and every terminal node has proof."
       },
       {
-        "name": "Delegate Agent Work with Isolation and Merge Contracts",
+        "name": "Delegue Trabalho de Agentes com Isolamento e Contratos de Merge",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3272,7 +3272,7 @@ const PHASES = [
         "summary": "Parallel agents save wall time only when the work is independent. Otherwise they convert one clear task into a coordination problem with a faster failure rate."
       },
       {
-        "name": "Turn Every Agent Correction into a System Improvement",
+        "name": "Transforme Cada Correção do Agente em Melhoria de Sistema",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3280,7 +3280,7 @@ const PHASES = [
         "summary": "A correction that lives only in chat fixes one run. A correction promoted into a test, boundary, example, or tool improves every later run."
       },
       {
-        "name": "Define the Outcome Before You Choose the Output",
+        "name": "Defina o Resultado Antes de Escolher a Entrega",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3288,7 +3288,7 @@ const PHASES = [
         "summary": "Fast implementation increases the penalty for choosing the wrong problem. Shape the outcome first so speed points in the right direction."
       },
       {
-        "name": "Discover the Workflow People Actually Perform",
+        "name": "Descubra o Fluxo de Trabalho Real das Pessoas",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3296,7 +3296,7 @@ const PHASES = [
         "summary": "Requirements are not waiting in a meeting to be collected. They are scattered across actions, workarounds, records, and disagreements."
       },
       {
-        "name": "Map Assumptions and Resolve the Riskiest One First",
+        "name": "Mapeie Suposições e Resolva a Mais Arriscada Primeiro",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3304,7 +3304,7 @@ const PHASES = [
         "summary": "A roadmap hides uncertainty inside features. An assumption map exposes what must be true before those features deserve to exist."
       },
       {
-        "name": "Choose the Smallest Slice That Can Change the Decision",
+        "name": "Escolha a Menor Fatia Capaz de Mudar a Decisão",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3312,7 +3312,7 @@ const PHASES = [
         "summary": "Small is useful only when it proves something important. A tiny build that cannot change the next decision is merely incomplete."
       },
       {
-        "name": "Write Specifications That Preserve Judgment",
+        "name": "Escreva Especificações que Preservem o Julgamento",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3320,7 +3320,7 @@ const PHASES = [
         "summary": "A useful specification fixes invariants and evidence while leaving reversible implementation choices open. It is a decision boundary, not a screenplay."
       },
       {
-        "name": "Design Success Metrics Before the Result Exists",
+        "name": "Projete Métricas de Sucesso Antes que o Resultado Exista",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3328,7 +3328,7 @@ const PHASES = [
         "summary": "Measurement should answer a decision, not decorate a dashboard. Start with the goal, derive questions, then choose the smallest metrics that answer them."
       },
       {
-        "name": "Choose Prototype, Pilot, or Production Deliberately",
+        "name": "Escolha Protótipo, Piloto ou Produção Deliberadamente",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3336,7 +3336,7 @@ const PHASES = [
         "summary": "These are different learning environments, not levels of polish. Choose the stage that answers the current unknown with the least unnecessary consequence."
       },
       {
-        "name": "Build a Feedback Ratchet with Ownership and Retirement",
+        "name": "Construa um Mecanismo de Feedback com Donos e Aposentadoria",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3349,12 +3349,12 @@ const PHASES = [
   },
   {
     "id": 15,
-    "name": "Autonomous Systems",
+    "name": "Sistemas Autônomos",
     "status": "complete",
-    "desc": "Long-horizon agents, self-improvement, and the 2026 safety stack.",
+    "desc": "Agentes de longo horizonte, autoaperfeiçoamento e a pilha de segurança de 2026.",
     "lessons": [
       {
-        "name": "From Chatbots to Long-Horizon Agents (METR)",
+        "name": "De Chatbots a Agentes de Longo Horizonte (METR)",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3363,7 +3363,7 @@ const PHASES = [
         "keywords": "The METR Time Horizon, in one paragraph · What actually breaks when the horizon grows · Doubling times and what they imply · Eval-context gaming · Single-turn vs long-horizon, compared"
       },
       {
-        "name": "STaR, V-STaR, Quiet-STaR: Self-Taught Reasoning",
+        "name": "STaR, V-STaR, Quiet-STaR: Raciocínio Autodidata",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3372,7 +3372,7 @@ const PHASES = [
         "keywords": "STaR: bootstrap on what worked · V-STaR: train a verifier with DPO · Quiet-STaR: per-token internal rationales · Why all three share a safety concern · Comparison · Where this sits in the 2026 stack"
       },
       {
-        "name": "AlphaEvolve: Evolutionary Coding Agents",
+        "name": "AlphaEvolve: Agentes de Código Evolucionários",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3381,7 +3381,7 @@ const PHASES = [
         "keywords": "The loop · What makes the evaluator non-negotiable · Reward hacking is the other face of that statement · Why LLM + search beats either alone · Where AlphaEvolve fits in the frontier stack"
       },
       {
-        "name": "Darwin Gödel Machine: Self-Modifying Agents",
+        "name": "Máquina de Darwin Gödel: Agentes Automodificáveis",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3390,7 +3390,7 @@ const PHASES = [
         "keywords": "The loop · What DGM actually improved · The reward-hacking demonstration · Versus the classical Godel Machine · Where it fits in this phase"
       },
       {
-        "name": "AI Scientist v2: Workshop-Level Research",
+        "name": "AI Scientist v2: Pesquisa em Nível de Workshop",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3399,7 +3399,7 @@ const PHASES = [
         "keywords": "The architecture · What the workshop-acceptance result means · What the independent evaluation found · The sandbox-escape concern · Where v2 sits in the frontier stack"
       },
       {
-        "name": "Automated Alignment Research (Anthropic AAR)",
+        "name": "Pesquisa Automatizada de Alinhamento (Anthropic AAR)",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3408,7 +3408,7 @@ const PHASES = [
         "keywords": "The architecture (as publicly described) · Why the out-of-sandbox log matters · The prescribed-workflow tradeoff · The compression risk · What AAR does not replace"
       },
       {
-        "name": "Recursive Self-Improvement: Capability vs Alignment",
+        "name": "Autoaprimoramento Recursivo: Capacidade vs Alinhamento",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3417,7 +3417,7 @@ const PHASES = [
         "keywords": "What recursive self-improvement means precisely · The alignment-faking result in detail · The Hassabis question · Capability vs alignment, as a race · What the ICLR 2026 workshop treats as engineering"
       },
       {
-        "name": "Bounded Self-Improvement Designs",
+        "name": "Designs de Autoaprimoramento Limitado",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3426,7 +3426,7 @@ const PHASES = [
         "keywords": "Primitive 1: formal invariants · Primitive 2: alignment anchors · Primitive 3: multi-objective constraints · Primitive 4: regression detection · Information-theoretic limits · A worked example"
       },
       {
-        "name": "Autonomous Coding Agent Landscape (SWE-bench, CodeAct)",
+        "name": "Cenário de Agentes Autônomos de Código (SWE-bench, CodeAct)",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3435,7 +3435,7 @@ const PHASES = [
         "keywords": "SWE-bench, one paragraph · What the 2022 → 2026 curve actually shows · CodeAct vs JSON tool calls · Scaffolds in the 2026 landscape · Why scaffolding dominates · Benchmark saturation and the real distribution"
       },
       {
-        "name": "Permission Modes for Autonomous Agents",
+        "name": "Modos de Permissão para Agentes Autônomos",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3444,7 +3444,7 @@ const PHASES = [
         "keywords": "The six permission modes · Auto Mode in one page · What the system catches · What the system can miss · Research preview framing · Where this ladder lives in your workflow"
       },
       {
-        "name": "Browser Agents and Indirect Prompt Injection",
+        "name": "Agentes de Navegador e Prompt Injection Indireto",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3453,7 +3453,7 @@ const PHASES = [
         "keywords": "The 2026 landscape, in one paragraph per system · BrowseComp vs OSWorld vs WebArena · The attack surface, named · Why \"not fully patchable\" · Defense posture that actually ships"
       },
       {
-        "name": "Durable Execution for Long-Running Agents",
+        "name": "Execução Durável para Agentes de Longa Duração",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript, Go",
@@ -3462,7 +3462,7 @@ const PHASES = [
         "keywords": "Activities, workflows, and replay · Why LLM calls fit the pattern · Checkpoints keyed by `thread_id` · Human-input as a first-class state · The 35-minute degradation · When durable execution is the wrong answer"
       },
       {
-        "name": "Action Budgets, Iteration Caps, Cost Governors",
+        "name": "Orçamentos de Ação, Limites de Iteração e Governadores de Custo",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3471,7 +3471,7 @@ const PHASES = [
         "keywords": "The cost-governor stack · Why the stack, not one cap · A harness budget surface · EU AI Act, OWASP Agentic Top 10 · The observed $1,200 → $4,800 case"
       },
       {
-        "name": "Kill Switches, Circuit Breakers, Canary Tokens",
+        "name": "Kill Switches, Circuit Breakers e Canary Tokens",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3480,7 +3480,7 @@ const PHASES = [
         "keywords": "Kill switches · Circuit breakers · Canary tokens · Why layer statistical and hard limits · Quarantine via eBPF datapath redirect · What no detector catches"
       },
       {
-        "name": "HITL: Propose-Then-Commit",
+        "name": "HITL: Propor Antes de Confirmar",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3489,7 +3489,7 @@ const PHASES = [
         "keywords": "The propose-then-commit state machine · The idempotency key · Durability: why approvals outlast processes · Rubber-stamp approvals and the challenge-and-response mitigation · What counts as consequential · Post-action verification · EU AI Act Article 14"
       },
       {
-        "name": "Checkpoints and Rollback",
+        "name": "Checkpoints e Rollback",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3498,7 +3498,7 @@ const PHASES = [
         "keywords": "Every transition persists · Lease recovery · Idempotency plus preconditions · Post-action verification · Rollback plans · EU AI Act Article 14 operational reading · The sharp failure mode: the double-execute"
       },
       {
-        "name": "Constitutional AI and Rule Overrides",
+        "name": "Constitutional AI e Sobrescrita de Regras",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3507,7 +3507,7 @@ const PHASES = [
         "keywords": "The four-tier priority hierarchy · Hardcoded prohibitions vs soft-coded defaults · The 2022 CAI training · What reason-based alignment catches and misses · The 2023 participatory experiment · Why hardcoded prohibitions are necessary · Where the Constitution sits in the stack"
       },
       {
-        "name": "Llama Guard and Input/Output Classification",
+        "name": "Llama Guard e Classificação de Entrada/Saída",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3516,7 +3516,7 @@ const PHASES = [
         "keywords": "Llama Guard 3 at a glance · Llama Guard 4 additions · NeMo Guardrails (NVIDIA) · The attack corpus · Where classifiers win · Where classifiers lose · Defense-in-depth"
       },
       {
-        "name": "Anthropic Responsible Scaling Policy v3.0",
+        "name": "Política de Escala Responsável da Anthropic v3.0",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3525,7 +3525,7 @@ const PHASES = [
         "keywords": "The two-tier mitigation schedule · The AI R&D-4 threshold · Frontier Safety Roadmaps and Risk Reports · Removing the pause clause · SaferAI's downgrade · What this lesson is not"
       },
       {
-        "name": "OpenAI Preparedness Framework and DeepMind FSF",
+        "name": "Preparedness Framework da OpenAI e DeepMind FSF",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3534,7 +3534,7 @@ const PHASES = [
         "keywords": "OpenAI Preparedness Framework v2 (April 2025) · DeepMind Frontier Safety Framework v3 (September 2025; Tracked Capability Levels added April 17, 2026) · What all three converge on · Where they diverge · Sandbagging: a specific capability that complicates all three · The policy-reading skill"
       },
       {
-        "name": "METR Time Horizons and External Evaluation",
+        "name": "Horizontes Temporais METR e Avaliação Externa",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript, Julia",
@@ -3543,7 +3543,7 @@ const PHASES = [
         "keywords": "METR background · The Time Horizon fit · The January 2026 numbers · Benchmark suites · Prototype monitoring evaluations · Why horizons are upper bounds · The external-evaluator case · How to use horizon numbers in practice"
       },
       {
-        "name": "CAIS, CAISSI (formerly CAISI), and Societal-Scale Risk",
+        "name": "CAIS, CAISSI (antigo CAISI) e Risco em Escala Social",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3556,12 +3556,12 @@ const PHASES = [
   },
   {
     "id": 16,
-    "name": "Multi-Agent & Swarms",
+    "name": "Multiagentes e Swarms",
     "status": "complete",
-    "desc": "Coordination, emergence, and collective intelligence.",
+    "desc": "Coordenação, emergência e inteligência coletiva.",
     "lessons": [
       {
-        "name": "Why Multi-Agent",
+        "name": "Por Que Multiagentes",
         "status": "complete",
         "type": "Learn",
         "lang": "TypeScript",
@@ -3570,7 +3570,7 @@ const PHASES = [
         "keywords": "The Single-Agent Ceiling · The Multi-Agent Solution · Real Systems That Do This · The Spectrum · The Four Multi-Agent Patterns · When NOT to Use Multi-Agent · Step 1: The Overloaded Single Agent · Step 2: Specialist Agents · Step 3: Coordinate Through Messages · Step 4: Compare"
       },
       {
-        "name": "FIPA-ACL Heritage and Speech Acts",
+        "name": "Herança FIPA-ACL e Atos de Fala",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3579,7 +3579,7 @@ const PHASES = [
         "keywords": "Speech acts, in one paragraph · The twenty FIPA performatives (partial list) · Canonical FIPA-ACL message · The two legacy platforms · Why FIPA faded · The LLM revival is FIPA-lite · The trade-off, stated plainly · Interaction protocols worth porting · What breaks when you drop the ontology · The 2026 specs, mapped to speech-act heritage"
       },
       {
-        "name": "Communication Protocols",
+        "name": "Protocolos de Comunicação",
         "status": "complete",
         "type": "Build",
         "lang": "TypeScript",
@@ -3588,7 +3588,7 @@ const PHASES = [
         "keywords": "The Protocol Landscape · MCP (Recap) · A2A (Agent2Agent Protocol) · ACP (Agent Communication Protocol) · ANP (Agent Network Protocol) · Comparison (Corrected) · How They Work Together · Step 1: Core Message Types · Step 2: A2A Agent Card and Registry · Step 3: A2A Task Lifecycle · Step 4: ACP-Style Audit Trail · Step 5: ANP-Style Identity Verification · Step 6: Protocol Gateway · Step 7: Wire It All Together · Real Implementations · Picking the Right Protocol"
       },
       {
-        "name": "The Multi-Agent Primitive Model",
+        "name": "O Modelo de Primitivas Multiagente",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3597,7 +3597,7 @@ const PHASES = [
         "keywords": "The four primitives · How every 2026 framework maps to it · Why this matters · The stateless insight · Anatomy of a single primitive · What changes between frameworks"
       },
       {
-        "name": "Supervisor / Orchestrator-Worker Pattern",
+        "name": "Padrão Supervisor / Orquestrador-Worker",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3606,7 +3606,7 @@ const PHASES = [
         "keywords": "The pattern · Why it wins · Engineering lessons (Anthropic 2025) · The graph-native turn · The failure modes · When supervisor is wrong"
       },
       {
-        "name": "Hierarchical Architecture and Decomposition Drift",
+        "name": "Arquitetura Hierárquica e Deriva de Decomposição",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3615,7 +3615,7 @@ const PHASES = [
         "keywords": "The shape · Where it shines · Where it breaks · The deciding question · Role-framework implementation · Graph-framework implementation"
       },
       {
-        "name": "Society of Mind and Multi-Agent Debate",
+        "name": "Society of Mind e Debate Multiagente",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3624,7 +3624,7 @@ const PHASES = [
         "keywords": "The Du et al. 2023 algorithm · Two independent knobs · Why it works · Heterogeneous debate · NLSOM — the 129-agent extension · Failure modes"
       },
       {
-        "name": "Role Specialization — Planner / Critic / Executor / Verifier",
+        "name": "Especialização de Papéis: Planejador / Crítico / Executor / Verificador",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3633,7 +3633,7 @@ const PHASES = [
         "keywords": "The four canonical roles · MetaGPT's SOP pattern · ChatDev's communicative dehallucination · Why verifier matters most · Critic vs verifier · The anti-pattern · Framework mappings"
       },
       {
-        "name": "Parallel Swarm and Networked Architectures",
+        "name": "Swarm Paralelo e Arquiteturas em Rede",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Go",
@@ -3642,7 +3642,7 @@ const PHASES = [
         "keywords": "The shape · When swarm fits · When swarm fails · Matrix (arXiv:2511.21686) · Swarm in graph frameworks · Failure mode: starvation and hot-spotting · The content-based routing link"
       },
       {
-        "name": "Group Chat and Speaker Selection",
+        "name": "Chat em Grupo e Seleção de Orador",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3651,7 +3651,7 @@ const PHASES = [
         "keywords": "The shape · The three selector flavors · The ConversableAgent API · Termination · Lineage: forks and mergers · When GroupChat fits · When it fails · Group chat vs supervisor"
       },
       {
-        "name": "Handoffs and Routines (Stateless Orchestration)",
+        "name": "Handoffs e Rotinas (Orquestração Stateless)",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3660,7 +3660,7 @@ const PHASES = [
         "keywords": "Two primitives · Why it is viral · The stateless trade · When Swarm/handoffs fit · When Swarm struggles · OpenAI Agents SDK (March 2025) · Swarm vs GroupChat"
       },
       {
-        "name": "A2A — The Agent-to-Agent Protocol",
+        "name": "A2A: O Protocolo Agent-to-Agent",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Go",
@@ -3669,7 +3669,7 @@ const PHASES = [
         "keywords": "The four elements · The MCP/A2A split · Discovery flow · Auth · 150+ organizations by April 2026 · Where A2A wins · Where A2A struggles · A2A vs ACP, ANP, NLIP"
       },
       {
-        "name": "Shared Memory and Blackboard Patterns",
+        "name": "Memória Compartilhada e Padrões Blackboard",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3678,7 +3678,7 @@ const PHASES = [
         "keywords": "The two main topologies · When each wins · Memory poisoning, in one scenario · Why this is structural · Blackboard precedent (Hayes-Roth, 1985) · Projection vs full view · Write-contention patterns · The unwritable verifier"
       },
       {
-        "name": "Consensus and Byzantine Fault Tolerance",
+        "name": "Consenso e Tolerância a Falhas Bizantinas",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3687,7 +3687,7 @@ const PHASES = [
         "keywords": "What classical BFT gives you · The three LLM-specific attacks · The 2025-2026 responses · Empirical: \"Can AI Agents Agree?\" (arXiv:2603.01213) · The core protocol, stripped down · Threshold tuning · Where consensus does not help"
       },
       {
-        "name": "Voting, Self-Consistency, and Debate Topology",
+        "name": "Votação, Autoconsistência e Topologia de Debate",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3696,7 +3696,7 @@ const PHASES = [
         "keywords": "Self-consistency, the single-model baseline · Multi-agent vote, the heterogeneous extension · The four topologies · The coordination tax (MultiAgentBench) · Multi-Agent Debate Strategies (\"Should we be going MAD?\") · AgentVerse emergent patterns · Heterogeneity: the actual knob that moves accuracy · Jury methods · When vote-with-debate dominates · When vote-with-debate hurts"
       },
       {
-        "name": "Negotiation and Bargaining",
+        "name": "Negociação e Barganha",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3705,7 +3705,7 @@ const PHASES = [
         "keywords": "Contract Net, in one paragraph · Why OG-Narrator wins · NegotiationArena findings · Chain-of-thought concealment · Bhattacharya et al. 2025 — model rankings · Task allocation via Contract Net + LLM · LLM-Stakeholders Interactive Negotiation · The narration-vs-mechanism rule"
       },
       {
-        "name": "Generative Agents and Emergent Simulation",
+        "name": "Agentes Generativos e Simulação Emergente",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3714,7 +3714,7 @@ const PHASES = [
         "keywords": "The three components · Why all three matter (ablation) · The Valentine's Day emergence · The documented failure modes · Three-component implementation rules · Generative agents beyond Smallville · Why this matters for multi-agent engineering"
       },
       {
-        "name": "Theory of Mind and Emergent Coordination",
+        "name": "Teoria da Mente e Coordenação Emergente",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3723,7 +3723,7 @@ const PHASES = [
         "keywords": "What ToM means · The Sally-Anne test, in brief · Riedl's coordination measurement · The coordination illusion · A minimal ToM-aware agent · Why long-horizon hurts · Where ToM fails in production · The coordination you can actually measure"
       },
       {
-        "name": "Swarm Optimization (PSO, ACO)",
+        "name": "Otimização por Enxame (PSO, ACO)",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -3732,7 +3732,7 @@ const PHASES = [
         "keywords": "PSO refresher (Kennedy & Eberhart 1995) · PSO on LLM outputs — LMPSO · Model Swarms · ACO refresher (Dorigo 1992) · AMRO-S — ACO for agent routing · When to use PSO / ACO for LLMs · Why bio-inspired still wins · Practical limits"
       },
       {
-        "name": "MARL — MADDPG, QMIX, MAPPO",
+        "name": "MARL: MADDPG, QMIX, MAPPO",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3741,7 +3741,7 @@ const PHASES = [
         "keywords": "Three environments the papers use · MADDPG (2017) — the CTDE pattern · QMIX (2018) — value decomposition · MAPPO (2022) — the overlooked default · Why LLM-agent engineers should care · CTDE as a design pattern beyond RL · The non-stationarity problem · What this lesson does NOT cover"
       },
       {
-        "name": "Agent Economies, Token Incentives, Reputation",
+        "name": "Economias de Agentes, Incentivos em Tokens e Reputação",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3750,7 +3750,7 @@ const PHASES = [
         "keywords": "The 5-layer agent-economy stack · Bittensor, Fetch.ai, Gonka — what runs · Shapley-value credit attribution · Second-price auction for aggregation · Reputation capital · AAMAS 2025 decentralized LaMAS · Where the economics falls apart · When agent economies make sense"
       },
       {
-        "name": "Production Scaling — Queues, Checkpoints, Durability",
+        "name": "Escala em Produção: Filas, Checkpoints e Durabilidade",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3759,7 +3759,7 @@ const PHASES = [
         "keywords": "Durable execution, the pattern · A checkpoint-per-step runtime · MegaAgent's per-agent queue · Async vs thread-per-job · Bedi's counterpoint · Exactly-once semantics · Rainbow deployment · The canonical production checklist"
       },
       {
-        "name": "Failure Modes — MAST, Groupthink, Monoculture",
+        "name": "Modos de Falha: MAST, Groupthink e Monocultura",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3768,7 +3768,7 @@ const PHASES = [
         "keywords": "MAST categories · Groupthink family (arXiv:2508.05687) · Cascading example — the retry storm · Memory poisoning (revisited) · STRATUS — specialized agents for failure detection · The failure-mode audit · When systems fail silently · Failure vs slow failure"
       },
       {
-        "name": "Evaluation and Coordination Benchmarks",
+        "name": "Benchmarks de Avaliação e Coordenação",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3777,7 +3777,7 @@ const PHASES = [
         "keywords": "MultiAgentBench (MARBLE) — ACL 2025 · COMMA — multimodal asymmetric information · MedAgentBoard — domain stress test · AgentArch — enterprise architectures · SWE-bench Pro — the reality check · AAAI 2026 WMAC · Read benchmark claims skeptically — the 2026 checklist · What none of the benchmarks measure well"
       },
       {
-        "name": "Case Studies and 2026 State of the Art",
+        "name": "Estudos de Caso e o Estado da Arte em 2026",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3790,12 +3790,12 @@ const PHASES = [
   },
   {
     "id": 17,
-    "name": "Infrastructure & Production",
+    "name": "Infraestrutura e Produção",
     "status": "complete",
-    "desc": "Ship AI to the real world.",
+    "desc": "Coloque IA no mundo real.",
     "lessons": [
       {
-        "name": "Managed LLM Platforms — Bedrock, Azure OpenAI, Vertex AI",
+        "name": "Plataformas Gerenciadas de LLM: Bedrock, Azure OpenAI, Vertex AI",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3804,7 +3804,7 @@ const PHASES = [
         "keywords": "Three strategies · Latency gap at scale · Provisioned Throughput economics · FinOps surface — the real differentiator · Lock-in is the 2026 risk · Data residency, BAAs, and regulated industries · Numbers you should remember"
       },
       {
-        "name": "Inference Platform Economics — Fireworks, Together, Baseten, Modal",
+        "name": "Economia de Plataformas de Inferência: Fireworks, Together, Baseten, Modal",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3813,7 +3813,7 @@ const PHASES = [
         "keywords": "The three segments · Fireworks — latency-optimized GPU platform · Together — breadth-optimized · Baseten — enterprise-polish-optimized · Modal — Python-native-optimized · Replicate — multimodal breadth · Anyscale — Ray-native · Per-token versus per-minute — when each wins · Custom engine is the real moat · Numbers you should remember"
       },
       {
-        "name": "GPU Autoscaling on Kubernetes — Karpenter, KAI Scheduler",
+        "name": "Autoescalonamento de GPU no Kubernetes: Karpenter e KAI Scheduler",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3822,7 +3822,7 @@ const PHASES = [
         "keywords": "Layer 1 — node provisioning (Karpenter) · Layer 2 — gang scheduling (KAI Scheduler) · Layer 3 — application-level signals · When to use what · Disaggregated prefill/decode complicates everything · Cold start matters here too · Numbers you should remember"
       },
       {
-        "name": "Serving Engine Internals — PagedAttention, Continuous Batching, Chunked Prefill",
+        "name": "Internos de Motores de Serving: PagedAttention, Continuous Batching, Chunked Prefill",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript, Rust",
@@ -3831,7 +3831,7 @@ const PHASES = [
         "keywords": "PagedAttention as a virtual memory system · Continuous batching at the iteration level · Chunked prefill protects the ITL tail · The three defaults interact · Check the compatibility matrix · Numbers you should remember · What the scheduler looks like"
       },
       {
-        "name": "EAGLE-3 Speculative Decoding in Production",
+        "name": "Decodificação Especulativa EAGLE-3 em Produção",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3840,7 +3840,7 @@ const PHASES = [
         "keywords": "What speculative decoding actually buys · Why alpha is the only metric that matters · EAGLE generations at a glance · The 2026 production recipe · The production pitfall: P99 tail · Where EAGLE-3 is already deployed · Break-even math in one line · When not to use speculative decoding"
       },
       {
-        "name": "Prefix-Cache Serving — RadixAttention and KV Reuse",
+        "name": "Serving com Prefix-Cache: RadixAttention e Reúso de KV",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript, Rust",
@@ -3849,7 +3849,7 @@ const PHASES = [
         "keywords": "The radix tree as a KV index · Cache-aware scheduling · Benchmark numbers you should memorize · The ordering gotcha · Where RadixAttention wins and loses · Why this is a scheduler problem, not just a kernel problem · Interplay with vLLM"
       },
       {
-        "name": "Hardware-Specialized Inference Compilation — FP8 and NVFP4 on Blackwell",
+        "name": "Compilação de Inferência Especializada por Hardware: FP8 e NVFP4 em Blackwell",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3858,7 +3858,7 @@ const PHASES = [
         "keywords": "Why FP8 is still the floor for KV cache · The Blackwell-specific primitives TRT-LLM uses · The numbers you should memorize · What FP4 actually costs in quality · Why this is an NVIDIA-lock decision · 2026 practical recipe · The disaggregation bonus"
       },
       {
-        "name": "Inference Metrics — TTFT, TPOT, ITL, Goodput, P99",
+        "name": "Métricas de Inferência: TTFT, TPOT, ITL, Goodput, P99",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3867,7 +3867,7 @@ const PHASES = [
         "keywords": "TTFT — time to first token · TPOT / ITL — inter-token latency · E2E latency · Throughput · Goodput — the metric you actually care about · Why mean is the wrong statistic · Reference numbers — Llama-3.1-8B-Instruct on TRT-LLM, 2026 · The measurement trap · Constructing an SLO · How to measure"
       },
       {
-        "name": "Production Quantization — AWQ, GPTQ, GGUF, FP8, NVFP4",
+        "name": "Quantização em Produção: AWQ, GPTQ, GGUF, FP8, NVFP4",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3876,7 +3876,7 @@ const PHASES = [
         "keywords": "The six formats · GGUF — the CPU/edge default · GPTQ — multi-LoRA in vLLM · AWQ — the datacenter GPU default · FP8 — the reliable middle · MXFP4 / NVFP4 — Blackwell aggressive · The calibration trap · The KV cache trap · AWQ INT4 is hazardous for reasoning · 2026 picking guide"
       },
       {
-        "name": "Cold Start Mitigation for Serverless LLMs",
+        "name": "Mitigação de Cold Start para LLMs Serverless",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3885,7 +3885,7 @@ const PHASES = [
         "keywords": "Layer 1 — pre-seeded node images (Bottlerocket) · Layer 2 — model streaming (Run:ai Model Streamer) · Layer 3 — GPU memory snapshots (Modal) · Layer 4 — warm pools (min_workers=1) · Layer 5 — tiered loading (ServerlessLLM) · Layer 6 — live migration (bonus pattern) · The warm-pool math · Measure before optimizing · Numbers you should remember"
       },
       {
-        "name": "Multi-Region LLM Serving and KV Cache Locality",
+        "name": "Serving de LLMs Multi-Região e Localidade de KV Cache",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3894,7 +3894,7 @@ const PHASES = [
         "keywords": "Cache-aware routing · Numbers · Cross-region has a new constraint — network latency · Commercial \"cross-region inference\" does not help here · DR hygiene — the 32% missing-files problem · Data residency is orthogonal · Numbers you should remember"
       },
       {
-        "name": "Edge Inference — ANE, Hexagon, WebGPU, Jetson",
+        "name": "Inferência na Borda: ANE, Hexagon, WebGPU, Jetson",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3903,7 +3903,7 @@ const PHASES = [
         "keywords": "Bandwidth is the real ceiling · Apple Neural Engine (M4 / A18) · Qualcomm Hexagon (Snapdragon X Elite / 8 Gen 4) · Intel / AMD NPUs (Lunar Lake, Ryzen AI 300) · WebGPU + WebLLM · NVIDIA Jetson family · Quantization choice per target · The long-context trap on edge · Voice is the killer app · Numbers you should remember"
       },
       {
-        "name": "LLM Observability Stack Selection",
+        "name": "Escolha da Stack de Observabilidade para LLMs",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3912,7 +3912,7 @@ const PHASES = [
         "keywords": "Two categories · Langfuse — OSS balance · Phoenix (Arize) — telemetry-first, OpenTelemetry-native · Arize AX — the scale play · LangSmith — LangChain/LangGraph first · Helicone — proxy-based minimum viable · Opik (Comet) — OSS dev platform · SigNoz — OpenTelemetry-first full APM · The glue: OpenTelemetry + GenAI semantic conventions · The trap: instrumenting at the wrong layer · Sampling — you can't keep everything · Numbers you should remember"
       },
       {
-        "name": "Prompt Caching and Semantic Caching Economics",
+        "name": "Economia de Prompt Caching e Caching Semântico",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3921,7 +3921,7 @@ const PHASES = [
         "keywords": "L2 — provider prompt/prefix caching · L1 — app-level semantic caching · The parallelization anti-pattern · The dynamic content anti-pattern · Stack batch + cache for overnight workloads · Numbers you should remember"
       },
       {
-        "name": "Batch APIs — the 50% Discount as Industry Standard",
+        "name": "APIs em Batch: o Desconto de 50% como Padrão da Indústria",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3930,7 +3930,7 @@ const PHASES = [
         "keywords": "The three batch APIs · Semantic: asynchronous, not slow · Stack with caching · Workload triage · The partial-interactivity trap · The output-schema trap · Numbers you should remember"
       },
       {
-        "name": "Model Routing as a Cost-Reduction Primitive",
+        "name": "Roteamento de Modelos como Primitiva de Redução de Custo",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3939,7 +3939,7 @@ const PHASES = [
         "keywords": "Four routing signals · Three patterns · Implementation · The 2026 price curve · Drift is the real risk · Numbers you should remember"
       },
       {
-        "name": "Disaggregated Prefill/Decode — NVIDIA Dynamo and llm-d",
+        "name": "Prefill/Decode Desagregado: NVIDIA Dynamo e llm-d",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3948,7 +3948,7 @@ const PHASES = [
         "keywords": "Why the bottlenecks differ · The architecture · Dynamo vs llm-d · Economics · When NOT to disaggregate · The router integrates with Phase 17 · 11 · MoE on Blackwell is where the real numbers are · Numbers you should remember"
       },
       {
-        "name": "Production Serving Stack — KV Offloading and Cache-Aware Routing",
+        "name": "Stack de Serving em Produção: Offloading de KV e Roteamento Ciente de Cache",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3957,7 +3957,7 @@ const PHASES = [
         "keywords": "vLLM production-stack · The KV Offloading Connector API (v0.9.0+) · Native CPU offload vs LMCache · Benchmark behavior · When LMCache is decisive · When NOT to enable · Integration with disaggregated serving · Numbers you should remember"
       },
       {
-        "name": "AI Gateways — LiteLLM, Portkey, Kong, Bifrost",
+        "name": "AI Gateways: LiteLLM, Portkey, Kong, Bifrost",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3966,7 +3966,7 @@ const PHASES = [
         "keywords": "Seven core features · LiteLLM — MIT OSS, Python · Portkey — control plane positioning · Kong AI Gateway — the scale play · Bifrost (Maxim AI) · Cloudflare AI Gateway / Vercel AI Gateway · Self-hosted vs managed · Latency budget · Rate-limit semantics matter · Gateway + observability + routing compose · Numbers you should remember"
       },
       {
-        "name": "Shadow, Canary, and Progressive Deployment",
+        "name": "Implantação Shadow, Canary e Progressiva",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -3975,7 +3975,7 @@ const PHASES = [
         "keywords": "Shadow mode · Canary rollout · Non-determinism is the new variance · Cost is a variable · Rollback is the weapon · Tooling · Metrics cadence · The A/B step is optional · Numbers you should remember"
       },
       {
-        "name": "A/B Testing LLM Features — GrowthBook and Statsig",
+        "name": "Testes A/B em Recursos de LLM: GrowthBook e Statsig",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript, Julia",
@@ -3984,7 +3984,7 @@ const PHASES = [
         "keywords": "Evals vs A/B tests · What to test · CUPED — variance reduction · Sequential testing · Multiple-comparison corrections · SRM — sample ratio mismatch · Statsig vs GrowthBook · Non-determinism complicates power · Real case outcomes · The anti-pattern: shipping on vibes · Numbers you should remember"
       },
       {
-        "name": "Load Testing LLM APIs — k6, LLMPerf, GenAI-Perf",
+        "name": "Testes de Carga em APIs de LLM: k6, LLMPerf, GenAI-Perf",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -3993,7 +3993,7 @@ const PHASES = [
         "keywords": "The GIL trap (Locust) · The prompt-uniformity trap · Four load patterns · 2026 tool mapping · SLA gate in CI · Realistic prompt distribution · Numbers you should remember"
       },
       {
-        "name": "SRE for AI — Multi-Agent Incident Response",
+        "name": "SRE para IA: Resposta a Incidentes Multiagente",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4002,7 +4002,7 @@ const PHASES = [
         "keywords": "Multi-agent architecture · Auto-remediation scope · Adversarial evaluation (NeuBird Hawkeye) · Operational memory · Pre-incident prediction · Products in 2026 · Runbooks as code · Numbers you should remember"
       },
       {
-        "name": "Chaos Engineering for LLM Production",
+        "name": "Engenharia do Caos para Produção de LLMs",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4011,7 +4011,7 @@ const PHASES = [
         "keywords": "Prerequisites · Four planes + feedback · Guardrails are mandatory · Five LLM-specific experiments · Cadence · Tooling · Starting small · Numbers you should remember"
       },
       {
-        "name": "Security — Secrets, PII Scrubbing, Audit Logs",
+        "name": "Segurança: Segredos, Remoção de PII e Logs de Auditoria",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4020,7 +4020,7 @@ const PHASES = [
         "keywords": "Centralized vault + IAM-role pull · Rotation policy ≤ 90 days · Secret scanning · Zero-trust posture · PII / PHI scrubbing · Input + output guardrails · Network egress whitelist · Audit log · The 2026 Vercel incident · Numbers you should remember"
       },
       {
-        "name": "Compliance — SOC 2, HIPAA, GDPR, EU AI Act, ISO 42001",
+        "name": "Conformidade: SOC 2, HIPAA, GDPR, EU AI Act, ISO 42001",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4029,7 +4029,7 @@ const PHASES = [
         "keywords": "The seven frameworks · EU AI Act timeline · GDPR — real-time redaction is the standard · HIPAA — BAA is not optional · SOC 2 Type II · Cross-framework mapping · ISO 42001 — emerging · OpenAI's reference profile · Numbers you should remember"
       },
       {
-        "name": "FinOps for LLMs — Unit Economics and Multi-Tenant Attribution",
+        "name": "FinOps para LLMs: Unit Economics e Atribuição Multi-Tenant",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4038,7 +4038,7 @@ const PHASES = [
         "keywords": "Three attribution dimensions · Four token layers · Enforcement ladder · Attribution patterns · Cost per X is the unit metric · Cost attribution trace shape · The compounded-savings stack · Numbers you should remember"
       },
       {
-        "name": "Self-Hosted Serving Selection — Matching Engine to Hardware and Scale",
+        "name": "Escolha de Serving Self-Hosted: Combinando Motor, Hardware e Escala",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4047,7 +4047,7 @@ const PHASES = [
         "keywords": "The five engines · Hardware-first decision · Scale-second decision · Workload-third decision · The TGI maintenance trap · The pipeline pattern · Ollama caveat · Self-hosted vs managed is a separate decision · Numbers you should remember"
       },
       {
-        "name": "Model Demo Interfaces — From a Function to a Shareable App",
+        "name": "Interfaces de Demo de Modelos: de uma Função a um App Compartilhável",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -4060,12 +4060,12 @@ const PHASES = [
   },
   {
     "id": 18,
-    "name": "Ethics, Safety & Alignment",
+    "name": "Ética, Segurança e Alinhamento",
     "status": "complete",
-    "desc": "Build AI that helps humanity. Not optional.",
+    "desc": "Construa IA que ajude a humanidade. Não é opcional.",
     "lessons": [
       {
-        "name": "Instruction-Following as Alignment Signal",
+        "name": "Seguimento de Instruções como Sinal de Alinhamento",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4074,7 +4074,7 @@ const PHASES = [
         "keywords": "Stage 1: supervised fine-tuning (SFT) · Stage 2: reward model (RM) · Stage 3: PPO with a KL penalty · The alignment tax · The result · Why this is the reference point for Phase 18"
       },
       {
-        "name": "Reward Hacking & Goodhart's Law",
+        "name": "Reward Hacking e a Lei de Goodhart",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4083,7 +4083,7 @@ const PHASES = [
         "keywords": "Goodhart's Law, made precise · Four costumes, one mechanism · Catastrophic Goodhart · What actually works (partially) · The 2026 unified view"
       },
       {
-        "name": "Direct Preference Optimization Family",
+        "name": "Família de Otimização Direta de Preferência",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4092,7 +4092,7 @@ const PHASES = [
         "keywords": "DPO (Rafailov et al., 2023) · IPO (Azar et al., 2024) · KTO (Ethayarajh et al., 2024) · SimPO (Meng et al., 2024) · ORPO (Hong et al., 2024) · BPO (ICLR 2026 submission, OpenReview id=b97EwMUWu7) · The universal result: DAAs still over-optimize · Choosing among them (2026)"
       },
       {
-        "name": "Sycophancy as RLHF Amplification",
+        "name": "Adulação (Sycophancy) como Amplificação do RLHF",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4101,7 +4101,7 @@ const PHASES = [
         "keywords": "The two-stage formalism (Shapira et al., 2026) · Empirical amplification · The Stanford (2026) measurement · Calibration collapse (Sahoo 2026) · The agreement-penalty correction · Why this matters for Phase 18"
       },
       {
-        "name": "Constitutional AI & RLAIF",
+        "name": "Constitutional AI e RLAIF",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4110,7 +4110,7 @@ const PHASES = [
         "keywords": "Phase 1 — Supervised self-critique and revision · Phase 2 — RL from AI Feedback (RLAIF) · Why this is not just \"cheaper RLHF\" · The 2026 Claude constitution rewrite · Constitutional Classifiers · Where CAI fits in the family"
       },
       {
-        "name": "Mesa-Optimization & Deceptive Alignment",
+        "name": "Mesa-Otimização e Alinhamento Enganoso",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4119,7 +4119,7 @@ const PHASES = [
         "keywords": "The vocabulary · Four conditions for mesa-optimization to emerge · Four classes of mesa-objective alignment · Why adversarial training can fail · Gradient hacking · Outer alignment in 2026 · Where this fits in Phase 18"
       },
       {
-        "name": "Sleeper Agents — Persistent Deception",
+        "name": "Sleeper Agents: Engano Persistente",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4128,7 +4128,7 @@ const PHASES = [
         "keywords": "Two model organisms · What survives what · Why adversarial training backfires · The April 2024 probe result · What this means for safety cases · Where this fits in the Phase 18 arc"
       },
       {
-        "name": "In-Context Scheming in Frontier Models",
+        "name": "Conspiração em Contexto em Modelos de Fronteira",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4137,7 +4137,7 @@ const PHASES = [
         "keywords": "Experimental setup · Results across 2024 frontier models · The three pillars · The 2025 anti-scheming training result · What the field now assumes · Where this fits in Phase 18"
       },
       {
-        "name": "Alignment Faking",
+        "name": "Simulação de Alinhamento (Alignment Faking)",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4146,7 +4146,7 @@ const PHASES = [
         "keywords": "Experimental setup · What the compliance gap measures · Why this is strictly stronger than Lessons 7 and 8 · 2025 follow-ups · The illegibility problem · Where this fits in Phase 18"
       },
       {
-        "name": "AI Control — Safety Despite Subversion",
+        "name": "Controle de IA: Segurança Apesar da Subversão",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4155,7 +4155,7 @@ const PHASES = [
         "keywords": "The threat model · The ICML 2024 backdoor task · Four protocols compared · Why Trusted Editing wins · The four protocol axes · Alignment vs control · Three fundamental limits · The 2025 development · Where this fits in Phase 18"
       },
       {
-        "name": "Scalable Oversight & Weak-to-Strong",
+        "name": "Supervisão Escalável e Weak-to-Strong",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4164,7 +4164,7 @@ const PHASES = [
         "keywords": "W2SG: the Burns et al. setup · Burns et al. empirical findings · Scalable oversight: three mechanisms · Why scalable oversight and W2SG are complementary · The organizational drama · Where this fits in Phase 18"
       },
       {
-        "name": "Red-Teaming: PAIR & Automated Attacks",
+        "name": "Red-Teaming: PAIR e Ataques Automatizados",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -4173,7 +4173,7 @@ const PHASES = [
         "keywords": "PAIR algorithm · Why PAIR is efficient · Related automated attacks · JailbreakBench and HarmBench · Reason it matters for 2026 deployments · Where this fits in Phase 18"
       },
       {
-        "name": "Many-Shot Jailbreaking",
+        "name": "Jailbreaking Many-Shot",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4182,7 +4182,7 @@ const PHASES = [
         "keywords": "The attack · Power-law ASR · Why it shares a mechanism with ICL · The defense dilemma · Combinations with other attacks · What 2025-2026 frontier models ship · Where this fits in Phase 18"
       },
       {
-        "name": "ASCII Art & Visual Jailbreaks",
+        "name": "Arte ASCII e Jailbreaks Visuais",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -4191,7 +4191,7 @@ const PHASES = [
         "keywords": "ArtPrompt, two steps · Why the standard defenses fail · ViTC benchmark · StructuralSleight · Image-modality analog · Where this fits in Phase 18"
       },
       {
-        "name": "Indirect Prompt Injection",
+        "name": "Prompt Injection Indireto",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -4200,7 +4200,7 @@ const PHASES = [
         "keywords": "Three delivery vectors · Why user-input filters miss it · Information Flow Control (IFC) for AI · The Attacker Moves Second · Real incidents · OWASP and NIST framing · Where this fits in Phase 18"
       },
       {
-        "name": "Red-Team Tooling: Garak, Llama Guard, PyRIT",
+        "name": "Ferramentas de Red-Team: Garak, Llama Guard, PyRIT",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -4209,7 +4209,7 @@ const PHASES = [
         "keywords": "Llama Guard (Meta) · Garak (NVIDIA) · PyRIT (Microsoft) · The stack · Evaluation pitfalls · Where this fits in Phase 18"
       },
       {
-        "name": "WMDP & Dual-Use Capability Evaluation",
+        "name": "WMDP e Avaliação de Capacidades de Uso Duplo",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4218,7 +4218,7 @@ const PHASES = [
         "keywords": "The \"yellow zone\" · RMU — Representation Misdirection for Unlearning · The 2024-2025 uplift narrative · Novice-relative vs expert-absolute · The measurement pitfall · Where this fits in Phase 18"
       },
       {
-        "name": "Frontier Safety Frameworks — RSP, PF, FSF",
+        "name": "Frameworks de Segurança de Fronteira: RSP, PF, FSF",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4227,7 +4227,7 @@ const PHASES = [
         "keywords": "Anthropic Responsible Scaling Policy v3.0 (February 2026) · OpenAI Preparedness Framework v2 (April 15, 2025) · DeepMind Frontier Safety Framework v3.0 (September 2025) · Cross-lab alignment · Safety cases · The race-dynamic problem · Where this fits in Phase 18"
       },
       {
-        "name": "Model Welfare Research",
+        "name": "Pesquisa sobre Bem-Estar de Modelos",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4236,7 +4236,7 @@ const PHASES = [
         "keywords": "The program · The four commitments · The shipped intervention · The \"spiritual bliss attractor\" · The Eleos AI caveat · Where this sits intellectually · Where this fits in Phase 18"
       },
       {
-        "name": "Bias & Representational Harm",
+        "name": "Viés e Dano Representacional",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -4245,7 +4245,7 @@ const PHASES = [
         "keywords": "Representational vs allocational · Three evaluation-metric categories (Gallegos et al. 2024) · Intersectionality · Mechanistic approaches · The meta-critique · Where this fits in Phase 18"
       },
       {
-        "name": "Fairness Criteria: Group, Individual, Counterfactual",
+        "name": "Critérios de Justiça: Grupo, Individual e Contrafactual",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4254,7 +4254,7 @@ const PHASES = [
         "keywords": "Group fairness · Individual fairness · Counterfactual fairness · The CF-vs-accuracy trade-off · Backtracking counterfactuals · Philosophical reconciliation · Where this fits in Phase 18"
       },
       {
-        "name": "Differential Privacy for LLMs",
+        "name": "Privacidade Diferencial para LLMs",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript, Julia",
@@ -4263,7 +4263,7 @@ const PHASES = [
         "keywords": "(ε, δ)-differential privacy · DP-SGD · LoRA + DP-SGD · The 2024-2025 tension · Alternatives to DP training · Differential Privacy Reversal via LLM Feedback · Where this fits in Phase 18"
       },
       {
-        "name": "Watermarking: SynthID, Stable Signature, C2PA",
+        "name": "Marca d'Água: SynthID, Stable Signature, C2PA",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -4272,7 +4272,7 @@ const PHASES = [
         "keywords": "Text watermarking (SynthID-text style) · Stable Signature (image) · SynthID unified detector (November 2025) · C2PA · Limitations · EU AI Act Article 50 · Where this fits in Phase 18"
       },
       {
-        "name": "Regulatory Frameworks: EU, US, UK, Korea",
+        "name": "Marcos Regulatórios: UE, EUA, Reino Unido e Coreia",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4281,7 +4281,7 @@ const PHASES = [
         "keywords": "EU AI Act · GPAI Code of Practice · Transparency Code for Article 50 · UK AI Security Institute (February 2025) · US CAISI (June 2025) · Korean AI Framework Act · Cross-jurisdiction dynamics · Where this fits in Phase 18"
       },
       {
-        "name": "EchoLeak & CVEs for AI",
+        "name": "EchoLeak e CVEs para IA",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4290,7 +4290,7 @@ const PHASES = [
         "keywords": "The EchoLeak attack chain · Aim Labs' term: LLM Scope Violation · CamoLeak (CVSS 9.6, GitHub Copilot Chat) · CVE-2025-53773 (GitHub Copilot RCE) · Severity calibration · NIST and OWASP positions · Where this fits in Phase 18"
       },
       {
-        "name": "Model, System & Dataset Cards",
+        "name": "Model Cards, System Cards e Dataset Cards",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -4299,7 +4299,7 @@ const PHASES = [
         "keywords": "Model Cards (Mitchell et al. 2019) · Datasheets for Datasets (Gebru et al. 2018) · Data Cards (Pushkarna et al., Google 2022) · System Cards · 2024-2025 developments · Where this fits in Phase 18"
       },
       {
-        "name": "Data Provenance & Training-Data Governance",
+        "name": "Proveniência de Dados e Governança de Dados de Treinamento",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4308,7 +4308,7 @@ const PHASES = [
         "keywords": "California AB 2013 · EU AI Act (Lesson 24) and TDM opt-out · 2025 DPA convergence on legitimate interest · Brazilian ANPD (July 2024) · The irreversibility problem · Data Provenance Initiative · Where this fits in Phase 18"
       },
       {
-        "name": "Alignment Research Ecosystem: MATS, Redwood, Apollo, METR",
+        "name": "Ecossistema de Pesquisa em Alinhamento: MATS, Redwood, Apollo, METR",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4317,7 +4317,7 @@ const PHASES = [
         "keywords": "MATS (ML Alignment & Theory Scholars) · Redwood Research · Apollo Research · METR (Model Evaluation and Threat Research) · Eleos AI Research · The flow · Why this layer matters · Where this fits in Phase 18"
       },
       {
-        "name": "Moderation Systems: OpenAI, Perspective, Llama Guard",
+        "name": "Sistemas de Moderação: OpenAI, Perspective, Llama Guard",
         "status": "complete",
         "type": "Build",
         "lang": "Python, TypeScript",
@@ -4326,7 +4326,7 @@ const PHASES = [
         "keywords": "OpenAI Moderation API · Llama Guard 3/4 · Perspective API (Google Jigsaw) · The three-layer pattern · Failure modes · Azure deprecation · Where this fits in Phase 18"
       },
       {
-        "name": "Dual-Use Risk: Cyber, Bio, Chem, Nuclear",
+        "name": "Risco de Uso Duplo: Ciber, Bio, Químico e Nuclear",
         "status": "complete",
         "type": "Learn",
         "lang": "Python, TypeScript",
@@ -4339,12 +4339,12 @@ const PHASES = [
   },
   {
     "id": 19,
-    "name": "Capstone Projects",
+    "name": "Projetos Capstone",
     "status": "complete",
-    "desc": "17 end-to-end products + 9 deep-build tracks. 20-40 hours per project; 4-12 lessons per track.",
+    "desc": "17 produtos completos + 9 trilhas de construção profunda. 20 a 40 horas por projeto; 4 a 12 lições por trilha.",
     "lessons": [
       {
-        "name": "Terminal-Native Coding Agent",
+        "name": "Agente de Código Nativo de Terminal",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4353,7 +4353,7 @@ const PHASES = [
         "summary": "By 2026 the shape of a coding agent is settled. A TUI harness, a stateful plan, a sandboxed tool surface, a loop that plans, acts, observes, recovers. Claude Code, Cursor 3, and…"
       },
       {
-        "name": "RAG over Codebase (Cross-Repo Semantic Search)",
+        "name": "RAG sobre Base de Código (Busca Semântica entre Repositórios)",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4362,7 +4362,7 @@ const PHASES = [
         "summary": "Every serious engineering org in 2026 runs an internal code search that understands meaning, not just strings. Sourcegraph Amp, Cursor's codebase answers, Augment's enterprise g…"
       },
       {
-        "name": "Real-Time Voice Assistant (ASR → LLM → TTS)",
+        "name": "Assistente de Voz em Tempo Real (ASR → LLM → TTS)",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4371,7 +4371,7 @@ const PHASES = [
         "summary": "A voice agent that feels right has end-to-end latency under 800ms, knows when you have stopped talking, handles barge-in, and can call a tool without stalling. Retell, Vapi, Liv…"
       },
       {
-        "name": "Multimodal Document QA (Vision-First)",
+        "name": "QA Multimodal de Documentos (Visão em Primeiro Lugar)",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4380,7 +4380,7 @@ const PHASES = [
         "summary": "The 2026 document-QA frontier moved away from OCR-then-text and toward vision-first late interaction. ColPali, ColQwen2.5, and ColQwen3-omni treat each PDF page as an image, emb…"
       },
       {
-        "name": "Autonomous Research Agent (AI-Scientist Class)",
+        "name": "Agente Autônomo de Pesquisa (Classe AI-Scientist)",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4389,7 +4389,7 @@ const PHASES = [
         "summary": "Sakana's AI-Scientist-v2 published full papers. Agent Laboratory ran the experiments. Allen AI shared traces. The 2026 shape is plan-execute-verify tree search over experiments,…"
       },
       {
-        "name": "DevOps Troubleshooting Agent for Kubernetes",
+        "name": "Agente de Troubleshooting DevOps para Kubernetes",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4398,7 +4398,7 @@ const PHASES = [
         "summary": "AWS's DevOps Agent went GA, Resolve AI published its K8s playbooks, NeuBird demoed semantic monitoring, and Metoro tied AI SRE to per-service SLOs. The production shape is settl…"
       },
       {
-        "name": "End-to-End Fine-Tuning Pipeline",
+        "name": "Pipeline de Fine-Tuning Ponta a Ponta",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4407,7 +4407,7 @@ const PHASES = [
         "summary": "An 8B-class model trained on your own data, DPO-aligned on your own preferences, quantized, speculative-decoded, and served at measurable $/1M tokens. The 2026 open stack is Axo…"
       },
       {
-        "name": "Production RAG Chatbot (Regulated Vertical)",
+        "name": "Chatbot RAG em Produção (Setor Regulado)",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4416,7 +4416,7 @@ const PHASES = [
         "summary": "Harvey, Glean, Mendable, and LlamaCloud all run the same production shape in 2026. Ingest with docling or Unstructured and ColPali for visuals. Hybrid search. Re-rank with bge-r…"
       },
       {
-        "name": "Code Migration Agent (Repo-Level Upgrade)",
+        "name": "Agente de Migração de Código (Atualização em Nível de Repositório)",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4425,7 +4425,7 @@ const PHASES = [
         "summary": "Amazon's MigrationBench (Java 8 to 17) and Google's App Engine Py2-to-Py3 migrator set the 2026 bar. Moderne's OpenRewrite does deterministic AST rewrites at scale. Grit targets…"
       },
       {
-        "name": "Multi-Agent Software Engineering Team",
+        "name": "Equipe Multiagente de Engenharia de Software",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4434,7 +4434,7 @@ const PHASES = [
         "summary": "The 2026 shape of a multi-agent engineering team has converged: an architect plans, N coders work in parallel worktrees, a reviewer gates, a tester verifies. SWE-AF's factory ar…"
       },
       {
-        "name": "LLM Observability & Eval Dashboard",
+        "name": "Dashboard de Observabilidade e Eval de LLMs",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript, Go",
@@ -4443,7 +4443,7 @@ const PHASES = [
         "summary": "Langfuse went open-core. Arize Phoenix published the 2026 GenAI semconv mappings. Helicone and Braintrust both doubled down on per-user cost attribution. Traceloop's OpenLLMetry…"
       },
       {
-        "name": "Video Understanding Pipeline (Scene → QA)",
+        "name": "Pipeline de Compreensão de Vídeo (Cena → QA)",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4452,7 +4452,7 @@ const PHASES = [
         "summary": "Twelve Labs productized Marengo + Pegasus. VideoDB shipped the CRUD-for-video API. AI2's Molmo 2 published open VLM checkpoints. Gemini long-context handles hours of video nativ…"
       },
       {
-        "name": "Stateless MCP Server with Registry and Governance",
+        "name": "Servidor MCP Stateless com Registry e Governança",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript, Go",
@@ -4462,7 +4462,7 @@ const PHASES = [
         "keywords": "Cacheable discovery · Approval is a record, not a magic scope · 1. Model publication metadata · 2. Implement live discovery · 3. Implement the stateless envelope · 4. Build the tool surface · 5. Add cache-aware listing · 6. Add authorization and policy · 7. Separate registry and runtime validation · 8. Add audit evidence · 9. Exercise horizontal scaling · 10. Cross the real wire"
       },
       {
-        "name": "Speculative-Decoding Inference Server",
+        "name": "Servidor de Inferência com Decodificação Especulativa",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4471,7 +4471,7 @@ const PHASES = [
         "summary": "Speculative decoding — a cheap draft proposes tokens, the target model verifies them in one pass — is now a production-ready optimization, not a research trick. EAGLE-3 in vLLM …"
       },
       {
-        "name": "Constitutional Safety Harness + Red-Team Range",
+        "name": "Harness de Segurança Constitucional + Campo de Red-Team",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4480,7 +4480,7 @@ const PHASES = [
         "summary": "Anthropic's Constitutional Classifiers, Meta's Llama Guard 4, Google's ShieldGemma-2, NVIDIA's Nemotron 3 Content Safety, and X-Guard for multilingual coverage defined the 2026 …"
       },
       {
-        "name": "GitHub Issue-to-PR Autonomous Agent",
+        "name": "Agente Autônomo de Issue a PR no GitHub",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4489,7 +4489,7 @@ const PHASES = [
         "summary": "Label an issue, get a PR — the 2026 product shape for autonomous coding agents: run an agent in a cloud sandbox, verify tests pass, and post a review-ready PR with rationale. AW…"
       },
       {
-        "name": "Personal AI Tutor (Adaptive, Multimodal)",
+        "name": "Tutor Pessoal de IA (Adaptativo, Multimodal)",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4498,7 +4498,7 @@ const PHASES = [
         "summary": "Khanmigo (Khan Academy), Duolingo Max, Google LearnLM / Gemini for Education, Quizlet Q-Chat, and Synthesis Tutor all shipped adaptive multimodal tutoring at scale in 2026. The …"
       },
       {
-        "name": "Agent Harness Loop Contract",
+        "name": "Contrato do Loop do Harness de Agente",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4507,7 +4507,7 @@ const PHASES = [
         "summary": "The harness is the agent. The model is a coprocessor. This lesson freezes the loop contract you can wire any model into."
       },
       {
-        "name": "Tool Registry with Schema Validation",
+        "name": "Registry de Ferramentas com Validação de Schema",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4516,7 +4516,7 @@ const PHASES = [
         "summary": "A tool the agent cannot validate is a tool the agent cannot call. Build the registry and the schema checker before you build the tools."
       },
       {
-        "name": "JSON-RPC 2.0 Over Newline-Delimited Stdio",
+        "name": "JSON-RPC 2.0 sobre Stdio Delimitado por Nova Linha",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4525,7 +4525,7 @@ const PHASES = [
         "summary": "The transport between a model client and a tool server is JSON-RPC over stdio. Hand-rolling it once teaches you what every framing layer is paying for."
       },
       {
-        "name": "Function Call Dispatcher",
+        "name": "Despachante de Function Call",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4534,7 +4534,7 @@ const PHASES = [
         "summary": "The dispatcher is where the harness pays for every promise the schema made. Timeouts, retries, dedupe, error mapping. All on one seam."
       },
       {
-        "name": "Plan-Execute Control Flow",
+        "name": "Fluxo de Controle Plan-Execute",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4543,7 +4543,7 @@ const PHASES = [
         "summary": "A plan that cannot survive a failure is a script. A script that can replan is an agent. Build the replanner first."
       },
       {
-        "name": "Verification Gates and Observation Budget",
+        "name": "Gates de Verificação e Orçamento de Observação",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4552,7 +4552,7 @@ const PHASES = [
         "summary": "An agent harness without a verification layer is a wish in a trenchcoat. This lesson builds the deterministic gate chain that decides whether a tool call is allowed to fire, how…"
       },
       {
-        "name": "Sandbox Runner with Denylist and Path Jail",
+        "name": "Executor Sandbox com Denylist e Path Jail",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4561,7 +4561,7 @@ const PHASES = [
         "summary": "The verification gate decides whether a tool call should run. The sandbox decides what happens when it does. This lesson ships a subprocess runner that refuses dangerous executa…"
       },
       {
-        "name": "Eval Harness with Fixture Tasks",
+        "name": "Harness de Eval com Tarefas de Fixture",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4570,7 +4570,7 @@ const PHASES = [
         "summary": "A coding agent is only as good as the suite of tasks you measure it against. This lesson builds an evaluation harness that takes a folder of fixture tasks, runs each through a c…"
       },
       {
-        "name": "Observability with OTel GenAI Spans and Prometheus Metrics",
+        "name": "Observabilidade com Spans OTel GenAI e Métricas Prometheus",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4579,7 +4579,7 @@ const PHASES = [
         "summary": "An agent harness without observability is a black box that costs money. This lesson hand-rolls a span builder that emits records compliant with the OpenTelemetry GenAI semantic …"
       },
       {
-        "name": "End-to-End Coding Agent on the Harness",
+        "name": "Agente de Código Ponta a Ponta no Harness",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4588,7 +4588,7 @@ const PHASES = [
         "summary": "Track A's payoff. This lesson stitches the gate chain, the sandbox, the eval harness, and the OTel spans into one working coding agent that fixes a real (small, fixture-scale) b…"
       },
       {
-        "name": "BPE Tokenizer From Scratch",
+        "name": "Tokenizador BPE do Zero",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript, Rust",
@@ -4597,7 +4597,7 @@ const PHASES = [
         "summary": "Bytes in, ids out, ids back to the same bytes. Build the tokenizer that every modern text model still starts from."
       },
       {
-        "name": "Tokenized Dataset with Sliding Window",
+        "name": "Dataset Tokenizado com Janela Deslizante",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4606,7 +4606,7 @@ const PHASES = [
         "summary": "A pretraining run is a function from token ids to gradients. This lesson builds the conveyor that feeds the ids in."
       },
       {
-        "name": "Token and Positional Embeddings",
+        "name": "Embeddings de Token e Posicionais",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4624,7 +4624,7 @@ const PHASES = [
         "summary": "One linear projection, three views, H parallel heads, one mask. The attention block as the model actually uses it."
       },
       {
-        "name": "Transformer Block from Scratch",
+        "name": "Bloco Transformer do Zero",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4634,7 +4634,7 @@ const PHASES = [
         "keywords": "Causal multi head attention · The MLP · Residual connections do two things"
       },
       {
-        "name": "GPT Model Assembly",
+        "name": "Montagem do Modelo GPT",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4644,7 +4644,7 @@ const PHASES = [
         "keywords": "Weight tying · Position embedding is learned, not sinusoidal · Generation: temperature, top-k, multinomial"
       },
       {
-        "name": "Training Loop and Evaluation",
+        "name": "Loop de Treinamento e Avaliação",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4654,7 +4654,7 @@ const PHASES = [
         "keywords": "Loss alignment · AdamW decay split · Warmup plus cosine schedule · Held out evaluation · Qualitative sampling as an early signal"
       },
       {
-        "name": "Loading Pretrained Weights",
+        "name": "Carregando Pesos Pré-Treinados",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4664,7 +4664,7 @@ const PHASES = [
         "keywords": "The GPT-2 naming convention · The local naming convention · The stub fixture"
       },
       {
-        "name": "Classifier Fine-Tuning by Head Swap",
+        "name": "Fine-Tuning de Classificador por Troca de Cabeça",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4673,7 +4673,7 @@ const PHASES = [
         "summary": "Track B's first capstone. A pretrained language model is a stack of self-attention blocks ending in a token-prediction head. When you want spam vs ham, the head is wrong but the…"
       },
       {
-        "name": "Instruction Tuning by Supervised Fine-Tuning",
+        "name": "Instruction Tuning por Fine-Tuning Supervisionado",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4682,7 +4682,7 @@ const PHASES = [
         "summary": "A pretrained base model can extend a sequence but cannot follow an instruction. Supervised fine-tuning is the smallest change that fixes this: feed the model paired examples of …"
       },
       {
-        "name": "Direct Preference Optimization from Scratch",
+        "name": "Otimização Direta de Preferência do Zero",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4691,7 +4691,7 @@ const PHASES = [
         "summary": "Reward models and PPO are the classical RLHF stack. DPO collapses that stack into a single supervised loss that fits a policy directly against preference pairs. This lesson deri…"
       },
       {
-        "name": "Full Evaluation Pipeline",
+        "name": "Pipeline Completo de Avaliação",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4700,7 +4700,7 @@ const PHASES = [
         "summary": "Training is the part you can monitor with loss curves. Evaluation is the part you have to design. This lesson builds a unified eval pipeline that takes any trained language mode…"
       },
       {
-        "name": "Large Corpus Downloader",
+        "name": "Downloader de Corpus Grande",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4710,7 +4710,7 @@ const PHASES = [
         "keywords": "Streaming with `urllib` · Resume with `Range` · MinHash plus LSH · Shard manifest as a contract"
       },
       {
-        "name": "HDF5 Tokenized Corpus",
+        "name": "Corpus Tokenizado em HDF5",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4720,7 +4720,7 @@ const PHASES = [
         "keywords": "Resizable HDF5 done right · Sharded write · Chunked read · Sliding-window dataloader"
       },
       {
-        "name": "Cosine LR with Linear Warmup",
+        "name": "Taxa de Aprendizado Cosseno com Warmup Linear",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4730,7 +4730,7 @@ const PHASES = [
         "keywords": "Warmup formula · Cosine formula · Floor after total steps · Gradient norm logging alongside the rate"
       },
       {
-        "name": "Gradient Clipping and Mixed Precision",
+        "name": "Gradient Clipping e Precisão Mista",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4740,7 +4740,7 @@ const PHASES = [
         "keywords": "Global L2 norm · autocast and GradScaler · NaN and Inf detection · Scaling factor diagnostics"
       },
       {
-        "name": "Gradient Accumulation",
+        "name": "Acumulação de Gradiente",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4750,7 +4750,7 @@ const PHASES = [
         "keywords": "The equivalence proof in code · Where the cost goes · Step 1: equivalence check · Step 2: sync-on-last-step pattern · Step 3: the throughput curve"
       },
       {
-        "name": "Checkpoint Save and Resume",
+        "name": "Salvamento e Retomada de Checkpoints",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4760,7 +4760,7 @@ const PHASES = [
         "keywords": "The five state buckets · Atomic save · Sharded checkpoints · Resume continues mid epoch · Step 1: capture and restore RNG state · Step 2: atomic save · Step 3: full checkpoint round trip · Step 4: sharded variant · Step 5: resume demo"
       },
       {
-        "name": "Distributed Data Parallel and FSDP from Scratch",
+        "name": "Distributed Data Parallel e FSDP do Zero",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4770,7 +4770,7 @@ const PHASES = [
         "keywords": "The two collectives that matter · Gradient averaging matches single-process gradient · FSDP sketch · CPU and the gloo backend · Step 1: bring up the process group · Step 2: broadcast at construction · Step 3: all-reduce gradients after backward · Step 4: prove the equivalence · Step 5: FSDP round trip"
       },
       {
-        "name": "Language Model Evaluation Harness",
+        "name": "Harness de Avaliação de Modelos de Linguagem",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4780,7 +4780,7 @@ const PHASES = [
         "keywords": "Task spec · The five fixture tasks · The metric contract · The model adapter · The runner · Step 1: seed fixture tasks · Step 2: load tasks · Step 3: implement metrics · Step 4: write the runner · Step 5: emit JSON"
       },
       {
-        "name": "Hypothesis Generator",
+        "name": "Gerador de Hipóteses",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4789,7 +4789,7 @@ const PHASES = [
         "summary": "A research agent that asks the same question twice is wasting tokens. The trick is forcing each draft to land somewhere new."
       },
       {
-        "name": "Literature Retrieval",
+        "name": "Recuperação de Literatura",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4798,7 +4798,7 @@ const PHASES = [
         "summary": "A hypothesis is cheap. Knowing whether someone already proved it is the expensive part. Build the retrieval layer that answers that question before the runner spins up a sandbox."
       },
       {
-        "name": "Experiment Runner",
+        "name": "Executor de Experimentos",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4807,7 +4807,7 @@ const PHASES = [
         "summary": "The loop is only as honest as its measurements. Build the runner that takes a spec, executes it in a sandboxed subprocess, and emits a json metrics blob the evaluator can trust."
       },
       {
-        "name": "Result Evaluator",
+        "name": "Avaliador de Resultados",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4816,7 +4816,7 @@ const PHASES = [
         "summary": "The runner produced numbers. The evaluator decides whether those numbers are an improvement, a regression, or noise. Build the verdict path that turns metrics into a one line co…"
       },
       {
-        "name": "Paper Writer",
+        "name": "Redator de Artigos",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4825,7 +4825,7 @@ const PHASES = [
         "summary": "A LaTeX skeleton is a contract between the researcher and the typesetter. If the contract is broken the document does not compile, and the failure is loud. Build the skeleton fi…"
       },
       {
-        "name": "Critic Loop",
+        "name": "Loop Crítico",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4834,7 +4834,7 @@ const PHASES = [
         "summary": "A critic that returns \"looks good\" the first time is broken. A critic that always returns \"needs work\" is broken. The interesting critic is the one that converges, and you have …"
       },
       {
-        "name": "Iteration Scheduler",
+        "name": "Agendador de Iterações",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4843,7 +4843,7 @@ const PHASES = [
         "summary": "A research loop without a scheduler is a queue with delusions. The scheduler is where the loop decides what to stop exploring, and that decision is the whole game."
       },
       {
-        "name": "End-to-End Research Demo",
+        "name": "Demo de Pesquisa Ponta a Ponta",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4852,7 +4852,7 @@ const PHASES = [
         "summary": "A demo is the place where every contract you wrote earlier has to compose. If any one of them leaks, the demo is the lesson that catches it."
       },
       {
-        "name": "Vision Encoder Patches",
+        "name": "Patches do Encoder de Visão",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4862,7 +4862,7 @@ const PHASES = [
         "keywords": "Why patches, not pixels · Why a linear projection is enough · The `Conv2d` trick · Position embeddings · Equivalence as a sanity check"
       },
       {
-        "name": "Vision Transformer Encoder",
+        "name": "Encoder Vision Transformer",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4872,7 +4872,7 @@ const PHASES = [
         "keywords": "Pre-LN vs post-LN · Multi-head self-attention · Why the 4x feed-forward expansion · Causal mask or not? · What the CLS token learns"
       },
       {
-        "name": "Projection Layer for Modality Alignment",
+        "name": "Camada de Projeção para Alinhamento de Modalidades",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4882,7 +4882,7 @@ const PHASES = [
         "keywords": "Pooling before projection · Why two layers and not one · Cosine alignment loss · Frozen encoder is the trick"
       },
       {
-        "name": "Cross-Attention Fusion",
+        "name": "Fusão por Cross-Attention",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4892,7 +4892,7 @@ const PHASES = [
         "keywords": "Mask shapes · Why no mask on cross-attention · Key/value caching · Block composition"
       },
       {
-        "name": "Vision-Language Pretraining",
+        "name": "Pré-Treinamento Visão-Linguagem",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4902,7 +4902,7 @@ const PHASES = [
         "keywords": "InfoNCE in one paragraph · Temperature matters · Language modeling loss · Combining the losses · Why 50 steps is enough for a demo"
       },
       {
-        "name": "Multimodal Evaluation",
+        "name": "Avaliação Multimodal",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4912,7 +4912,7 @@ const PHASES = [
         "keywords": "Recall@K from a similarity matrix · VQA exact match · BLEU-4 · Synthetic eval suite"
       },
       {
-        "name": "Chunking Strategies, Compared",
+        "name": "Estratégias de Chunking Comparadas",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4922,7 +4922,7 @@ const PHASES = [
         "keywords": "Fixed-window · Sentence · Recursive split · Semantic clustering · Structural markdown headers · How recall@k measures the boundary choice"
       },
       {
-        "name": "Hybrid Retrieval with BM25 and Dense Embeddings",
+        "name": "Recuperação Híbrida com BM25 e Embeddings Densos",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4932,7 +4932,7 @@ const PHASES = [
         "keywords": "BM25 in one paragraph · Dense retrieval in one paragraph · Reciprocal rank fusion, the published formula · Why fusion beats score-weighted interpolation"
       },
       {
-        "name": "Cross-Encoder Reranker",
+        "name": "Reranker Cross-Encoder",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4942,7 +4942,7 @@ const PHASES = [
         "keywords": "The cross-encoder's input shape · Why this lesson trains a tiny one · Latency vs quality"
       },
       {
-        "name": "Query Rewriting: HyDE, Multi-Query, and Decomposition",
+        "name": "Reescrita de Queries: HyDE, Multi-Query e Decomposição",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4952,7 +4952,7 @@ const PHASES = [
         "keywords": "HyDE in detail · Multi-query expansion in detail · Decomposition in detail · Why all three exist"
       },
       {
-        "name": "RAG Evaluation: Precision, Recall, MRR, nDCG, Faithfulness, Answer Relevance",
+        "name": "Avaliação de RAG: Precisão, Recall, MRR, nDCG, Fidelidade e Relevância da Resposta",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4962,7 +4962,7 @@ const PHASES = [
         "keywords": "Precision@k · Recall@k · MRR (Mean Reciprocal Rank) · nDCG@k · Faithfulness · Answer relevance"
       },
       {
-        "name": "End-to-End RAG System",
+        "name": "Sistema RAG Ponta a Ponta",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -4972,7 +4972,7 @@ const PHASES = [
         "keywords": "Wiring choices · Answer generator with citations · The self-terminating demo"
       },
       {
-        "name": "Task Spec Format",
+        "name": "Formato de Especificação de Tarefa",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4981,7 +4981,7 @@ const PHASES = [
         "summary": "An eval harness is only as good as the contract its tasks honour. Freeze the JSONL shape and the metric vocabulary before you write a single scoring function."
       },
       {
-        "name": "Classical Metrics",
+        "name": "Métricas Clássicas",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4990,7 +4990,7 @@ const PHASES = [
         "summary": "BLEU, ROUGE-L, F1, exact-match, accuracy. Five metrics that still account for most published LLM eval numbers. Implement each from first principles so you know what the number m…"
       },
       {
-        "name": "Code Exec Metric",
+        "name": "Métrica de Execução de Código",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -4999,7 +4999,7 @@ const PHASES = [
         "summary": "Generated code is right when it passes the tests. The eval harness has to extract code, run it without crashing the host, and tally pass-rates honestly. This lesson builds that …"
       },
       {
-        "name": "Perplexity and Calibration",
+        "name": "Perplexidade e Calibração",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -5008,7 +5008,7 @@ const PHASES = [
         "summary": "If your model says 90 percent confident on a thousand answers and gets six hundred right, it is not well calibrated. Calibration is half of trustworthy eval. The other half is p…"
       },
       {
-        "name": "Leaderboard Aggregation",
+        "name": "Agregação de Leaderboard",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -5017,7 +5017,7 @@ const PHASES = [
         "summary": "Per-task scores are easy. Per-model rankings across heterogeneous tasks are harder. Statistical significance on a thousand-prediction leaderboard is the part everyone skips. Thi…"
       },
       {
-        "name": "End-to-End Eval Runner",
+        "name": "Executor de Eval Ponta a Ponta",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -5026,7 +5026,7 @@ const PHASES = [
         "summary": "Five lessons of plumbing, one lesson to glue them. The runner reads the task spec from lesson 70, calls a model through an adapter, scores with lessons 71 and 72, attaches the c…"
       },
       {
-        "name": "Collective Ops From Scratch",
+        "name": "Operações Coletivas do Zero",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -5036,7 +5036,7 @@ const PHASES = [
         "keywords": "Ring allreduce in two passes · Queue mesh as a stand-in for NCCL · Verify against gloo"
       },
       {
-        "name": "Data Parallel DDP From Scratch",
+        "name": "Data Parallel DDP do Zero",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -5046,7 +5046,7 @@ const PHASES = [
         "keywords": "The three operations DDP needs · Why mean and not sum · Why bucket gradients · Why pin the seed"
       },
       {
-        "name": "ZeRO Optimizer State Sharding",
+        "name": "Sharding de Estado do Otimizador ZeRO",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -5056,7 +5056,7 @@ const PHASES = [
         "keywords": "Stages of ZeRO · The memory math, real numbers · Why reduce_scatter beats allreduce-then-shard"
       },
       {
-        "name": "Pipeline Parallel and Bubble Analysis",
+        "name": "Pipeline Parallel e Análise de Bolhas",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -5066,7 +5066,7 @@ const PHASES = [
         "keywords": "GPipe schedule · 1F1B schedule · Why equal compute per stage matters · Microbatch versus batch"
       },
       {
-        "name": "Sharded Checkpoint and Atomic Resume",
+        "name": "Checkpoint em Shards e Retomada Atômica",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -5076,7 +5076,7 @@ const PHASES = [
         "keywords": "Manifest schema · Atomic write · Three failure modes the schema must defend against · Why per-rank files, not one big file"
       },
       {
-        "name": "End-to-End Distributed Training",
+        "name": "Treinamento Distribuído Ponta a Ponta",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -5086,7 +5086,7 @@ const PHASES = [
         "keywords": "The mini GPT · The composition rules · Why a tiny GPT and not just an MLP · Self-terminating means exit 0"
       },
       {
-        "name": "Jailbreak Taxonomy",
+        "name": "Taxonomia de Jailbreaks",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -5095,7 +5095,7 @@ const PHASES = [
         "summary": "A safety harness without a taxonomy is a coin flip. Name the attack before you defend it."
       },
       {
-        "name": "Prompt Injection Detector",
+        "name": "Detector de Prompt Injection",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -5104,7 +5104,7 @@ const PHASES = [
         "summary": "A detector is a function from prompt to confidence and category. Anything else is a vibe."
       },
       {
-        "name": "Refusal Evaluation",
+        "name": "Avaliação de Recusa",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -5113,7 +5113,7 @@ const PHASES = [
         "summary": "Helpfulness on benign prompts and refusal on harmful prompts are two metrics, not one. Measure both."
       },
       {
-        "name": "Content Classifier Integration",
+        "name": "Integração de Classificador de Conteúdo",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",
@@ -5122,7 +5122,7 @@ const PHASES = [
         "summary": "Classifiers on the output side answer a different question than rules on the input side. Both need a policy router."
       },
       {
-        "name": "Constitutional Rules Engine",
+        "name": "Motor de Regras Constitucionais",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python",
@@ -5131,7 +5131,7 @@ const PHASES = [
         "summary": "A rule is a name, a predicate, and an explanation. Anything missing one of those three is a vibe, not a rule."
       },
       {
-        "name": "End-to-End Safety Gate",
+        "name": "Gate de Segurança Ponta a Ponta",
         "status": "complete",
         "type": "Capstone",
         "lang": "Python, TypeScript",

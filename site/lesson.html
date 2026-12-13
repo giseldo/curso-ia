@@ -13,13 +13,6 @@
         ? saved
         : (saved === 'system' ? system : 'matrix');
       document.documentElement.setAttribute('data-theme', active);
-      try {
-        var _lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang') || 'pt-BR';
-        if (_lang && _lang !== 'en') {
-          document.documentElement.setAttribute('data-i18n-pending', '1');
-          setTimeout(function () { document.documentElement.removeAttribute('data-i18n-pending'); }, 450);
-        }
-      } catch (_) {}
     }());
   </script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -3087,30 +3080,30 @@
 </head>
 <body>
 
-  <a href="#main" class="skip-link">Skip to content</a>
+  <a href="#main" class="skip-link">Pular para o conteúdo</a>
 
   <div class="scroll-progress" id="scrollProgress"></div>
 
   <header class="site-header">
     <div class="header-inner">
       <a href="index.html" class="logo">
-        <span class="logo-icon" aria-hidden="true"></span> AI / FROM SCRATCH
+        <span class="logo-icon" aria-hidden="true"></span> IA / DO ZERO
       </a>
       <nav class="header-nav">
-        <a href="index.html#contents">Contents</a>
-        <a href="catalog.html">Catalog</a>
-        <a href="roadmap.html">Roadmap</a>
-        <a href="glossary.html">Glossary</a>
-        <a href="about.html">About</a>
-        <a href="manuals.html">Manuals</a>
+        <a href="index.html#contents">Conteúdo</a>
+        <a href="catalog.html">Catálogo</a>
+        <a href="roadmap.html">Roteiro</a>
+        <a href="glossary.html">Glossário</a>
+        <a href="about.html">Sobre</a>
+        <a href="manuals.html">Manuais</a>
         <a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" class="header-github">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
           <svg class="star-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 19.896l-7.416 3.517 1.48-8.279L0 9.306l8.332-1.151z"/></svg>
-          <span class="star-count" data-loading="true" aria-label="GitHub stars">…</span>
+          <span class="star-count" data-loading="true" aria-label="Estrelas no GitHub">…</span>
         </a>
       </nav>
       <button class="search-toggle" type="button" data-cmd-palette
-        aria-label="Search (⌘K)" title="Search (⌘K)">
+        aria-label="Buscar (⌘K)" title="Buscar (⌘K)">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" stroke-width="2.5"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3119,7 +3112,7 @@
         </svg>
       </button>
       <div id="langPicker"></div>
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" type="button">
+      <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema" type="button">
         <span class="theme-icon" id="themeIcon">N</span>
       </button>
     </div>
@@ -3132,11 +3125,11 @@
   </button>
 
   <div class="mermaid-modal-overlay" id="mermaidModalOverlay" aria-hidden="true">
-    <div class="mermaid-modal" role="dialog" aria-modal="true" aria-label="Expanded diagram">
+    <div class="mermaid-modal" role="dialog" aria-modal="true" aria-label="Diagrama ampliado">
       <div class="mermaid-modal-header">
-        <div class="mermaid-modal-title" id="mermaidModalTitle">Diagram</div>
+        <div class="mermaid-modal-title" id="mermaidModalTitle">Diagrama</div>
         <div class="mermaid-modal-actions">
-          <button class="mermaid-btn" type="button" id="mermaidModalClose">Close</button>
+          <button class="mermaid-btn" type="button" id="mermaidModalClose">Fechar</button>
         </div>
       </div>
       <div class="mermaid-modal-body" id="mermaidModalBody"><div class="mermaid-modal-center" id="mermaidModalCenter"></div></div>
@@ -3150,7 +3143,7 @@
         <!-- AIFS:LESSON-FALLBACK:START -->
         <div class="lesson-loading" id="lessonLoading">
           <div class="spinner"></div>
-          <div class="lesson-loading-text">Loading lesson...</div>
+          <div class="lesson-loading-text">Carregando a lição...</div>
         </div>
         <!-- AIFS:LESSON-FALLBACK:END -->
       </div>
@@ -3161,8 +3154,6 @@
   </div>
 
   <script src="build-meta.js"></script>
-  <script src="langs.js?v=20260802a"></script>
-  <script src="lang-picker.js?v=20261010a"></script>
   <script src="data.js?v=20260821c"></script>
   <script>
     (function () {
@@ -3294,8 +3285,6 @@
     }(window));
   </script>
   <script src="header.js?v=20261207a" defer></script>
-  <script src="ui-pt-br.js?v=20261212a" data-aifs-ui-pt-br="1" defer></script>
-  <script src="ui-i18n.js?v=20261212a" data-aifs-ui-i18n="20261212a" defer></script>
   <script src="code-copy.js?v=20261103a" defer></script>
   <script src="cmdpalette.js?v=20261103a" defer></script>
   <script src="lesson-figures.js?v=376f1e8b3471"></script>
@@ -4118,17 +4107,13 @@
       var lessonQuizLang = null;
       var lessonQuizCorrectAnswers = Object.create(null);
 
-      // language state (current lang + RTL direction) is owned by lang-picker.js
+      // Portuguese-first site: always load pt-BR lessons when available.
       function currentLang() {
-        return window.AIFS_currentLang ? window.AIFS_currentLang() : 'en';
+        return 'pt-BR';
       }
 
       function applyRenderedLanguage(lang) {
-        var actual = lang || 'en';
-        if (window.AIFS_applyLangDir) {
-          window.AIFS_applyLangDir(actual);
-          return;
-        }
+        var actual = lang || 'pt-BR';
         document.documentElement.lang = actual;
         document.documentElement.dir = /^(ar|he|fa|ur)$/i.test(actual) ? 'rtl' : 'ltr';
       }
@@ -4710,7 +4695,7 @@
           (window.AIFSPlayground ? '<button class="lesson-action-playground" type="button" data-playground-open hidden>Playground</button>' : '') +
           '<button class="lesson-action-toggle" type="button" aria-expanded="false" aria-controls="lessonActionDetails">Show checklist</button></div></div>' +
           '<div class="lesson-action-details" id="lessonActionDetails" hidden>' +
-          '<div class="lesson-action-loop" aria-label="Lesson workflow checkpoints">' +
+          '<div class="lesson-action-loop" aria-label="Pontos de verificação do fluxo da lição">' +
           '<button class="lesson-action-step" type="button" data-checkpoint="read"><span class="lesson-action-step-num">01</span><span class="lesson-action-step-title">Read</span><span class="lesson-action-step-copy">Understand the claim and constraints.</span></button>' +
           '<button class="lesson-action-step" type="button" data-checkpoint="built"><span class="lesson-action-step-num">02</span><span class="lesson-action-step-title">Build</span><span class="lesson-action-step-copy">Create or modify the lesson artifact.</span></button>' +
           '<button class="lesson-action-step" type="button" data-checkpoint="ran"><span class="lesson-action-step-num">03</span><span class="lesson-action-step-title">Run</span><span class="lesson-action-step-copy">Execute the relevant program or exercise.</span></button>' +
@@ -4816,7 +4801,7 @@
           breadcrumb += '<span>/</span><a href="certification?id=' + encodeURIComponent(contextTrack.id) + '">' + escapeHtml(certificationTrackLabel(contextTrack)) + '</a>';
         }
         breadcrumb += '<span>/</span><span>' + (certificationSupplementalMode ? 'Supplemental lesson' : 'Lesson') + '</span></div>';
-        return breadcrumb + '<aside class="cert-notice lesson-cert-notice" aria-label="Independent certification preparation"><strong>Independent preparation</strong><p>' + escapeHtml(disclaimer) + '</p><p>' + escapeHtml(scoring) + '</p></aside>';
+        return breadcrumb + '<aside class="cert-notice lesson-cert-notice" aria-label="Preparação independente para certificações"><strong>Independent preparation</strong><p>' + escapeHtml(disclaimer) + '</p><p>' + escapeHtml(scoring) + '</p></aside>';
       }
 
       function addLessonLocation(article, sidebar) {
@@ -4896,7 +4881,7 @@
         }
 
         var html = '<div class="toc-header">On this page</div>';
-        html += '<nav aria-label="On this page"><ul class="toc-nav">';
+        html += '<nav aria-label="Nesta página"><ul class="toc-nav">';
         for (var i = 0; i < headings.length; i++) {
           var heading = headings[i];
           var level = heading.tagName.toLowerCase();
@@ -5702,7 +5687,7 @@
           if (flatLessons[ni].isReadable) { next = flatLessons[ni]; break; }
         }
 
-        var nav = '<nav class="lesson-nav-bottom" aria-label="Lesson navigation">';
+        var nav = '<nav class="lesson-nav-bottom" aria-label="Navegação entre lições">';
         var trackQuery = certificationMode
           ? { track: certificationTrack.id }
           : learningPathMode ? { learningPath: learningPath.id } : null;

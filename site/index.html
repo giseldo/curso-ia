@@ -38,17 +38,8 @@
     } catch (_) {
       document.documentElement.dataset.theme = 'matrix';
     }
-    try {
-      const _lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang') || 'pt-BR';
-      if (_lang && _lang !== 'en') {
-        document.documentElement.setAttribute('data-i18n-pending', '1');
-        setTimeout(() => document.documentElement.removeAttribute('data-i18n-pending'), 450);
-      }
-    } catch (_) {}
   </script>
   <script src="header.js?v=20261207a" defer></script>
-  <script src="ui-pt-br.js?v=20261212a" data-aifs-ui-pt-br="1" defer></script>
-  <script src="ui-i18n.js?v=20261212a" data-aifs-ui-i18n="20261212a" defer></script>
   <link rel="stylesheet" href="style.css?v=20261208a">
   <link rel="stylesheet" href="next-step.css?v=20261130a">
   <script type="application/ld+json">
@@ -1344,12 +1335,12 @@
 </head>
 <body class="course-home">
 
-  <a href="#main" class="skip-link">Skip to content</a>
+  <a href="#main" class="skip-link">Pular para o conteúdo</a>
 
-  <aside class="site-banner" aria-label="Announcement" data-announcement="manuals-20261114">
+  <aside class="site-banner" aria-label="Anúncio" data-announcement="manuals-20261114">
     <div class="site-banner-inner">
-      <span class="site-banner-tag">New</span>
-      <p class="site-banner-text"><span class="site-banner-short">Detailed manuals. </span><a class="site-banner-link" href="manuals.html">Read the manuals<span aria-hidden="true"> →</span></a></p>
+      <span class="site-banner-tag">Novo</span>
+      <p class="site-banner-text"><span class="site-banner-short">Manuais detalhados. </span><a class="site-banner-link" href="manuals.html">Leia os manuais<span aria-hidden="true"> →</span></a></p>
     </div>
   </aside>
   <script>
@@ -1361,23 +1352,23 @@
   <header class="site-header">
     <div class="header-inner">
       <a href="index.html" class="logo">
-        <span class="logo-icon" aria-hidden="true"></span> AI / FROM SCRATCH
+        <span class="logo-icon" aria-hidden="true"></span> IA / DO ZERO
       </a>
-      <noscript><a href="catalog.html">Catalog</a></noscript>
+      <noscript><a href="catalog.html">Catálogo</a></noscript>
       <nav class="header-nav" hidden>
-        <a href="#contents">Contents</a>
-        <a href="#books">Books</a>
-        <a href="catalog.html">Catalog</a>
-        <a href="roadmap.html">Roadmap</a>
-        <a href="glossary.html">Glossary</a>
-        <a href="about.html">About</a>
+        <a href="#contents">Conteúdo</a>
+        <a href="#books">Livros</a>
+        <a href="catalog.html">Catálogo</a>
+        <a href="roadmap.html">Roteiro</a>
+        <a href="glossary.html">Glossário</a>
+        <a href="about.html">Sobre</a>
         <a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" class="header-github">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-          <span class="star-count" data-loading="true" aria-label="GitHub stars">…</span>
+          <span class="star-count" data-loading="true" aria-label="Estrelas no GitHub">…</span>
         </a>
       </nav>
       <button class="search-toggle" type="button" data-cmd-palette
-        aria-label="Search (⌘K)" title="Search (⌘K)">
+        aria-label="Buscar (⌘K)" title="Buscar (⌘K)">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" stroke-width="2.5"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1386,7 +1377,7 @@
         </svg>
       </button>
       <div id="langPicker"></div>
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" type="button">
+      <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema" type="button">
         <span class="theme-icon" id="themeIcon">N</span>
       </button>
     </div>
@@ -1394,19 +1385,19 @@
 
   <main id="main">
 
-    <section class="manual-masthead container" aria-label="Course introduction">
+    <section class="manual-masthead container" aria-label="Introdução ao curso">
       <div class="course-intro">
-        <p class="course-edition"><span id="mastheadLessonCount">542 lessons</span><span id="mastheadPhaseCount">20 phases</span><span>Free &amp; open source</span></p>
-        <h1 class="manual-title">AI Engineering<br>from Scratch</h1>
-        <p class="manual-tagline" dir="auto">Build a neural net, a tokenizer, and an AI agent in Python. Work through the math before you use a library.</p>
+        <p class="course-edition"><span id="mastheadLessonCount">542 lições</span><span id="mastheadPhaseCount">20 fases</span><span>Gratuito e código aberto</span></p>
+        <h1 class="manual-title">Engenharia de IA<br>do Zero</h1>
+        <p class="manual-tagline" dir="auto">Construir uma rede neural, um tokenizer e um agente de IA em Python.</p>
         <div class="masthead-cta">
           <a class="masthead-btn masthead-btn--primary" id="mastheadStart" href="lesson?path=phases/00-setup-and-tooling/01-dev-environment">
-            <span id="mastheadStartLabel">Start the Course</span>
+            <span id="mastheadStartLabel">Começar o curso</span>
             <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 10h15m-6-6 6 6-6 6"/></svg>
           </a>
           <a class="masthead-btn" href="learning-paths.html">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4" cy="4" r="2"/><circle cx="16" cy="4" r="2"/><circle cx="4" cy="16" r="2"/><path d="M4 6v8m12-8c0 7-12 1-12 8"/></svg>
-            <span>Explore Learning Paths</span>
+            <span>Explorar trilhas de aprendizado</span>
           </a>
         </div>
         <div class="next-step next-step--inset next-step--new" id="homeNextStep">
@@ -1416,27 +1407,27 @@
       <div class="course-kit">
         <div class="masthead-install">
           <div class="masthead-install-bar">
-            <span>Learn in your terminal</span>
+            <span>Aprenda no seu terminal</span>
             <button class="copy-chip" type="button" id="installCopy"
                     data-cmd="npx skills add rohitg00/ai-engineering-from-scratch"
-                    aria-label="Copy the install command">
+                    aria-label="Copie o comando de instalação">
               <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
                 <rect x="3.5" y="3.5" width="7" height="7"/>
                 <path d="M8.5 3.5v-2h-7v7h2"/>
               </svg>
-              <span id="installCopyLabel" role="status" aria-live="polite">copy</span>
+              <span id="installCopyLabel" role="status" aria-live="polite">copiar</span>
             </button>
           </div>
           <pre id="installCmd">npx skills add <span class="cmd-package">rohitg00/ai-engineering-from-scratch</span>
 <span class="cmd-prompt">&gt;</span> <span class="cmd-skill">Use start-learning to begin the course.</span></pre>
-          <div class="masthead-install-agents" aria-label="Works with any coding agent">
+          <div class="masthead-install-agents" aria-label="Funciona com qualquer agente de codificação">
             <span class="agent-chip"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude</span>
             <span class="agent-chip"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg>Cursor</span>
             <span class="agent-chip"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>Codex</span>
-            <span class="agent-chip">+ any SKILL.md agent</span>
+            <span class="agent-chip">+ qualquer agente SKILL.md</span>
           </div>
         </div>
-        <p class="masthead-install-caption reveal" style="--stagger-delay: 160ms;">Your agent becomes your tutor: placement quiz, personalized path, lessons taught interactively in your terminal. <a href="skills.html">How it works <span aria-hidden="true">→</span></a></p>
+        <p class="masthead-install-caption reveal" style="--stagger-delay: 160ms;">Seu agente vira seu tutor: teste de nivelamento, trilha personalizada e lições interativas no seu terminal. <a href="skills.html">Como funciona <span aria-hidden="true">→</span></a></p>
       <!-- GENERATED:HOME-VIEWS:START -->
       <!-- GENERATED:HOME-VIEWS:END -->
       </div>
@@ -1470,13 +1461,13 @@
             </g>
             <g data-marker fill="url(#bead)" stroke="var(--bg)" stroke-width="2.5"><circle r="11"/></g>
           </svg>
-          <div class="descent-loss">Loss <span data-loss></span></div>
+          <div class="descent-loss">Perdas <span data-loss></span></div>
         </div>
         <figcaption>
           <div class="descent-heading">
-            <a id="descentTitle" href="lesson?path=phases/01-math-foundations/08-optimization"><span>Fig. 01</span> Gradient descent <svg viewBox="0 0 16 16" width="14" height="14" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3m-9 0h9v9"/></svg></a>
-            <label>Learning rate
-              <select aria-label="Learning rate">
+            <a id="descentTitle" href="lesson?path=phases/01-math-foundations/08-optimization"><span>Fig. 01</span> Descenso gradual <svg viewBox="0 0 16 16" width="14" height="14" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3m-9 0h9v9"/></svg></a>
+            <label>Taxa de aprendizagem
+              <select aria-label="Taxa de aprendizagem">
                 <option value="0.08" data-hint="Small steps reduce loss slowly. Compare step 10 at a rate of 0.30.">0.08</option>
                 <option value="0.30" data-hint="Press play to see how changing two weights reduces the error." selected>0.30</option>
                 <option value="1.50" data-hint="The steps overshoot the minimum. Watch loss rise at step 4.">1.50</option>
@@ -1484,25 +1475,25 @@
             </label>
           </div>
           <div class="descent-controls" hidden>
-            <button type="button" data-play aria-label="Play descent">
+            <button type="button" data-play aria-label="Jogar descida">
               <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
                 <path class="descent-play" d="M5 3v14l12-7z"/>
                 <path class="descent-pause" d="M5 4h3.5v12H5zM12 4h3.5v12H12z"/>
               </svg>
             </button>
-            <input type="range" min="0" max="10" value="3" step="1" aria-label="Gradient descent step">
-            <span class="descent-index" aria-hidden="true">Step <span data-index>3</span>/10</span>
-            <button type="button" data-reset aria-label="Reset to the first step" title="Reset to the first step">
+            <input type="range" min="0" max="10" value="3" step="1" aria-label="Passo de descida gradual">
+            <span class="descent-index" aria-hidden="true">Passo <span data-index>3</span>/10</span>
+            <button type="button" data-reset aria-label="Reset para o primeiro passo" title="Reset para o primeiro passo">
               <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 9a6.5 6.5 0 1 1 1 5m-1-10v5h5"/></svg>
             </button>
           </div>
-          <p class="descent-hint" data-explain aria-live="polite">Press play to see how changing two weights reduces the error.</p>
+          <p class="descent-hint" data-explain aria-live="polite">Pressão play para ver como mudar dois pesos reduz o erro.</p>
         </figcaption>
       </figure>
       <nav class="masthead-start" aria-labelledby="mastheadStartTitle">
         <div class="home-heading">
-          <h2 id="mastheadStartTitle">Start where you are</h2>
-          <a class="masthead-start-more" href="#contents">Browse all 20 phases <span aria-hidden="true">↓</span></a>
+          <h2 id="mastheadStartTitle">Comece de onde você está</h2>
+          <a class="masthead-start-more" href="#contents">Explorar todas as 20 fases <span aria-hidden="true">↓</span></a>
         </div>
         <ul class="masthead-start-list">
           <li>
@@ -1514,9 +1505,9 @@
                 <path d="m28 33 6 3-6 6m11-2 10-2" stroke-width="2"/>
                 <path d="m14 19 3 2v28l-3-2Z" fill="currentColor" stroke="none"/>
               </svg>
-              <span class="masthead-start-who">New to AI</span>
-              <span class="masthead-start-lesson">Set up your dev environment</span>
-              <span class="masthead-start-time">Phase 00 <span>45 min</span></span>
+              <span class="masthead-start-who">Novos para a IA</span>
+              <span class="masthead-start-lesson">Configure o seu ambiente de desenvolvimento</span>
+              <span class="masthead-start-time">Fase 00 <span>45 min</span></span>
             </a>
           </li>
           <li>
@@ -1528,9 +1519,9 @@
                 <path d="M39 39 58 9v20Z" fill="var(--blueprint-tint-strong)" stroke-dasharray="2 2"/>
                 <path d="M39 39 58 9m-6 2 6-2v6" stroke-width="2.2"/>
               </svg>
-              <span class="masthead-start-who">I know Python</span>
-              <span class="masthead-start-lesson">Build intuition for linear algebra</span>
-              <span class="masthead-start-time">Phase 01 <span>60 min</span></span>
+              <span class="masthead-start-who">Eu conheço o Python.</span>
+              <span class="masthead-start-lesson">Construir intuição para álgebra linear</span>
+              <span class="masthead-start-time">Fase 01 <span>60 min</span></span>
             </a>
           </li>
           <li>
@@ -1544,9 +1535,9 @@
                 <path d="m18 23 10-5 11 5-11 5zm21-10 10-5 11 5-11 5z" fill="currentColor"/>
                 <path d="M8 29 39 44l31-16" stroke-width="2"/>
               </svg>
-              <span class="masthead-start-who">Build an LLM</span>
-              <span class="masthead-start-lesson">Write your first tokenizer</span>
-              <span class="masthead-start-time">Phase 10 <span>90 min</span></span>
+              <span class="masthead-start-who">Construir um LLM</span>
+              <span class="masthead-start-lesson">Escreva o seu primeiro tokenizer</span>
+              <span class="masthead-start-time">Fase 10 <span>90 min</span></span>
             </a>
           </li>
           <li>
@@ -1559,9 +1550,9 @@
                 <path d="m27 23 12 6v12l-12-6Z" fill="var(--blueprint-tint-strong)"/>
                 <path d="m51 23-12 6v12l12-6Z" fill="currentColor"/>
               </svg>
-              <span class="masthead-start-who">Build an AI agent</span>
-              <span class="masthead-start-lesson">Find out why capable models fail</span>
-              <span class="masthead-start-time">Phase 14 <span>45 min</span></span>
+              <span class="masthead-start-who">Construir um agente de IA</span>
+              <span class="masthead-start-lesson">Descubra por que os modelos capazes falham</span>
+              <span class="masthead-start-time">Fase 14 <span>45 min</span></span>
             </a>
           </li>
         </ul>
@@ -1570,16 +1561,16 @@
 
     <details class="course-definition container" id="what-is-ai-engineering">
       <summary>
-        <h2 id="whatIsAiEngineeringTitle">What is AI engineering?</h2>
+        <h2 id="whatIsAiEngineeringTitle">O que é engenharia de IA?</h2>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 9h16"/><path d="M9 1v16"/></svg>
       </summary>
       <div>
-        <p>AI engineering is the practice of building and testing software that uses machine learning models. When you build a support agent, you decide which documents it can read, test its answers against past tickets, and set rules for when a person takes over.</p>
+        <p>A engenharia de IA é a prática de construir e testar software que usa modelos de aprendizado de máquina. Quando você constrói um agente de suporte, decide quais documentos ele pode ler, testa suas respostas contra chamados anteriores e define regras para quando uma pessoa assume.</p>
         <p id="course-facts">
-          <span data-fact="lessons">542</span> lessons across <span data-fact="phases">20</span> phases, with translations in <span data-fact="translations">10</span> languages.<br>
-          Code in <span data-fact="languages">Python, TypeScript, Rust, Julia, Go</span>.<br>
-          Price: free, with no signup. Licensed under <span data-fact="license">MIT</span>.<br>
-          Lessons last updated on <span data-fact="updated">11 December 2026</span>.
+          <span data-fact="lessons">542</span> lições em <span data-fact="phases">20</span> fases, com traduções em <span data-fact="translations">10</span> idiomas.<br>
+          Código em <span data-fact="languages">Python, TypeScript, Rust, Julia, Go</span>.<br>
+          Preço: gratuito, sem cadastro. Licenciado sob <span data-fact="license">MIT</span>.<br>
+          Última atualização das lições em <span data-fact="updated">11 de dezembro de 2026</span>.
         </p>
       </div>
     </details>
@@ -1587,58 +1578,58 @@
 
     <section class="toc container" id="contents" aria-labelledby="curriculumTitle">
       <div class="home-heading">
-        <h2 id="curriculumTitle">Curriculum</h2>
-        <p class="toc-summary"><span id="tocPhaseCount">20 phases</span> · <span id="tocLessonCount">542 lessons</span> <a href="catalog.html">Search the catalog <span aria-hidden="true">→</span></a></p>
+        <h2 id="curriculumTitle">Currículo</h2>
+        <p class="toc-summary"><span id="tocPhaseCount">20 fases</span> · <span id="tocLessonCount">542 lições</span> <a href="catalog.html">Procure no catálogo <span aria-hidden="true">→</span></a></p>
       </div>
-      <div class="toc-subtitle">Tap a phase to expand its lessons. Each one ships when its math, code, and test are all written.</div>
-      <div class="phase-filters" role="group" aria-label="Filter curriculum" hidden>
-        <button type="button" data-phases="all" aria-pressed="true">All phases</button>
-        <button type="button" data-phases="0 1 2" aria-pressed="false">Foundations</button>
-        <button type="button" data-phases="3 4 5 6 7 8 9" aria-pressed="false">Deep learning</button>
-        <button type="button" data-phases="10 11 12" aria-pressed="false">Language models</button>
-        <button type="button" data-phases="13 14 15 16" aria-pressed="false">Agents</button>
-        <button type="button" data-phases="17 18 19" aria-pressed="false">Production</button>
+      <div class="toc-subtitle">Toque em uma fase para ver suas lições. Cada uma é publicada quando sua matemática, seu código e seu teste estão escritos.</div>
+      <div class="phase-filters" role="group" aria-label="Currículo de filtragem" hidden>
+        <button type="button" data-phases="all" aria-pressed="true">Todas as fases</button>
+        <button type="button" data-phases="0 1 2" aria-pressed="false">Fundamentos</button>
+        <button type="button" data-phases="3 4 5 6 7 8 9" aria-pressed="false">Aprendizagem profunda</button>
+        <button type="button" data-phases="10 11 12" aria-pressed="false">Modelos de linguagem</button>
+        <button type="button" data-phases="13 14 15 16" aria-pressed="false">Agentes</button>
+        <button type="button" data-phases="17 18 19" aria-pressed="false">Produção</button>
       </div>
       <div class="toc-list" id="phasesGrid"></div>
-      <noscript><a href="catalog.html">Browse every lesson in the catalog</a></noscript>
+      <noscript><a href="catalog.html">Explorar todas as lições no catálogo</a></noscript>
     </section>
 
     <div class="machine-row container" id="machines">
-      <h2 class="machine-row-title">Interactive simulations</h2>
+      <h2 class="machine-row-title">Simulações interativas</h2>
       <div class="machine-row-grid">
     <section class="agent-machine-feature" aria-labelledby="agentMachineTitle">
       <a class="agent-machine-link" href="inside-an-ai-agent.html">
         <div class="agent-machine-copy">
-          <div class="preface-eyebrow">FIG_AGT · Interactive simulation</div>
-          <h2 id="agentMachineTitle">Inside an AI Agent</h2>
-          <p>An AI agent is more than an LLM call. Run one request through a working machine, switch off retrieval, tools or the verifier, and watch what fails.</p>
-          <span class="agent-machine-cta">Break the machine →</span>
+          <div class="preface-eyebrow">FIG_AGT · Simulação interativa</div>
+          <h2 id="agentMachineTitle">Por dentro de um Agente de IA</h2>
+          <p>Um agente de IA é mais do que uma chamada de LLM. Execute uma requisição em uma máquina funcional, desligue a recuperação, as ferramentas ou o verificador e veja o que falha.</p>
+          <span class="agent-machine-cta">Quebrar a máquina →</span>
         </div>
-        <img class="agent-machine-light" src="anatomy/inside-an-ai-agent-machine.png" width="2400" height="1260" loading="lazy" decoding="async" alt="An isometric card-processing machine with a nameplate on each station: request, memory, retrieval, model, tools, verifier, output, trace and the runtime loop.">
+        <img class="agent-machine-light" src="anatomy/inside-an-ai-agent-machine.png" width="2400" height="1260" loading="lazy" decoding="async" alt="Uma máquina isométrica de processamento de cartões com uma placa em cada estação: requisição, memória, recuperação, modelo, ferramentas, verificador, saída, rastro e o loop de execução.">
         <img class="agent-machine-dark" src="anatomy/inside-an-ai-agent-machine-dark.png" width="2400" height="1260" loading="lazy" decoding="async" alt="">
       </a>
     </section>
     <section class="agent-machine-feature" aria-labelledby="decompilerMachineTitle">
       <a class="agent-machine-link" href="inside-a-decompiler.html">
         <div class="agent-machine-copy">
-          <div class="preface-eyebrow">FIG_DEC · Interactive simulation</div>
-          <h2 id="decompilerMachineTitle">Inside a Decompiler</h2>
-          <p>A decompiler turns bytes into code you can read. Run one small function through nine stations, strip the symbols or switch the decoder, and watch the ledger split what was observed from what was inferred.</p>
-          <span class="agent-machine-cta">Break the machine →</span>
+          <div class="preface-eyebrow">FIG_DEC · Simulação interativa</div>
+          <h2 id="decompilerMachineTitle">Por dentro de um Descompilador</h2>
+          <p>Um descompilador transforma bytes em código legível. Passe uma pequena função por nove etapas, remova os símbolos ou troque o decodificador e veja o registro separar o que foi observado do que foi inferido.</p>
+          <span class="agent-machine-cta">Quebrar a máquina →</span>
         </div>
-        <img class="agent-machine-light" src="anatomy/inside-a-decompiler-machine.png" width="2400" height="1260" loading="lazy" decoding="async" alt="An isometric bench with a carriage on one rail and nine stations, each with a nameplate: header, sections, disassembly, CFG, lift, types, structure, pseudocode and ledger.">
+        <img class="agent-machine-light" src="anatomy/inside-a-decompiler-machine.png" width="2400" height="1260" loading="lazy" decoding="async" alt="Uma bancada isométrica com um carrinho sobre um trilho e nove estações, cada uma com uma placa: cabeçalho, seções, desmontagem, CFG, elevação, tipos, estrutura, pseudocódigo e registro.">
         <img class="agent-machine-dark" src="anatomy/inside-a-decompiler-machine-dark.png" width="2400" height="1260" loading="lazy" decoding="async" alt="">
       </a>
     </section>
     <section class="agent-machine-feature" aria-labelledby="gpuMachineTitle">
       <a class="agent-machine-link" href="inside-an-llm-serving-gpu.html">
         <div class="agent-machine-copy">
-          <div class="preface-eyebrow">FIG_GPU · Interactive simulation</div>
-          <h2 id="gpuMachineTitle">Inside an LLM Serving GPU</h2>
-          <p>Decode reads every weight for every token. Follow one request through an NVIDIA L4 or GB10, fill the KV pool, switch to FP8, and watch memory bandwidth set the speed with numbers from the SGLang 101 runs.</p>
-          <span class="agent-machine-cta">Break the machine →</span>
+          <div class="preface-eyebrow">FIG_GPU · Simulação interativa</div>
+          <h2 id="gpuMachineTitle">Por dentro de uma GPU servindo LLMs</h2>
+          <p>A decodificação lê todos os pesos para cada token. Acompanhe uma requisição em uma NVIDIA L4 ou GB10, preencha o pool KV, mude para FP8 e veja a largura de banda de memória ditar a velocidade com números reais do SGLang 101.</p>
+          <span class="agent-machine-cta">Quebrar a máquina →</span>
         </div>
-        <img class="agent-machine-light" src="anatomy/inside-an-llm-serving-gpu-machine.png" width="2400" height="1260" loading="lazy" decoding="async" alt="An isometric NVIDIA L4 card on a host board: a host CPU, a PCIe riser, the GPU die with its SMs and L2 band, six GDDR6 packages with colored memory cells, and a see-through heatsink.">
+        <img class="agent-machine-light" src="anatomy/inside-an-llm-serving-gpu-machine.png" width="2400" height="1260" loading="lazy" decoding="async" alt="Uma placa NVIDIA L4 isométrica sobre uma placa-mãe: uma CPU host, um riser PCIe, o die da GPU com seus SMs e a faixa de L2, seis módulos GDDR6 com células de memória coloridas e um dissipador transparente.">
         <img class="agent-machine-dark" src="anatomy/inside-an-llm-serving-gpu-machine-dark.png" width="2400" height="1260" loading="lazy" decoding="async" alt="">
       </a>
     </section>
@@ -1656,23 +1647,23 @@
           <div class="modal-progress" id="modalProgress" style="display:none;"></div>
           <div class="modal-progress-bar" id="modalProgressBar" style="display:none;"><div class="modal-progress-bar-fill" id="modalProgressBarFill"></div></div>
           <label class="modal-search-wrap" id="modalSearchWrap" for="modalSearch">
-            <span class="modal-search-label">Search lessons</span>
-            <input type="search" class="modal-search" id="modalSearch" placeholder="Search by lesson name" autocomplete="off" spellcheck="false">
+            <span class="modal-search-label">Buscar lições</span>
+            <input type="search" class="modal-search" id="modalSearch" placeholder="Buscar pelo nome da lição" autocomplete="off" spellcheck="false">
           </label>
         </div>
         <div class="modal-lessons" id="modalLessons"></div>
         <div class="modal-footer">
-          <span class="modal-footer-note" id="modalSaveStatus" role="status">Progress saved in browser only</span>
-          <button class="modal-reset" id="modalReset" type="button">Reset progress</button>
+          <span class="modal-footer-note" id="modalSaveStatus" role="status">O progresso é salvo apenas no navegador</span>
+          <button class="modal-reset" id="modalReset" type="button">Redefinir progresso</button>
         </div>
       </div>
     </div>
 
 
     <section class="stat-block lesson-loop container" aria-labelledby="lessonLoopTitle">
-      <h2 class="stat-block-title" id="lessonLoopTitle">How every lesson works</h2>
+      <h2 class="stat-block-title" id="lessonLoopTitle">Como cada lição funciona</h2>
       <div class="preface-body lesson-loop-intro">
-        <p>This curriculum is the spine. In <span id="prefacePhaseCount">every phase</span>, you build the small version before you use a library. Take the agent loop. A language model can ask to call a function. Your code has to run it, check the result, and decide when to stop.</p>
+        <p>Este currículo é a espinha dorsal. Em <span id="prefacePhaseCount">cada fase</span>, você constrói a versão reduzida antes de usar uma biblioteca. Veja o loop de agente: um modelo de linguagem pode pedir para chamar uma função; seu código precisa executá-la, verificar o resultado e decidir quando parar.</p>
       </div>
       <figure class="lesson-loop-art" style="--stagger-delay: 100ms;">
 <svg class="lesson-loop-figure lesson-loop-wide" xmlns="http://www.w3.org/2000/svg" width="1200" height="290" viewBox="45 24 1200 290" aria-hidden="true" focusable="false">
@@ -1762,47 +1753,47 @@
 <text style="fill:var(--ink)" x="67.5" y="1194.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18">pronto para seu agente.</text>
 </svg>
         <ol class="lesson-loop-steps">
-          <li>The problem: a concrete failure. An LLM returns text and cannot act.</li>
-          <li>Build it: raw code, no framework. A ReAct loop in stdlib Python.</li>
-          <li>Use it: the production tools. Where agent SDKs run the same loop.</li>
-          <li>Ship it: an artifact you keep. A skill your coding agent can load.</li>
+          <li>O problema: uma falha concreta. Um LLM retorna texto e não consegue agir.</li>
+          <li>Construa: código puro, sem framework. Um loop ReAct em Python stdlib.</li>
+          <li>Use: as ferramentas de produção. Onde SDKs de agentes rodam o mesmo loop.</li>
+          <li>Entregue: um artefato seu. Uma skill que seu agente de código pode carregar.</li>
         </ol>
-        <figcaption>Write the small version first, then see where production tools do the same work. The example is <a href="/learn/agent-engineering/the-agent-loop">The Agent Loop</a> in Phase 14.</figcaption>
+        <figcaption>Escreva a versão reduzida primeiro e depois veja onde as ferramentas de produção fazem o mesmo trabalho. O exemplo é <a href="/learn/agent-engineering/the-agent-loop">O Loop de Agente</a> na Fase 14.</figcaption>
       </figure>
     </section>
 
     <section class="agent-tutor container" id="agent-tutor" aria-labelledby="agentTutorTitle">
       <div class="agent-tutor-head">
         <div>
-          <p class="agent-tutor-eyebrow">Your agent is the tutor</p>
-          <h2 class="agent-tutor-title" id="agentTutorTitle">Study in your terminal</h2>
+          <p class="agent-tutor-eyebrow">O seu agente é o tutor.</p>
+          <h2 class="agent-tutor-title" id="agentTutorTitle">Estude no seu terminal</h2>
         </div>
-        <p class="agent-tutor-lede">Install the course skills in your coding agent. It can check your starting level, plan a route through the lessons, and quiz you on the code you write.</p>
+        <p class="agent-tutor-lede">Instale as skills do curso no seu agente de código. Ele avalia seu nível inicial, planeja uma rota pelas lições e testa você no código que escrever.</p>
       </div>
       <ol class="tutor-steps">
         <li class="tutor-step">
           <span class="tutor-step-num">01</span>
           <code class="tutor-step-cmd">npx skills add rohitg00/ai-engineering-from-scratch</code>
-          <h3 class="tutor-step-title">Install the skills</h3>
-          <p class="tutor-step-text">No clone needed. Works in Claude Code, Codex, Cursor, and any agent that reads SKILL.md.</p>
+          <h3 class="tutor-step-title">Instalar as habilidades</h3>
+          <p class="tutor-step-text">Não precisa clonar. Funciona no Claude Code, Codex, Cursor e em qualquer agente que leia SKILL.md.</p>
         </li>
         <li class="tutor-step">
           <span class="tutor-step-num">02</span>
           <code class="tutor-step-cmd">/find-your-level</code>
-          <h3 class="tutor-step-title">Find your level</h3>
-          <p class="tutor-step-text">Ten questions. Your agent maps what you already know to a starting phase, marks what you can skip, and estimates the hours.</p>
+          <h3 class="tutor-step-title">Descubra seu nível</h3>
+          <p class="tutor-step-text">Dez perguntas. Seu agente mapeia o que você já sabe para uma fase inicial, marca o que você pode pular e estima as horas de estudo.</p>
         </li>
         <li class="tutor-step">
           <span class="tutor-step-num">03</span>
           <code class="tutor-step-cmd">/start-learning</code>
-          <h3 class="tutor-step-title">Get your plan</h3>
-          <p class="tutor-step-text">Your agent saves your goal and placement to LEARNING.md, a study plan that lives next to your code.</p>
+          <h3 class="tutor-step-title">- Tome o plano .</h3>
+          <p class="tutor-step-text">Seu agente salva seu objetivo e nivelamento em LEARNING.md, um plano de estudos que fica ao lado do seu código.</p>
         </li>
         <li class="tutor-step">
           <span class="tutor-step-num">04</span>
           <code class="tutor-step-cmd">/learn</code>
-          <h3 class="tutor-step-title">Learn every session</h3>
-          <p class="tutor-step-text">A warm-up on the last lesson, the next lesson taught section by section in your terminal, a quiz, and your progress recorded.</p>
+          <h3 class="tutor-step-title">Aprenda cada sessão</h3>
+          <p class="tutor-step-text">Um aquecimento sobre a última lição, a próxima lição ensinada seção por seção no seu terminal, um quiz e seu progresso registrado.</p>
         </li>
       </ol>
       <p class="agent-tutor-foot">Travou em um tema ou em um bug? <code>/course-guide</code> aponta a lição exata. Os comandos são mostrados para o Claude Code. No Codex, digite o nome da skill. Em outros agentes, peça para usar a skill pelo nome. <a href="skills.html">Ver todas as skills <span aria-hidden="true">→</span></a></p>
@@ -1810,31 +1801,31 @@
 
     <section class="course-paths container" id="choose-path" aria-labelledby="coursePathsTitle">
       <header class="course-paths-header">
-        <h2 id="coursePathsTitle">Choose the work you want to do</h2>
+        <h2 id="coursePathsTitle">Escolha o trabalho que você quer fazer</h2>
         <div class="course-paths-header-copy">
-          <p>AI engineering is larger than model code. Choose one of four core learning paths, then learn from the same source, labs, tests, and artifacts in the browser or on GitHub.</p>
+          <p>Engenharia de IA vai além de código de modelos. Escolha uma das quatro trilhas principais e aprenda com o mesmo código-fonte, laboratórios, testes e artefatos no navegador ou no GitHub.</p>
           <div class="course-paths-entry-links">
-            <a href="learning-paths.html">View Learning Paths</a>
-            <a href="learning-paths.html#career-routes">Browse career routes</a>
+            <a href="learning-paths.html">Ver trilhas de aprendizado</a>
+            <a href="learning-paths.html#career-routes">Explorar rotas de carreira</a>
           </div>
         </div>
       </header>
-      <nav class="learning-paths-domain-nav" aria-label="Choose a core AI engineering domain">
-        <div class="learning-paths-overview-root">AI Engineering<span>learn the system, the work, and the build</span></div>
+      <nav class="learning-paths-domain-nav" aria-label="Escolha um domínio central de engenharia de IA">
+        <div class="learning-paths-overview-root">Engenharia de IA<span>aprenda o sistema, o trabalho e a construção</span></div>
         <div class="learning-paths-domain-links">
-          <a class="learning-paths-domain-link" href="learning-paths.html#building-and-deploying" aria-label="Explore the competencies for Building and Deploying AI Applications"><strong>Building and Deploying AI Applications</strong><span>interfaces · grounding · evaluation · production</span></a>
-          <a class="learning-paths-domain-link" href="learning-paths.html#software-fundamentals" aria-label="Explore the competencies for Software Engineering Fundamentals"><strong>Software Engineering Fundamentals</strong><span>full stack · data · architecture · reliability · scale</span></a>
-          <a class="learning-paths-domain-link" href="learning-paths.html#coding-agents" aria-label="Explore the competencies for Agent-Assisted Engineering"><strong>Agent-Assisted Engineering</strong><span>frame · plan · delegate · verify · improve</span></a>
-          <a class="learning-paths-domain-link" href="learning-paths.html#shaping-the-build" aria-label="Explore the competencies for Product Judgment and Delivery"><strong>Product Judgment and Delivery</strong><span>outcomes · evidence · risk · metrics · feedback</span></a>
+          <a class="learning-paths-domain-link" href="learning-paths.html#building-and-deploying" aria-label="Explorar as competências de Construção e Publicação de Aplicações de IA"><strong>Construir e implantar aplicações de IA</strong><span>interfaces · embasamento · avaliação · produção</span></a>
+          <a class="learning-paths-domain-link" href="learning-paths.html#software-fundamentals" aria-label="Explorar as competências de Fundamentos de Engenharia de Software"><strong>Fundamentos de engenharia de software</strong><span>full stack · dados · arquitetura · confiabilidade · escala</span></a>
+          <a class="learning-paths-domain-link" href="learning-paths.html#coding-agents" aria-label="Explorar as competências de Engenharia Assistida por Agentes"><strong>Engenharia assistida por agentes</strong><span>enquadrar · planejar · delegar · verificar · melhorar</span></a>
+          <a class="learning-paths-domain-link" href="learning-paths.html#shaping-the-build" aria-label="Explorar as competências de Julgamento e Entrega de Produto"><strong>Julgamento de produto e entrega</strong><span>resultados · evidências · risco · métricas · feedback</span></a>
         </div>
       </nav>
     </section>
 
     <section class="books container" id="books">
-      <h2 class="toc-title">The book edition · six volumes</h2>
-      <div class="toc-subtitle" style="--stagger-delay: 80ms;">The course, compiled. EPUB and PDF built from the same lessons and attached to every GitHub release. The site stays the living edition. Every chapter links back here for the animated figures, quizzes, and code.</div>
+      <h2 class="toc-title">A edição em livro · seis volumes</h2>
+      <div class="toc-subtitle" style="--stagger-delay: 80ms;">O curso compilado. EPUB e PDF gerados das mesmas lições e anexados a cada release no GitHub. O site continua sendo a edição viva, com figuras animadas, quizzes e código.</div>
       <div class="books-grid" id="booksGrid"></div>
-      <div class="books-note">Links resolve to the newest <a href="https://github.com/rohitg00/ai-engineering-from-scratch/releases" target="_blank" rel="noopener">GitHub release</a> · rebuilt by CI from the lessons on every release · <a href="https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/book/README.md" target="_blank" rel="noopener">how it's made</a></div>
+      <div class="books-note">Os links apontam para a mais recente <a href="https://github.com/rohitg00/ai-engineering-from-scratch/releases" target="_blank" rel="noopener">release no GitHub</a> · reconstruído pelo CI a partir das lições a cada release · <a href="https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/book/README.md" target="_blank" rel="noopener">como é feito</a></div>
     </section>
 
     <script>
@@ -1871,23 +1862,23 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>© 2026 · open source · free forever</p>
+      <p>© 2026 · código aberto · gratuito para sempre</p>
       <div class="footer-links">
         <a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener">GitHub</a>
-        <a href="about.html">About</a>
-        <a href="certifications.html">Certifications</a>
-        <a href="catalog.html">Catalog</a>
-        <a href="manuals.html">Manuals</a>
-        <a href="/blogs">Blogs &amp; Guides</a>
-        <a href="/cheatsheets">Cheat Sheets</a>
-        <a href="/practice">Practice</a>
-        <a href="/interviews">Interviews</a>
-        <a href="/compare">Compare</a>
-        <a href="/how-to">How-To Guides</a>
-        <a href="glossary.html">Glossary</a>
-        <a href="https://github.com/rohitg00/ai-engineering-from-scratch/issues/new?template=bug_report.yml&amp;title=%5Bbug%5D%20site%3A%20" target="_blank" rel="noopener">Report</a>
-        <a href="developer.html">For devs</a>
-        <a href="sponsors.html">Sponsor us</a>
+        <a href="about.html">Sobre</a>
+        <a href="certifications.html">Certificações</a>
+        <a href="catalog.html">Catálogo</a>
+        <a href="manuals.html">Manuais</a>
+        <a href="/blogs">Blogs e Guias</a>
+        <a href="/cheatsheets">Folhas de Referência</a>
+        <a href="/practice">Prática</a>
+        <a href="/interviews">Entrevistas</a>
+        <a href="/compare">Comparar</a>
+        <a href="/how-to">Guias Práticos</a>
+        <a href="glossary.html">Glossário</a>
+        <a href="https://github.com/rohitg00/ai-engineering-from-scratch/issues/new?template=bug_report.yml&amp;title=%5Bbug%5D%20site%3A%20" target="_blank" rel="noopener">Reportar</a>
+        <a href="developer.html">Para devs</a>
+        <a href="sponsors.html">Apoie o projeto</a>
       </div>
     </div>
   </footer>
@@ -1972,8 +1963,6 @@
   </script>
 
   <script src="descent.js?v=20261212a" defer></script>
-  <script src="langs.js?v=20260802a"></script>
-  <script src="lang-picker.js?v=20261010a" defer></script>
   <script src="app.js?v=20261212a" defer></script>
   <script src="data.js?v=20260821c" defer></script>
   <script src="progress.js?v=20260822a"></script>

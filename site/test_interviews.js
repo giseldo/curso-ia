@@ -191,8 +191,8 @@ test('clean URLs route to the pages and the old .html URLs redirect', () => {
 });
 
 test('the menu, the footers, the hub pages and the roadmap link to the interviews', () => {
-  assert.match(fs.readFileSync(path.join(__dirname, 'header.js'), 'utf8'), /ensureNavigationLink\(nav, '\/interviews', 'Interviews', ''\)/);
-  assert.match(fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8'), /<a href="\/interviews">Interviews<\/a>/);
+  assert.match(fs.readFileSync(path.join(__dirname, 'header.js'), 'utf8'), /ensureNavigationLink\(nav, '\/interviews', 'Entrevistas', ''\)/);
+  assert.match(fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8'), /<a href="\/interviews">Entrevistas<\/a>/);
   assert.match(fs.readFileSync(path.join(__dirname, 'build-hubs.js'), 'utf8'), /\['\/interviews', 'Interviews'\]/);
   const roadmap = fs.readFileSync(path.join(__dirname, 'roadmap.html'), 'utf8');
   const main = roadmap.slice(roadmap.indexOf('<main'), roadmap.indexOf('</main>'));

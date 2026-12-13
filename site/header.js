@@ -10,17 +10,16 @@
   var CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
   var NARROW_HEADER_QUERY = '(max-width: 820px)';
   var NARRATION_VERSION = '20260829a';
-  var UI_I18N_VERSION = '20261212a';
   var STAR_NUDGE_VERSION = '20261013a';
   var THEME_MENU_VERSION = '20261029a';
   var COMPACT_HEADER_QUERY = '(max-width: 1180px)';
-  var PRIORITY_LABELS = ['catalog', 'learning paths', 'projects', 'practice', 'interviews'];
+  var PRIORITY_LABELS = ['catálogo', 'trilhas de aprendizado', 'projetos', 'prática', 'entrevistas'];
   var COMPACT_PRIORITY_COUNT = 3;
   var FREE_CREDITS_TOTAL = '$4.8M';
   var NAV_GROUPS = [
-    { label: 'Learn', keys: ['how-to-learn.html', 'skills.html', 'catalog.html', 'learning-paths.html', 'index.html#contents', 'roadmap.html', 'projects.html', 'practice.html', 'interviews.html'] },
-    { label: 'Reference', keys: ['manuals.html', 'cheatsheets.html', 'glossary.html', 'index.html#books', 'certifications.html', 'landscape.html', 'blogs.html'] },
-    { label: 'Yours', keys: ['highlights.html'] },
+    { label: 'Aprender', keys: ['how-to-learn.html', 'skills.html', 'catalog.html', 'learning-paths.html', 'index.html#contents', 'roadmap.html', 'projects.html', 'practice.html', 'interviews.html'] },
+    { label: 'Referência', keys: ['manuals.html', 'cheatsheets.html', 'glossary.html', 'index.html#books', 'certifications.html', 'landscape.html', 'blogs.html'] },
+    { label: 'Seus itens', keys: ['highlights.html'] },
     { label: '', keys: ['free-credits.html', 'whats-new.html', 'about.html', 'sponsors.html'] }
   ];
   var NAV_ORDER = NAV_GROUPS.reduce(function (all, group) { return all.concat(group.keys); }, []);
@@ -50,11 +49,11 @@
     other: 'M2.5 8h10M9 4.5L12.5 8 9 11.5'
   };
   var TAB_ITEMS = [
-    { href: 'catalog.html', label: 'Learn', icon: 'M3 4h7v16H3zM14 4h7v16h-7z' },
-    { href: 'learning-paths.html', label: 'Paths', icon: 'M5 19V9M5 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 5v10M19 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 19h8a6 6 0 0 0 6-6' },
-    { href: '/practice', label: 'Practice', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z' },
-    { href: 'projects.html', label: 'Projects', icon: 'M4 20l6-6M14 4l6 6-8 8-6-6z' },
-    { href: 'roadmap.html', label: 'Progress', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' }
+    { href: 'catalog.html', label: 'Aprender', icon: 'M3 4h7v16H3zM14 4h7v16h-7z' },
+    { href: 'learning-paths.html', label: 'Trilhas', icon: 'M5 19V9M5 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 5v10M19 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 19h8a6 6 0 0 0 6-6' },
+    { href: '/practice', label: 'Prática', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z' },
+    { href: 'projects.html', label: 'Projetos', icon: 'M4 20l6-6M14 4l6 6-8 8-6-6z' },
+    { href: 'roadmap.html', label: 'Progresso', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' }
   ];
   var navId = 0;
 
@@ -238,22 +237,6 @@
     document.head.appendChild(script);
   }
 
-  function ensureUiI18n() {
-    if (!document.querySelector('script[data-aifs-ui-pt-br="1"]')) {
-      var ptScript = document.createElement('script');
-      ptScript.src = 'ui-pt-br.js?v=' + UI_I18N_VERSION;
-      ptScript.async = false;
-      ptScript.setAttribute('data-aifs-ui-pt-br', '1');
-      document.head.appendChild(ptScript);
-    }
-    if (window.AIFSUiI18n || document.querySelector('script[data-aifs-ui-i18n="' + UI_I18N_VERSION + '"]')) return;
-    var script = document.createElement('script');
-    script.src = 'ui-i18n.js?v=' + UI_I18N_VERSION;
-    script.async = true;
-    script.setAttribute('data-aifs-ui-i18n', UI_I18N_VERSION);
-    document.head.appendChild(script);
-  }
-
   function ensureStarNudge() {
     if (window.AIFSStarNudge || document.querySelector('script[data-aifs-star-nudge]')) return;
     var script = document.createElement('script');
@@ -353,21 +336,21 @@
   }
 
   function addNavigationLinks(nav) {
-    ensureNavigationLink(nav, 'learning-paths.html', 'Learning Paths', '');
-    ensureNavigationLink(nav, 'how-to-learn.html', 'How to Learn', '');
-    ensureNavigationLink(nav, 'projects.html', 'Projects', '');
-    ensureNavigationLink(nav, 'manuals.html', 'Manuals', '');
-    ensureNavigationLink(nav, '/cheatsheets', 'Cheat Sheets', '');
-    ensureNavigationLink(nav, '/practice', 'Practice', '');
-    ensureNavigationLink(nav, '/interviews', 'Interviews', '');
-    ensureNavigationLink(nav, 'skills.html', 'Skills', '');
-    ensureNavigationLink(nav, 'highlights.html', 'My Highlights', '');
-    ensureNavigationLink(nav, '/blogs', 'Blogs & Guides', '');
-    ensureNavigationLink(nav, 'landscape.html', 'Landscape', '');
-    ensureNavigationLink(nav, '/free-credits', 'Free Credits', '');
-    ensureNavigationLink(nav, '/whats-new', "What's New", '');
-    ensureNavigationLink(nav, 'certifications.html', 'Certifications', 'header-mobile-only');
-    ensureNavigationLink(nav, 'sponsors.html', 'Sponsor us', 'header-mobile-only');
+    ensureNavigationLink(nav, 'learning-paths.html', 'Trilhas de Aprendizado', '');
+    ensureNavigationLink(nav, 'how-to-learn.html', 'Como Aprender', '');
+    ensureNavigationLink(nav, 'projects.html', 'Projetos', '');
+    ensureNavigationLink(nav, 'manuals.html', 'Manuais', '');
+    ensureNavigationLink(nav, '/cheatsheets', 'Folhas de Referência', '');
+    ensureNavigationLink(nav, '/practice', 'Prática', '');
+    ensureNavigationLink(nav, '/interviews', 'Entrevistas', '');
+    ensureNavigationLink(nav, 'skills.html', 'Habilidades', '');
+    ensureNavigationLink(nav, 'highlights.html', 'Meus Destaques', '');
+    ensureNavigationLink(nav, '/blogs', 'Blogs e Guias', '');
+    ensureNavigationLink(nav, 'landscape.html', 'Panorama', '');
+    ensureNavigationLink(nav, '/free-credits', 'Créditos Grátis', '');
+    ensureNavigationLink(nav, '/whats-new', 'Novidades', '');
+    ensureNavigationLink(nav, 'certifications.html', 'Certificações', 'header-mobile-only');
+    ensureNavigationLink(nav, 'sponsors.html', 'Apoie o Projeto', 'header-mobile-only');
   }
 
   function linkKey(link) {
@@ -702,18 +685,17 @@
     for (var i = 0; i < headers.length; i++) setupNavigation(headers[i]);
     var footers = document.querySelectorAll('.footer-links');
     for (var j = 0; j < footers.length; j++) {
-      ensureNavigationLink(footers[j], '/blogs', 'Blogs & Guides', '');
-      ensureNavigationLink(footers[j], 'skills.html', 'Skills', '');
-      ensureNavigationLink(footers[j], '/practice', 'Practice', '');
-      ensureNavigationLink(footers[j], '/interviews', 'Interviews', '');
-      ensureNavigationLink(footers[j], '/compare', 'Compare', '');
-      ensureNavigationLink(footers[j], '/how-to', 'How-To Guides', '');
-      ensureNavigationLink(footers[j], 'highlights.html', 'My Highlights', '');
+      ensureNavigationLink(footers[j], '/blogs', 'Blogs e Guias', '');
+      ensureNavigationLink(footers[j], 'skills.html', 'Habilidades', '');
+      ensureNavigationLink(footers[j], '/practice', 'Prática', '');
+      ensureNavigationLink(footers[j], '/interviews', 'Entrevistas', '');
+      ensureNavigationLink(footers[j], '/compare', 'Comparar', '');
+      ensureNavigationLink(footers[j], '/how-to', 'Guias Práticos', '');
+      ensureNavigationLink(footers[j], 'highlights.html', 'Meus Destaques', '');
     }
     loadStars();
     ensureThemeMenu();
     ensureNarration();
-    ensureUiI18n();
   }
 
   setupRouteLinks();

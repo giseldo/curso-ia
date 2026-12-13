@@ -3,7 +3,7 @@
 
   var KEY = 'theme';
   var MODES = ['matrix', 'system', 'light', 'dark', 'amber'];
-  var LABELS = { matrix: 'Matrix', system: 'System', light: 'Light', dark: 'Dark', amber: 'Amber' };
+  var LABELS = { matrix: 'Matrix', system: 'Sistema', light: 'Azul Original', dark: 'Azul Noturno', amber: 'Âmbar' };
 
   function modeFrom(stored) {
     return stored === 'light' || stored === 'dark' || stored === 'system' || stored === 'matrix' || stored === 'amber' ? stored : 'matrix';
@@ -113,19 +113,19 @@
     button.setAttribute('aria-haspopup', 'menu');
     button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-controls', 'aifsThemeMenu');
-    button.setAttribute('aria-label', 'Change theme');
-    button.setAttribute('title', 'Change theme');
+    button.setAttribute('aria-label', 'Mudar tema');
+    button.setAttribute('title', 'Mudar tema');
 
     var panel = doc.createElement('div');
     panel.id = 'aifsThemeMenu';
     panel.className = 'theme-menu';
     panel.setAttribute('role', 'menu');
-    panel.setAttribute('aria-label', 'Theme');
+    panel.setAttribute('aria-label', 'Tema');
     panel.hidden = true;
     var head = doc.createElement('p');
     head.className = 'theme-menu-head';
     head.setAttribute('aria-hidden', 'true');
-    head.textContent = 'Theme';
+    head.textContent = 'Tema';
     panel.appendChild(head);
     var items = MODES.map(function (mode) {
       var item = doc.createElement('button');

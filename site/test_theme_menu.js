@@ -9,7 +9,7 @@ const read = (name) => fs.readFileSync(path.join(__dirname, name), 'utf8');
 
 test('the menu offers matrix, system, light, dark, and amber in that order', () => {
   assert.deepEqual(MODES, ['matrix', 'system', 'light', 'dark', 'amber']);
-  assert.deepEqual(LABELS, { matrix: 'Matrix', system: 'System', light: 'Light', dark: 'Dark', amber: 'Amber' });
+  assert.deepEqual(LABELS, { matrix: 'Matrix', system: 'Sistema', light: 'Azul Original', dark: 'Azul Noturno', amber: 'Âmbar' });
 });
 
 test('a stored theme maps to a mode and anything else defaults to matrix', () => {
@@ -72,9 +72,11 @@ test('the lesson page redraws its diagrams when the theme changes from the menu'
   assert.match(read('lesson.html'), /addEventListener\('aifs:themechange', function \(\) \{\s*updateMermaidThemeAndRerender\(\);/);
 });
 
-test('the menu strings are listed for translation', () => {
-  const keys = JSON.parse(read('ui-strings.json')).keys;
-  for (const key of ['Change theme', 'Theme', 'Matrix', 'System', 'Light', 'Dark', 'Amber']) assert.ok(keys.includes(key), key);
+test('the menu strings are natively in Portuguese', () => {
+  const source = read('theme-menu.js');
+  for (const label of ['Mudar tema', 'Tema', 'Matrix', 'Sistema', 'Azul Original', 'Azul Noturno', 'Âmbar']) {
+    assert.ok(source.includes(label), label);
+  }
 });
 
 test('a page theme in the URL and a blocked storage both keep the visible choice', () => {

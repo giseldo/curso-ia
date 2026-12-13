@@ -58,10 +58,6 @@
   color-scheme: light;
 }
 
-html[data-i18n-pending="1"] body {
-  visibility: hidden;
-}
-
 [data-theme="dark"] {
   color-scheme: dark;
   --bg: #0a0d1a;
