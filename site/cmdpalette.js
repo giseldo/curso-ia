@@ -391,7 +391,7 @@
     el.id = PALETTE_ID;
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', 'Search learning paths, lessons, and glossary');
+    el.setAttribute('aria-label', 'Buscar trilhas, lições e glossário');
     el.setAttribute('aria-hidden', 'true');
     el.inert = true;
 
@@ -406,29 +406,29 @@
             '<line x1="21" y1="21" x2="16.65" y2="16.65"/>' +
           '</svg>' +
           '<input class="cp-input" id="cpInput" type="search"' +
-          ' placeholder="Search the course…"' +
+          ' placeholder="Buscar no curso…"' +
           ' autocomplete="off" autocorrect="off"' +
           ' autocapitalize="off" spellcheck="false"' +
-          ' role="combobox" aria-label="Search" aria-autocomplete="list"' +
+          ' role="combobox" aria-label="Buscar" aria-autocomplete="list"' +
           ' aria-haspopup="listbox" aria-expanded="false"' +
           ' aria-controls="cpResults">' +
           '<button class="cp-kbd-esc" id="cpClose" type="button"' +
-          ' aria-label="Close search">Esc</button>' +
+          ' aria-label="Fechar busca">Esc</button>' +
         '</div>' +
         '<ul class="cp-results" id="cpResults"' +
-        ' role="listbox" aria-label="Search results"></ul>' +
+        ' role="listbox" aria-label="Resultados da busca"></ul>' +
         '<div class="cp-footer">' +
           '<span class="cp-footer-group">' +
             '<kbd>↑</kbd><kbd>↓</kbd>' +
-            '<span class="cp-footer-label">navigate</span>' +
+            '<span class="cp-footer-label">navegar</span>' +
           '</span>' +
           '<span class="cp-footer-group">' +
             '<kbd>↵</kbd>' +
-            '<span class="cp-footer-label">open</span>' +
+            '<span class="cp-footer-label">abrir</span>' +
           '</span>' +
           '<span class="cp-footer-group">' +
             '<kbd>Esc</kbd>' +
-            '<span class="cp-footer-label">close</span>' +
+            '<span class="cp-footer-label">fechar</span>' +
           '</span>' +
           '<span class="cp-footer-shortcut">' + shortcutLabel + '</span>' +
         '</div>' +
@@ -538,20 +538,20 @@
 
     if (!query) {
       results = [
-        { name: 'Explore the lesson catalog', url: 'catalog.html', pageType: 'Learn' },
-        { name: 'Choose a learning path', url: 'learning-paths.html', pageType: 'Plan' },
-        { name: 'Solve a Python problem', url: '/practice', pageType: 'Practice' },
-        { name: 'Build a project', url: 'projects.html', pageType: 'Build' },
-        { name: 'Prepare for an interview', url: '/interviews', pageType: 'Review' },
-        { name: 'Find a glossary term', url: 'glossary.html', pageType: 'Reference' },
-        { name: 'Open my highlights', url: 'highlights.html', pageType: 'Saved' }
+        { name: 'Explorar o catálogo de lições', url: 'catalog.html', pageType: 'Aprender' },
+        { name: 'Escolher uma trilha de aprendizado', url: 'learning-paths.html', pageType: 'Plano' },
+        { name: 'Resolver um problema em Python', url: '/practice', pageType: 'Prática' },
+        { name: 'Construir um projeto', url: 'projects.html', pageType: 'Construir' },
+        { name: 'Preparar-se para uma entrevista', url: '/interviews', pageType: 'Revisão' },
+        { name: 'Encontrar um termo no glossário', url: 'glossary.html', pageType: 'Referência' },
+        { name: 'Abrir meus destaques', url: 'highlights.html', pageType: 'Salvos' }
       ].map(function (item) { return Object.assign({ kind: 'page' }, item); });
     }
 
     if (results.length === 0) {
       list.innerHTML =
         '<li class="cp-empty" role="option" aria-disabled="true">' +
-        (finished ? 'No results for <em>' + escHtml(query) + '</em>' : 'Searching the course…') +
+        (finished ? 'Nenhum resultado para <em>' + escHtml(query) + '</em>' : 'Buscando no curso…') +
         '</li>';
       _activeIdx = -1;
       _clearActiveDescendant();

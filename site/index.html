@@ -1856,12 +1856,12 @@
         if (!grid) return;
         var DL_BASE = 'https://github.com/rohitg00/ai-engineering-from-scratch/releases/latest/download/aiefs-vol';
         var volumes = [
-          { n: 1, slug: 'foundations', title: 'Foundations', subtitle: 'Math, Tooling, and Classical Machine Learning', phases: '00-02' },
-          { n: 2, slug: 'deep-learning', title: 'Deep Learning', subtitle: 'Networks, Vision, and Speech', phases: '03, 04, 06' },
-          { n: 3, slug: 'language', title: 'Language', subtitle: 'NLP Foundations and the Transformer', phases: '05, 07' },
-          { n: 4, slug: 'llms', title: 'Large Language Models', subtitle: 'Generation, Reinforcement, Pretraining, and Engineering', phases: '08-11' },
-          { n: 5, slug: 'agents', title: 'Agents', subtitle: 'Multimodality, Protocols, Autonomy, and Swarms', phases: '12-16' },
-          { n: 6, slug: 'production', title: 'Production', subtitle: 'Infrastructure, Safety, and Capstones', phases: '17-19' }
+          { n: 1, slug: 'foundations', title: 'Fundamentos', subtitle: 'Matemática, Ferramentas e Machine Learning Clássico', phases: '00-02' },
+          { n: 2, slug: 'deep-learning', title: 'Deep Learning', subtitle: 'Redes Neurais, Visão Computacional e Fala', phases: '03, 04, 06' },
+          { n: 3, slug: 'language', title: 'Linguagem', subtitle: 'Fundamentos de PLN e o Transformer', phases: '05, 07' },
+          { n: 4, slug: 'llms', title: 'Grandes Modelos de Linguagem', subtitle: 'Geração, Reforço, Pré-treino e Engenharia', phases: '08-11' },
+          { n: 5, slug: 'agents', title: 'Agentes', subtitle: 'Multimodalidade, Protocolos, Autonomia e Enxames', phases: '12-16' },
+          { n: 6, slug: 'production', title: 'Produção', subtitle: 'Infraestrutura, Segurança e Projetos Finais', phases: '17-19' }
         ];
         var html = '';
         volumes.forEach(function (v, i) {
@@ -1869,7 +1869,7 @@
           html += '<div class="book-card"' + (i > 0 ? ' style="--stagger-delay: ' + (i * 60) + 'ms;"' : '') + '>';
           html += '<span class="vol">VOL_00' + v.n + '</span>';
           html += '<h3>' + v.title + '</h3>';
-          html += '<p>' + v.subtitle + ' · phases ' + v.phases + '</p>';
+          html += '<p>' + v.subtitle + ' · fases ' + v.phases + '</p>';
           html += '<div class="dl">';
           html += '<a href="' + base + '.epub">EPUB</a>';
           html += '<a href="' + base + '.pdf">PDF</a>';
