@@ -1334,7 +1334,29 @@
   "Refusal Evaluation": "Avaliação de Recusa",
   "Content Classifier Integration": "Integração de Classificador de Conteúdo",
   "Constitutional Rules Engine": "Motor de Regras Constitucionais",
-  "End-to-End Safety Gate": "Gate de Segurança Ponta a Ponta"
+  "End-to-End Safety Gate": "Gate de Segurança Ponta a Ponta",
+  "Search topics, tasks, commands and terms": "Buscar tópicos, tarefas, comandos e termos",
+  "Commands and APIs": "Comandos e APIs",
+  "Comparisons": "Comparações",
+  "Debugging": "Depuração",
+  "Jump to a track": "Ir para uma trilha",
+  "Vision and audio": "Visão e áudio",
+  "Language and transformers": "Linguagem e transformers",
+  "Generative and multimodal": "Generativa e multimodal",
+  "RL, safety and alignment": "RL, segurança e alinhamento",
+  "LLM engineering": "Engenharia de LLMs",
+  "Tools and protocols": "Ferramentas e protocolos",
+  "Agents and autonomy": "Agentes e autonomia",
+  "Production and infrastructure": "Produção e infraestrutura",
+  "Capstones": "Projetos finais",
+  "Python lab": "Laboratório Python",
+  "Easy": "Fácil",
+  "Medium": "Médio",
+  "Hard": "Difícil",
+  "Implement": "Implementar",
+  "Research": "Pesquisa",
+  "Train": "Treinar",
+  "Lab": "Experimento"
 };
   root.AIFS_UI_STRINGS = root.AIFS_UI_STRINGS || {};
   root.AIFS_UI_STRINGS['pt-BR'] = dict;

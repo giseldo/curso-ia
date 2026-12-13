@@ -891,7 +891,7 @@ function shell({ title, description, href, card, main, bodyClass, hue = 222, tra
   const image = `${ORIGIN}/og/${card}.png`;
   const ld = trail ? `\n<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...breadcrumbJsonLd(trail) }).replace(/&/g, '\\u0026').replace(/</g, '\\u003c').replace(/>/g, '\\u003e')}</script>` : '';
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="pt-BR" data-theme="matrix">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1056,7 +1056,7 @@ function buildCheatsheets({ root = REPO_ROOT, siteDir = __dirname, edition } = {
   const pages = [{
     file: 'index.html',
     href: BASE,
-    html: shell({ title: 'Cheat sheets - AI Engineering from Scratch', description: 'Printable cheat sheets: tasks, commands, annotated code, diagrams, defaults and fixes for each topic of AI Engineering from Scratch.', href: BASE, card: 'page/home', main: indexMain(topics, year, phases), bodyClass: 'cs-body' }, assets),
+    html: shell({ title: 'Folhas de Referência - AI Engineering from Scratch', description: 'Printable cheat sheets: tasks, commands, annotated code, diagrams, defaults and fixes for each topic of AI Engineering from Scratch.', href: BASE, card: 'page/home', main: indexMain(topics, year, phases), bodyClass: 'cs-body' }, assets),
   }];
   topics.forEach((topic, index) => {
     const neighbours = { previous: topics[index - 1], next: topics[index + 1] };
@@ -1341,10 +1341,10 @@ function printHtml(built) {
   const posters = built.topics.map((topic, index) => `<section class="cs-print-topic" style="--h:${topic.hue}">${posterMain(topic, year, { previous: built.topics[index - 1], next: built.topics[index + 1] })}</section>`).join('');
   const colophon = `<section class="cs-colophon"><p class="cs-kicker">About this edition</p><p>Cheat sheets, edition ${escapeHtml(built.date)}, by ${AUTHOR}. They are part of AI Engineering from Scratch, an open source course at <a href="${ORIGIN}">aiengineeringfromscratch.com</a>. The newest edition is always at <a href="${ORIGIN}${BASE}">aiengineeringfromscratch.com${BASE}</a>.</p><p>Each poster comes from one file in the <code>cheatsheets/</code> folder of the repository. Each block names the lessons and manual sections that hold its facts. The build checks that each flag, function name and default in a block appears in those files.</p><p>${copyLine(year)}. You can copy and share these sheets. Keep this page and the copyright line with them. Report an error at <a href="${ISSUES_URL}">${ISSUES_URL.replace('https://', '')}</a>.</p></section>`;
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="pt-BR" data-theme="matrix">
 <head>
 <meta charset="UTF-8">
-<title>Cheat sheets - AI Engineering from Scratch</title>
+<title>Folhas de Referência - AI Engineering from Scratch</title>
 <meta name="author" content="${AUTHOR}">
 <meta name="subject" content="Cheat sheets for AI Engineering from Scratch, edition ${escapeHtml(built.date)}">
 <meta name="keywords" content="AI engineering, cheat sheet, LLM serving, agents, transformers">

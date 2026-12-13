@@ -521,7 +521,7 @@ function pageShell({ title, description, href, card, ogType, jsonLd, main }, con
   const canonical = ORIGIN + href;
   const image = `${ORIGIN}/og/${card}.png`;
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="pt-BR" data-theme="matrix">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">

@@ -223,7 +223,7 @@ function shell({ title, description, href, main, bodyClass, jsonLd, robots, trai
   const ld = blocks.map(block => `\n<script type="application/ld+json">${jsonForHtml(block)}</script>`).join('');
   const robotsTag = robots ? `\n<meta name="robots" content="${robots}">` : '';
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="pt-BR" data-theme="matrix">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -472,7 +472,7 @@ function buildPractice({ root = REPO_ROOT, siteDir = __dirname, dates = () => ''
   const pages = [{
     file: 'index.html',
     href: BASE,
-    html: shell({ title: 'Practice problems - AI Engineering from Scratch', description: `${built.problems.length} practice problems from the course lessons. Write losses, optimizers, attention, sampling and retrieval code, and check it in your browser.`, href: BASE, main: indexMain(built), bodyClass: 'pr-body', jsonLd: { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Practice problems', itemListElement: built.problems.map((problem, index) => ({ '@type': 'ListItem', position: index + 1, url: ORIGIN + problem.href, name: problem.meta.title })) } }, assets),
+    html: shell({ title: 'Problemas Práticos - AI Engineering from Scratch', description: `${built.problems.length} practice problems from the course lessons. Write losses, optimizers, attention, sampling and retrieval code, and check it in your browser.`, href: BASE, main: indexMain(built), bodyClass: 'pr-body', jsonLd: { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Practice problems', itemListElement: built.problems.map((problem, index) => ({ '@type': 'ListItem', position: index + 1, url: ORIGIN + problem.href, name: problem.meta.title })) } }, assets),
   }];
   for (const track of built.tracks) {
     pages.push({ file: `tracks/${track.id}.html`, href: track.href, html: shell({ title: fitTitle([`${track.title} Practice Track: ${track.problems.length} Python Problems`, `${track.title} Practice Track`]), description: `${track.summary} ${track.problems.length} practice problems that run in your browser.`, href: track.href, main: trackMain(track, built), bodyClass: 'pr-body' }, assets) });

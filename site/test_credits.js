@@ -206,7 +206,7 @@ test('JSON-LD lists every program in an ItemList with a breadcrumb', () => {
 test('the Markdown page carries the text of the HTML page', () => {
   const page = built();
   const markdown = page.files.get(credits.MARKDOWN_FILE);
-  assert.ok(markdown.startsWith(`${agentFrontMatter()}# Free credits for builders\n\nCanonical page: ${ORIGIN}/free-credits\n`));
+  assert.ok(markdown.startsWith(`${agentFrontMatter()}# Créditos gratuitos para construtores\n\nCanonical page: ${ORIGIN}/free-credits\n`));
   for (const entry of data().programs) assert.ok(markdown.includes(`[Apply on ${entry.provider}](${entry.url})`), entry.slug);
   const result = parity(page.files.get(credits.HTML_FILE), markdown, { math: false });
   assert.ok(result.share <= 0.05, `Markdown leaves out ${result.missing.length} of ${result.segments} text blocks, such as "${result.missing[0]}"`);

@@ -812,7 +812,7 @@ function codeCss() { return fs.readFileSync(path.join(SITE, 'code.css'), 'utf8')
 function pageShell({ title, ogTitle, description, canonical, noindex, card, main, highlights, jsonld = [], rooted = false, self = '' }) {
   const css = shared('tokens.css') + shared('manual.css') + shared('web.css') + codeCss();
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="pt-BR" data-theme="matrix">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1072,7 +1072,7 @@ function stripMotion(html) {
 function printPage(manual) {
   const css = shared('tokens.css') + shared('manual.css') + codeCss() + shared('print.css');
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="pt-BR" data-theme="matrix">
 <head>
 <meta charset="UTF-8">
 <title>${escapeHtml(manual.title)}: ${escapeHtml(manual.subtitle)}</title>

@@ -31,7 +31,7 @@ function htmlFiles(dir) {
 function searchHtml(html, type) {
   const main = /<main\b[^>]*>([\s\S]*)<\/main>/i.exec(html);
   const body = (main ? main[1] : html).replace(DROP, ' ');
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body><main data-pagefind-body data-pagefind-filter="type:${escapeAttr(type)}">${body}</main></body></html>`;
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"></head><body><main data-pagefind-body data-pagefind-filter="type:${escapeAttr(type)}">${body}</main></body></html>`;
 }
 
 function collectPages(siteDir = SITE) {

@@ -22,16 +22,16 @@ const CANONICAL = `${ORIGIN}${HREF}`;
 const HTML_FILE = 'hubs/index/free-credits.html';
 const MARKDOWN_FILE = 'agent-pages/free-credits/index.md';
 const IMAGE = `${ORIGIN}/og/page/free-credits.png`;
-const TITLE = 'Free Credits for Startups and Open Source Builders';
-const HEADING = 'Free credits for builders';
-const DESCRIPTION = 'Free cloud, AI and developer tool credits for startups, open-source maintainers and researchers, each checked against the provider\'s own page.';
+const TITLE = 'Créditos Gratuitos para Startups e Construtores Open Source';
+const HEADING = 'Créditos gratuitos para construtores';
+const DESCRIPTION = 'Créditos gratuitos de nuvem, IA e ferramentas de desenvolvimento para startups, mantenedores de código aberto e pesquisadores, verificados na página de cada provedor.';
 const SUGGEST_URL = `${REPO}/issues/new?template=free-credits.yml&title=Free+credits%3A+`;
 const REPORT_URL = `${REPO}/issues/new?template=free-credits-report.yml&title=Free+credits+fix%3A+`;
 const REPORT_ASK = 'Spotted a wrong or outdated listing?';
 const DATA_URL = `${REPO}/blob/main/credits/programs.json`;
 const CONFIRM = 'Terms change often. Confirm the amount and the rules on the provider\'s page before you apply.';
 const DISCLOSURE = 'There are no affiliate or referral links on this page. Logos only identify each provider next to its own listing; a listing does not mean the provider endorses this site, or the reverse. Know a program that belongs here?';
-const SUBTITLE = 'Credits and perks for startups, open-source maintainers and researchers, each checked against the provider\'s own page.';
+const SUBTITLE = 'Créditos e benefícios para startups, mantenedores de código aberto e pesquisadores, verificados na página de cada provedor.';
 const METHOD = [
   'We read the provider\'s own program page and record the offer, the rules, how to apply and any deadline in the page\'s own terms.',
   'An amount appears as "up to" only when the page says "up to". When the page names no amount, the listing says so.',
@@ -386,7 +386,7 @@ function pageHtml(data, { today, assets }) {
     + notesHtml()
     + `</div></main>`;
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="pt-BR" data-theme="matrix">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -419,7 +419,7 @@ ${assets.head}
 <script type="application/ld+json">${jsonForHtml({ '@context': 'https://schema.org', '@graph': jsonLd(view, crumbs) })}</script>
 </head>
 <body>
-<a href="${HREF}#main" class="skip-link">Skip to content</a>
+<a href="${HREF}#main" class="skip-link">Pular para o conteúdo</a>
 ${SITE_HEADER}
 ${main}
 ${footer()}

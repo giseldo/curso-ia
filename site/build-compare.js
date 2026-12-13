@@ -33,14 +33,14 @@ const KINDS = {
     source: SOURCE_DIR,
     dir: 'hubs/compare',
     base: '/compare',
-    crumb: 'Compare',
-    kicker: 'Comparison',
+    crumb: 'Comparar',
+    kicker: 'Comparação',
     search: 'Comparison',
     id: slug => slug,
-    indexTitle: 'AI Engineering Comparisons for Models, Tools and Courses',
-    indexHeading: 'AI engineering comparisons',
-    indexLede: 'Compare techniques, tools and courses side by side. Concept and tool pages also have runnable code for both sides. Change an input and see when your choice flips.',
-    indexDescription: count => `${count} AI engineering comparisons covering RAG, fine-tuning, agents and courses. Concept and tool pages add code for both sides.`,
+    indexTitle: 'Comparações de Engenharia de IA: Modelos, Ferramentas e Cursos',
+    indexHeading: 'Comparações de engenharia de IA',
+    indexLede: 'Compare técnicas, ferramentas e cursos lado a lado. Páginas de conceitos e ferramentas também têm código executável para ambos os lados. Altere uma entrada e veja quando sua escolha muda.',
+    indexDescription: count => `${count} comparações de engenharia de IA cobrindo RAG, fine-tuning, agentes e cursos. Páginas de conceitos e ferramentas incluem código para ambos os lados.`,
     picks: [
       ['rag-vs-fine-tuning', 'RAG vs fine-tuning', 'For a price that changes weekly, retrieve the latest list. For a format the model keeps getting wrong, try examples first.'],
       ['bm25-vs-vector-search', 'BM25 vs vector search', 'Search for an error code, then describe the same error in plain English. Check which method finds the fix twice.'],
@@ -373,7 +373,7 @@ function shell({ title, description, href, ogType, modified, jsonLd, main }, ass
   const canonical = ORIGIN + href;
   const article = modified ? `\n<meta property="article:modified_time" content="${modified}">` : '';
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="pt-BR" data-theme="matrix">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -406,7 +406,7 @@ ${assets.head}
 <script type="application/ld+json">${jsonForHtml({ '@context': 'https://schema.org', '@graph': jsonLd })}</script>
 </head>
 <body>
-<a href="${href}#main" class="skip-link">Skip to content</a>
+<a href="${href}#main" class="skip-link">Pular para o conteúdo</a>
 ${SITE_HEADER}
 ${main}
 ${footer()}
