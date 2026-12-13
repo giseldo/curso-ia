@@ -112,12 +112,14 @@ function syncHomeProof({ siteDir = __dirname, root = ROOT, views = readPageViews
   const markdown = fs.readFileSync(path.join(root, 'SPONSORS.md'), 'utf8');
   const pages = {
     'index.html': html => {
-      const withViews = replaceBetween(html, MARKERS.views, renderViews(views, 'home-views reveal', '      '), 'index.html');
+      const withViews = html.includes(MARKERS.views[0])
+        ? replaceBetween(html, MARKERS.views, '', 'index.html')
+        : html;
       return withViews.includes(MARKERS.sponsors[0])
         ? replaceBetween(withViews, MARKERS.sponsors, renderHomeSponsors(markdown), 'index.html')
         : withViews;
     },
-    'sponsors.html': html => replaceBetween(html, MARKERS.pitch, renderViews(views, 'sponsor-views', '      '), 'sponsors.html'),
+    'sponsors.html': html => (html.includes(MARKERS.pitch[0]) ? replaceBetween(html, MARKERS.pitch, '', 'sponsors.html') : html),
   };
   for (const [name, render] of Object.entries(pages)) {
     const file = path.join(siteDir, name);
