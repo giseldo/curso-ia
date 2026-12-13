@@ -66,7 +66,7 @@
       var role = value('role');
       if (roleLabel) {
         var selected = form.querySelector('[name="role"]:checked');
-        roleLabel.textContent = role && selected ? selected.parentElement.textContent.trim() : 'Choose a role';
+        roleLabel.textContent = role && selected ? selected.parentElement.textContent.trim() : 'Escolher uma função';
       }
       var shown = 0;
       rows.forEach(function (row) {
@@ -87,14 +87,14 @@
       });
       if (count) {
         var cardsShown = cards.filter(function (card) { return !card.hidden; }).length;
-        count.textContent = shown + (shown === 1 ? ' item' : ' items') + (cards.length ? ' in ' + cardsShown + (cardsShown === 1 ? ' card' : ' cards') : '');
+        count.textContent = shown + (shown === 1 ? ' item' : ' itens') + (cards.length ? ' em ' + cardsShown + (cardsShown === 1 ? ' cartão' : ' cartões') : '');
       }
       if (empty) empty.hidden = shown > 0;
       if (list && directory) {
         var filtered = Boolean(q || level || role);
         if (filtered && directory.nextElementSibling === list) directory.before(list);
         if (!filtered && list.nextElementSibling === directory) directory.after(list);
-        list.querySelector('h2').textContent = filtered ? 'Matching items' : 'All items';
+        list.querySelector('h2').textContent = filtered ? 'Itens correspondentes' : 'Todos os itens';
       }
       var next = new URLSearchParams();
       if (q) next.set('q', q);
@@ -126,7 +126,7 @@
         step.hidden = index >= open;
       });
       controls.hidden = open >= steps.length;
-      next.textContent = 'Show evidence ' + (open + 1) + ' of ' + steps.length;
+      next.textContent = 'Mostrar evidência ' + (open + 1) + ' de ' + steps.length;
       store(key, String(open));
       if (focus) {
         var heading = steps[open - 1].querySelector('h3');

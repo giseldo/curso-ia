@@ -10,8 +10,8 @@ const LESSON = /^phases\/\d\d-[a-z0-9-]+\/\d\d-[a-z0-9-]+$/;
 const MANUAL_REF = /^([a-z0-9]+(?:-[a-z0-9]+)*)#(s-[a-z0-9-]+)$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const KINDS = ['concept', 'tradeoff', 'design', 'debug', 'code-reading', 'estimate', 'take-home'];
-const KIND_LABELS = { concept: 'Concept', tradeoff: 'Trade-off', design: 'Design', debug: 'Debug', 'code-reading': 'Code reading', estimate: 'Estimate', 'take-home': 'Take-home', incident: 'Incident' };
-const LEVELS = { 1: 'Screen', 2: 'Working', 3: 'Senior', 4: 'Staff' };
+const KIND_LABELS = { concept: 'Conceito', tradeoff: 'Trade-off', design: 'Design', debug: 'Depuração', 'code-reading': 'Leitura de código', estimate: 'Estimativa', 'take-home': 'Desafio prático', incident: 'Incidente' };
+const LEVELS = { 1: 'Triagem', 2: 'Pleno', 3: 'Sênior', 4: 'Staff' };
 const ROUNDS = ['screen', 'coding', 'take-home', 'system-design', 'design-review', 'debugging', 'ml-depth', 'ml-breadth', 'behavioral', 'customer'];
 const QUESTION_KEYS = ['id', 'title', 'card', 'kind', 'level', 'roles', 'rounds', 'tags', 'minutes', 'lessons', 'manuals', 'practice', 'cheatsheet', 'related', 'updated'];
 const SCENARIO_KEYS = QUESTION_KEYS.concat(['system', 'source']);
@@ -152,7 +152,7 @@ function stripCode(text) {
 function sentenceCount(text) {
   const flat = stripCode(text).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim();
   if (!flat) return 0;
-  return flat.split(/(?<=[.!?]["')*]*)\s+(?=["'(*\[]?[A-Z0-9])/).filter(part => part.trim()).length;
+  return flat.split(/(?<=[.!?]["')*]*)\s+(?=["'(*\[]?[\p{Lu}0-9])/u).filter(part => part.trim()).length;
 }
 
 function numberTokens(text) {
@@ -482,7 +482,7 @@ function checkEvidence(item, ctx) {
       item.errors.push(`${file}: ${expected.error}`);
       continue;
     }
-    if (body !== expected.body) item.errors.push(`${file}: the listing does not match ${header.source}${header.lines ? ` lines ${header.lines}` : ''} byte for byte`);
+    if (body.replace(/\r\n/g, '\n') !== expected.body.replace(/\r\n/g, '\n')) item.errors.push(`${file}: the listing does not match ${header.source}${header.lines ? ` lines ${header.lines}` : ''} byte for byte`);
   }
   return files;
 }

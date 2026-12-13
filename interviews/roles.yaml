@@ -17,6 +17,6 @@
   path: learning-paths/ai-developer-relations-engineer.json
   cards: [prompting-structured-output, agents, protocols, rag, evaluation, transformers, multi-agent, system-design, scenarios, coding, behavioral]
 - id: inference-engineer
-  title: Inference Engineering
-  summary: Serve open models fast and cheap. Size GPU memory, tune the scheduler and the caches, and prove each change with a clean benchmark.
+  title: Engenharia de Inferência
+  summary: Sirva modelos abertos com rapidez e baixo custo. Dimensione memória de GPU, ajuste o escalonador e os caches e comprove cada mudança com um benchmark limpo.
   cards: [inference-serving, gpu-memory-quantization, transformers, tokenization-decoding, cost-capacity, production-mlops, post-training, multimodal, math-classical-ml, deep-learning, prompting-structured-output, system-design, scenarios, coding, behavioral]

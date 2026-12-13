@@ -1,28 +1,28 @@
 groups:
   - id: foundations
-    title: Foundations
-    summary: The math, the networks and the transformer that every later answer builds on.
+    title: Fundamentos
+    summary: A matemática, as redes neurais e o transformer sobre os quais todas as respostas seguintes se apoiam.
   - id: models
-    title: Models
-    summary: How a model is tuned after training, served to users, and fit into GPU memory.
+    title: Modelos
+    summary: Como um modelo é ajustado após o treino, servido aos usuários e encaixado na memória da GPU.
   - id: applications
-    title: Applications
-    summary: Retrieval, prompts, structured output, evaluation and models that see and hear.
+    title: Aplicações
+    summary: Recuperação, prompts, saída estruturada, avaliação e modelos que enxergam e ouvem.
   - id: agents
-    title: Agents
-    summary: Agent loops, protocols, teams of agents, sandboxes and evidence from binaries.
+    title: Agentes
+    summary: Loops de agentes, protocolos, equipes de agentes, sandboxes e evidências a partir de binários.
   - id: production
-    title: Production
-    summary: "Operating a model service: releases, observability, cost, capacity and safety."
+    title: Produção
+    summary: "Operando um serviço de modelos: releases, observabilidade, custo, capacidade e segurança."
   - id: rounds
-    title: Rounds
-    summary: "Whole interview rounds: system design, incidents, coding and behavioral questions."
+    title: Rodadas
+    summary: "Rodadas completas de entrevista: design de sistemas, incidentes, código e perguntas comportamentais."
 cards:
   - id: math-classical-ml
-    title: Math and classical ML
+    title: Matemática e ML clássico
     group: foundations
     planned: 15
-    summary: Linear algebra, probability, optimization, and the classical models that still win on tabular data.
+    summary: Álgebra linear, probabilidade, otimização e os modelos clássicos que continuam vencendo em dados tabulares.
     lessons:
       - phases/01-math-foundations/02-vectors-matrices-operations
       - phases/01-math-foundations/05-chain-rule-and-autodiff
@@ -41,7 +41,7 @@ cards:
     title: Deep learning
     group: foundations
     planned: 15
-    summary: Backpropagation, losses, optimizers, initialization and how to debug a network that does not learn.
+    summary: Backpropagation, funções de perda, otimizadores, inicialização e como depurar uma rede que não aprende.
     lessons:
       - phases/03-deep-learning-core/01-the-perceptron
       - phases/03-deep-learning-core/02-multi-layer-networks
@@ -60,7 +60,7 @@ cards:
     title: Transformers
     group: foundations
     planned: 15
-    summary: Attention, positions, the transformer block, the KV cache and the cost of long context.
+    summary: Atenção, posições, o bloco transformer, o KV cache e o custo de contextos longos.
     lessons:
       - phases/05-nlp-foundations-to-advanced/10-attention-mechanism
       - phases/07-transformers-deep-dive/02-self-attention-from-scratch
@@ -76,10 +76,10 @@ cards:
       - phases/19-capstone-projects/34-transformer-block
     manuals: []
   - id: tokenization-decoding
-    title: Tokenization, sampling and decoding
+    title: Tokenização, amostragem e decodificação
     group: foundations
     planned: 15
-    summary: How text becomes tokens, how a model picks the next token, and how speculation makes decoding faster.
+    summary: Como texto vira tokens, como o modelo escolhe o próximo token e como a decodificação especulativa acelera a geração.
     lessons:
       - phases/05-nlp-foundations-to-advanced/19-subword-tokenization
       - phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding
@@ -96,10 +96,10 @@ cards:
       - phases/19-capstone-projects/31-tokenized-dataset-sliding-window
     manuals: []
   - id: post-training
-    title: Post-training
+    title: Pós-treinamento
     group: models
     planned: 15
-    summary: Supervised tuning, preference tuning, LoRA and reinforcement learning on a trained model.
+    summary: Ajuste supervisionado, alinhamento por preferência, LoRA e aprendizado por reforço sobre um modelo treinado.
     lessons:
       - phases/09-reinforcement-learning/09-reward-modeling-rlhf
       - phases/10-llms-from-scratch/06-instruction-tuning-sft
@@ -115,10 +115,10 @@ cards:
     manuals:
       - miles-101
   - id: inference-serving
-    title: Inference and serving systems
+    title: Inferência e sistemas de serving
     group: models
     planned: 30
-    summary: Batching, the KV cache, prefix caching, schedulers and how to measure a serving engine.
+    summary: Batching, KV cache, prefix caching, escalonadores e como medir um motor de serving.
     lessons:
       - phases/07-transformers-deep-dive/12-kv-cache-flash-attention
       - phases/10-llms-from-scratch/11-quantization
@@ -136,10 +136,10 @@ cards:
       - vllm-101
       - sglang-101
   - id: gpu-memory-quantization
-    title: GPU memory, quantization and hardware
+    title: Memória de GPU, quantização e hardware
     group: models
     planned: 15
-    summary: Where GPU memory goes, how quantization frees it, and how work splits across GPUs.
+    summary: Para onde vai a memória da GPU, como a quantização libera espaço e como o trabalho se divide entre GPUs.
     lessons:
       - phases/10-llms-from-scratch/05-scaling-distributed
       - phases/10-llms-from-scratch/11-quantization
@@ -160,7 +160,7 @@ cards:
     title: RAG
     group: applications
     planned: 15
-    summary: Chunking, hybrid retrieval, reranking and how to measure a retrieval pipeline.
+    summary: Chunking, busca híbrida, reranking e como medir um pipeline de recuperação.
     lessons:
       - phases/05-nlp-foundations-to-advanced/13-question-answering
       - phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag
@@ -176,10 +176,10 @@ cards:
       - phases/19-capstone-projects/69-end-to-end-rag-system
     manuals: []
   - id: prompting-structured-output
-    title: Prompting and structured output
+    title: Prompting e saída estruturada
     group: applications
     planned: 15
-    summary: Prompt design, context engineering, schemas, constrained decoding and function calls.
+    summary: Design de prompts, engenharia de contexto, schemas, decodificação restrita e chamadas de função.
     lessons:
       - phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding
       - phases/11-llm-engineering/01-prompt-engineering
@@ -195,10 +195,10 @@ cards:
       - phases/14-agent-engineering/34-repo-memory-and-state
     manuals: []
   - id: evaluation
-    title: Evaluation
+    title: Avaliação
     group: applications
     planned: 15
-    summary: Metrics, eval harnesses, judges, calibration and how to trust a score.
+    summary: Métricas, harnesses de avaliação, juízes, calibração e como confiar em uma pontuação.
     lessons:
       - phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks
       - phases/05-nlp-foundations-to-advanced/28-long-context-evaluation
@@ -219,7 +219,7 @@ cards:
     title: Multimodal
     group: applications
     planned: 15
-    summary: How vision and language models join images and text, and how they are trained.
+    summary: Como modelos de visão e linguagem combinam imagens e texto e como são treinados.
     lessons:
       - phases/04-computer-vision/25-vision-language-models
       - phases/08-generative-ai/19-visual-autoregressive-var
@@ -235,10 +235,10 @@ cards:
       - phases/19-capstone-projects/61-cross-attention-fusion
     manuals: []
   - id: agents
-    title: Agents
+    title: Agentes
     group: agents
     planned: 15
-    summary: The agent loop, tools, scope contracts, verification gates and why agents fail.
+    summary: O loop de agente, ferramentas, contratos de escopo, portões de verificação e por que agentes falham.
     lessons:
       - phases/14-agent-engineering/01-the-agent-loop
       - phases/14-agent-engineering/31-agent-workbench-why-models-fail
@@ -254,10 +254,10 @@ cards:
       - phases/19-capstone-projects/21-tool-registry-schema-validation
     manuals: []
   - id: protocols
-    title: "Protocols: MCP, A2A and skills"
+    title: "Protocolos: MCP, A2A e skills"
     group: agents
     planned: 15
-    summary: How agents call tools and other agents, and how those calls stay safe.
+    summary: Como agentes chamam ferramentas e outros agentes e como essas chamadas continuam seguras.
     lessons:
       - phases/13-tools-and-protocols/06-mcp-fundamentals
       - phases/13-tools-and-protocols/07-building-an-mcp-server
@@ -279,10 +279,10 @@ cards:
     manuals:
       - a2a-101
   - id: multi-agent
-    title: Multi-agent systems
+    title: Sistemas multiagente
     group: agents
     planned: 15
-    summary: Supervisors, handoffs, shared memory, consensus and the failure modes of agent teams.
+    summary: Supervisores, repasses, memória compartilhada, consenso e os modos de falha de equipes de agentes.
     lessons:
       - phases/16-multi-agent-and-swarms/01-why-multi-agent
       - phases/16-multi-agent-and-swarms/04-primitive-model
@@ -301,7 +301,7 @@ cards:
     title: Sandboxes
     group: agents
     planned: 15
-    summary: Isolation for agents that run code or drive a computer, and the policy around it.
+    summary: Isolamento para agentes que executam código ou operam um computador e as políticas de segurança ao redor.
     lessons:
       - phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot
       - phases/12-multimodal-ai/25-multimodal-agents-computer-use
@@ -311,10 +311,10 @@ cards:
     manuals:
       - docker-sandboxes-101
   - id: evidence-reverse-engineering
-    title: Evidence and reverse engineering
+    title: Evidências e engenharia reversa
     group: agents
     planned: 15
-    summary: Reading binaries, recovering intent, and stating confidence with the evidence for it.
+    summary: Leitura de binários, recuperação de intenção e declaração de confiança com base nas evidências.
     lessons:
       - phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch
       - phases/13-tools-and-protocols/33-disassembly-and-control-flow
@@ -331,10 +331,10 @@ cards:
     manuals:
       - reverse-engineering-101
   - id: production-mlops
-    title: Production and MLOps
+    title: Produção e MLOps
     group: production
     planned: 15
-    summary: Observability, progressive delivery, A/B tests, chaos tests and on-call for model services.
+    summary: Observabilidade, entrega progressiva, testes A/B, engenharia do caos e plantão para serviços de modelos.
     lessons:
       - phases/11-llm-engineering/13-production-app
       - phases/13-tools-and-protocols/20-opentelemetry-genai
@@ -350,10 +350,10 @@ cards:
       - phases/19-capstone-projects/28-observability-otel-traces
     manuals: []
   - id: cost-capacity
-    title: Cost and capacity
+    title: Custo e capacidade
     group: production
     planned: 15
-    summary: Caching, routing, batch APIs, cold starts and the cost of each request.
+    summary: Cache, roteamento, APIs em lote, cold starts e o custo de cada requisição.
     lessons:
       - phases/11-llm-engineering/11-caching-cost
       - phases/11-llm-engineering/15-prompt-caching
@@ -371,10 +371,10 @@ cards:
       - vllm-101
       - sglang-101
   - id: safety
-    title: Safety
+    title: Segurança e alinhamento
     group: production
     planned: 15
-    summary: Reward hacking, prompt injection, jailbreaks, refusals and safety gates.
+    summary: Reward hacking, injeção de prompt, jailbreaks, recusas e portões de segurança.
     lessons:
       - phases/18-ethics-safety-alignment/02-reward-hacking-goodhart
       - phases/18-ethics-safety-alignment/04-sycophancy-rlhf-amplification
@@ -390,10 +390,10 @@ cards:
       - phases/19-capstone-projects/87-end-to-end-safety-gate
     manuals: []
   - id: system-design
-    title: System design
+    title: Design de sistemas
     group: rounds
     planned: 15
-    summary: "Design a model service end to end: requirements, data, model, serving, evaluation and cost."
+    summary: "Projete um serviço de modelos de ponta a ponta: requisitos, dados, modelo, serving, avaliação e custo."
     lessons:
       - phases/02-ml-fundamentals/01-what-is-machine-learning
       - phases/02-ml-fundamentals/19-ml-system-design
@@ -410,10 +410,10 @@ cards:
       - phases/19-capstone-projects/40-dpo-from-scratch
     manuals: []
   - id: scenarios
-    title: Incidents and scenarios
+    title: Incidentes e cenários
     group: rounds
     planned: 30
-    summary: Measured incidents from our manuals. Read the evidence one listing at a time and find the cause.
+    summary: Incidentes reais medidos nos nossos manuais. Leia as evidências uma a uma e descubra a causa.
     lessons:
       - phases/14-agent-engineering/25-multi-agent-debate
       - phases/14-agent-engineering/26-failure-modes-agentic
@@ -435,10 +435,10 @@ cards:
       - a2a-101
       - reverse-engineering-101
   - id: coding
-    title: Coding
+    title: Programação
     group: rounds
     planned: 15
-    summary: Write the code that the lessons build. Each item links to a practice task with checks.
+    summary: Escreva o código que as lições constroem. Cada item aponta para um exercício prático com verificações.
     lessons:
       - phases/05-nlp-foundations-to-advanced/19-subword-tokenization
       - phases/07-transformers-deep-dive/02-self-attention-from-scratch
@@ -454,10 +454,10 @@ cards:
       - phases/19-capstone-projects/44-cosine-lr-warmup
     manuals: []
   - id: behavioral
-    title: Behavioral
+    title: Comportamental
     group: rounds
     planned: 15
-    summary: Framing work, planning from evidence, delegation and turning feedback into a system.
+    summary: Enquadramento de problemas, planejamento baseado em evidências, delegação e transformação de feedback em sistema.
     lessons:
       - phases/14-agent-engineering/44-plan-from-evidence
       - phases/14-agent-engineering/45-delegate-with-isolation

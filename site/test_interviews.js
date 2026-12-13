@@ -51,12 +51,12 @@ test('answers are in the HTML, folded behind details, and nowhere else on the pa
   assert.deepEqual(interviews.checkInterviews(built), []);
   for (const item of built.questions) {
     const html = page(itemHref(item)).html;
-    assert.match(html, /<details class="iv-answer" data-answer="short"><summary>Show short answer<\/summary>/);
-    assert.match(html, /<details class="iv-answer" data-answer="full"><summary>Show full answer<\/summary>/);
+    assert.match(html, /<details class="iv-answer" data-answer="short"><summary>Mostrar resposta curta<\/summary>/);
+    assert.match(html, /<details class="iv-answer" data-answer="full"><summary>Mostrar resposta completa<\/summary>/);
     const folded = Array.from(html.matchAll(/<details\b[\s\S]*?<\/details>/g), match => match[0]).join('\n');
     const firstWords = item.sections['Short answer'].replace(/`/g, '').split(/\s+/).slice(0, 5).join(' ');
     assert.ok(interviews.visibleText(folded.replace(/<\/?details[^>]*>/g, '')).replace(/\s+/g, ' ').includes(firstWords), `${item.id}: the short answer is not in a details element`);
-    assert.equal(item.followUps.length, (html.match(/Show expected answer/g) || []).length);
+    assert.equal(item.followUps.length, (html.match(/Mostrar resposta esperada/g) || []).length);
   }
   for (const item of built.scenarios) {
     const html = page(itemHref(item)).html;
