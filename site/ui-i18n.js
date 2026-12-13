@@ -225,16 +225,26 @@
     root.document.documentElement.dir = RTL[lang] ? 'rtl' : 'ltr';
   }
 
+  function clearPending() {
+    if (root.document && root.document.documentElement) {
+      root.document.documentElement.removeAttribute('data-i18n-pending');
+    }
+  }
+
   function setLanguage(lang) {
     var sequence = ++request;
     loadDictionary(lang, function (dict) {
       if (sequence !== request) return;
       active = lang || 'en';
-      if (!dict && !touched) return;
+      if (!dict && !touched) {
+        clearPending();
+        return;
+      }
       touched = true;
       applyTree(root.document.body, dict);
       if (dict) applyDir(active);
       observe();
+      clearPending();
     });
   }
 

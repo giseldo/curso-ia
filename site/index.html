@@ -38,8 +38,17 @@
     } catch (_) {
       document.documentElement.dataset.theme = 'matrix';
     }
+    try {
+      const _lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang') || 'pt-BR';
+      if (_lang && _lang !== 'en') {
+        document.documentElement.setAttribute('data-i18n-pending', '1');
+        setTimeout(() => document.documentElement.removeAttribute('data-i18n-pending'), 450);
+      }
+    } catch (_) {}
   </script>
   <script src="header.js?v=20261207a" defer></script>
+  <script src="ui-pt-br.js?v=20261212a" data-aifs-ui-pt-br="1" defer></script>
+  <script src="ui-i18n.js?v=20261212a" data-aifs-ui-i18n="20261212a" defer></script>
   <link rel="stylesheet" href="style.css?v=20261208a">
   <link rel="stylesheet" href="next-step.css?v=20261130a">
   <script type="application/ld+json">
