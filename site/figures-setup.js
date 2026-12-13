@@ -72,10 +72,10 @@
     var svg = svgEl('svg', { viewBox: '0 0 520 250' });
     var D = '5.5s';
     var layers = [
-      { y: 208, t: '1 · system', s: 'OS, drivers, CUDA / Metal', at: 0.04 },
-      { y: 166, t: '2 · package managers', s: 'uv, pnpm, cargo', at: 0.13 },
-      { y: 124, t: '3 · language runtimes', s: 'Python 3.11+, Node 20+, Rust', at: 0.22 },
-      { y: 82, t: '4 · AI libraries', s: 'torch, jax, transformers', at: 0.31 }
+      { y: 208, t: '1 · sistema', s: 'SO, drivers, CUDA / ROCm', at: 0.04 },
+      { y: 166, t: '2 · gerenciadores de pacotes', s: 'uv, pnpm, cargo', at: 0.13 },
+      { y: 124, t: '3 · runtimes de linguagem', s: 'Python 3.11+, Node 20+, Rust', at: 0.22 },
+      { y: 82, t: '4 · bibliotecas de IA', s: 'torch, jax, transformers', at: 0.31 }
     ];
     layers.forEach(function (L, i) {
       svg.appendChild(pop(grp(260, L.y, [
@@ -87,9 +87,9 @@
     svg.appendChild(pop(grp(260, 42, [
       txt(0, 0, 'python -c "import torch"  ·  ok', 10, BP)
     ]), D, 0.5));
-    svg.appendChild(txt(260, 242, 'each layer stands on the one below it', 9, MUTE));
-    shell(host, 'THE FOUR-LAYER STACK', 'system, managers, runtimes, libraries assemble in order', svg,
-      'The environment builds bottom-up: the OS and GPU driver first, then package managers, then language runtimes, then the AI libraries that depend on all three. When import torch fails, walk the stack downward, the broken layer is almost never the one that raised the error.');
+    svg.appendChild(txt(260, 242, 'cada camada se apoia na camada abaixo dela', 9, MUTE));
+    shell(host, 'A PILHA DE QUATRO CAMADAS', 'sistema, gerenciadores, runtimes e bibliotecas montados em ordem', svg,
+      'O ambiente é construído de baixo para cima: primeiro o sistema operacional e o driver de GPU, depois os gerenciadores de pacotes, depois os runtimes de linguagem e, por fim, as bibliotecas de IA que dependem dos três. Quando import torch falha, percorra a pilha para baixo: a camada quebrada quase nunca é a que lançou o erro.');
   }
 
   // ── s0-commit-dag: a commit DAG grows, a branch merges back to main ───────
@@ -116,10 +116,10 @@
     svg.appendChild(commit(250, 80, 0.35, true));
     svg.appendChild(commit(320, 80, 0.45, true));
     svg.appendChild(commit(400, 145, 0.68, true));
-    svg.appendChild(pop(grp(400, 175, [txt(0, 0, 'merge commit', 9, BP)]), D, 0.72));
-    svg.appendChild(txt(260, 200, 'experiment on a branch, merge when it works', 9, MUTE));
-    shell(host, 'COMMIT DAG', 'main advances while a branch diverges, then merges back', svg,
-      'Every commit points at its parent, so history is a graph, not a list. A branch is just a diverging path of commits: main keeps moving while the experiment grows on its own line, and the merge commit joins both parents. This is why you can try a risky change without ever touching main.');
+    svg.appendChild(pop(grp(400, 175, [txt(0, 0, 'commit de merge', 9, BP)]), D, 0.72));
+    svg.appendChild(txt(260, 200, 'experimente em uma branch, faça merge quando funcionar', 9, MUTE));
+    shell(host, 'GRAFO DE COMMITS (DAG)', 'a main avança enquanto uma branch diverge e depois volta no merge', svg,
+      'Cada commit aponta para o seu pai, então o histórico é um grafo, não uma lista. Uma branch é apenas um caminho divergente de commits: a main continua avançando enquanto o experimento cresce na sua própria linha, e o commit de merge une os dois pais. É por isso que você pode testar uma mudança arriscada sem nunca tocar na main.');
   }
 
   // ── s0-gpu-dispatch: the same matmul batch on CPU vs GPU lanes ────────────
