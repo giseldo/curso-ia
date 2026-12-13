@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="pt-BR" data-theme="light">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>How to work through a lesson · AI Engineering from Scratch</title>
-  <meta name="description" content="What to do in each part of a lesson: where to run Build It, what to install for Use It, how to use Ship It outputs, and a routine for exercises.">
+  <title>Como estudar uma lição · AI Engineering from Scratch</title>
+  <meta name="description" content="O que fazer em cada parte de uma lição: onde executar o Construa, o que instalar para o Use, como aproveitar as saídas do Entregue e uma rotina para os exercícios.">
   <link rel="canonical" href="https://aiengineeringfromscratch.com/how-to-learn.html">
-  <meta property="og:title" content="How to work through a lesson · AI Engineering from Scratch">
-  <meta property="og:description" content="What to do in each part of a lesson: where to run Build It, what to install for Use It, how to use Ship It outputs, and a routine for exercises.">
+  <meta property="og:title" content="Como estudar uma lição · AI Engineering from Scratch">
+  <meta property="og:description" content="O que fazer em cada parte de uma lição: onde executar o Construa, o que instalar para o Use, como aproveitar as saídas do Entregue e uma rotina para os exercícios.">
   <meta property="og:image" content="https://aiengineeringfromscratch.com/og/page/how-to-learn.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -77,92 +77,92 @@
     </div>
   </header>
   <main class="container" id="main"><article class="trust-page guide-page">
-    <p class="about-eyebrow">Start here</p>
-    <h1>How to work through a lesson</h1>
-    <p>Pick a lesson and work through it with this guide. You’ll build a small version yourself, try the library, then turn what you learned into a tool you can use again.</p>
+    <p class="about-eyebrow">Comece aqui</p>
+    <h1>Como estudar uma lição</h1>
+    <p>Escolha uma lição e estude com este guia. Você vai construir uma versão pequena por conta própria, experimentar a biblioteca real e depois transformar o que aprendeu em uma ferramenta que pode usar de novo.</p>
 
-    <nav class="course-routes" aria-label="Follow along">
-      <a href="/learn/setup-and-tooling/dev-environment">Open the first lesson →</a>
-      <a href="catalog.html">Choose another lesson</a>
+    <nav class="course-routes" aria-label="Siga o passo a passo">
+      <a href="/learn/setup-and-tooling/dev-environment">Abrir a primeira lição →</a>
+      <a href="catalog.html">Escolher outra lição</a>
     </nav>
 
-    <nav class="guide-toc" aria-label="On this page">
-      <a href="#setup">Set up once</a>
-      <a href="#read">Read</a>
-      <a href="#build-it">Build It</a>
-      <a href="#use-it">Use It</a>
-      <a href="#ship-it">Ship It</a>
-      <a href="#exercises">Exercises</a>
-      <a href="#summary">Summary</a>
-      <a href="#check">Quiz and checkpoints</a>
-      <a href="#projects">Projects</a>
-      <a href="#stuck">When you are stuck</a>
+    <nav class="guide-toc" aria-label="Nesta página">
+      <a href="#setup">Configure uma vez</a>
+      <a href="#read">Leia</a>
+      <a href="#build-it">Construa</a>
+      <a href="#use-it">Use</a>
+      <a href="#ship-it">Entregue</a>
+      <a href="#exercises">Exercícios</a>
+      <a href="#summary">Resumo</a>
+      <a href="#check">Quiz e checkpoints</a>
+      <a href="#projects">Projetos</a>
+      <a href="#stuck">Quando travar</a>
     </nav>
 
-    <h2 id="setup">Set up once</h2>
-    <p>The lessons run on your own computer. You read on the website or on GitHub, and you run the code from a copy of the repository. Clone it once:</p>
-    <pre><code>git clone https://github.com/rohitg00/ai-engineering-from-scratch.git
-cd ai-engineering-from-scratch
+    <h2 id="setup">Configure uma vez</h2>
+    <p>As lições rodam no seu próprio computador. Você lê no site ou no GitHub e executa o código a partir de uma cópia do repositório. Clone uma única vez:</p>
+    <pre><code>git clone https://github.com/giseldo/curso-ia.git
+cd curso-ia
 python3 phases/00-setup-and-tooling/01-dev-environment/code/verify.py --route beginner</code></pre>
-    <p>The check tells you which tools you need now and which you need later. Each failure prints the reason and a command that fixes it. Run every lesson command from this folder, the repository root. It contains <code>README.md</code> and <code>phases/</code>.</p>
-    <p>Each lesson is a folder such as <code>phases/01-math-foundations/01-linear-algebra-intuition/</code>. It has <code>docs/en.md</code> (the text you read), <code>code/</code> (the program you build and run), <code>outputs/</code> (what the lesson ships), and <code>quiz.json</code>. If you are new, start with <a href="lesson.html?path=phases/00-setup-and-tooling/01-dev-environment">Phase 0, Dev Environment</a>.</p>
+    <p>A verificação mostra quais ferramentas você precisa agora e quais só serão necessárias depois. Cada falha informa o motivo e o comando que a corrige. Execute todos os comandos das lições a partir desta pasta, a raiz do repositório. Ela contém <code>README.md</code> e <code>phases/</code>.</p>
+    <p>Cada lição é uma pasta como <code>phases/01-math-foundations/01-linear-algebra-intuition/</code>. Ela tem <code>docs/en.md</code> (o texto que você lê), <code>code/</code> (o programa que você constrói e executa), <code>outputs/</code> (o que a lição entrega) e <code>quiz.json</code>. Se você é iniciante, comece pela <a href="/learn/setup-and-tooling/dev-environment">Fase 0, Ambiente de Desenvolvimento</a>.</p>
 
-    <h2 id="read">Read: motto, problem, concept</h2>
-    <p>The first parts explain the idea. Read them with the code closed. When you finish, say the idea in two sentences in your own words: what problem it solves, and how. If you cannot, read the Concept part again before you write code.</p>
+    <h2 id="read">Leia: lema, problema e conceito</h2>
+    <p>As primeiras partes explicam a ideia. Leia com o código fechado. Ao terminar, explique a ideia em duas frases, com suas palavras: que problema ela resolve e como. Se não conseguir, releia a parte do Conceito antes de escrever código.</p>
 
-    <h2 id="build-it">Build It: write the small version yourself</h2>
-    <p>Build It makes the idea from plain code, with no framework. The finished program is in the lesson's <code>code/</code> folder, and the lesson page shows the command that runs it, for example:</p>
+    <h2 id="build-it">Construa: escreva a versão pequena você mesmo</h2>
+    <p>A etapa Construa cria a ideia com código simples, sem framework. O programa pronto está na pasta <code>code/</code> da lição, e a página da lição mostra o comando que o executa, por exemplo:</p>
     <pre><code>python3 phases/01-math-foundations/01-linear-algebra-intuition/code/vectors.py</code></pre>
     <ol>
-      <li>Make your own file, for example <code>my_vectors.py</code>, in a folder of your own such as <code>scratch/</code>. Type the code from the lesson step by step. Do not copy and paste it.</li>
-      <li>Run your file after each step. Compare its output with the output in the lesson.</li>
-      <li>Run the finished file in <code>code/</code> to see the correct result when yours is different.</li>
-      <li>Change one value, predict the new output, then run the code again. If your prediction is wrong, find the line that causes the difference.</li>
+      <li>Crie seu próprio arquivo, por exemplo <code>meus_vetores.py</code>, em uma pasta sua, como <code>scratch/</code>. Digite o código da lição passo a passo. Não copie e cole.</li>
+      <li>Execute seu arquivo depois de cada passo. Compare a saída com a saída mostrada na lição.</li>
+      <li>Execute o arquivo pronto em <code>code/</code> para ver o resultado correto quando o seu for diferente.</li>
+      <li>Mude um valor, preveja a nova saída e execute o código de novo. Se sua previsão estiver errada, encontre a linha que causa a diferença.</li>
     </ol>
 
-    <h2 id="use-it">Use It: do the same thing with a real library</h2>
-    <p>Use It does the same work with the library that people use in practice, such as NumPy, scikit-learn, or PyTorch. You see what the library does for you because you wrote the small version first. Install the libraries in a virtual environment in the repository root:</p>
+    <h2 id="use-it">Use: faça a mesma coisa com uma biblioteca real</h2>
+    <p>A etapa Use faz o mesmo trabalho com a biblioteca que as pessoas usam na prática, como NumPy, scikit-learn ou PyTorch. Você enxerga o que a biblioteca faz por você porque escreveu antes a versão pequena. Instale as bibliotecas em um ambiente virtual na raiz do repositório:</p>
     <pre><code>python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt</code></pre>
-    <p>On Windows, run <code>.venv\Scripts\activate</code> in place of the <code>source</code> line. The <code>requirements.txt</code> file has every library in the course. For one lesson, install only the libraries that its Use It code imports, for example <code>pip install numpy</code>. Put the Use It code in your own file, run it, and check that its result is the same as the result of your Build It code.</p>
+    <p>No Windows, execute <code>.venv\Scripts\activate</code> no lugar da linha com <code>source</code>. O arquivo <code>requirements.txt</code> tem todas as bibliotecas do curso. Para uma lição, instale apenas as bibliotecas que o código da etapa Use importa, por exemplo <code>pip install numpy</code>. Coloque o código da etapa Use em um arquivo seu, execute e confira se o resultado é igual ao do seu código da etapa Construa.</p>
 
-    <h2 id="ship-it">Ship It: keep a tool you can use again</h2>
-    <p>Ship It names the file that the lesson produces in its <code>outputs/</code> folder. You do not deploy anything. The file is a tool for your daily work:</p>
+    <h2 id="ship-it">Entregue: guarde uma ferramenta que você possa reutilizar</h2>
+    <p>A etapa Entregue indica o arquivo que a lição produz na pasta <code>outputs/</code>. Você não faz deploy de nada. O arquivo é uma ferramenta para o seu dia a dia:</p>
     <ul>
-      <li><strong>A prompt</strong> (<code>prompt-*.md</code>): copy the text under the header into a chat with an AI assistant. The assistant then helps you with the lesson topic in the way the prompt describes.</li>
-      <li><strong>A skill</strong> (<code>skill-*.md</code> or a folder with <code>SKILL.md</code>): install it in a coding agent that reads skills. From the repository root, <code>python3 scripts/install_skills.py ~/.claude/skills --phase 1</code> installs the skills of Phase 1. Use the skills folder of your agent in place of <code>~/.claude/skills</code>, and add <code>--dry-run</code> to see the list first.</li>
-      <li><strong>An agent or an MCP server</strong>: later phases build these. The lesson tells you how to start them.</li>
+      <li><strong>Um prompt</strong> (<code>prompt-*.md</code>): copie o texto abaixo do cabeçalho para uma conversa com um assistente de IA. O assistente passa a ajudar você no tema da lição do jeito que o prompt descreve.</li>
+      <li><strong>Uma skill</strong> (<code>skill-*.md</code> ou uma pasta com <code>SKILL.md</code>): instale em um agente de código que lê skills. A partir da raiz do repositório, <code>python3 scripts/install_skills.py ~/.claude/skills --phase 1</code> instala as skills da Fase 1. Use a pasta de skills do seu agente no lugar de <code>~/.claude/skills</code> e adicione <code>--dry-run</code> para ver a lista antes.</li>
+      <li><strong>Um agente ou um servidor MCP</strong>: as fases seguintes constroem esses itens. A lição explica como iniciá-los.</li>
     </ul>
-    <p>Open the output file and read it. Change one line so that it fits your work better. A tool that you use every week teaches you more than a tool that you only read.</p>
+    <p>Abra o arquivo de saída e leia. Mude uma linha para que ele combine melhor com o seu trabalho. Uma ferramenta que você usa toda semana ensina mais do que uma que você apenas lê.</p>
 
-    <h2 id="exercises">Exercises: a routine for each one</h2>
-    <p>The exercises do not show the answer. Use these steps:</p>
+    <h2 id="exercises">Exercícios: uma rotina para cada um</h2>
+    <p>Os exercícios não mostram a resposta. Siga estes passos:</p>
     <ol>
-      <li><strong>Say the task again.</strong> Write what goes in and what must come out.</li>
-      <li><strong>Predict.</strong> Calculate a small case by hand before you write code, for example two vectors with two numbers each.</li>
-      <li><strong>Start from the lesson code.</strong> Most exercises add one function or one change to the Build It code. Find the function that is nearest to the task.</li>
-      <li><strong>Write the smallest version</strong> that works for your small case.</li>
-      <li><strong>Check.</strong> Compare with your prediction. Then test one edge case, such as a zero vector or an empty list.</li>
+      <li><strong>Reformule a tarefa.</strong> Escreva o que entra e o que precisa sair.</li>
+      <li><strong>Preveja.</strong> Calcule um caso pequeno à mão antes de escrever código, por exemplo dois vetores com dois números cada.</li>
+      <li><strong>Parta do código da lição.</strong> A maioria dos exercícios acrescenta uma função ou uma mudança ao código da etapa Construa. Encontre a função mais próxima da tarefa.</li>
+      <li><strong>Escreva a menor versão</strong> que funcione para o seu caso pequeno.</li>
+      <li><strong>Confira.</strong> Compare com a sua previsão. Depois teste um caso limite, como um vetor zero ou uma lista vazia.</li>
     </ol>
-    <p>Many lessons have a <strong>Hints</strong> part after the exercises. Each hint gives you the first step and a way to check your answer. Open a hint only after you try the steps above.</p>
-    <h2 id="summary">Summary: a cheat sheet for review</h2>
-    <p>Some lessons end with a Summary section. It collects the key formulas, definitions, and intuitions from the lesson on one page. Treat it as a cheat sheet: skim it before the exercises, and again before you move on to the next lesson.</p>
-    <p>The course also has printable <a href="/cheatsheets">cheat sheets</a>. Each sheet is a poster for one topic, for example RAG or LLM serving. It shows tasks, commands, annotated code, diagrams, defaults and fixes on one or two pages. Each block links to the lessons that hold its facts. A lesson page shows the sheets that cover it. Keep the sheet open while you do the exercises.</p>
+    <p>Muitas lições têm uma parte de <strong>Dicas</strong> depois dos exercícios. Cada dica dá o primeiro passo e um jeito de conferir a resposta. Abra uma dica só depois de tentar os passos acima.</p>
+    <h2 id="summary">Resumo: uma folha de consulta para revisão</h2>
+    <p>Algumas lições terminam com uma seção de Resumo. Ela reúne em uma página as fórmulas, definições e intuições principais da lição. Trate-a como uma folha de consulta: leia rapidamente antes dos exercícios e de novo antes de seguir para a próxima lição.</p>
+    <p>O curso também tem <a href="/cheatsheets">folhas de referência</a> para imprimir. Cada folha é um pôster de um tema, por exemplo RAG ou serving de LLMs. Ela mostra tarefas, comandos, código comentado, diagramas, padrões e correções em uma ou duas páginas. Cada bloco aponta para as lições que contêm os fatos. A página de uma lição mostra as folhas que a cobrem. Mantenha a folha aberta enquanto faz os exercícios.</p>
 
-    <h2 id="check">Quiz and checkpoints</h2>
-    <p>On the website, the panel at the top of each lesson has five checkpoints: read, build, run, prove, and continue. Mark each one when you finish it. The quiz at the end tests the main ideas. Your progress stays in your browser only. Go to the next lesson when you can explain the output of the code and make one small change without guessing.</p>
+    <h2 id="check">Quiz e checkpoints</h2>
+    <p>No site, o painel no topo de cada lição tem cinco checkpoints: ler, construir, executar, comprovar e continuar. Marque cada um ao terminar. O quiz no final testa as ideias principais. Seu progresso fica salvo apenas no seu navegador. Passe para a próxima lição quando conseguir explicar a saída do código e fazer uma pequena mudança sem adivinhar.</p>
 
-    <h2 id="projects">Projects: pick by goal</h2>
-    <p>Projects are larger programs that you build in stages, with tests for each stage. Start a project when you finish the phases that it needs.</p>
+    <h2 id="projects">Projetos: escolha pelo objetivo</h2>
+    <p>Projetos são programas maiores que você constrói em etapas, com testes para cada etapa. Comece um projeto quando terminar as fases de que ele depende.</p>
     <ul>
-      <li>To pick a project for a job, open <a href="projects.html">Projects</a> and select a role under <strong>Pick by role</strong>. The list shows the projects that give proof for that role, from easy to hard.</li>
-      <li>To see the lessons that a role needs, open <a href="learning-paths.html">Learning paths</a>. Each career route ends with a proof project stage.</li>
-      <li>If you are new, start at level 1 and finish one project completely before you start a second one.</li>
+      <li>Para escolher um projeto para uma vaga, abra <a href="projects.html">Projetos</a> e selecione uma função em <strong>Escolher por função</strong>. A lista mostra os projetos que servem de prova para essa função, do mais fácil ao mais difícil.</li>
+      <li>Para ver as lições de que uma função precisa, abra <a href="learning-paths.html">Trilhas de aprendizado</a>. Cada rota de carreira termina com uma etapa de projeto de comprovação.</li>
+      <li>Se você é iniciante, comece no nível 1 e termine um projeto por completo antes de começar o segundo.</li>
     </ul>
 
-    <h2 id="stuck">When you are stuck</h2>
-    <p>Write down the command, the folder you ran it from, and the full error. Most problems are a wrong folder, a missing library, or an old Python version. Run the setup check again. If the problem continues, search the <a href="https://github.com/rohitg00/ai-engineering-from-scratch/issues" target="_blank" rel="noopener">issues</a> or ask in <a href="https://github.com/rohitg00/ai-engineering-from-scratch/discussions" target="_blank" rel="noopener">discussions</a>. Put the lesson path, the command, and the error in your question.</p>
+    <h2 id="stuck">Quando travar</h2>
+    <p>Anote o comando, a pasta em que você o executou e o erro completo. A maioria dos problemas é pasta errada, biblioteca ausente ou versão antiga do Python. Execute a verificação de configuração de novo. Se o problema continuar, procure nas <a href="https://github.com/giseldo/curso-ia/issues" target="_blank" rel="noopener">issues</a> ou pergunte nas <a href="https://github.com/giseldo/curso-ia/discussions" target="_blank" rel="noopener">discussões</a>. Informe na pergunta o caminho da lição, o comando e o erro.</p>
   </article></main>
   <footer class="site-footer"><div class="container footer-inner"><p>© 2026 · open source · free forever</p><div class="footer-links"><a href="about.html">About</a><a href="contact.html">Contact</a><a href="developer.html">Developer resources</a><a href="sponsors.html">Sponsor us</a></div></div></footer>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"How to work through a lesson · AI Engineering from Scratch","url":"https://aiengineeringfromscratch.com/how-to-learn.html","isPartOf":{"@type":"WebSite","name":"AI Engineering from Scratch","url":"https://aiengineeringfromscratch.com"}}</script>
