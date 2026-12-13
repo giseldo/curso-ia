@@ -1,7 +1,7 @@
-title: two unpublish calls and the empty listing
+title: duas chamadas unpublish e a listagem vazia
 source: manuals/docker-sandboxes-101/capture/out/05-ports-unpublish.txt
 lang: console
-note: The spec of each unpublish matches the spec that published it.
+note: A especificação de cada unpublish corresponde à especificação que a publicou.
 ---
 $ sbx ports m101-demo --unpublish 18081:8080
 Unpublish requested for port 18081 -> 8080

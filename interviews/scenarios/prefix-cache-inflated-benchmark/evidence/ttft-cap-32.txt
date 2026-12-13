@@ -1,8 +1,8 @@
-title: time to first token at a cap of 32
+title: tempo até o primeiro token no teto de 32
 source: manuals/sglang-101/capture/gpu/out-gb10/bench-random-c32.txt
 lines: 34-39
 lang: text
-note: The first-token block of the report for 128 requests at a cap of 32. Compare the median with the cap of 8.
+note: O bloco de primeiro token do relatório para 128 requisições no teto de 32. Compare a mediana com o teto de 8.
 ---
 ---------------Time to First Token----------------
 Mean TTFT (ms):                          1166.51   

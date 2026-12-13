@@ -1,8 +1,8 @@
-title: the assembly facet of the same dossier
+title: a faceta assembly do mesmo dossiê
 source: manuals/reverse-engineering-101/capture/out/10-mcp-09-analyze-function-percent-change-O1.json
 lines: 1017-1024
 lang: json
-note: Six instructions. Count the ones that transfer control to another function.
+note: Seis instruções. Conte quantas transferem o controle para outra função.
 ---
           "assembly": [
             "0x100000500: cbz w0, 0x100000514",

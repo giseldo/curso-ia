@@ -1,8 +1,8 @@
-title: what a fixed request rate does that a closed loop cannot
+title: o que uma taxa fixa de requisições faz que um loop fechado não consegue
 source: manuals/vllm-101/sections/5-1-benchmark-your-server-in-15-minutes.md
 lines: 115-119
 lang: text
-note: Read the second paragraph: past the rate the server can serve, the queue grows with every request.
+note: Leia o segundo parágrafo: passada a taxa que o servidor consegue atender, a fila cresce a cada requisição.
 ---
 ## Choose a closed loop or a fixed rate
 

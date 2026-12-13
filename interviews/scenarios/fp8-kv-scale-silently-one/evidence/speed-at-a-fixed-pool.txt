@@ -1,8 +1,8 @@
-title: the FP8 KV cache with the Triton backend against the BF16 default, pool held fixed
+title: o KV cache FP8 com o backend Triton contra o padrão BF16, pool mantido fixo
 source: manuals/vllm-101/sections/2-4-fit-more-users-with-an-fp8-kv-cache.md
 lines: 69-72
 lang: text
-note: Compare the clock and the seed count of each row before you read the time per token.
+note: Compare o clock e a contagem de seeds de cada linha antes de ler o tempo por token.
 ---
 | Users, L4 throttled session | Median TPOT, BF16 / FP8 | Output tok/s, BF16 / FP8 | Median SM clock, BF16 / FP8 | Seeds, BF16 / FP8 |
 |---|---|---|---|---|

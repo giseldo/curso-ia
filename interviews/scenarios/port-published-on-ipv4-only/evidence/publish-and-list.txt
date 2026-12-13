@@ -1,7 +1,7 @@
-title: a port published without a protocol, and the listing
+title: uma porta publicada sem protocolo e a listagem
 source: manuals/docker-sandboxes-101/capture/out/05-ports.txt
 lang: console
-note: Read the protocol column.
+note: Leia a coluna de protocolo.
 ---
 $ sbx ports m101-demo --publish 18081:8080
 Published 127.0.0.1:18081 -> 8080/tcp4

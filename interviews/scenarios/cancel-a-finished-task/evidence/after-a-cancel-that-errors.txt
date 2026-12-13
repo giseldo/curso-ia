@@ -1,8 +1,8 @@
-title: what the specification and the implementations say about a repeated cancel
+title: o que a especificação e as implementações dizem sobre um cancelamento repetido
 source: manuals/a2a-101/sections/4-4-cancel-task-and-terminal-states.md
 lines: 61-63
 lang: text
-note: Two sections of the specification disagree, and the last line gives the call that settles it.
+note: Duas seções da especificação divergem, e a última linha traz a chamada que resolve a dúvida.
 ---
 A second `CancelTask` gets `TaskNotCancelableError`, `-32002`, from the kit and the reference SDK {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}, as §3.1.5 lists for a finished task {{spec §3.1.5}}. Section 3.3.1 disagrees: it calls Cancel Task idempotent, so several cancel requests have the same effect {{spec §3.3.1}}. A repeat on a deleted task is allowed to return `TaskNotFoundError` {{spec §3.3.1}}.
 

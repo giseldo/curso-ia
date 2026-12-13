@@ -1,8 +1,8 @@
-title: the four choices when the pool holds too few users, in order of cost
+title: as quatro escolhas quando o pool comporta poucos usuários, em ordem de custo
 source: manuals/vllm-101/sections/2-1-count-the-memory-before-you-pick-a-gpu.md
 lines: 83-90
 lang: text
-note: The first choice is the one that this ticket is about.
+note: A primeira escolha é aquela sobre a qual trata este chamado.
 ---
 ## Decide what to change
 

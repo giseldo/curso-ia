@@ -1,8 +1,8 @@
-title: how many error lines the run wrote
+title: quantas linhas de erro a execução escreveu
 source: manuals/miles-101/capture/gpu/out-gb10/engine-died-count.txt
 lines: 1-2
 lang: console
-note: One grep over the full log of the failed run.
+note: Um grep sobre o log completo da execução que falhou.
 ---
 $ grep -c "503 Service Unavailable" true-on-policy-fa3.log
 200533

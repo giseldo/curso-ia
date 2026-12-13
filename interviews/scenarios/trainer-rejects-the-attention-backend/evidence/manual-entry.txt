@@ -1,8 +1,8 @@
-title: the troubleshooting entry for this error
+title: a entrada de troubleshooting para esse erro
 source: manuals/miles-101/sections/7-1-troubleshoot-by-symptom.md
 lines: 41-45
 lang: text
-note: Cause, check and fix in three lines.
+note: Causa, verificação e correção em três linhas.
 ---
 ## The trainer rejects the attention implementation
 

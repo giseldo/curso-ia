@@ -1,8 +1,8 @@
-title: the order the runtime applies to every tool call
+title: a ordem que o runtime aplica a toda chamada de ferramenta
 source: manuals/docker-sandboxes-101/sections/5-5-permissions-safety-and-hooks.md
 lines: 86-92
 lang: text
-note: Find the step that decided each of the three commands.
+note: Encontre o passo que decidiu cada um dos três comandos.
 ---
 1. `preempt_yolo` `pre_tool_use` hooks run first, and no mode or allow rule can bypass their deny or ask.
 2. A `deny` pattern blocks the call.

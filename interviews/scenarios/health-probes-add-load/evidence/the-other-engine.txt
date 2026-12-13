@@ -1,8 +1,8 @@
-title: the routes of a vLLM server with an API key, with and without the key
+title: as rotas de um servidor vLLM com chave de API, com e sem a chave
 source: manuals/vllm-101/capture/gpu/out-l4/livecheck-2026-10-22.txt
 lines: 52-62
 lang: text
-note: Find the routes that answer without a key, and think about which of them touch the model.
+note: Encontre as rotas que respondem sem chave e pense em qual delas toca o modelo.
 ---
 /v1/models       nokey=401 key=200
 /health          nokey=200 key=200

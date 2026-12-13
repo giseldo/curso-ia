@@ -1,6 +1,6 @@
 ---
 id: kit-from-a-local-registry
-title: A kit from a local registry, three refusals
+title: Um kit de um registro local, três recusas
 card: scenarios
 kind: incident
 level: 2
@@ -16,8 +16,8 @@ related: []
 updated: 2026-11-03
 system:
   version: sbx v0.47.0
-  model: none; shell commands inside the sandbox
-  hardware: one Mac with the microVM runtime
+  model: nenhum; comandos de shell dentro do sandbox
+  hardware: um Mac com o runtime microVM
 source:
   - manuals/docker-sandboxes-101/capture/out/28-kit-inspect.txt
   - manuals/docker-sandboxes-101/capture/out/28-kit-inspect-source.txt
@@ -32,51 +32,51 @@ source:
 
 ## Situation
 
-A platform team writes its first v3 kit, a shell workload with one allowed host, and pushes it to the team's own registry. In the capture a local registry at `localhost:15000` stands in for it. Three commands then fail in a row. `sbx kit inspect` on the pushed reference says the kit cannot be installed because its source is not in the allowlist. `sbx kit inspect` on the source directory tries to build it and stops with an exporter error. `sbx kit validate` on the same directory says the kit is a v3 source kit and the load path has no kit builder. An engineer concludes that v3 kits do not work in this release and proposes to rewrite the kit as a v2 mixin.
+Uma equipe de plataforma escreve seu primeiro kit v3, uma carga de shell com um host permitido, e faz push para o registro próprio da equipe. Na captura, um registro local em `localhost:15000` faz esse papel. Três comandos então falham em sequência. `sbx kit inspect` na referência enviada diz que o kit não pode ser instalado porque sua origem não está na allowlist. `sbx kit inspect` no diretório fonte tenta compilá-lo e para com um erro de exportador. `sbx kit validate` no mesmo diretório diz que o kit é um kit fonte v3 e o caminho de carregamento não tem construtor de kit. Um engenheiro conclui que kits v3 não funcionam nesta versão e propõe reescrever o kit como um mixin v2.
 
-You have the three failures, the build logs of two pushes made with two different builders, and the validate output for a v2 mixin from the same tree.
+Você tem as três falhas, os logs de build de dois pushes feitos com dois construtores diferentes e a saída de validate para um mixin v2 da mesma árvore.
 
 ## Evidence
 
-- [the two settings that the refused inspect suggests, and its exit code](evidence/the-refused-inspect.txt)
-- [sbx kit inspect on the v3 source directory](evidence/inspect-of-the-source-directory.txt)
-- [the start of the build with a docker-container builder](evidence/the-driver-that-worked.txt)
-- [the export and push steps of the docker-container build](evidence/what-the-container-driver-exported.txt)
-- [the same build with the default driver of the host daemon](evidence/what-the-default-driver-exported.txt)
-- [sbx kit validate on the v3 source kit](evidence/validate-on-the-v3-directory.txt)
-- [sbx kit validate on the v2 mixin](evidence/validate-on-the-v2-mixin.txt)
+- [as duas configurações que o inspect recusado sugere e seu código de saída](evidence/the-refused-inspect.txt)
+- [sbx kit inspect no diretório fonte v3](evidence/inspect-of-the-source-directory.txt)
+- [o início do build com um construtor docker-container](evidence/the-driver-that-worked.txt)
+- [os passos de exportação e push do build docker-container](evidence/what-the-container-driver-exported.txt)
+- [o mesmo build com o driver padrão do daemon do host](evidence/what-the-default-driver-exported.txt)
+- [sbx kit validate no kit fonte v3](evidence/validate-on-the-v3-directory.txt)
+- [sbx kit validate no mixin v2](evidence/validate-on-the-v2-mixin.txt)
 
 ## Questions
 
-1. Three failures, one conclusion. Group the failures by the component that produced each message before you read the build logs.
-2. Which sbx kit commands accept a v3 kit, and which do not?
-3. The two builds used different drivers. What did each export, and which result is a kit?
-4. What does the allowlist refusal protect, and which of the two suggested settings would you apply?
-5. How does the kit reach a sandbox once the three causes are fixed, and what does the manual admit it did not capture?
+1. Três falhas, uma conclusão. Agrupe as falhas pelo componente que produziu cada mensagem antes de ler os logs de build.
+2. Quais comandos sbx kit aceitam um kit v3, e quais não aceitam?
+3. Os dois builds usaram drivers diferentes. O que cada um exportou, e qual resultado é um kit?
+4. O que a recusa da allowlist protege, e qual das duas configurações sugeridas você aplicaria?
+5. Como o kit chega a um sandbox depois que as três causas são corrigidas, e o que o manual admite que não capturou?
 
 ## Walkthrough
 
-1. **Separate the generations.** `sbx kit validate` passes the v2 mixin with `VALID` and refuses the v3 directory as a v3 source kit with no builder. The manual's ruling on conflict C13 is that `validate`, `pack`, `push` and `pull` are v1 and v2 tooling. A v3 kit is an OCI image, built and pushed with Docker tooling. So the validate failure is not a defect: the command was never meant for this kit.
-2. **Read the two build logs for the driver.** The build that worked ran on a `docker-container` builder. Its export step wrote layers, a manifest, a config, an attestation manifest and a manifest list, then pushed the manifest. The other build ran on the `docker` driver of the host daemon; its export wrote an image, named it, and pushed it with docker, with no manifest list and no attestation. The manual read the registry afterwards: the default driver pushed a Docker schema 2 manifest with no annotations, and an image without the descriptor annotation is not a kit to any consumer. The second push looked successful and produced something no sandbox can use.
-3. **Read the source inspect failure in that light.** `sbx kit inspect` on the directory tried to build the kit with the host daemon, and the OCI exporter is not supported for the `docker` driver. The fix is the same as in step 2: a `docker-container` builder, or the containerd image store that the error names.
-4. **Read the admission rule.** The refusal of the pushed reference comes from `kit.allowedSources`, which defaults to `docker.io/` since v0.34.0, as conflict C40 records. The error suggests two values. Add the registry prefix `localhost:15000/m101/`, and do not set `*`: the error itself says that allowing any remote source is not recommended. The descriptor line of the good build names the frontend `3.0.0-m.8`, a milestone, so the pinned frontend version belongs in the ticket too.
-5. **Run it by reference.** A v3 workload is consumed by `sbx run` or `sbx create` with the reference in place of the agent name, and a sandbox cannot mix v3 kits with v1 or v2 kits. The manual says plainly that no capture shows sbx running a v3 kit, because the capture kit never changes `sbx settings`. Say so when you report.
+1. **Separe as gerações.** `sbx kit validate` aprova o mixin v2 com `VALID` e recusa o diretório v3 como um kit fonte v3 sem construtor. A decisão do manual sobre o conflito C13 é que `validate`, `pack`, `push` e `pull` são ferramentas v1 e v2. Um kit v3 é uma imagem OCI, construída e enviada com ferramentas Docker. Logo a falha do validate não é um defeito: o comando nunca foi feito para esse kit.
+2. **Leia os dois logs de build para o driver.** O build que funcionou rodou em um construtor `docker-container`. Seu passo de exportação gravou camadas, um manifesto, uma config, um manifesto de atestação e uma lista de manifestos, depois fez push do manifesto. O outro build rodou no driver `docker` do daemon do host; sua exportação gravou uma imagem, deu nome a ela e fez push com docker, sem lista de manifestos e sem atestação. O manual leu o registro depois: o driver padrão enviou um manifesto Docker schema 2 sem anotações, e uma imagem sem a anotação de descritor não é um kit para nenhum consumidor. O segundo push pareceu bem-sucedido e produziu algo que nenhum sandbox consegue usar.
+3. **Leia a falha do inspect na origem sob essa luz.** `sbx kit inspect` no diretório tentou construir o kit com o daemon do host, e o exportador OCI não é suportado para o driver `docker`. A correção é a mesma do passo 2: um construtor `docker-container`, ou o containerd image store que o erro nomeia.
+4. **Leia a regra de admissão.** A recusa da referência enviada vem de `kit.allowedSources`, cujo padrão é `docker.io/` desde a v0.34.0, como registra o conflito C40. O erro sugere dois valores. Adicione o prefixo do registro `localhost:15000/m101/` e não defina `*`: o próprio erro diz que permitir qualquer origem remota não é recomendado. A linha do descritor do build bom nomeia o frontend `3.0.0-m.8`, um marco, então a versão fixada do frontend também pertence ao chamado.
+5. **Execute por referência.** Uma carga v3 é consumida por `sbx run` ou `sbx create` com a referência no lugar do nome do agente, e um sandbox não pode misturar kits v3 com kits v1 ou v2. O manual diz abertamente que nenhuma captura mostra o sbx rodando um kit v3, porque o kit de captura nunca altera `sbx settings`. Diga isso ao reportar.
 
 ## Resolution
 
-Three causes, and none of them is a broken release. The `sbx kit` artifact commands are v1 and v2 tooling, so `validate` on a v3 directory is the wrong command. The default `docker` build driver cannot export an OCI image, so the push it made is not a kit, and the source inspect fails for the same reason; a `docker-container` builder exported the manifest list with the descriptor annotations. The daemon admits kits only from the prefixes in `kit.allowedSources`, which is `docker.io/` by default, so the team's registry prefix must be added. With the builder changed and the prefix added, the kit runs by reference. The rewrite to a v2 mixin is withdrawn, and the team records that its own run of the kit is the first measurement, because the manual has none.
+Três causas, e nenhuma delas é uma versão quebrada. Os comandos de artefato `sbx kit` são ferramentas v1 e v2, então `validate` em um diretório v3 é o comando errado. O driver padrão de build `docker` não consegue exportar uma imagem OCI, então o push que ele fez não é um kit, e o inspect na origem falha pelo mesmo motivo; um construtor `docker-container` exportou a lista de manifestos com as anotações de descritor. O daemon admite kits apenas dos prefixos em `kit.allowedSources`, que é `docker.io/` por padrão, então o prefixo do registro da equipe precisa ser adicionado. Com o construtor alterado e o prefixo adicionado, o kit roda por referência. A reescrita para mixin v2 é retirada, e a equipe registra que sua própria execução do kit é a primeira medição, porque o manual não tem nenhuma.
 
 ## Wrong turns
 
-- "Set kit.allowedSources to * so every registry works." The error names that option and advises against it. The allowlist is the only check between a typed reference and a kit that configures a sandbox.
-- "The push with the default driver succeeded, so the registry copy is fine." It pushed an image with no descriptor annotation. A consumer sees an ordinary image, not a kit.
-- "Rewrite the kit as a v2 mixin because validate passes on that." The v2 tooling passed because that kit was v2. The v3 kit needs Buildx, not a different format.
-- "Create the kit builder sandbox and run validate again." In the capture the source build ran in the host daemon, and the builder status read not created after it. The validate path still names only v1 and v2 artifacts.
+- "Defina kit.allowedSources como * para todo registro funcionar." O erro nomeia essa opção e desaconselha seu uso. A allowlist é a única checagem entre uma referência digitada e um kit que configura um sandbox.
+- "O push com o driver padrão deu certo, então a cópia no registro está boa." Ele enviou uma imagem sem anotação de descritor. Um consumidor enxerga uma imagem comum, não um kit.
+- "Reescreva o kit como mixin v2 porque validate passa nele." A ferramenta v2 passou porque aquele kit era v2. O kit v3 precisa de Buildx, não de outro formato.
+- "Crie o sandbox construtor de kit e rode validate de novo." Na captura o build na origem rodou no daemon do host, e o status do construtor ficou como não criado depois dele. O caminho validate ainda nomeia apenas artefatos v1 e v2.
 
 ## Generalize
 
-When one new thing fails three ways, name the component behind each message before you judge the thing. A format check, a build exporter and an admission list are three systems, and each has its own fix. A push that returns success is not proof that the artifact has the shape its consumer needs. Read the manifest back.
+Quando uma coisa nova falha de três maneiras, nomeie o componente por trás de cada mensagem antes de julgar a coisa. Uma checagem de formato, um exportador de build e uma lista de admissão são três sistemas, e cada um tem sua própria correção. Um push que retorna sucesso não é prova de que o artefato tem o formato de que seu consumidor precisa. Leia o manifesto de volta.
 
 ## Taught in
 
-[The descriptor page](../../../manuals/docker-sandboxes-101/sections/4-1-syntax-docker-sandbox-kit-3-and-kit-yaml.md) records the two builds and the allowlist refusal, [the kit commands page](../../../manuals/docker-sandboxes-101/sections/4-3-sbx-kit-pack-push-sign-and-verify.md) gives the v2 tooling and the kit settings, and [the conflicts register](../../../manuals/docker-sandboxes-101/sections/r-7-sources-and-the-conflicts-register.md) rules on C13 and C40.
+[A página do descritor](../../../manuals/docker-sandboxes-101/sections/4-1-syntax-docker-sandbox-kit-3-and-kit-yaml.md) registra os dois builds e a recusa da allowlist, [a página de comandos de kit](../../../manuals/docker-sandboxes-101/sections/4-3-sbx-kit-pack-push-sign-and-verify.md) traz as ferramentas v2 e as configurações de kit, e [o registro de conflitos](../../../manuals/docker-sandboxes-101/sections/r-7-sources-and-the-conflicts-register.md) decide sobre C13 e C40.

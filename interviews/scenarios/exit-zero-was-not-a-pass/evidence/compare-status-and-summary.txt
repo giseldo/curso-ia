@@ -1,8 +1,8 @@
-title: the head of the compare result
+title: o cabeçalho do resultado de comparação
 source: manuals/reverse-engineering-101/capture/out/14-compare-bundles.json
 lines: 1-16
 lang: json
-note: Read status first, then the unresolved count against the four records_ counters.
+note: Leia status primeiro, depois a contagem unresolved contra os quatro contadores records_.
 ---
 {
   "status": "unknown",

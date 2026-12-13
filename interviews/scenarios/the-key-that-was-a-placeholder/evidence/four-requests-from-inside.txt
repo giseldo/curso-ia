@@ -1,7 +1,7 @@
-title: four requests from the sandbox that carry the placeholder
+title: quatro requisições do sandbox que carregam o placeholder
 source: manuals/docker-sandboxes-101/capture/out/10-swap-curl.txt
 lang: console
-note: Three go to the bound host and one to another name; read the status code of each.
+note: Três vão para o host vinculado e uma para outro nome; leia o código de status de cada uma.
 ---
 $ sbx exec m101-secret sh -c 'curl -sS --max-time 10 -H "Authorization: Bearer $M101_RECV_KEY" -H "X-Demo: $M101_RECV_KEY" -o /dev/null -w '"'"'%{http_code}\n'"'"' http://host.docker.internal:18080/from-variable'
 204

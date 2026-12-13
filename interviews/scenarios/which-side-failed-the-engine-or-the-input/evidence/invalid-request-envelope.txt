@@ -1,8 +1,8 @@
-title: the decoded error of the MCP call
+title: o erro decodificado da chamada MCP
 source: manuals/reverse-engineering-101/capture/out/10-mcp-13-analyze-function-missing.json
 lines: 32-49
 lang: json
-note: Read code, category and retryable, then the one issue in details.
+note: Leia code, category e retryable, depois o único item em details.
 ---
   "decoded_text": {
     "error": {

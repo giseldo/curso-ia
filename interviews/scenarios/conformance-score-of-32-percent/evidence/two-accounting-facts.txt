@@ -1,8 +1,8 @@
-title: two accounting rules of the TCK that change how the numbers read
+title: duas regras de contabilização do TCK que mudam como os números são lidos
 source: manuals/a2a-101/research/tck-run.md
 lines: 96-99
 lang: text
-note: The first fact turns skips into failures. Read the counts after the rule on the main branch is applied.
+note: O primeiro fato transforma skips em falhas. Leia as contagens após aplicar a regra do branch main.
 ---
 Two accounting facts change how the numbers read.
 

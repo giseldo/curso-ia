@@ -1,7 +1,7 @@
-title: the auto-kit that docker-agent staged under the workspace
+title: o auto-kit que o docker-agent preparou sob o workspace
 source: manuals/docker-sandboxes-101/capture/out/27-kit-cache.txt
 lang: console
-note: The manifest has two fields and nothing about a database.
+note: O manifesto tem dois campos e nada sobre um banco de dados.
 ---
 $ find fixtures/repo-sandbox/.m101/cache/sandbox-kits -maxdepth 3 | sort
 fixtures/repo-sandbox/.m101/cache/sandbox-kits

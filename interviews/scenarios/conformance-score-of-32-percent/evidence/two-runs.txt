@@ -1,8 +1,8 @@
-title: the numbers of the two runs, from compatibility.json and pytest
+title: os números das duas execuções, de compatibility.json e pytest
 source: manuals/a2a-101/research/tck-run.md
 lines: 76-90
 lang: text
-note: Compare the two columns row by row. The transport rows count records, and the top rows count requirements.
+note: Compare as duas colunas linha por linha. As linhas de transporte contam registros, e as linhas do topo contam requisitos.
 ---
 | | Run 1, tag as published | Run 2, exact JSON-RPC URL, fixed kit |
 |---|---|---|

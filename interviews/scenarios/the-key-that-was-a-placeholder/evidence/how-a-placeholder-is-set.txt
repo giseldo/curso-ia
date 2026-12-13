@@ -1,8 +1,8 @@
-title: a custom secret with a chosen placeholder prefix
+title: um segredo customizado com um prefixo de placeholder escolhido
 source: manuals/docker-sandboxes-101/capture/out/10-placeholder.txt
 lines: 1-5
 lang: console
-note: The third line says what is saved and for which target.
+note: A terceira linha diz o que é salvo e para qual alvo.
 ---
 $ sbx secret set-custom --host api.example.test --env M101_NAMED --placeholder 'sk-{rand}' --value m101-dummy-1111
 Applied secret updates for <n> running sandbox(es)

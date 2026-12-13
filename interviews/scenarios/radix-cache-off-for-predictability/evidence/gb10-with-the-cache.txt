@@ -1,8 +1,8 @@
-title: the shared-prefix run on the GB10 with the radix cache on
+title: a execução de prefixo compartilhado na GB10 com o radix cache ligado
 source: manuals/sglang-101/capture/gpu/out-gb10/bench-shared-prefix.txt
 lines: 11-39
 lang: text
-note: Read the duration, the input token count, the output throughput and the median TTFT.
+note: Leia a duração, a contagem de tokens de entrada, o throughput de saída e a mediana de TTFT.
 ---
 ============ Serving Benchmark Result ============
 Backend:                                 sglang    

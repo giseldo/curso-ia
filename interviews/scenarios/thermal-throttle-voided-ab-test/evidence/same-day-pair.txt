@@ -1,8 +1,8 @@
-title: the same comparison on a cooled card, both servers on one day
+title: a mesma comparação em uma placa resfriada, ambos os servidores em um dia
 source: manuals/sglang-101/sections/4-1-forwardmode-and-cuda-graphs.md
 lines: 125-133
 lang: text
-note: Read the time per token and the P99 ITL columns, and the note on the last row.
+note: Leia as colunas de tempo por token e P99 de ITL, e a nota na última linha.
 ---
 | Concurrency | Median TPOT with graphs / without | Output tok/s with / without | P99 ITL with / without |
 |---|---|---|---|

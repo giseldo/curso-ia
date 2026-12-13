@@ -1,8 +1,8 @@
-title: the probe: two engines, one model, one float32 reference
+title: a sondagem: dois motores, um modelo, uma referência float32
 source: manuals/miles-101/capture/gpu/out-l4/logprobs-top-p.txt
 lines: 1-6
 lang: text
-note: Read the sampler settings and what the reference computes.
+note: Leia as configurações do sampler e o que a referência calcula.
 ---
 Returned logprobs under top-p (backlog B-10)
 Date: 2026-10-23

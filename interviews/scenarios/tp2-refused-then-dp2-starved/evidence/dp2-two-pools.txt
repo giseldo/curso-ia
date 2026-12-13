@@ -1,8 +1,8 @@
-title: the data parallel start: the weights and the pool of each rank
+title: a inicialização data parallel: os pesos e o pool de cada rank
 source: manuals/sglang-101/capture/gpu/out-l4/server-dp2.log
 lines: 1-6
 lang: text
-note: Compare the available memory after the weights and the token count of the two pools.
+note: Compare a memória disponível após os pesos e a contagem de tokens dos dois pools.
 ---
 [2026-10-17 05:26:45 DP0] Load weight end. elapsed=3.61 s, type=Qwen3ForCausalLM, avail mem=6.59 GB, mem usage=15.28 GB.
 [2026-10-17 05:26:45 DP1] Load weight end. elapsed=3.73 s, type=Qwen3ForCausalLM, avail mem=3.17 GB, mem usage=15.28 GB.

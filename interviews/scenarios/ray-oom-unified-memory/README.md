@@ -1,6 +1,6 @@
 ---
 id: ray-oom-unified-memory
-title: Ray stops the trainer on unified memory
+title: Ray interrompe o trainer na memória unificada
 card: scenarios
 kind: incident
 level: 3
@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: Miles main 08752a12 with its own SGLang 0.5.22 build
   model: Qwen/Qwen3-4B
-  hardware: one GB10 with 128 GB of unified memory
+  hardware: uma GB10 com 128 GB de memória unificada
 source:
   - manuals/miles-101/capture/gpu/out-gb10/ray-oom-4b-timing.txt
   - manuals/miles-101/capture/gpu/out-gb10/ray-oom-4b.log
@@ -29,56 +29,56 @@ source:
 
 ## Situation
 
-A team trains with GRPO on one GB10. Their runs with a 0.6B model work, so they move to `Qwen/Qwen3-4B` for better rewards. The run starts, loads the trainer, loads the engine, and finishes its first rollout. Then it stops in the training phase of that same step, about 15 minutes after the start. The log has no CUDA out-of-memory error.
+Um time treina com GRPO em uma GB10. Suas execuções com um modelo 0.6B funcionam, então eles mudam para `Qwen/Qwen3-4B` para obter recompensas melhores. A execução inicia, carrega o trainer, carrega a engine e conclui seu primeiro rollout. Então ela para na fase de treino desse mesmo passo, cerca de 15 minutos após o início. O log não tem erro CUDA out-of-memory.
 
-The on-call engineer finds a Ray message that names the node, not a GPU, and lists three processes. The plan on the ticket has two steps: raise the Ray memory threshold, and give the engine a smaller memory fraction so the trainer gets more room. A second run with the fraction at 0.2 dies the same way.
+A pessoa de plantão encontra uma mensagem do Ray que nomeia o nó, não uma GPU, e lista três processos. O plano no chamado tem dois passos: aumentar o limiar de memória do Ray e dar à engine uma fração menor de memória para que o trainer tenha mais espaço. Uma segunda execução com a fração em 0.2 morre da mesma forma.
 
 ## Evidence
 
-- [three timestamps from the log of the failed run](evidence/run-timeline.txt)
-- [the Ray message that stopped the trainer](evidence/ray-kill.txt)
-- [the same run with the engine memory share lowered from 0.4 to 0.2](evidence/smaller-engine-share.txt)
-- [the trainer state estimate by model size, and what happened on the GB10](evidence/estimate-table.txt)
-- [what a very small engine share did to the pool and the rollout time](evidence/engine-share-cost.txt)
+- [três timestamps do log da execução que falhou](evidence/run-timeline.txt)
+- [a mensagem do Ray que interrompeu o trainer](evidence/ray-kill.txt)
+- [a mesma execução com a fatia de memória da engine reduzida de 0.4 para 0.2](evidence/smaller-engine-share.txt)
+- [a estimativa de estado do trainer por tamanho de modelo e o que aconteceu na GB10](evidence/estimate-table.txt)
+- [o que uma fatia muito pequena da engine custou ao pool e ao tempo de rollout](evidence/engine-share-cost.txt)
 
 ## Questions
 
-1. The log has no CUDA out-of-memory error. Read the kill line: which component stopped the trainer, what did it measure, and on what?
-2. The three listed processes hold far less than the node total. Where is the rest, and why can a process list not show it?
-3. The second run lowered the engine's share from 0.4 to 0.2 and died at a higher node total. What does that tell you about where the memory went?
-4. Raising the Ray threshold is a common fix on a machine with a separate GPU. Why is it the wrong fix here?
-5. Estimate the trainer state of a 4B model with mixed precision and an Adam optimizer, and pick the largest model that fits this machine.
-6. What does a very small engine share cost, and which line in the engine log tells you before the run starts?
+1. O log não tem erro CUDA out-of-memory. Leia a linha de kill: qual componente parou o trainer, o que ele mediu e em quê?
+2. Os três processos listados consomem muito menos que o total do nó. Onde está o restante, e por que uma lista de processos não consegue mostrá-lo?
+3. A segunda execução baixou a fatia da engine de 0.4 para 0.2 e morreu em um total de nó maior. O que isso diz sobre para onde foi a memória?
+4. Aumentar o limiar do Ray é uma correção comum em uma máquina com GPU separada. Por que é a correção errada aqui?
+5. Estime o estado do trainer de um modelo 4B com precisão mista e otimizador Adam, e escolha o maior modelo que cabe nesta máquina.
+6. O que uma fatia muito pequena da engine custa, e qual linha no log da engine avisa antes de a execução começar?
 
 ## Walkthrough
 
-The timeline gives the shape. The launcher started at 05:58, the trainer logged `rollout 0` about six minutes later, and the fault-tolerance line reported `phase=fail` for the train function after 629.7 s. So the engine generated a full step of answers, and the trainer died while it trained on them. That is the phase that holds the most memory.
+A linha do tempo dá o formato. O launcher iniciou às 05:58, o trainer registrou `rollout 0` cerca de seis minutos depois, e a linha de tolerância a falhas reportou `phase=fail` para a função train após 629.7 s. Então a engine gerou um passo completo de respostas, e o trainer morreu enquanto treinava sobre elas. Essa é a fase que retém mais memória.
 
-The second listing is a Ray memory kill, not a CUDA error. Ray's memory monitor measured the whole node and read 115.86 GB of 121.69 GB in use, which the message itself gives as 0.952127. The table under it gives 36.77 GB for the trainer, 2.73 GB for the engine scheduler and 1.33 GB for the rollout executor. The rest of the memory in use is not in the process list. On a GB10 the CPU and the GPU use one pool of memory, so the GPU allocations, the model weights, the optimizer state and the KV cache, count in the number that Ray watches. A process list shows the host side of each process and cannot show that part.
+A segunda listagem é um memory kill do Ray, não um erro CUDA. O monitor de memória do Ray mediu o nó inteiro e leu 115.86 GB de 121.69 GB em uso, o que a própria mensagem informa como 0.952127. A tabela abaixo dela dá 36.77 GB para o trainer, 2.73 GB para o scheduler da engine e 1.33 GB para o executor de rollout. O restante da memória em uso não está na lista de processos. Em uma GB10 a CPU e a GPU usam um único pool de memória, então as alocações de GPU, os pesos do modelo, o estado do otimizador e o KV cache entram na conta que o Ray observa. Uma lista de processos mostra o lado host de cada processo e não consegue mostrar essa parte.
 
-The third listing is the second run. With the engine share at 0.2 the node reached 119.18 GB before the kill, higher than before, and the trainer process held 36.75 GB, almost the same as the 36.77 GB of the first run. A smaller engine share made no room, because the trainer side is what does not fit.
+A terceira listagem é a segunda execução. Com a fatia da engine em 0.2 o nó atingiu 119.18 GB antes do kill, maior que antes, e o processo do trainer reteve 36.75 GB, quase o mesmo que os 36.77 GB da primeira execução. Uma fatia menor para a engine não abriu espaço, porque o lado do trainer é o que não cabe.
 
-The estimate table says why. Full fine-tuning with Adam and mixed precision keeps about 16 bytes for each parameter. That gives about 10 GB for the 0.6B model, about 27 GB for 1.7B and about 64 GB for 4B. The 4B estimate alone is half the machine, and activations, the engine and the process overhead come on top. On this GB10 the 1.7B model fit for 4 steps with answers cut at 256 tokens, and the 4B model was stopped by Ray in the first step, twice.
+A tabela de estimativas explica o porquê. Fine-tuning completo com Adam e precisão mista mantém cerca de 16 bytes para cada parâmetro. Isso dá cerca de 10 GB para o modelo 0.6B, cerca de 27 GB para 1.7B e cerca de 64 GB para 4B. A estimativa do 4B sozinha já é metade da máquina, e ativações, a engine e o overhead de processo vêm em cima. Nesta GB10 o modelo 1.7B coube por 4 passos com respostas cortadas em 256 tokens, e o modelo 4B foi parado pelo Ray logo no primeiro passo, duas vezes.
 
-The last listing shows the cost of the other direction. With the engine share at 0.02 the pool held 3,082 tokens against 211,813 at 0.25, and the rollout of one step took about six times longer. A tiny engine share starves the rollout and buys nothing for a trainer that still does not fit.
+A última listagem mostra o custo da direção oposta. Com a fatia da engine em 0.02 o pool comportou 3,082 tokens contra 211,813 em 0.25, e o rollout de um passo levou cerca de seis vezes mais. Uma fatia minúscula da engine deixa o rollout faminto e não compra nada para um trainer que ainda não cabe.
 
 ## Resolution
 
-The kill was real memory pressure, not a false alarm. On unified memory the number that Ray reads includes the GPU allocations, so a kill at 95.2 percent means the machine is close to full for every process on it.
+O kill foi pressão real de memória, não um alarme falso. Em memória unificada o número que o Ray lê inclui as alocações de GPU, então um kill em 95.2 por cento significa que a máquina está perto de encher para todos os processos nela.
 
-Change the run, not the watcher. Use a smaller model: on this machine the recipe fits 1.7B at most, and the team should test it at their real answer length for 4 steps while they read node memory with `free -g`. If they must train the 4B model, they need more GPUs or a recipe that keeps less optimizer state, such as LoRA on the Megatron trainer, which we did not test. Leave `RAY_memory_usage_threshold` at its default. Keep the engine share at the launcher default or near 0.25, because 0.2 did not prevent the kill and a very small share made the rollout several times slower.
+Mude a execução, não o observador. Use um modelo menor: nesta máquina a receita comporta no máximo 1.7B, e o time deve testá-lo no comprimento real de resposta por 4 passos enquanto lê a memória do nó com `free -g`. Se precisarem treinar o modelo 4B, precisam de mais GPUs ou de uma receita que mantenha menos estado de otimizador, como LoRA no trainer Megatron, que não testamos. Deixe `RAY_memory_usage_threshold` no padrão. Mantenha a fatia da engine no padrão do launcher ou perto de 0.25, porque 0.2 não evitou o kill e uma fração minúscula tornou o rollout várias vezes mais lento.
 
 ## Wrong turns
 
-- "Raise the Ray threshold." The threshold lets the node get closer to full. If it does run out, the operating system stops any process on the machine, and that stop leaves no Ray message to read.
-- "Lower the engine fraction to make room for the trainer." The second run did that and died at 119.18 GB with the trainer at 36.75 GB. The engine was not the part that did not fit.
-- "It is a CUDA out of memory, so lower the engine batch." The log has no CUDA error, and the engine scheduler held 2.73 GB. The kill came from node memory.
-- "Set the Ray refresh to zero so the monitor stops killing." The log names that variable, and it only removes the warning. The operating system then stops whichever process it chooses, with no message.
+- "Aumente o limiar do Ray." O limiar apenas deixa o nó chegar mais perto de encher. Se acabar, o sistema operacional encerra qualquer processo na máquina, e essa parada não deixa mensagem do Ray para ler.
+- "Baixe a fração da engine para abrir espaço para o trainer." A segunda execução fez isso e morreu em 119.18 GB com o trainer em 36.75 GB. A engine não era a parte que não cabia.
+- "É um out of memory de CUDA, então diminua o lote da engine." O log não tem erro de CUDA, e o scheduler da engine retinha 2.73 GB. O kill veio da memória do nó.
+- "Defina o refresh do Ray como zero para o monitor parar de matar." O log nomeia essa variável, e ela só remove o aviso. O sistema operacional então encerra o processo que escolher, sem mensagem.
 
 ## Generalize
 
-On a machine where the CPU and the GPU share one memory, every tool that reads host memory also reads the GPU allocations, and every tool that reads GPU memory reads a number without a hard limit. Read a memory kill from such a tool as a true shortage, estimate the largest consumer from first principles before you start, and make the run smaller rather than the monitor quieter.
+Em uma máquina onde a CPU e a GPU compartilham uma única memória, toda ferramenta que lê memória do host também lê as alocações da GPU, e toda ferramenta que lê memória da GPU lê um número sem limite rígido. Leia um memory kill vindo de uma ferramenta assim como escassez real, estime o maior consumidor a partir dos primeiros princípios antes de começar e torne a execução menor em vez de silenciar o monitor.
 
 ## Taught in
 
-The Miles manual reads the kill in [the Ray page](../../../manuals/miles-101/sections/2-3-stop-ray-killing-the-job.md), explains the one pool in [the unified memory page](../../../manuals/miles-101/sections/8-4-memory-on-unified-memory.md) and sizes the model in [the model size page](../../../manuals/miles-101/sections/2-1-pick-a-model-size.md), and the vLLM manual shows the same memory rule for serving in [its DGX Spark page](../../../manuals/vllm-101/sections/2-3-size-memory-on-a-dgx-spark.md).
+O manual do Miles lê o kill na [página do Ray](../../../manuals/miles-101/sections/2-3-stop-ray-killing-the-job.md), explica o pool único na [página de memória unificada](../../../manuals/miles-101/sections/8-4-memory-on-unified-memory.md) e dimensiona o modelo na [página de tamanho de modelo](../../../manuals/miles-101/sections/2-1-pick-a-model-size.md), e o manual do vLLM mostra a mesma regra de memória para serving na [página do DGX Spark](../../../manuals/vllm-101/sections/2-3-size-memory-on-a-dgx-spark.md).

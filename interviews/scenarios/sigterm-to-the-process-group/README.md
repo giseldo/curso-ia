@@ -1,6 +1,6 @@
 ---
 id: sigterm-to-the-process-group
-title: A rolling update that dropped every running answer
+title: Um rolling update que derrubou todas as respostas
 card: scenarios
 kind: incident
 level: 2
@@ -17,7 +17,7 @@ updated: 2026-12-05
 system:
   version: SGLang 0.5.22 on its MLX path
   model: mlx-community/Qwen3-0.6B-4bit
-  hardware: one laptop with unified memory, which captures no CUDA graphs
+  hardware: um laptop com memória unificada, que não captura CUDA graphs
 source:
   - manuals/sglang-101/capture/out/server-default.log
   - manuals/sglang-101/capture/out/shutdown-exploratory.log
@@ -27,52 +27,52 @@ source:
 
 ## Situation
 
-A platform team deploys SGLang pods with a rolling update. The container starts the server through a small wrapper script. When the orchestrator asks the pod to stop, the wrapper forwards the signal it receives to its whole process group. Every deploy produces a burst of failed requests. The users who were in the middle of an answer get a broken stream, and the pod log of each stopped server reports a crash, although nothing was wrong with the model.
+Um time de plataforma implanta pods SGLang com rolling update. O contêiner inicia o servidor por meio de um pequeno script wrapper. Quando o orquestrador pede ao pod para parar, o wrapper encaminha o sinal recebido para todo o seu grupo de processos. Todo deploy produz uma rajada de requisições com falha. Os usuários que estavam no meio de uma resposta recebem um stream quebrado, e o log do pod de cada servidor parado reporta um crash, embora não houvesse nada errado com o modelo.
 
-The on-call engineer reads the end of one log and finds the crash in it. The team has two proposals: raise the grace period for termination from 30 s to five minutes, and add a retry in the gateway for the broken streams. You review the evidence before either change ships.
+A pessoa de plantão lê o final de um log e encontra o crash nele. O time tem duas propostas: aumentar o período de carência de encerramento de 30 s para cinco minutos, e adicionar retry no gateway para os streams quebrados. Você revisa a evidência antes que qualquer mudança vá ao ar.
 
 ## Evidence
 
-- [the end of a stopped server's log, as the team read it](evidence/group-signal.txt)
-- [what the server does on a SIGTERM to its main process](evidence/how-the-drain-works.txt)
-- [a SIGTERM to the main process only, with one request running](evidence/main-process-signal.txt)
-- [the request completes and the server exits](evidence/drain-finishes.txt)
-- [what the client saw across the drain](evidence/what-the-client-saw.txt)
-- [the two exits that skip the drain, and the grace period rule](evidence/two-exits-skip-the-drain.txt)
+- [o final do log de um servidor parado, como o time leu](evidence/group-signal.txt)
+- [o que o servidor faz ao receber SIGTERM no processo principal](evidence/how-the-drain-works.txt)
+- [um SIGTERM apenas no processo principal, com uma requisição em execução](evidence/main-process-signal.txt)
+- [a requisição conclui e o servidor encerra](evidence/drain-finishes.txt)
+- [o que o cliente viu durante o dreno](evidence/what-the-client-saw.txt)
+- [as duas saídas que pulam o dreno e a regra do período de carência](evidence/two-exits-skip-the-drain.txt)
 
 ## Questions
 
-1. The log says that a subprocess crashed with exit code -15. What is that exit code, and who sent it?
-2. Read the drain description. Which process must receive the signal, and what happens to the health endpoint while the drain runs?
-3. The second capture sends the signal to one process while a request runs. Trace the request from the signal to the exit code.
-4. A longer grace period was proposed. What decides the right value, and why does the output cap come first?
-5. Name the two ways a server skips the drain, and the environment variable trap at the captured version.
+1. O log diz que um subprocesso caiu com código de saída -15. O que é esse código de saída, e quem o enviou?
+2. Leia a descrição do dreno. Qual processo precisa receber o sinal, e o que acontece com o endpoint de health enquanto o dreno roda?
+3. A segunda captura envia o sinal para um processo enquanto uma requisição roda. Rastreie a requisição do sinal até o código de saída.
+4. Um período de carência maior foi proposto. O que decide o valor certo, e por que o teto de saída vem primeiro?
+5. Nomeie as duas formas pelas quais um servidor pula o dreno, e a armadilha de variável de ambiente na versão capturada.
 
 ## Walkthrough
 
-1. **Read the exit code.** A negative exit code is a signal number, and 15 is SIGTERM. In the first listing the parent logs that it received SIGTERM and starts to drain, and in the same second its scheduler child dies of the same signal. Two processes do not receive one signal at the same instant unless the sender addressed the group. The wrapper did that. The scheduler died first, the parent found a dead child, took the crash path, slept 5 seconds for diagnostics and killed the tree. Every running request died with the scheduler. The crash in the log is the symptom of the wrapper, not a fault in the server.
-2. **Read who owns the drain.** The manual describes the path. On SIGTERM the HTTP server sets `gracefully_exit`, and `/health` begins to answer 503. A watchdog in the tokenizer manager checks the flag every 5 s and logs the remaining requests every 5 s until none remain. Then it sends `ShutdownReq` to the schedulers and gives them 15 s to exit before it kills them. The drain lives in the main process. A scheduler that gets the signal itself never gets the shutdown request, so the drain cannot begin.
-3. **Read the clean stop.** In the second capture, the probe sent SIGTERM to the server process alone while one request for 3000 tokens ran. The decode batches continue after the signal line, and one second later the log says that a health check arrived during shutdown and returned 503. That 503 is what the orchestrator needs: stop sending traffic here, the pod is on its way out. Ten seconds later the request returns 200, the watchdog logs zero remaining requests, and the server process finishes.
-4. **Read what the client saw.** Health 200 before the signal, 503 during the drain, the request complete with all 3000 tokens and the finish reason `length` after 14.2 s, and an exit code of 0. Nothing was lost, and the server was gone about thirteen seconds after the signal.
-5. **Read the two exits that skip the drain.** A server that is already `UnHealthy` exits at once. So does a server with the force-shutdown variable set, and its name depends on the version. At 0.5.22, the version of this incident, the watchdog read only `SGL_FORCE_SHUTDOWN`, and setting only `SGLANG_FORCE_SHUTDOWN` did nothing. At 1.0 the watchdog reads `SGLANG_FORCE_SHUTDOWN`, and a server with `SGL_FORCE_SHUTDOWN` set stops at startup with an error. The evidence quotes the manual, which now gives the 1.0 rule. The same evidence gives the rule for the grace period: longer than one request at the output cap, and a 32K-token answer at 30 tokens per second needs more than 18 minutes.
+1. **Leia o código de saída.** Um código de saída negativo é um número de sinal, e 15 é SIGTERM. Na primeira listagem o pai registra que recebeu SIGTERM e começa a drenar, e no mesmo segundo seu filho scheduler morre pelo mesmo sinal. Dois processos não recebem um sinal no mesmo instante a menos que o remetente tenha endereçado o grupo. O wrapper fez isso. O scheduler morreu primeiro, o pai encontrou um filho morto, seguiu o caminho de crash, dormiu 5 segundos para diagnóstico e matou a árvore. Toda requisição em execução morreu com o scheduler. O crash no log é sintoma do wrapper, não uma falha no servidor.
+2. **Leia quem controla o dreno.** O manual descreve o caminho. No SIGTERM o servidor HTTP define `gracefully_exit`, e `/health` passa a responder 503. Um watchdog no tokenizer manager verifica a flag a cada 5 s e registra as requisições restantes a cada 5 s até não restar nenhuma. Então envia `ShutdownReq` aos schedulers e dá a eles 15 s para sair antes de matá-los. O dreno mora no processo principal. Um scheduler que recebe o sinal diretamente nunca recebe a solicitação de shutdown, então o dreno não pode começar.
+3. **Leia a parada limpa.** Na segunda captura, a sonda enviou SIGTERM apenas ao processo do servidor durante o atendimento de uma requisição de 3000 tokens. Os lotes de decode continuam após a linha do sinal, e um segundo depois o log diz que uma verificação de health chegou durante o shutdown e retornou 503. Esse 503 é o que o orquestrador precisa: pare de enviar tráfego para cá, o pod está saindo. Dez segundos depois a requisição retorna 200, o watchdog registra zero requisições restantes e o processo do servidor encerra.
+4. **Leia o que o cliente viu.** Health 200 antes do sinal, 503 durante o dreno, a requisição concluída com todos os 3000 tokens e motivo de término `length` após 14.2 s, e código de saída 0. Nada foi perdido, e o servidor saiu cerca de treze segundos após o sinal.
+5. **Leia as duas saídas que pulam o dreno.** Um servidor que já está `UnHealthy` sai imediatamente. O mesmo acontece com um servidor com a variável de força de shutdown definida, e o nome dela depende da versão. Na 0.5.22, a versão deste incidente, o watchdog lia apenas `SGL_FORCE_SHUTDOWN`, e definir apenas `SGLANG_FORCE_SHUTDOWN` não fazia nada. Na 1.0 o watchdog lê `SGLANG_FORCE_SHUTDOWN`, e um servidor com `SGL_FORCE_SHUTDOWN` definido para na inicialização com erro. A evidência cita o manual, que agora traz a regra da 1.0. A mesma evidência traz a regra para o tempo de tolerância: maior que uma requisição no teto de saída, e uma resposta de 32K tokens a 30 tokens por segundo precisa de mais de 18 minutos.
 
 ## Resolution
 
-The wrapper was the incident. It turned one SIGTERM into a signal for every process, the scheduler died before the parent could drain, and the parent reported a crash it did not cause. The fix is to make `sglang serve` the main process of the container, with `exec` in the script or as the entrypoint, so that the orchestrator's signal reaches the server alone. The capture is the proof: with the signal sent to one process, the request for 3000 tokens finished, `/health` returned 503 during the drain, and the exit code was 0.
+O wrapper era o incidente. Ele transformou um SIGTERM em um sinal para todo processo, o scheduler morreu antes de o pai conseguir drenar e o pai reportou um crash que não causou. A correção é tornar `sglang serve` o processo principal do contêiner, com `exec` no script ou como entrypoint, para que o sinal do orquestrador chegue apenas ao servidor. A captura é a prova: com o sinal enviado a um processo, a requisição de 3000 tokens terminou, `/health` retornou 503 durante o dreno e o código de saída foi 0.
 
-Then size the stop. Cap `max_tokens` first, and set the grace period longer than one request at that cap. A five-minute grace period with no output cap still cuts every answer that runs longer than five minutes. For a forced stop in a test environment on SGLang 1.0, set `SGLANG_FORCE_SHUTDOWN=1`. On the captured 0.5.22 server only the old name `SGL_FORCE_SHUTDOWN` worked, and 1.0 refuses to start with it. The gateway retry stays out: a drain finishes the answer on the pod that holds its cache, and a retry starts the answer again from its first token on another pod.
+Depois dimensionamos a parada. Limite `max_tokens` primeiro, e defina um tempo de tolerância acima de uma requisição nesse teto. Um período de carência de cinco minutos sem teto de saída ainda corta toda resposta que durar mais de cinco minutos. Para uma parada forçada em ambiente de teste no SGLang 1.0, defina `SGLANG_FORCE_SHUTDOWN=1`. No servidor 0.5.22 capturado apenas o nome antigo `SGL_FORCE_SHUTDOWN` funcionava, e a 1.0 recusa iniciar com ele. O retry no gateway fica de fora: um dreno conclui a resposta no pod que guarda o cache dela, e um retry recomeça a resposta do primeiro token em outro pod.
 
 ## Wrong turns
 
-- "Raise the grace period to five minutes." The signal reached the scheduler child directly, so the drain never began. No grace period helps a drain that does not start, and a grace period shorter than one answer at the output cap still cuts answers.
-- "Retry the broken streams at the gateway." A retry pays for the prompt and the generated tokens a second time on another pod. The drain finishes the answer where it runs.
-- "Set a force-shutdown variable for a fast stop in staging." A forced stop skips the drain, which is the incident. The name also depends on the version: 0.5.22 reads only SGL_FORCE_SHUTDOWN, and 1.0 reads only SGLANG_FORCE_SHUTDOWN and refuses to start with the old name.
-- "The scheduler crashed, so file a bug against the engine." Exit code -15 is a signal, not a fault. The log says who died first and who sent the signal.
+- "Aumente o período de carência para cinco minutos." O sinal atingiu o filho scheduler diretamente, então o dreno nunca começou. Nenhum período de carência ajuda um dreno que não inicia, e um período menor que uma resposta no teto de saída ainda corta respostas.
+- "Faça retry dos streams quebrados no gateway." Um retry paga pelo prompt e pelos tokens gerados uma segunda vez em outro pod. O dreno conclui a resposta onde ela roda.
+- "Defina uma variável de force-shutdown para parada rápida em staging." Uma parada forçada pula o dreno, o que é o incidente. O nome também depende da versão: 0.5.22 lê apenas SGL_FORCE_SHUTDOWN, e 1.0 lê apenas SGLANG_FORCE_SHUTDOWN e recusa iniciar com o nome antigo.
+- "O scheduler caiu, então abra um bug contra a engine." Código de saída -15 é um sinal, não uma falha. O log diz quem morreu primeiro e quem enviou o sinal.
 
 ## Generalize
 
-A graceful stop is a protocol between one sender and one receiver. Know which process holds the drain, make sure only that process gets the signal, and size the time you give it from the longest work you allow. Then test the stop with a request in flight and read the exit code, because a stop that works on an idle server proves nothing.
+Uma parada graciosa é um protocolo entre um remetente e um receptor. Saiba qual processo mantém o dreno, garanta que apenas esse processo receba o sinal e dimensione o tempo dado a ele pelo trabalho mais longo permitido. Depois teste a parada com uma requisição em andamento e leia o código de saída, porque uma parada que funciona em um servidor ocioso não prova nada.
 
 ## Taught in
 
-The SGLang manual records both stops and the variable name trap in [the shutdown part of the operating page](../../../manuals/sglang-101/sections/7-1-operating-sglang.md#graceful-shutdown-signal-the-main-process-only), and [the SRE for AI lesson](../../../phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md#runbooks-as-code) gives the runbook shape that turns this reading into a repeatable check.
+O manual do SGLang registra ambas as paradas e a armadilha de nome de variável na [parte de shutdown da página de operação](../../../manuals/sglang-101/sections/7-1-operating-sglang.md#graceful-shutdown-signal-the-main-process-only), e a [lição de SRE para IA](../../../phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md#runbooks-as-code) dá o formato de runbook que transforma essa leitura em uma verificação repetível.

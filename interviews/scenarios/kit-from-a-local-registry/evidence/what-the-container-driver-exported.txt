@@ -1,8 +1,8 @@
-title: the export and push steps of the docker-container build
+title: os passos de exportação e push do build docker-container
 source: manuals/docker-sandboxes-101/capture/out/28-buildx.txt
 lines: 29-38
 lang: console
-note: Count the manifests that the exporter wrote.
+note: Conte os manifestos que o exportador gravou.
 ---
 #13 exporting to image
 #13 exporting layers done

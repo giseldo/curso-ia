@@ -1,8 +1,8 @@
-title: the last five lines of the sandboxed run
+title: as últimas cinco linhas da execução em sandbox
 source: manuals/docker-sandboxes-101/capture/out/27-sandbox-run.txt
 lines: 24-28
 lang: console
-note: The run ends at the session store, before any model call.
+note: A execução termina na session store, antes de qualquer chamada ao modelo.
 ---
 <ts> WARN Self-update skipped; continuing with current binary error="current version \"main\" is not a release version: invalid semantic version"
 docker-agent: self-update failed (current version "main" is not a release version: invalid semantic version); continuing with current version

@@ -1,8 +1,8 @@
-title: the log probability gap between the engine and a trainer forward pass, by dtype
+title: a diferença de log probabilidade entre a engine e um forward pass do trainer, por dtype
 source: manuals/miles-101/capture/gpu/out-l4/logprob-gap-by-dtype.txt
 lines: 10-20
 lang: text
-note: Compare the rows that change the dtype on one side with the row that changes it on both.
+note: Compare as linhas que mudam o dtype de um lado com a linha que muda dos dois.
 ---
 engine   trainer   median    p90      mean     max
 BF16     BF16      0.0073    0.087    0.027    0.355

@@ -1,8 +1,8 @@
-title: the quietest and the busiest minutes of the dead run
+title: os minutos mais silenciosos e mais movimentados da execução morta
 source: manuals/miles-101/capture/gpu/out-gb10/503-bursts.txt
 lines: 36-40
 lang: console
-note: The first two rows are the partial first and last minutes, the last two are full minutes.
+note: As duas primeiras linhas são o primeiro e o último minutos parciais; as duas últimas são minutos completos.
 ---
 $ grep "503 Service Unavailable" true-on-policy-fa3.log | grep -o "20[0-9][0-9]-[0-9-]* [0-9][0-9]:[0-9][0-9]" | sort | uniq -c | sort -n | sed -n "1,3p;\$p"
    1838 2026-10-17 21:03

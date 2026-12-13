@@ -1,8 +1,8 @@
-title: five requests whose system prompt starts with a request id
+title: cinco requisições cujo system prompt começa com um id de requisição
 source: manuals/sglang-101/capture/gpu/out-l4/cache-experiment.txt
 lines: 6-10
 lang: text
-note: Read cached_tokens on every line, then ttft_ms.
+note: Leia cached_tokens em cada linha, depois ttft_ms.
 ---
 {"case": "id-at-start", "round": 1, "ttft_ms": 900.0, "prompt_tokens": 3031, "cached_tokens": 3}
 {"case": "id-at-start", "round": 2, "ttft_ms": 906.6, "prompt_tokens": 3031, "cached_tokens": 5}

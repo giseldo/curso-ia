@@ -1,8 +1,8 @@
-title: the decode server waits, the transfer queue fills, the session dies
+title: o servidor de decode espera, a fila de transferência enche, a sessão morre
 source: manuals/sglang-101/capture/gpu/incidents/l4-pd-mooncake-tcp-queue.txt
 lines: 4-9
 lang: text
-note: Read the running and pre-allocated counts in the first line, then the rejection count and the session line.
+note: Leia as contagens em andamento e pré-alocadas na primeira linha, depois a contagem de rejeições e a linha da sessão.
 ---
 [2026-10-17 10:54:07] Decode batch, #running-req: 2, #token: 1206, token usage: 0.41, pre-allocated usage: 0.00, #prealloc-req: 19, #transfer-req: 0, #retracted-req: 0, cuda graph: True, gen throughput (token/s): 18.98, #queue-req: 0
 W1017 10:54:14.179170 883755 tcp_transport_lane_impl.h:1330] TCP lane queue-full rejection count: 4096

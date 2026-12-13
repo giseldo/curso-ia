@@ -1,8 +1,8 @@
-title: the first of the ten changes
+title: a primeira das dez alterações
 source: manuals/reverse-engineering-101/capture/out/14-compare-bundles.json
 lines: 17-32
 lang: json
-note: One side has the record and the other side has nothing, and the limitation says why that is not a removal.
+note: Um lado tem o registro e o outro lado não tem nada, e a limitação diz por que isso não é uma remoção.
 ---
   "changes": [
     {

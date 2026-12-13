@@ -1,7 +1,7 @@
-title: the two runs of the restart check
+title: as duas execuções da verificação de reinício
 source: manuals/miles-101/capture/gpu/out-gb10/resume-check.txt
 lines: 1-1
 lang: text
-note: The first run saves at step 2 on an empty folder. The second run starts with the same flags and runs 4 steps.
+note: A primeira execução salva no passo 2 em uma pasta vazia. A segunda execução inicia com as mesmas flags e roda 4 passos.
 ---
 # Live check 2026-10-23, Qwen3-0.6B. ckpt-a: 2 steps with --save /ckpt/run-a --save-interval 20 --load /ckpt/run-a on an empty folder. ckpt-a-resume: same flags, 4 steps.

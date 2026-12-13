@@ -1,8 +1,8 @@
-title: the pool lines of the second start, minutes later
+title: as linhas do pool da segunda inicialização, minutos depois
 source: manuals/sglang-101/capture/out/oom-exploratory.log
 lines: 5-10
 lang: text
-note: Compare sys_available and kv_budget with the first start, and read the resolved fraction.
+note: Compare sys_available e kv_budget com a primeira inicialização, e leia a fração resolvida.
 ---
 # run 2 startup
 'mem_fraction_static': 0.872

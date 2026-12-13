@@ -1,8 +1,8 @@
-title: the watchdog rule replayed on the real error times of the healthy run
+title: a regra do watchdog reexecutada nos horários reais de erro da execução saudável
 source: manuals/miles-101/capture/gpu/out-gb10/503-bursts.txt
 lines: 96-101
 lang: console
-note: Read the second column for each number of checks, then the last column.
+note: Leia a segunda coluna para cada número de checagens e depois a última coluna.
 ---
 $ python3 watchdog_replay.py out-gb10/e2-n16-503-per-second.txt
 healthy run: 22357 errors from 2026-10-22 07:16:29, checks every 30 s over the last 60 s, limit 100

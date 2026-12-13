@@ -1,6 +1,6 @@
 ---
 id: first-divergence-at-turn-zero
-title: A flaky agent check that compared the wrong sessions
+title: Um check instável de agente que comparou sessões erradas
 card: scenarios
 kind: incident
 level: 3
@@ -15,9 +15,9 @@ cheatsheet: []
 related: [scenarios/eval-failed-with-zero-cost]
 updated: 2026-11-03
 system:
-  version: docker-agent v1.149.0 and sbx v0.47.0
-  model: a recorded cassette of ai/qwen3:4b, replayed with no model
-  hardware: one Mac, no GPU
+  version: docker-agent v1.149.0 e sbx v0.47.0
+  model: uma fita gravada de ai/qwen3:4b, reproduzida sem modelo
+  hardware: um Mac, sem GPU
 source:
   - manuals/docker-sandboxes-101/capture/out/21-two-runs.txt
   - manuals/docker-sandboxes-101/capture/out/18-transcript.txt
@@ -30,55 +30,55 @@ source:
 
 ## Situation
 
-A team keeps a small agent that lists the files of a repository and counts lines. Every change to its agent file goes through a check: run the agent, then compare the newest session with the one before it with `sessions diff`, and fail the job when the two differ. In one week the check gave three different results. Once it printed `Error: unknown shorthand flag: '1' in -1`. Once it passed. Once it failed with `sessions diverged` and a first divergence at turn 0, where one side called `list_directory` and the other side called `shell`.
+Uma equipe mantém um pequeno agente que lista os arquivos de um repositório e conta linhas. Toda alteração no arquivo do agente passa por uma checagem: executar o agente, comparar a sessão mais recente com a anterior usando `sessions diff` e falhar o job quando as duas diferirem. Em uma semana, a checagem deu três resultados diferentes. Uma vez imprimiu `Error: unknown shorthand flag: '1' in -1`. Outra vez passou. Outra vez falhou com `sessions diverged` e uma primeira divergência no turno 0, onde um lado chamou `list_directory` e o outro chamou `shell`.
 
-The team reads the three results as proof that the agent is nondeterministic, and a pull request proposes to delete the check. You have the command lines, the outputs of the three comparisons, and the session store of the machine that ran them.
+A equipe lê os três resultados como prova de que o agente é não determinístico, e um pull request propõe apagar a checagem. Você tem as linhas de comando, as saídas das três comparações e o banco de sessões da máquina que as executou.
 
 ## Evidence
 
-- [two runs of the files agent from the same cassette](evidence/two-replays-of-one-cassette.txt)
-- [the transcript that the cassette replays](evidence/the-five-turns.txt)
-- [the first attempt, in the form the help text gives](evidence/the-help-form.txt)
-- [the two replays compared](evidence/identical-over-five-turns.txt)
-- [the newest session against the third newest, with the CI flag](evidence/the-divergence.txt)
-- [the first turn of the restricted run of the guarded agent](evidence/the-third-newest-session.txt)
-- [the sessions table and the five newest titles](evidence/the-sessions-table.txt)
+- [duas execuções do agente de arquivos a partir da mesma fita](evidence/two-replays-of-one-cassette.txt)
+- [a transcrição que a fita reproduz](evidence/the-five-turns.txt)
+- [a primeira tentativa, na forma que o texto de ajuda traz](evidence/the-help-form.txt)
+- [os dois replays comparados](evidence/identical-over-five-turns.txt)
+- [a sessão mais nova contra a terceira mais nova, com a flag de CI](evidence/the-divergence.txt)
+- [o primeiro turno da execução restricted do agente protegido](evidence/the-third-newest-session.txt)
+- [a tabela sessions e os cinco títulos mais novos](evidence/the-sessions-table.txt)
 
 ## Questions
 
-1. Which of the three results says anything about the agent, and which say something about the command?
-2. Two runs from the same recording agreed with each other. What does a cassette fix, and what does it leave free?
-3. The divergence names `list_directory` against `shell` at turn 0. What are the two sessions, and how do you know?
-4. What does the comparison compare, and why does it stop at the first difference?
-5. Rewrite the check so that a divergence can only come from a change to the agent.
+1. Qual dos três resultados diz algo sobre o agente, e quais dizem algo sobre o comando?
+2. Duas execuções da mesma gravação concordaram entre si. O que uma fita fixa, e o que ela deixa livre?
+3. A divergência cita `list_directory` contra `shell` no turno 0. Quais são as duas sessões, e como você sabe?
+4. O que a comparação compara, e por que ela para na primeira diferença?
+5. Reescreva a checagem para que uma divergência só possa vir de uma alteração no agente.
 
 ## Walkthrough
 
-1. **Read the two runs.** Same flags, same working directory, same cassette, same two messages, and the same final answer both times. A cassette holds the recorded model replies, and `--fake` replays them with no model. The model is out of the loop, so the only free parts are the operands and the measure.
-2. **Count the turns.** The transcript the cassette replays has five model replies: a `list_directory` call, an answer, a `shell` call that the user rejected, a `read_file` call, and an answer. Those five replies are the five turns the comparison reports.
-3. **Read the failed command.** The help text gives the form with bare negative references, and the parser reads the first one as a flag. The error names the flag parser and nothing else. Put `--` before the references, as the second command does. This result says nothing about the agent.
-4. **Read the pass.** The two replays compared identical over all five turns, and the JSON form counts `turns_a` 5, `turns_b` 5, `turns_matched` 5. This is the result the check exists for.
-5. **Read the failure.** The comparison is between the newest session, with 5 turns, and the third newest, with 6 turns. The newest called `list_directory` first. The third newest called `shell` with `echo m101-ok` first. That first call matches the restricted run of a different agent file, the guarded agent, which answers a different user message. The reference `-3` did not point at a run of the files agent at all.
-6. **Read the session store.** Relative references count every session in one `session.db` by creation time, and the table holds runs of every agent file plus the sub-sessions of the team runs. The five newest rows are all titled `Running agent`, so a title cannot tell runs apart. Whatever ran last on this machine is `-1`.
-7. **Read what the comparison measures.** It compares the sequence of tool calls and ignores the prose of the assistant. After the first difference every later turn is downstream, so it reports one divergence and stops.
+1. **Leia as duas execuções.** Mesmas flags, mesmo diretório de trabalho, mesma fita, mesmas duas mensagens e a mesma resposta final nas duas vezes. Uma fita guarda as respostas gravadas do modelo, e `--fake` as reproduz sem modelo. O modelo está fora do loop, então as únicas partes livres são os operandos e a métrica.
+2. **Conte os turnos.** A transcrição que a fita reproduz tem cinco respostas do modelo: uma chamada `list_directory`, uma resposta, uma chamada `shell` que o usuário rejeitou, uma chamada `read_file` e uma resposta. Essas cinco respostas são os cinco turnos que a comparação reporta.
+3. **Leia o comando que falhou.** O texto de ajuda dá a forma com referências negativas nuas, e o parser lê a primeira como uma flag. O erro nomeia o parser de flags e nada mais. Coloque `--` antes das referências, como faz o segundo comando. Esse resultado não diz nada sobre o agente.
+4. **Leia a aprovação.** Os dois replays compararam idênticos ao longo de todos os cinco turnos, e o formato JSON conta `turns_a` 5, `turns_b` 5, `turns_matched` 5. Esse é o resultado para o qual a checagem existe.
+5. **Leia a falha.** A comparação é entre a sessão mais nova, com 5 turnos, e a terceira mais nova, com 6 turnos. A mais nova chamou `list_directory` primeiro. A terceira mais nova chamou `shell` com `echo m101-ok` primeiro. Essa primeira chamada bate com a execução restricted de outro arquivo de agente, o agente protegido, que responde a outra mensagem de usuário. A referência `-3` não apontava para uma execução do agente de arquivos.
+6. **Leia o armazenamento de sessões.** Referências relativas contam toda sessão em um único `session.db` por tempo de criação, e a tabela guarda execuções de todo arquivo de agente mais as sub-sessões das execuções em equipe. As cinco linhas mais novas têm todas o título `Running agent`, então um título não distingue execuções. O que quer que tenha rodado por último nessa máquina é `-1`.
+7. **Leia o que a comparação mede.** Ela compara a sequência de chamadas de ferramenta e ignora a prosa do assistente. Após a primeira diferença, todo turno posterior é consequência dela, então ela reporta uma divergência e para.
 
 ## Resolution
 
-The agent did not change. The flaky result came from the operands: a relative reference into a shared session store that held runs of other agents, and a command form from the help text that the parser rejects. The one honest comparison, two replays of one cassette, matched on all five turns.
+O agente não mudou. O resultado instável veio dos operandos: uma referência relativa em um armazenamento de sessões compartilhado que guardava execuções de outros agentes, e uma forma de comando do texto de ajuda que o parser rejeita. A única comparação honesta, dois replays de uma fita, bateu em todos os cinco turnos.
 
-The repaired check fixes three things. It fixes the model, by recording one cassette with `--record=PATH` and `--models-gateway` and replaying both sides with `--fake`, one tool call per message, because a turn with two parallel calls answers 500 on replay. It fixes the operands, by giving the check its own data directory with `--data-dir`, so that its `session.db` holds only its own runs, and by writing `--` before the references. It fixes the measure, by running `sessions diff --fail-on-divergence` and reading only the first divergence. The proof is the pass that already exists: with one cassette on both sides, the report counted 5 matched turns of 5, and the exit code was 0.
+A checagem corrigida fixa três coisas. Ela fixa o modelo, gravando uma fita com `--record=PATH` e `--models-gateway` e reproduzindo ambos os lados com `--fake`, uma chamada de ferramenta por mensagem, porque um turno com duas chamadas paralelas responde 500 no replay. Ela fixa os operandos, dando à checagem seu próprio diretório de dados com `--data-dir`, para que seu `session.db` guarde apenas suas próprias execuções, e escrevendo `--` antes das referências. Ela fixa a métrica, executando `sessions diff --fail-on-divergence` e lendo apenas a primeira divergência. A prova é a aprovação que já existe: com uma fita nos dois lados, o relatório contou 5 turnos correspondentes de 5, e o código de saída foi 0.
 
 ## Wrong turns
 
-- "The agent is nondeterministic, so delete the check." Two replays from one cassette matched on all five turns. The comparison that failed compared two different agents.
-- "Quote the reference as `'-1'` to fix the flag error." The parser still sees a leading hyphen. `--` ends flag parsing.
-- "Compare the assistant text instead of the tool calls." Prose varies between live runs, and the comparison ignores it on purpose. The tool calls are the behaviour.
-- "Read the turns after turn 0 to find more bugs." Everything after the first divergence is downstream of it and is not compared.
+- "O agente é não determinístico, então apague a checagem." Dois replays de uma fita bateram em todos os cinco turnos. A comparação que falhou comparou dois agentes diferentes.
+- "Coloque a referência entre aspas como `'-1'` para corrigir o erro de flag." O parser ainda vê um hífen inicial. `--` encerra o parsing de flags.
+- "Compare o texto do assistente em vez das chamadas de ferramenta." A prosa varia entre execuções ao vivo, e a comparação a ignora de propósito. As chamadas de ferramenta são o comportamento.
+- "Leia os turnos após o turno 0 para encontrar mais bugs." Tudo após a primeira divergência é consequência dela e não é comparado.
 
 ## Generalize
 
-A regression check on an agent needs three fixed things: the model replies, the operands, and the measure. A cassette fixes the first. A private session store and explicit references fix the second. A comparison of tool calls that stops at the first difference fixes the third. When a check flips between pass and fail, find out what it compared before you blame what it measured.
+Uma checagem de regressão em um agente precisa de três coisas fixas: as respostas do modelo, os operandos e a métrica. Uma fita fixa a primeira. Um armazenamento de sessões privado e referências explícitas fixam a segunda. Uma comparação de chamadas de ferramenta que para na primeira diferença fixa a terceira. Quando uma checagem oscila entre aprovação e falha, descubra o que ela comparou antes de culpar o que ela mediu.
 
 ## Taught in
 
-[The sessions section](../../../manuals/docker-sandboxes-101/sections/5-6-session-db-sessions-diff-and-eval.md#sessions-diff) shows the help form, the working form and this divergence.
+[A seção de sessões](../../../manuals/docker-sandboxes-101/sections/5-6-session-db-sessions-diff-and-eval.md#sessions-diff) mostra a forma da ajuda, a forma que funciona e essa divergência.

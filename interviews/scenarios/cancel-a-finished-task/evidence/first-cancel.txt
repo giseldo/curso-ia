@@ -1,8 +1,8 @@
-title: the reply to the first CancelTask
+title: a resposta ao primeiro CancelTask
 source: manuals/a2a-101/capture/out/10-cancel.http
 lines: 73-136
 lang: text
-note: Read the state, the status message, and what the task still carries in history and artifacts.
+note: Leia o estado, a mensagem de status e o que a tarefa ainda carrega em history e artifacts.
 ---
 HTTP/1.1 200 OK
 Content-Type: application/json

@@ -1,8 +1,8 @@
-title: the four numbers to compare on your own traffic
+title: os quatro números para comparar no seu próprio tráfego
 source: manuals/sglang-101/sections/4-4-speculative-decoding.md
 lines: 60-65
 lang: text
-note: Item 4 asks for the acceptance of your longest answers alone.
+note: O item 4 pede a aceitação apenas das suas respostas mais longas.
 ---
 Run a sample of your own traffic with and without speculation. Keep your real output lengths, and pass `--disable-ignore-eos` to the benchmark client. With no traffic sample, use `--dataset-name speed-bench` with `--dataset-path` set to a downloaded copy of the SPEED-Bench throughput JSONL. At 1.0.0 the client stops without that path {{code}}. Compare these numbers:
 

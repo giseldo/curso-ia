@@ -1,6 +1,6 @@
 ---
 id: speculation-depth-vs-batch
-title: Speculation depth against batch size
+title: Profundidade de especulação contra tamanho de lote
 card: scenarios
 kind: incident
 level: 3
@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: vLLM 0.31.0 and SGLang 0.5.22
   model: Qwen/Qwen3-8B with the Tengyunw/qwen3_8b_eagle3 draft
-  hardware: one L4 with 24 GB of memory, SM clock locked at 900 MHz, and a GB10 as the second machine
+  hardware: uma L4 com 24 GB de memória, clock SM travado em 900 MHz, e uma GB10 como segunda máquina
 source:
   - manuals/vllm-101/sections/4-1-speed-up-decode-with-eagle3.md
   - manuals/sglang-101/sections/4-4-speculative-decoding.md
@@ -28,58 +28,58 @@ source:
 
 ## Situation
 
-A team serves `Qwen/Qwen3-8B` on one L4 and wants shorter answers for its users. They turn on EAGLE3 with a trained draft and set the draft depth to 5, because a deeper draft guesses more tokens in each step. At one user the time per token almost halves, and the demo is a success.
+Um time serve `Qwen/Qwen3-8B` em uma L4 e quer respostas mais curtas para seus usuários. Eles ligam o EAGLE3 com um draft treinado e definem a profundidade do draft como 5, porque um draft mais profundo chuta mais tokens em cada passo. Com um usuário o tempo por token cai quase pela metade, e a demo é um sucesso.
 
-The load test at 32 users tells another story. Each token still arrives faster, but the server writes no more total tokens each second than it did without speculation, while the first token now takes several seconds. The team concludes that speculation does not scale and schedules its removal. A second team, which serves a model of a second family on a GB10 with the same method, reports that their gain holds at 64 users and asks what the first team did wrong.
+O teste de carga com 32 usuários conta outra história. Cada token ainda chega mais rápido, mas o servidor não escreve mais tokens totais por segundo do que sem especulação, enquanto o primeiro token agora leva vários segundos. O time conclui que a especulação não escala e agenda sua remoção. Um segundo time, que serve um modelo de outra família em uma GB10 com o mesmo método, reporta que o ganho se mantém com 64 usuários e pergunta o que o primeiro time fez de errado.
 
 ## Evidence
 
-- [EAGLE3 at three draft depths against no speculation, with the clock locked](evidence/depth-sweep-locked.txt)
-- [the same draft on the other engine, time per token against output on the L4](evidence/dense-model-on-l4.txt)
-- [the startup lines of the server with the draft loaded on the L4](evidence/draft-pool-cost.txt)
-- [the one warning that sets the request limit](evidence/the-silent-cap.txt)
-- [EAGLE3 with its own draft on a mixture-of-experts model on the GB10](evidence/moe-model-on-gb10.txt)
-- [the acceptance length on answers of about 2,000 tokens, both engines](evidence/acceptance-long-answers.txt)
+- [EAGLE3 em três profundidades de draft contra sem especulação, com o clock travado](evidence/depth-sweep-locked.txt)
+- [o mesmo draft na outra engine, tempo por token contra saída na L4](evidence/dense-model-on-l4.txt)
+- [as linhas de inicialização do servidor com o draft carregado na L4](evidence/draft-pool-cost.txt)
+- [o único aviso que define o limite de requisições](evidence/the-silent-cap.txt)
+- [EAGLE3 com seu próprio draft em um modelo mixture-of-experts na GB10](evidence/moe-model-on-gb10.txt)
+- [o comprimento de aceitação em respostas de cerca de 2,000 tokens, ambas as engines](evidence/acceptance-long-answers.txt)
 
 ## Questions
 
-1. Why does a deeper draft pay at one user and cost at 32? Name what a wrong guess spends in each case.
-2. From the depth sweep, which depth wins at 32 users and which at one user, and how do you know that the gain is real and not noise?
-3. On the L4 each token got faster at every load, and the output stopped growing from 32 users. Which two startup lines explain that, and what does each one cost?
-4. On the GB10, an MoE model with its own EAGLE3 draft kept its gain at 64 users. The model, the draft and the card all changed. Which change do you think explains most of the result, and how would you test it?
-5. Acceptance stayed between 2.32 and 2.69 tokens per step on long answers. Why would you still measure it on the longest answers that your users get?
-6. Design the rollout: which depth, which limits you set by hand, which metrics you read, and which runs come before production.
+1. Por que um draft mais profundo compensa com um usuário e custa com 32? Nomeie o que um palpite errado gasta em cada caso.
+2. Pela varredura de profundidade, qual profundidade vence com 32 usuários e qual com um usuário, e como você sabe que o ganho é real e não ruído?
+3. Na L4 cada token ficou mais rápido em toda carga, e a saída parou de crescer a partir de 32 usuários. Quais duas linhas de inicialização explicam isso, e o que cada uma custa?
+4. Na GB10, um modelo MoE com seu próprio draft EAGLE3 manteve o ganho com 64 usuários. O modelo, o draft e a placa mudaram todos. Qual mudança você acha que explica a maior parte do resultado, e como testaria?
+5. A aceitação ficou entre 2.32 e 2.69 tokens por passo em respostas longas. Por que você ainda a mediria nas respostas mais longas que seus usuários recebem?
+6. Projete o rollout: qual profundidade, quais limites você define manualmente, quais métricas lê e quais execuções vêm antes da produção.
 
 ## Walkthrough
 
-A draft model guesses the next tokens, and the target model checks all the guesses in one pass. At one user the GPU has spare compute in each step, so the extra guesses are almost free and each accepted guess is a token that the target did not have to compute alone. At 32 users each step is already full, and every wrong guess takes compute from a real token of another user.
+Um modelo draft chuta os próximos tokens, e o modelo alvo verifica todos os palpites em um único passo. Com um usuário a GPU tem computação ociosa em cada passo, então os palpites extras são quase gratuitos e cada palpite aceito é um token que o alvo não precisou calcular sozinho. Com 32 usuários cada passo já está cheio, e todo palpite errado tira computação de um token real de outro usuário.
 
-The depth sweep shows that trade with the clock locked at 900 MHz. At 32 users the run without speculation gave 208.8 tokens per second. Depth 1 gave 271.1, depth 3 gave 333.6 and depth 5 gave 289.5. Depth 3 is 1.6 times the baseline, and its seed range did not overlap with any other config. Depth 5 lost output against depth 3, so its extra guesses cost more than they gave. At one user depth 3 cut the time per token from 39.4 to 27.8 ms against depth 1, and depth 5 at 26.2 ms tied with it inside the seed spread. The one-user run without speculation fell to 210 MHz, below the lock, so it is left out of the comparison. One more cost hides in the median: the ITL at 32 users rose from 84 ms to 133 ms at depth 3, because each step now delivers several tokens at once and the stream arrives in larger, less frequent groups.
+O teste variando a profundidade mostra essa troca com o clock travado em 900 MHz. Com 32 usuários a execução sem especulação deu 208.8 tokens por segundo. Profundidade 1 deu 271.1, profundidade 3 deu 333.6 e profundidade 5 deu 289.5. Profundidade 3 é 1.6 vezes a linha de base, e sua faixa de seeds não se sobrepôs a nenhuma outra configuração. Profundidade 5 perdeu saída contra a 3, então seus palpites extras custaram mais do que entregaram. Com um usuário a profundidade 3 cortou o tempo por token de 39.4 para 27.8 ms contra a profundidade 1, e a profundidade 5 em 26.2 ms empatou com ela dentro da dispersão das seeds. A execução de um usuário sem especulação caiu para 210 MHz, abaixo da trava, então fica fora da comparação. Mais um custo se esconde na mediana: o ITL em 32 usuários subiu de 84 ms para 133 ms na profundidade 3, porque cada passo agora entrega vários tokens de uma vez e o stream chega em grupos maiores e menos frequentes.
 
-The second listing is the other engine with the same draft on the same card. Each token came out 1.6 to 2.3 times faster at every load. At 32 users the output was 271.43 against 271.17 tokens per second without the draft, a ratio of 1.00, and at 64 users 235.49 against 255.40. The startup lines explain it. With the draft loaded, the KV pool held 9,951 tokens against 24,094 without it, about 15 of our 640-token requests, because the draft took its share of the card. And the server set `max_running_requests=48` by itself. The fourth listing is the warning that does it: when nobody sets the limit, the engine resets it to 48 for speculative decoding, prints that once, and the line scrolls away. At 32 users the first token took 7,950 ms with the draft against 2,931 ms without, because the pool held about 15 requests and the rest waited.
+A segunda listagem é a outra engine com o mesmo draft na mesma placa. Cada token saiu com tempo 1.6 a 2.3 vezes menor em todas as cargas. Em 32 usuários a saída foi 271.43 contra 271.17 tokens por segundo sem o draft, razão de 1.00, e em 64 usuários 235.49 contra 255.40. O log de subida explica. Com o draft carregado, o pool de KV comportou 9,951 tokens contra 24,094 sem ele, cerca de 15 das nossas requisições de 640 tokens, porque o draft tomou sua fatia da placa. E o servidor definiu `max_running_requests=48` por conta própria. A quarta listagem é o aviso que faz isso: quando ninguém define o limite, a engine o redefine para 48 para speculative decoding, imprime isso uma vez e a linha rola para fora da tela. Em 32 usuários o primeiro token levou 7,950 ms com o draft contra 2,931 ms sem, porque o pool comportava cerca de 15 requisições e o restante esperava.
 
-The GB10 run is the counterexample, with a caveat: that run used another model, another draft and another card, so it does not isolate the architecture. On a mixture-of-experts model the time per token fell by 1.56 times or more at every load, with a peak of 1.89 times at 32 and 1.84 at 64, and the acceptance length stayed between 2.71 and 2.74 tokens per step. A dense model reads all its weights in each step, so a larger batch already uses the spare compute that speculation needs. A mixture-of-experts model reads only the experts that the tokens of the step chose, and the verify pass scores four positions per request with the expert weights that it already read. Even there the cap bit: at 64 users the output was 276.32 against 235.38, but the median first token was 7,772 ms against 557 ms, because 48 requests ran and 16 waited.
+A execução na GB10 é o contraexemplo, com uma ressalva: aquela execução usou outro modelo, outro draft e outra placa, então não isola a arquitetura. Em um modelo mixture-of-experts o tempo por token caiu 1.56 vezes ou mais em toda carga, com pico de 1.89 vezes em 32 e 1.84 em 64, e o comprimento de aceitação permaneceu na faixa de 2.71 a 2.74 tokens por passo. Um modelo denso lê todos os seus pesos em cada passo, então um lote maior já usa a computação ociosa de que a especulação precisa. Um modelo mixture-of-experts lê apenas os experts escolhidos pelos tokens do passo, e a passagem de verificação pontua quatro posições por requisição com os pesos de expert que já leu. Mesmo lá o teto apertou: em 64 usuários a saída foi 276.32 contra 235.38, mas a mediana de primeiro token foi 7,772 ms contra 557 ms, porque 48 requisições rodaram e 16 esperaram.
 
-The last listing is the acceptance on long answers at 8 users: 2.68 and 2.32 tokens per step on two datasets for one engine, 2.69 and 2.35 for the other, with the first draft position accepted 0.77 and 0.67 of the time and each later position less. It did not fall from 128-token answers to answers of about 2,000 tokens. That is our measurement, on two datasets. A 2026 study of reasoning answers that ran toward 20,000 tokens found the acceptance length fall from about 3.7 to about 1.5, and another found that synthetic prompts overstate the gain of real prompts. So the number to trust is the one from your own longest answers.
+A última listagem é a aceitação em respostas longas com 8 usuários: 2.68 e 2.32 tokens por passo em dois datasets para uma engine, 2.69 e 2.35 para a outra, com a primeira posição do draft aceita 0.77 e 0.67 das vezes e cada posição seguinte menos. Não caiu de respostas de 128 tokens para respostas de cerca de 2,000 tokens. Essa é nossa medição, em dois datasets. Um estudo de 2026 sobre respostas de raciocínio que chegavam perto de 20,000 tokens encontrou o comprimento de aceitação cair de cerca de 3.7 para cerca de 1.5, e outro mostrou que prompts sintéticos superestimam o ganho de prompts reais. Portanto o número confiável é o das suas próprias respostas mais longas.
 
 ## Resolution
 
-For this model and draft on the L4, the right depth is 3. With the clock locked it gave 1.6 times the output at 32 users and tied depth 5 at one user, while depth 5 lost output under load. The first team measured depth 5 at one user and read that result as a property of speculation.
+Para esse modelo e draft na L4, a profundidade certa é 3. Com o clock travado ela deu 1.6 vezes a saída em 32 usuários e empatou com a profundidade 5 em um usuário, enquanto a profundidade 5 perdeu saída sob carga. O primeiro time mediu a profundidade 5 com um usuário e leu esse resultado como propriedade da especulação.
 
-Two settings decided the load test, and neither was the draft depth. The draft shrank the pool to 9,951 tokens, which holds about 15 of the 32 requests, and the engine capped the running requests at 48 without being asked, which binds at 64 users. Read the pool line and the cap warning after you load a draft, set `--max-running-requests` yourself, and count how many of your requests fit in the smaller pool. Then measure on your own traffic without `--ignore-eos`: the acceptance from the draft and accepted token counters, the median time per token and the output, and the P99 ITL and P99 TTFT, because a better median can hide a worse tail. Lock or record the clock for every pair. The second team was right for their machine and wrong to generalize: on a mixture-of-experts model the gain held as the batch grew, and on a dense 8B model it did not.
+Duas configurações decidiram o teste de carga, e nenhuma delas foi a profundidade do draft. O draft encolheu o pool para 9,951 tokens, o que comporta cerca de 15 das 32 requisições, e a engine limitou as requisições em execução em 48 sem ser solicitada, o que trava em 64 usuários. Leia a linha do pool e o aviso de teto depois de carregar um draft, defina `--max-running-requests` você mesmo e conte quantas das suas requisições cabem no pool menor. Depois meça no seu próprio tráfego sem `--ignore-eos`: a aceitação pelos contadores de tokens do draft e aceitos, a mediana de tempo por token e a saída, e o P99 de ITL e P99 de TTFT, porque uma mediana melhor pode esconder uma cauda pior. Trave ou registre o clock para cada par. O segundo time acertou para sua máquina e errou ao generalizar: em um modelo mixture-of-experts o ganho se manteve conforme o lote cresceu, e em um modelo denso 8B não.
 
 ## Wrong turns
 
-- "A deeper draft always gives more tokens per step." At 32 users depth 5 gave 289.5 tokens per second and depth 3 gave 333.6. Past the depth that the acceptance supports, each extra guess is compute taken from another user.
-- "Speculation does not scale, remove it." The output tie on the dense model came from a pool of 9,951 tokens, not from the draft. At 32 users the cap of 48 did not bind; at 64 users it did. The mixture-of-experts model kept 1.84 times at 64 users.
-- "Compare against the run without speculation at one user too." That run fell to 210 MHz while the others held 900. A clock gap that large hides the effect, so the row is left out.
-- "The acceptance from the 128-token benchmark is the acceptance we will see." Our long answers held it, but a study of answers toward 20,000 tokens saw it fall from about 3.7 to about 1.5. Measure your own tail.
-- "Raise the running request limit and the queue disappears." The pool holds about 15 requests of 640 tokens. A higher limit does not add memory, it adds waiting on a different line of the log.
+- "Um draft mais profundo sempre dá mais tokens por passo." Em 32 usuários a profundidade 5 deu 289.5 tokens por segundo e a profundidade 3 deu 333.6. Passada a profundidade que a aceitação sustenta, cada palpite extra é computação tirada de outro usuário.
+- "Especulação não escala, remova." O empate de saída no modelo denso veio de um pool de 9,951 tokens, não do draft. Em 32 usuários o teto de 48 não travou; em 64 usuários travou. O modelo mixture-of-experts manteve 1.84 vezes em 64 usuários.
+- "Compare também com a execução sem especulação com um usuário." Aquela execução caiu para 210 MHz enquanto as outras mantiveram 900. Uma diferença de clock tão grande esconde o efeito, então a linha fica de fora.
+- "A aceitação do benchmark de 128 tokens é a aceitação que veremos." Nossas respostas longas a mantiveram, mas um estudo de respostas perto de 20,000 tokens a viu cair de cerca de 3.7 para cerca de 1.5. Meça sua própria cauda.
+- "Suba o limite de requisições em execução e a fila desaparece." O pool comporta cerca de 15 requisições de 640 tokens. Um limite maior não adiciona memória, apenas adiciona espera em outra linha do log.
 
 ## Generalize
 
-A feature that spends idle capacity pays when the capacity is idle and costs when it is not, so its value is a function of the load, the model architecture and the memory it takes, not a property of the feature. Measure it across the load range you serve, read every startup line that a new component changes, and treat a default that a component sets for you as a setting you now own.
+Um recurso que gasta capacidade ociosa compensa quando há capacidade ociosa e custa quando não há, então seu valor é função da carga, da arquitetura do modelo e da memória que consome, não uma propriedade do recurso. Meça-o em toda a faixa de carga que você atende, leia cada linha de inicialização que um novo componente altera e trate um padrão que um componente define para você como uma configuração sob sua responsabilidade.
 
 ## Taught in
 
-The vLLM manual sweeps the depth in [the EAGLE3 page](../../../manuals/vllm-101/sections/4-1-speed-up-decode-with-eagle3.md) and explains the check in [the speculative decoding page](../../../manuals/vllm-101/sections/8-7-how-speculative-decoding-checks-drafts.md), and the SGLang manual measures the dense and the mixture-of-experts case and names the request limit in [its speculative decoding page](../../../manuals/sglang-101/sections/4-4-speculative-decoding.md).
+O manual do vLLM faz a varredura da profundidade na [página do EAGLE3](../../../manuals/vllm-101/sections/4-1-speed-up-decode-with-eagle3.md) e explica a verificação na [página de speculative decoding](../../../manuals/vllm-101/sections/8-7-how-speculative-decoding-checks-drafts.md), e o manual do SGLang mede o caso denso e o mixture-of-experts e nomeia o limite de requisições na [sua página de speculative decoding](../../../manuals/sglang-101/sections/4-4-speculative-decoding.md).

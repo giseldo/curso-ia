@@ -1,8 +1,8 @@
-title: the first start with an FP8 KV cache on the L4
+title: a primeira inicialização com um KV cache FP8 na L4
 source: manuals/vllm-101/capture/gpu/incidents/l4-vllm-kv-fp8-flashinfer-attention-jit.txt
 lines: 1-5
 lang: text
-note: Read the backend that the second line picks, then the error in the fourth line.
+note: Leia o backend que a segunda linha escolhe, depois o erro na quarta linha.
 ---
 (APIServer pid=813100) INFO 10-22 09:10:51 [api_utils.py:286] non-default args: {'model_tag': 'Qwen/Qwen3-8B', 'host': '127.0.0.1', 'port': 30000, 'model': 'Qwen/Qwen3-8B', 'max_model_len': 8192, 'gpu_memory_utilization': 0.9, 'kv_cache_dtype': 'fp8', 'num_gpu_blocks_override': 1506}
 (EngineCore pid=814129) INFO 10-22 09:11:03 [cuda.py:526] Using FLASHINFER attention backend out of potential backends: ['FLASHINFER', 'TRITON_ATTN'].

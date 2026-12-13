@@ -1,7 +1,7 @@
-title: sbx kit inspect on the v3 source directory
+title: sbx kit inspect no diretório fonte v3
 source: manuals/docker-sandboxes-101/capture/out/28-kit-inspect-source.txt
 lang: console
-note: Read which exporter failed and for which driver.
+note: Leia qual exportador falhou e para qual driver.
 ---
 $ sbx kit inspect ./fixtures/kits/hello-kit --json
    → build kit ./fixtures/kits/hello-kit (sbx-kit-src:kit-<id>)

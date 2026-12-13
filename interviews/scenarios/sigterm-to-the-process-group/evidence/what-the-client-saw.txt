@@ -1,7 +1,7 @@
-title: what the client saw across the drain
+title: o que o cliente viu durante o dreno
 source: manuals/sglang-101/capture/out/shutdown-exploratory.txt
 lang: text
-note: The request for 3000 tokens finished, and the exit code was 0.
+note: A requisição de 3000 tokens terminou, e o código de saída foi 0.
 ---
 health before SIGTERM: 200
 sent SIGTERM to the server process only

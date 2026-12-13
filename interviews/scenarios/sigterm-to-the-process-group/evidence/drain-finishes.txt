@@ -1,8 +1,8 @@
-title: the request completes and the server exits
+title: a requisição conclui e o servidor encerra
 source: manuals/sglang-101/capture/out/shutdown-exploratory.log
 lines: 176-182
 lang: text
-note: The in-flight request returns 200, the remaining count reaches 0, and the server process finishes.
+note: A requisição em voo retorna 200, a contagem restante chega a 0 e o processo do servidor encerra.
 ---
 [2026-10-16 14:14:04] INFO:     127.0.0.1:53209 - "POST /generate HTTP/1.1" 200 OK
 [2026-10-16 14:14:07] Gracefully exiting... Remaining number of requests 0. Remaining requests remaining_rids=[].

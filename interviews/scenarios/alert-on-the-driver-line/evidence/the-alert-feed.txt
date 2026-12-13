@@ -1,7 +1,7 @@
-title: the kernel log bursts that the alert rule matched, by minute
+title: as rajadas no log do kernel que a regra de alerta capturou, por minuto
 source: manuals/sglang-101/capture/gpu/incidents/gb10-driver-no-memory.txt
 lang: text
-note: Nine bursts in one afternoon. The last line is the message that each burst repeats.
+note: Nove rajadas em uma tarde. A última linha é a mensagem que cada rajada repete.
 ---
 count  minute (UTC)  kernel message, NVIDIA driver on the GB10
       3 2026-10-16T13:52

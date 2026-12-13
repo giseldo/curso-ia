@@ -1,8 +1,8 @@
-title: the three startup failures and the flag for each
+title: as três falhas de inicialização e a flag para cada uma
 source: manuals/vllm-101/sections/2-2-fix-out-of-memory-at-startup.md
 lines: 22-26
 lang: text
-note: Match the error text of each failed start with a row.
+note: Associe o texto de erro de cada inicialização que falhou a uma linha.
 ---
 | What the log says | Cause | Fix |
 |---|---|---|

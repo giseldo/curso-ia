@@ -1,8 +1,8 @@
-title: the hit rate over the whole trace and per turn, by pool size and policy
+title: a taxa de acerto no trace inteiro e por turno, por tamanho de pool e política
 source: manuals/sglang-101/capture/gpu/out-l4/eviction-multiturn.txt
 lines: 9-16
 lang: text
-note: Follow the per-turn column of the first row from turn 4 to turn 6, then compare the rows below it.
+note: Acompanhe a coluna por turno da primeira linha do turno 4 ao turno 6, depois compare as linhas abaixo.
 ---
 pool, policy                 whole trace   hit rate per turn 1 to 6                        median SM clock
 8,192 tokens, lru            0.19, 0.19    0.11, 0.31, 0.58, 0.39, 0.016, 0.013            615 MHz

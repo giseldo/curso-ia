@@ -1,8 +1,8 @@
-title: what the checkpoint folder holds after both runs
+title: o que a pasta de checkpoints contém após ambas as execuções
 source: manuals/miles-101/capture/gpu/out-gb10/resume-check.txt
 lines: 12-16
 lang: text
-note: One tracker file sits next to the iter folders.
+note: Um arquivo tracker fica ao lado das pastas iter.
 ---
 ## folder
 iter_0000002

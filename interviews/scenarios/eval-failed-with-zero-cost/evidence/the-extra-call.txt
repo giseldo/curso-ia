@@ -1,8 +1,8 @@
-title: the second tool call the agent made in the list-files eval
+title: a segunda chamada de ferramenta que o agente fez na eval list-files
 source: manuals/docker-sandboxes-101/capture/out/22-eval-run-container-env.json
 lines: 314-322
 lang: json
-note: The eval expected no call after list_directory.
+note: A eval não esperava nenhuma chamada após list_directory.
 ---
               "tool_calls": [
                 {

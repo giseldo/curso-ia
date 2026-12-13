@@ -1,8 +1,8 @@
-title: the scheduler log while the three forms went through
+title: o log do scheduler enquanto as três formas passavam
 source: manuals/sglang-101/capture/gpu/out-l4/server-default.log
 lines: 56-73
 lang: text
-note: Follow the cached-token field through the stable prompt, the id at the start, and the id at the end.
+note: Acompanhe o campo cached-token pelo prompt estável, o id no início e o id no final.
 ---
 [2026-12-05 15:31:25 PID2560356] Prefill batch, #new-seq: 1, #new-token: 1, #cached-token: 2998, token usage: 0.13, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 1.00
 [2026-12-05 15:31:25] INFO:     127.0.0.1:42602 - "POST /v1/chat/completions HTTP/1.1" 200 OK

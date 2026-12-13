@@ -1,8 +1,8 @@
-title: the plausible pair over the grid, head and first mismatch
+title: o par plausível na grade, início e primeira divergência
 source: manuals/reverse-engineering-101/capture/out/17-harness-execute-plausible.json
 lines: 1-22
 lang: json
-note: The ten naive cases passed. The first mismatch is an overflow cell.
+note: Os dez casos ingênuos passaram. A primeira divergência é uma célula de overflow.
 ---
 {
   "candidates": {

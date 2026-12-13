@@ -1,6 +1,6 @@
 ---
 id: uniform-prompts-hid-the-stall
-title: Uniform prompt lengths that hid the stall
+title: Comprimentos uniformes de prompt que esconderam a parada
 card: scenarios
 kind: incident
 level: 3
@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: vLLM 0.31.0 against SGLang 0.5.22
   model: Qwen/Qwen3-8B
-  hardware: one L4 with 24 GB of memory
+  hardware: uma L4 com 24 GB de memória
 source:
   - manuals/vllm-101/sections/r-7-lab-notes.md
   - manuals/vllm-101/sections/3-3-keep-long-prompts-from-stalling-short-ones.md
@@ -30,57 +30,57 @@ source:
 
 ## Situation
 
-A team that serves `Qwen/Qwen3-8B` on L4 cards runs an engine evaluation before a contract renewal. The load test is the benchmark client's default shape: 64 prompts with 16 users at once, every prompt 512 tokens and every answer 128 tokens. Engine A reads a P99 inter-token gap of 502 ms and a median first-token wait of 1,499 ms. Engine B reads 81 ms and 1,775 ms. The output is the same, 181.7 against 182.3 tokens per second. The evaluation calls engine A's stream "unusable" and schedules a migration to engine B.
+Um time que serve `Qwen/Qwen3-8B` em placas L4 executa uma avaliação de engine antes de uma renovação de contrato. O teste de carga usa o formato padrão do cliente de benchmark: 64 prompts com 16 usuários simultâneos, cada prompt com 512 tokens e cada resposta com 128 tokens. A engine A registra uma lacuna inter-token P99 de 502 ms e uma espera mediana de primeiro token de 1,499 ms. A engine B registra 81 ms e 1,775 ms. A saída é a mesma, 181.7 contra 182.3 tokens por segundo. A avaliação chama o stream da engine A de "inutilizável" e agenda uma migração para a engine B.
 
-A support engineer points out that production prompts run from a few tokens to several thousand, and that nobody has seen a 500 ms gap in production on engine A. The team repeats the test with the client's length ratio at 0.5 and at 0, where lengths vary, and the two engines change places on the stream metric. You are asked which result is the one to act on.
+Uma pessoa de suporte aponta que os prompts de produção vão de poucos tokens a vários milhares, e que ninguém viu uma lacuna de 500 ms em produção na engine A. O time repete o teste com a razão de comprimento do cliente em 0.5 e em 0, onde os comprimentos variam, e as duas engines trocam de lugar na métrica de stream. Você é chamado para dizer em qual resultado agir.
 
 ## Evidence
 
-- [the waves workload on the L4 by length ratio, both engines](evidence/the-waves-table.txt)
-- [how the length ratio sets the prompt and output lengths](evidence/what-the-ratio-means.txt)
-- [total input tokens sent at each ratio, seed 1](evidence/input-tokens-by-ratio.txt)
-- [five consecutive scheduler lines from a run at ratio 1.0](evidence/one-wave-in-the-log.txt)
-- [how the SGLang manual reads the two traffic shapes](evidence/a-different-winner-per-shape.txt)
-- [SGLang with the mixed chunk against vLLM, by ratio](evidence/the-mixed-chunk-test.txt)
-- [the caveats of the ratio test and the rule for using it](evidence/two-settings-two-servers.txt)
+- [a carga de trabalho em ondas na L4 por razão de comprimento, ambas as engines](evidence/the-waves-table.txt)
+- [como a razão de comprimento define os comprimentos de prompt e saída](evidence/what-the-ratio-means.txt)
+- [tokens de entrada totais enviados em cada razão, seed 1](evidence/input-tokens-by-ratio.txt)
+- [cinco linhas consecutivas do scheduler de uma execução na razão 1.0](evidence/one-wave-in-the-log.txt)
+- [como o manual do SGLang lê os dois formatos de tráfego](evidence/a-different-winner-per-shape.txt)
+- [SGLang com mixed chunk contra vLLM, por razão](evidence/the-mixed-chunk-test.txt)
+- [as ressalvas do teste de razão e a regra para usá-lo](evidence/two-settings-two-servers.txt)
 
 ## Questions
 
-1. Explain, from the length ratio definition, what identical lengths at 16 users do to the arrival pattern.
-2. Read the five log lines. What happened in the second before the first line, and what did the scheduler do in the next two?
-3. Why does the engine that keeps the stream smooth in waves lose that advantage when lengths vary?
-4. The mixed-length runs sent fewer input tokens. What else differs between the two shapes, and what can you still compare?
-5. One SGLang flag cut its mixed-length tail almost in half. What did it cost, and when would you turn it on?
-6. Decide the renewal: which result, which flag, and which test you put into the contract.
+1. Explique, pela definição de razão de comprimento, o que comprimentos idênticos com 16 usuários fazem com o padrão de chegada.
+2. Leia as cinco linhas de log. O que aconteceu no segundo anterior à primeira linha, e o que o scheduler fez nas duas seguintes?
+3. Por que a engine que mantém o stream suave em ondas perde essa vantagem quando os comprimentos variam?
+4. As execuções com comprimentos mistos enviaram menos tokens de entrada. O que mais difere entre os dois formatos, e o que você ainda pode comparar?
+5. Uma flag do SGLang cortou sua cauda de comprimentos mistos quase pela metade. O que ela custou, e quando você a ligaria?
+6. Decida a renovação: qual resultado, qual flag e qual teste você coloca no contrato.
 
 ## Walkthrough
 
-1. **Read what the ratio does.** At a ratio of 1.0 every request has 512 prompt tokens and 128 output tokens. At 0, each length is drawn at random from 1 token up to that size. With identical lengths at a fixed user count, all 16 requests start together, finish together, and their replacements arrive together. The traffic comes in waves. With mixed lengths, requests end at different times and new prompts arrive one by one.
-2. **See the wave in the log.** In the first line no request is running, so all sixteen had just finished at once. The scheduler prefilled their replacements in four batches, 512, 1022, 4096 and then 2674 new tokens, with no decode in between. Then all 16 decoded together: the generation throughput reads 119.78 tokens per second on the first step after the prefill, then 230.42 and 229.11. Prefill happened only between waves, so the decode steps had clean gaps and the first token of a whole wave waited for four prefill batches.
-3. **Read the table at ratio 1.** The engines tie on output, 181.7 against 182.3. vLLM gives the first token sooner, 1,499 against 1,775 ms, and SGLang keeps the stream smooth, with a P99 ITL of 81 against 502 ms. That is the same choice the two engines make at a full pool: one admits the new prompts into the running steps, the other finishes the wave's prefill first.
-4. **Read the table at ratios 0.5 and 0.** With mixed lengths vLLM led. At 0.5 it gave 169.6 against 159.6 tokens per second, a median TPOT of 81.4 against 87.8 ms and a P99 ITL of 191 against 363 ms. At 0 the P99 ITL was 202 against 302 ms and the first token 284 against 283 ms. The SGLang manual's reading: when new prompts arrive one by one, each prefill shares a step with the running decodes, and vLLM split that work so the stream stalled less. The vLLM manual describes the mechanism as the batch token budget: in each step the running streams get their next token first, and a waiting prompt fills the rest.
-5. **Account for the confounds.** Mixed lengths sent fewer tokens: 32768 input tokens at 1.0 in seed 1, 24504 at 0.5 and 17870 at 0. The runs at 0.5 and 0 also came after the run at 1.0 on the same server, so part of their first-token gain can be the cache. The SGLang manual says that less work and the cache do not explain the stream: with mixed lengths its P99 ITL rose from 81 to 299 ms because each prefill stopped the running decodes. So compare the shape of each row and the ranking inside a row, not the absolute throughput across rows.
-6. **Read the mixed-chunk test.** With `--enable-mixed-chunk`, SGLang puts the running decodes into the prefill batch. On mixed lengths it then tied vLLM: the P99 ITL fell from 363 to 193 ms at 0.5 and from 302 to 196 ms at 0, with every seed range overlapping, and the output rose by about 8 percent. On fixed lengths the flag cost: the P99 ITL rose from 81 to 203 ms, with seeds from 83 to 349 ms, while vLLM stayed at 502. The log shows one prefill of 514 tokens with 15 requests decoding in the same batch.
-7. **Decide what each setting measures.** The SGLang manual states it: fixed lengths measure bursts, a slow first token and smooth tokens after it; mixed lengths measure steady traffic, a fast first token and stalls in the stream. Keep the ratio at 1.0 to compare two builds, because it repeats exactly. Run your real length distribution before you set a latency target.
+1. **Leia o que a razão faz.** Em razão 1.0 toda requisição tem 512 tokens de prompt e 128 tokens de saída. Em 0, cada comprimento é sorteado aleatoriamente de 1 token até esse tamanho. Com comprimentos idênticos em uma contagem fixa de usuários, todas as 16 requisições começam juntas, terminam juntas e suas substitutas chegam juntas. O tráfego vem em ondas. Com comprimentos mistos, requisições terminam em momentos diferentes e novos prompts chegam um a um.
+2. **Veja a onda no log.** Na primeira linha nenhuma requisição está rodando, então todas as dezesseis tinham acabado de terminar de uma vez. O scheduler fez prefill de suas substitutas em quatro lotes, 512, 1022, 4096 e depois 2674 tokens novos, sem nenhum decode no meio. Então todas as 16 decodificaram juntas: o throughput de geração lê 119.78 tokens por segundo no primeiro passo após o prefill, depois 230.42 e 229.11. O prefill aconteceu apenas entre ondas, então os passos de decode tiveram intervalos limpos e o primeiro token de uma onda inteira esperou por quatro lotes de prefill.
+3. **Leia a tabela na razão 1.** As engines empatam em saída, 181.7 contra 182.3. O vLLM entrega o primeiro token antes, 1,499 contra 1,775 ms, e o SGLang mantém o stream suave, com P99 de ITL de 81 contra 502 ms. Essa é a mesma escolha que as duas engines fazem com o pool cheio: uma admite os novos prompts nos passos em execução, a outra termina o prefill da onda primeiro.
+4. **Leia a tabela nas razões 0.5 e 0.** Quando os tamanhos variam, o vLLM liderou. Em 0.5 deu 169.6 contra 159.6 tokens por segundo, mediana de TPOT de 81.4 contra 87.8 ms e P99 de ITL de 191 contra 363 ms. Em 0 o P99 de ITL foi 202 contra 302 ms e o primeiro token 284 contra 283 ms. A leitura do manual do SGLang: quando novos prompts chegam um a um, cada prefill divide um passo com os decodes em execução, e o vLLM dividiu esse trabalho de forma que o stream travou menos. O manual do vLLM descreve o mecanismo como o orçamento de tokens do lote: em cada passo os streams em execução recebem seu próximo token primeiro, e um prompt esperando preenche o restante.
+5. **Considere as confusões.** Tamanhos variados enviaram menos tokens: 32768 tokens de entrada em 1.0 na seed 1, 24504 em 0.5 e 17870 em 0. As execuções em 0.5 e 0 também vieram depois da execução em 1.0 no mesmo servidor, então parte do ganho de primeiro token pode ser o cache. O manual do SGLang diz que menos trabalho e o cache não explicam o stream: quando os tamanhos variam, seu P99 de ITL subiu de 81 para 299 ms porque cada prefill parou os decodes em execução. Portanto, compare o formato de cada linha e o ranking dentro de uma linha, não o throughput absoluto entre linhas.
+6. **Leia o teste de mixed-chunk.** Com `--enable-mixed-chunk`, o SGLang coloca os decodes em execução dentro do lote de prefill. Em comprimentos mistos ele então empatou com o vLLM: o P99 de ITL caiu de 363 para 193 ms em 0.5 e de 302 para 196 ms em 0, com toda faixa de seeds se sobrepondo, e a saída subiu cerca de 8 por cento. Em comprimentos fixos a flag custou: o P99 de ITL subiu de 81 para 203 ms, com seeds de 83 a 349 ms, enquanto o vLLM ficou em 502. O log mostra um prefill de 514 tokens com 15 requisições decodificando no mesmo lote.
+7. **Decida o que cada configuração mede.** O manual do SGLang afirma: comprimentos fixos medem rajadas, primeiro token lento e tokens suaves depois dele; comprimentos mistos medem tráfego contínuo, primeiro token rápido e travamentos no stream. Mantenha a razão em 1.0 para comparar dois builds, porque repete exatamente. Rode sua distribuição real de comprimentos antes de definir uma meta de latência.
 
 ## Resolution
 
-The migration decision rested on a traffic shape that production never produces. Identical lengths at a fixed user count synchronize the requests into waves, and in waves engine A's choice to admit new prompts into running steps costs a 502 ms tail that engine B avoids by prefilling between waves. With the lengths production has, engine A had the lower tail, 191 against 363 ms at 0.5 and 202 against 302 at 0, the same or better first token, and more output. On the support engineer's evidence, the 500 ms gap belongs to the test.
+A decisão de migração se apoiou em um formato de tráfego que a produção nunca gera. Tamanhos iguais com contagem fixa de usuários sincronizam as requisições em ondas, e em ondas a escolha da engine A de admitir novos prompts em passos em execução custa uma cauda de 502 ms que a engine B evita fazendo prefill entre ondas. Com os comprimentos que a produção tem, a engine A teve a menor cauda, 191 contra 363 ms em 0.5 e 202 contra 302 em 0, o mesmo ou melhor primeiro token e mais saída. Pela evidência do suporte, a lacuna de 500 ms pertence ao teste.
 
-The renewal keeps engine A. If the team prefers engine B for other reasons, `--enable-mixed-chunk` removes its mixed-length disadvantage at a cost in bursts, 81 to 203 ms, so the choice depends on whether production arrives in bursts or steadily. The contract test changes: sample the real length distribution from production logs, run it as the acceptance test, and keep the fixed-length run only as the repeatable build-to-build check. Record the clock on both; every median clock in the mixed-length pairs was 1,410 MHz or higher, which is why those rows are comparable.
+A renovação mantém a engine A. Se o time preferir a engine B por outros motivos, `--enable-mixed-chunk` remove sua desvantagem em comprimentos mistos a um custo em rajadas, 81 para 203 ms, então a escolha depende de a produção chegar em rajadas ou de forma contínua. O teste do contrato muda: amostre a distribuição real de comprimentos dos logs de produção, rode-a como teste de aceitação e mantenha a execução de comprimento fixo apenas como verificação repetível entre builds. Registre o clock em ambas; todo clock mediano nos pares de comprimentos mistos foi 1,410 MHz ou maior, motivo pelo qual essas linhas são comparáveis.
 
 ## Wrong turns
 
-- "A 502 ms tail is a scheduler bug in engine A." The same engine read 202 ms at a ratio of 0 and 191 at 0.5. The tail came from 16 prefills landing in the same steps, which the test created and production does not.
-- "Identical lengths are the fairest test, because nothing varies." They are the most repeatable, not the most realistic. They measure bursts, and the SGLang manual says to use them for build comparisons, not for latency targets.
-- "Raise the token budget so prefills finish sooner." On the DGX Spark, a budget of 16,384 tokens raised the P99 ITL from 574 to 798 ms at a low rate, and the gain in the first token did not clear the seed spread. The budget trades the two latencies; it does not remove the stall.
-- "Compare throughput, the engines tie, so it does not matter." The tie on output hid a 502 against 81 ms tail in one shape and a 363 against 191 ms tail in the other. Users feel the tail.
-- "Turn on the mixed chunk everywhere on engine B." On fixed-length bursts it raised the P99 ITL from 81 to 203 ms with seeds up to 349. It fixes steady traffic and hurts bursts, so measure your traffic shape first.
+- "Uma cauda de 502 ms é um bug de scheduler na engine A." A mesma engine leu 202 ms na razão 0 e 191 em 0.5. A cauda veio de 16 prefills caindo nos mesmos passos, algo que o teste criou e a produção não.
+- "Comprimentos idênticos são o teste mais justo, porque nada varia." Eles são os mais repetíveis, não os mais realistas. Eles medem rajadas, e o manual do SGLang diz para usá-los em comparações de builds, não para metas de latência.
+- "Aumente o orçamento de tokens para os prefills terminarem antes." No DGX Spark, um orçamento de 16,384 tokens elevou o P99 de ITL de 574 para 798 ms em taxa baixa, e o ganho no primeiro token não superou a dispersão das seeds. O orçamento troca as duas latências; não remove o travamento.
+- "Compare throughput, as engines empatam, então tanto faz." O empate em saída escondeu uma cauda de 502 contra 81 ms em um formato e de 363 contra 191 ms no outro. Usuários sentem a cauda.
+- "Ligue mixed chunk em tudo na engine B." Em rajadas de comprimento fixo ele elevou o P99 de ITL de 81 para 203 ms com seeds até 349. Ele corrige tráfego contínuo e prejudica rajadas, então meça o formato do seu tráfego primeiro.
 
 ## Generalize
 
-A load test with one prompt length tests one point of the length distribution, and at a fixed user count it also synchronizes the requests, so it measures a burst that steady traffic never produces. The ranking of two schedulers can flip between those shapes. Sample the real distribution of lengths for every latency target, keep the fixed-length run for repeatability, and read the tail next to the median in both.
+Um teste de carga com um único comprimento de prompt testa um ponto da distribuição de comprimentos, e em uma contagem fixa de usuários também sincroniza as requisições, então mede uma rajada que o tráfego contínuo nunca produz. O ranking de dois schedulers pode inverter entre esses formatos. Amostre a distribuição real de comprimentos para toda meta de latência, mantenha a execução de comprimento fixo para repetibilidade e leia a cauda ao lado da mediana em ambos.
 
 ## Taught in
 
-The vLLM manual holds the waves tables in [the lab notes](../../../manuals/vllm-101/sections/r-7-lab-notes.md) and the budget mechanism in [the token budget page](../../../manuals/vllm-101/sections/3-3-keep-long-prompts-from-stalling-short-ones.md), the SGLang manual reads the pair [on waves](../../../manuals/sglang-101/sections/5-3-reading-other-peoples-benchmarks.md#the-same-pair-on-waves) and tests the ratio in [its benchmark page](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md#we-tested-the-waves-on-an-l4), and [the load testing lesson](../../../phases/17-infrastructure-and-production/22-load-testing-llm-apis/docs/en.md) names the prompt-uniformity trap.
+O manual do vLLM traz as tabelas de ondas nas [notas de laboratório](../../../manuals/vllm-101/sections/r-7-lab-notes.md) e o mecanismo de orçamento na [página de orçamento de tokens](../../../manuals/vllm-101/sections/3-3-keep-long-prompts-from-stalling-short-ones.md), o manual do SGLang lê o par [em ondas](../../../manuals/sglang-101/sections/5-3-reading-other-peoples-benchmarks.md#the-same-pair-on-waves) e testa a razão na [sua página de benchmark](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md#we-tested-the-waves-on-an-l4), e a [lição de testes de carga](../../../phases/17-infrastructure-and-production/22-load-testing-llm-apis/docs/en.md) nomeia a armadilha da uniformidade de prompts.

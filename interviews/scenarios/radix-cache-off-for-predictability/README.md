@@ -1,6 +1,6 @@
 ---
 id: radix-cache-off-for-predictability
-title: The radix cache turned off for predictability
+title: Radix cache desativado por previsibilidade
 card: scenarios
 kind: incident
 level: 2
@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: SGLang 0.5.22, with vLLM 0.31.0 as the second engine
   model: Qwen/Qwen3-30B-A3B-Instruct-2507 on the GB10, and Qwen/Qwen3-8B on the L4
-  hardware: one GB10 with 128 GB of unified memory, and one L4 with 24 GB of memory
+  hardware: uma GB10 com 128 GB de memória unificada e uma L4 com 24 GB de memória
 source:
   - manuals/sglang-101/sections/3-3-radixcache.md
   - manuals/sglang-101/capture/gpu/out-gb10/bench-shared-prefix.txt
@@ -30,55 +30,55 @@ source:
 
 ## Situation
 
-After a benchmark incident in which a warm prefix cache made a loaded server look faster, a platform team writes a new policy: production and benchmarks must agree, so every SGLang server starts with `--disable-radix-cache`, and the vLLM replicas start with `--no-enable-prefix-caching`. The rollout goes out on a Friday.
+Depois de um incidente de benchmark em que um prefix cache quente fez um servidor carregado parecer mais rápido, um time de plataforma escreve uma nova política: produção e benchmarks devem concordar, então todo servidor SGLang inicia com `--disable-radix-cache`, e as réplicas vLLM iniciam com `--no-enable-prefix-caching`. O rollout vai ao ar em uma sexta-feira.
 
-On Monday a customer whose assistant sends a system prompt of about two thousand tokens with every question reports that the first token now takes several seconds instead of under one, and that the service answers fewer questions per minute at the same user count. The platform team replies that nothing changed in the model or the hardware, and that the new numbers are the "true" ones. You are asked to settle it.
+Na segunda-feira, um cliente cujo assistente envia um system prompt de cerca de dois mil tokens em toda pergunta reporta que o primeiro token agora leva vários segundos em vez de menos de um, e que o serviço responde menos perguntas por minuto com a mesma contagem de usuários. O time de plataforma responde que nada mudou no modelo nem no hardware, e que os novos números são os "verdadeiros". Você é chamado para resolver.
 
 ## Evidence
 
-- [the shared-prefix benchmark: four groups of 16 prompts with one system prompt each](evidence/the-shared-prefix-workload.txt)
-- [the shared-prefix run on the GB10 with the radix cache on](evidence/gb10-with-the-cache.txt)
-- [the same run on the GB10 with --disable-radix-cache](evidence/gb10-without-the-cache.txt)
-- [two prefill lines on the L4 with the cache, 2,048 shared tokens](evidence/l4-prefill-with-the-cache.txt)
-- [two prefill lines on the L4 without the cache, 4,096 shared tokens](evidence/l4-prefill-without-the-cache.txt)
-- [the same test on the other engine, cache on and off by shared length](evidence/the-other-engine.txt)
-- [the SGLang table on the L4 by shared length, with the clock caveat](evidence/the-factor-and-its-caveat.txt)
+- [o benchmark de prefixo compartilhado: quatro grupos de 16 prompts com um system prompt cada](evidence/the-shared-prefix-workload.txt)
+- [a execução de prefixo compartilhado na GB10 com o radix cache ligado](evidence/gb10-with-the-cache.txt)
+- [a mesma execução na GB10 com --disable-radix-cache](evidence/gb10-without-the-cache.txt)
+- [duas linhas de prefill na L4 com o cache, 2,048 tokens compartilhados](evidence/l4-prefill-with-the-cache.txt)
+- [duas linhas de prefill na L4 sem o cache, 4,096 tokens compartilhados](evidence/l4-prefill-without-the-cache.txt)
+- [o mesmo teste na outra engine, cache ligado e desligado por tamanho compartilhado](evidence/the-other-engine.txt)
+- [a tabela do SGLang na L4 por tamanho compartilhado, com a ressalva de clock](evidence/the-factor-and-its-caveat.txt)
 
 ## Questions
 
-1. What does a prefix cache change about the work a server does, and what does it leave the same?
-2. From the two GB10 runs, how much did the first token and the throughput move, and which line proves that the same work was requested?
-3. Read the four L4 prefill lines. What do `#new-token`, `#cached-token` and `#pending-token` say about each configuration?
-4. Both engines were measured. Does the effect belong to one engine, and how does its size depend on the shared length?
-5. The policy wanted predictable numbers. Which fix gives that without the cost?
+1. O que um prefix cache muda no trabalho que um servidor faz, e o que ele deixa igual?
+2. A partir das duas execuções na GB10, quanto mudaram o primeiro token e o throughput, e qual linha prova que o mesmo trabalho foi pedido?
+3. Leia as quatro linhas de prefill da L4. O que `#new-token`, `#cached-token` e `#pending-token` dizem sobre cada configuração?
+4. Ambas as engines foram medidas. O efeito pertence a uma única engine, e como seu tamanho depende do comprimento compartilhado?
+5. A política queria números previsíveis. Qual correção entrega isso sem esse custo?
 
 ## Walkthrough
 
-1. **Know what the cache saves.** The tree indexes the KV entries of every prompt the server has seen. A new request reuses the longest matching prefix and prefills only the tokens after it. The decode work stays the same, so a cache hit removes prefill time and nothing else. A system prompt that every request repeats is the best case: the whole shared part comes from the tree.
-2. **Read the workload.** The kit runs the engine's own shared-prefix benchmark: four groups of 16 prompts, one system prompt of 2,048 tokens per group, a 128-token question on each prompt, and a cap of eight requests at once. The second server starts with the cache disabled.
-3. **Compare the two GB10 runs.** Both report 146646 input tokens over 64 requests, so the client asked for the same work. With the cache the run took 28.97 s and gave 141.38 output tokens per second with a median TTFT of 690.96 ms. Without it the run took 50.26 s, the output fell to 81.49, and the median TTFT rose to 2542.06 ms, with a P99 of 3304.86 ms against 2051.54. The input tokens per second tell the same story: 5061.63 with the tree and 2917.46 without. The customer's two complaints, a slower first token and fewer answers per minute, are both in this pair.
-4. **Read the L4 prefill lines.** With the cache and a 2,048-token shared prompt, one batch prefilled 814 new tokens and took 12965 from the cache, and a later one prefilled 936 new with 15107 cached. Without the cache and a 4,096-token shared prompt, each batch prefilled 4096 new tokens with 0 cached, and 11987 tokens were still pending for the next chunks. Every request paid for its whole prompt, in chunks of the prefill size, while the others waited.
-5. **Check the other engine.** On the L4 with vLLM, the cache kept the median first token near 400 ms at every shared length: 408, 488, 396, 410 and 375 ms. Without it the first token grew with the shared part: 392, 753, 1,213, 2,550 and 13,353 ms, and the output fell from 113.6 to 19.6 tokens per second. The manual asks to read the last two rows with care, because the GPU throttled there, and names the 1,024-token row as the clean comparison: about three times the first token and 50 percent more output with the cache. The effect is the same on both engines, and it grows with the shared length.
-6. **Bound the factor.** The SGLang table on the L4 reads 486 ms against 14,537 ms at 4,096 shared tokens, 29.9 times, and 3.7 times the throughput. The run without the cache ran at 975 MHz against 1,410 with it, with a thermal flag in 37 percent of its samples, so the manual treats both factors as upper bounds and notes that a 31 percent clock gap cannot explain a factor of 30. Read the GB10 pair, which had no such gap, for the size you can trust.
+1. **Saiba o que o cache economiza.** A árvore indexa as entradas de KV de todo prompt que o servidor já viu. Uma nova requisição reutiliza o prefixo correspondente mais longo e faz prefill apenas dos tokens depois dele. O trabalho de decode permanece igual, então um cache hit remove apenas o tempo de prefill e nada mais. Um system prompt que toda requisição repete é o melhor caso: toda a parte compartilhada vem da árvore.
+2. **Leia a carga de trabalho.** O kit executa o próprio benchmark de prefixo compartilhado da engine: quatro grupos de 16 prompts, um system prompt de 2,048 tokens por grupo, uma pergunta de 128 tokens em cada prompt e um teto de oito requisições simultâneas. O segundo servidor inicia com o cache desabilitado.
+3. **Compare os dois resultados da GB10.** Ambas reportam 146646 tokens de entrada em 64 requisições, então o cliente pediu o mesmo trabalho. Com o cache a execução levou 28.97 s e entregou 141.38 tokens de saída por segundo com mediana de TTFT de 690.96 ms. Sem ele a execução levou 50.26 s, a saída caiu para 81.49 e a mediana de TTFT subiu para 2542.06 ms, com P99 de 3304.86 ms contra 2051.54. Os tokens de entrada por segundo contam a mesma história: 5061.63 com a árvore e 2917.46 sem. As duas reclamações do cliente, primeiro token mais lento e menos respostas por minuto, estão ambas nesse par.
+4. **Leia os registros de prefill da L4.** Com o cache e um prompt compartilhado de 2,048 tokens, um lote fez prefill de 814 tokens novos e pegou 12965 do cache, e um posterior fez prefill de 936 novos com 15107 em cache. Sem o cache e com um prompt compartilhado de 4,096 tokens, cada lote fez prefill de 4096 tokens novos com 0 em cache, e 11987 tokens ainda ficaram pendentes para os próximos chunks. Toda requisição pagou pelo seu prompt inteiro, em chunks do tamanho de prefill, enquanto as outras esperavam.
+5. **Verifique a outra engine.** Na L4 com vLLM, o cache manteve a mediana de primeiro token perto de 400 ms em todo tamanho de prefixo: 408, 488, 396, 410 e 375 ms. Sem ele o primeiro token cresceu com a parte compartilhada: 392, 753, 1,213, 2,550 e 13,353 ms, e a saída caiu de 113.6 para 19.6 tokens por segundo. O manual pede para ler as duas últimas linhas com cuidado, porque a GPU sofreu throttling ali, e aponta a linha de 1,024 tokens como a comparação limpa: cerca de três vezes o primeiro token e 50 por cento mais saída com o cache. O efeito é o mesmo nas duas engines, e cresce com o tamanho do prefixo em comum.
+6. **Delimite o fator.** A tabela do SGLang na L4 lê 486 ms contra 14,537 ms em 4,096 tokens compartilhados, 29.9 vezes, e 3.7 vezes o throughput. A execução sem o cache rodou a 975 MHz contra 1,410 com ele, com flag térmica em 37 por cento das amostras, então o manual trata ambos os fatores como limites superiores e observa que uma diferença de clock de 31 por cento não explica um fator de 30. Leia o par da GB10, que não teve essa diferença, para ter o tamanho confiável.
 
 ## Resolution
 
-The policy caused the incident. The cache was never what made the benchmark lie; the method was, because the kit reused one seed on one server and never flushed between runs. Removing the cache from production removed the work-saving that the customer's traffic depends on. On the GB10, the shared-prefix run saw its median TTFT go from 690.96 ms to 2542.06 ms, and its output went from 141.38 to 81.49 tokens per second, for the same 146646 input tokens.
+A política causou o incidente. O cache nunca foi o que fez o benchmark mentir; o método foi, porque o kit reutilizou uma seed em um servidor e nunca deu flush entre execuções. Remover o cache da produção removeu a economia de trabalho da qual o tráfego do cliente depende. Na GB10, a execução de prefixo compartilhado viu sua mediana de TTFT ir de 690.96 ms para 2542.06 ms, e sua saída foi de 141.38 para 81.49 tokens por segundo, para os mesmos 146646 tokens de entrada.
 
-The fix is to turn the cache back on, on both engines, and to make the benchmarks predictable by protocol: flush the cache before each run that you compare, use a new seed per run, and record the cached tokens next to the result. Prove the production fix with `#cached-token` in the prefill lines, which should carry most of each shared prompt, and with the median TTFT of the customer's traffic back near the cached level. Keep the manual's one exception: turn the cache off only to test whether a wrong answer comes from reused KV, and try `--kv-canary log` first.
+A correção é ligar o cache novamente, em ambas as engines, e tornar os benchmarks previsíveis por protocolo: dar flush no cache antes de cada execução comparada, usar uma seed nova por execução e registrar os tokens em cache ao lado do resultado. Prove a correção em produção com `#cached-token` nas linhas de prefill, que deve carregar a maior parte de cada prompt compartilhado, e com a mediana de TTFT do tráfego do cliente de volta perto do nível com cache. Mantenha a única exceção do manual: desligue o cache apenas para testar se uma resposta errada vem de KV reutilizado, e tente `--kv-canary log` primeiro.
 
 ## Wrong turns
 
-- "The cache made the benchmark lie, so it has no place in production." The benchmark lied because it reused its prompts without a flush. The cache in production serves prompts that really repeat, and the customer's system prompt is exactly that.
-- "Only the first token is affected, throughput is unchanged." On the GB10 the output fell from 141.38 to 81.49 tokens per second and the run took 50.26 s instead of 28.97. Prefill that is computed again occupies steps that decode would have used.
-- "The effect is an SGLang detail." The other engine moved from 396 to 1,213 ms at 1,024 shared tokens and from 375 to 13,353 ms at 4,096, on the same card.
-- "Shorten the customer's system prompt instead." The prompt is the customer's product. A server feature that removes the repeated work is the cheaper fix, and the manual measured no cost from the cache when nothing is shared.
-- "Keep it off, because a wrong answer might come from reused KV." That is the one reason the manual accepts, and even then it asks you to try `--kv-canary log` first and to turn the cache off only for the test.
+- "O cache fez o benchmark mentir, então ele não tem lugar em produção." O benchmark mentiu porque reutilizou seus prompts sem flush. O cache em produção atende prompts que realmente se repetem, e o system prompt do cliente é exatamente isso.
+- "Apenas o primeiro token é afetado, o throughput não muda." Na GB10 a saída caiu de 141.38 para 81.49 tokens por segundo e a execução levou 50.26 s em vez de 28.97. Prefill recalculado ocupa passos que o decode teria usado.
+- "O efeito é um detalhe do SGLang." A outra engine foi de 396 para 1,213 ms em 1,024 tokens compartilhados e de 375 para 13,353 ms em 4,096, na mesma placa.
+- "Encurte o system prompt do cliente em vez disso." O prompt é o produto do cliente. Um recurso do servidor que remove o trabalho repetido é a correção mais barata, e o manual não mediu custo algum do cache quando nada é compartilhado.
+- "Mantenha desligado, porque uma resposta errada pode vir de KV reutilizado." Esse é o único motivo que o manual aceita, e mesmo assim pede para tentar `--kv-canary log` primeiro e desligar o cache apenas para o teste.
 
 ## Generalize
 
-A measurement artifact is fixed in the measurement, not in the system. When a cache or any other state carries over between benchmark runs, reset the state between runs and record it; do not remove the mechanism from production, where the same state is the point. Before you change a default that saves work, measure the traffic that repeats and count what the default saves there.
+Um artefato de medição se corrige na medição, não no sistema. Quando um cache ou qualquer outro estado passa entre execuções de benchmark, resete o estado entre execuções e registre-o; não remova o mecanismo da produção, onde o mesmo estado é justamente o objetivo. Antes de alterar um padrão que economiza trabalho, meça o tráfego que se repete e conte o que o padrão economiza ali.
 
 ## Taught in
 
-The SGLang manual measures the pair in [the RadixCache page](../../../manuals/sglang-101/sections/3-3-radixcache.md#the-same-test-on-a-24-gb-l4), the vLLM manual measures the other engine in [the prefix cache page](../../../manuals/vllm-101/sections/3-2-make-repeated-prompts-hit-the-prefix-cache.md) with the full table in [the lab notes](../../../manuals/vllm-101/sections/r-7-lab-notes.md), and [the RadixAttention lesson](../../../phases/17-infrastructure-and-production/06-sglang-radixattention/docs/en.md) teaches the tree and where it wins and loses.
+O manual do SGLang mede o par na [página do RadixCache](../../../manuals/sglang-101/sections/3-3-radixcache.md#the-same-test-on-a-24-gb-l4), o manual do vLLM mede a outra engine na [página de prefix cache](../../../manuals/vllm-101/sections/3-2-make-repeated-prompts-hit-the-prefix-cache.md) com a tabela completa nas [notas de laboratório](../../../manuals/vllm-101/sections/r-7-lab-notes.md), e a [lição de RadixAttention](../../../phases/17-infrastructure-and-production/06-sglang-radixattention/docs/en.md) ensina a árvore e onde ela ganha e perde.

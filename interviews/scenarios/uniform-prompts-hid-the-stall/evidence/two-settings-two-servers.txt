@@ -1,8 +1,8 @@
-title: the caveats of the ratio test and the rule for using it
+title: as ressalvas do teste de razão e a regra para usá-lo
 source: manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md
 lines: 253-261
 lang: text
-note: The last paragraph says which ratio to use for what.
+note: O último parágrafo diz qual razão usar para quê.
 ---
 **We measured** a first token 6.4 times slower with fixed lengths on BF16, and 11.6 times slower on FP8. The FP8 runs at the two ratios had median clocks of 1,200 and 1,815 MHz. So part of the FP8 factor is the clock. Mixed lengths sent fewer tokens. In seed 1 they sent 17,870 input tokens at a ratio of 0.0, against 32,768 at 1.0. So part of the gap is less work.
 

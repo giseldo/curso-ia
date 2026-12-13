@@ -1,6 +1,6 @@
 ---
 id: rl-experiment-hygiene
-title: An RL speedup that was not an effect
+title: Um ganho de velocidade em RL que não era efeito
 card: scenarios
 kind: incident
 level: 3
@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: Miles main 08752a12 with its own SGLang 0.5.22 build
   model: Qwen/Qwen3-0.6B
-  hardware: one GB10 with 128 GB of unified memory, with a heat guard that pauses the run at 84 C
+  hardware: uma GB10 com 128 GB de memória unificada, com guarda térmica que pausa a execução em 84 C
 source:
   - manuals/miles-101/capture/gpu/out-gb10/unpaused-timing.txt
   - manuals/miles-101/sections/2-2-choose-what-to-offload.md
@@ -29,58 +29,58 @@ source:
 
 ## Situation
 
-A teammate posts a result in the team channel: keeping the rollout engine loaded between phases makes the rollout 12 percent faster. The post shows two runs on the GB10, a baseline with a median rollout of 59.1 s and the new setting at 52.0 s, and proposes to make the new setting the default. The same post reports a reward gain of 0.01 from a second change, on one seed, with a loss curve that "looks better".
+Um colega posta um resultado no canal do time: manter a engine de rollout carregada entre fases deixa o rollout 12 por cento mais rápido. O post mostra duas execuções na GB10, uma linha de base com mediana de rollout de 59.1 s e a nova configuração em 52.0 s, e propõe tornar a nova configuração o padrão. O mesmo post reporta um ganho de recompensa de 0.01 de uma segunda alteração, em uma seed, com uma curva de loss que "parece melhor".
 
-A reviewer asks for the run manifest. The two runs were four days apart. The memory fraction for the engine was not the same in the second run either. The medians cover different steps, because the heat guard put the container on hold whenever the GPU reached 84 C, 1,005 times that week. A third teammate, who wants the trainer and engine log probabilities to agree more closely, has switched the engine to FP16 and left the trainer in BF16.
+Uma pessoa revisora pede o manifesto de execução. As duas execuções tinham quatro dias de diferença. A fração de memória para a engine também não era a mesma na segunda execução. As medianas cobrem passos diferentes, porque a guarda térmica colocava o contêiner em espera sempre que a GPU atingia 84 C, 1,005 vezes naquela semana. Um terceiro colega, que quer que as log probabilidades do trainer e da engine concordem mais de perto, trocou a engine para FP16 e deixou o trainer em BF16.
 
 ## Evidence
 
-- [the rollout time per step of every run, over all steps and over clean steps](evidence/all-steps-against-clean-steps.txt)
-- [the same-day pair that changed only the engine offload](evidence/same-day-pair.txt)
-- [three seeds of the same 48-step run](evidence/three-seeds.txt)
-- [the engine settings of five runs, read from their logs](evidence/what-each-run-changed.txt)
-- [the image digest, the commit and the engine version that every run used](evidence/what-we-ran.txt)
-- [the log probability gap between the engine and a trainer forward pass, by dtype](evidence/dtype-on-one-side.txt)
+- [o tempo de rollout por passo de cada execução, sobre todos os passos e sobre passos limpos](evidence/all-steps-against-clean-steps.txt)
+- [o par do mesmo dia que mudou apenas o offload da engine](evidence/same-day-pair.txt)
+- [três seeds da mesma execução de 48 passos](evidence/three-seeds.txt)
+- [as configurações de engine de cinco execuções, lidas de seus logs](evidence/what-each-run-changed.txt)
+- [o digest da imagem, o commit e a versão da engine que cada execução usou](evidence/what-we-ran.txt)
+- [a diferença de log probabilidade entre a engine e um forward pass do trainer, por dtype](evidence/dtype-on-one-side.txt)
 
 ## Questions
 
-1. Two runs, two medians, 12 percent. List everything that differed between the runs before you believe the number.
-2. The same-day pair shows 60.7 s against 56.7 s over different clean steps. Why is even that not enough, and what comparison is?
-3. Three seeds of the baseline ended at 0.758, 0.736 and 0.766. What does a gain of 0.01 on one seed mean, and what would make it reportable?
-4. The heat guard paused the container 1,005 times. How does a pause enter a median, and which steps may you time?
-5. Predict from the dtype table what FP16 on the engine alone does to the gap.
-6. Write the manifest that every run records before it starts, and the rule for reporting a change.
+1. Duas execuções, duas medianas, 12 por cento. Liste tudo o que diferiu entre as execuções antes de acreditar no número.
+2. O par do mesmo dia mostra 60.7 s contra 56.7 s sobre passos limpos diferentes. Por que nem mesmo isso basta, e qual comparação basta?
+3. Três seeds da linha de base terminaram em 0.758, 0.736 e 0.766. O que significa um ganho de 0.01 em uma seed, e o que o tornaria reportável?
+4. A guarda térmica pausou o contêiner 1,005 vezes. Como uma pausa entra em uma mediana, e quais passos você pode cronometrar?
+5. Preveja pela tabela de dtype o que FP16 apenas na engine faz com a diferença.
+6. Escreva o manifesto que toda execução registra antes de começar, e a regra para reportar uma mudança.
 
 ## Walkthrough
 
-Start with the timing table. Every row has two medians, one over all steps and one over the steps whose rollout overlapped no heat pause. For the baseline, `e6a-base`, they are 83.9 s and 59.1 s, from 6 clean steps of 12. For the two runs of the offload pair at a fraction of 0.25 they are 102.0 against 60.7 s and 102.2 against 56.7 s, from 4 and 3 clean steps. The 48-step run from before the heat guard existed, `plain-48`, has 47.5 s in both columns, because no pause could touch it. A 16-answer run has no clean step at all. So a median over all steps is a median over pauses, and the pause count differs between any two runs.
+Comece pela tabela de tempos. Cada linha tem duas medianas, uma sobre todos os passos e outra sobre os passos cujo rollout não sobrepôs nenhuma pausa térmica. Para a linha de base, `e6a-base`, são 83.9 s e 59.1 s, de 6 passos limpos em 12. Para as duas execuções do par de offload na fração 0.25 são 102.0 contra 60.7 s e 102.2 contra 56.7 s, de 4 e 3 passos limpos. A execução de 48 passos de antes de a guarda térmica existir, `plain-48`, tem 47.5 s nas duas colunas, porque nenhuma pausa pôde tocá-la. Uma execução de 16 respostas não tem nenhum passo limpo. Portanto, uma mediana sobre todos os passos é uma mediana sobre pausas, e a contagem de pausas difere entre quaisquer duas execuções.
 
-The same-day pair is the honest version of the claim. Only `--no-offload-rollout` differed, the fraction was 0.25 in both runs, and the clean medians were 60.7 s against 56.7 s. Even that is not a fair pair, because the two medians come from different steps. The rollout time follows the answer length, and answers get shorter as the model learns, from about 800 tokens in early steps to about 690 later. On the three steps that were clean in both runs the engine kept loaded saved 69.4 against 68.0 s, 58.5 against 56.7 s and 55.8 against 55.2 s. That is 0.6 to 1.8 s of a rollout of about a minute, 1 to 3 percent, on one seed. The original 12 percent came from a pair that changed the fraction as well and compared different steps.
+O par do mesmo dia é a versão honesta da afirmação. Apenas `--no-offload-rollout` diferiu, a fração era 0.25 nas duas execuções e as medianas limpas foram 60.7 s contra 56.7 s. Mesmo isso não é um par justo, porque as duas medianas vêm de passos diferentes. O tempo de rollout acompanha o comprimento da resposta, e as respostas ficam mais curtas conforme o modelo aprende, de cerca de 800 tokens nos passos iniciais para cerca de 690 depois. Nos três passos que ficaram limpos em ambas as execuções, manter a engine carregada economizou 69.4 contra 68.0 s, 58.5 contra 56.7 s e 55.8 contra 55.2 s. Isso dá 0.6 a 1.8 s em um rollout de cerca de um minuto, 1 a 3 por cento, em uma seed. Os 12 por cento originais vieram de um par que também mudou a fração e comparou passos diferentes.
 
-The three seeds give the noise floor. Seeds 1234, 2 and 3 of the same 48-step recipe reached final rewards of 0.758, 0.736 and 0.766 over the last 8 steps, with answer lengths of 447, 480 and 456 tokens. All three learned, and the final reward still spread by 0.03 with nothing changed. One seed cannot see a gain of 0.01 inside that spread. A change of 0.05 on two seeds is worth a third run.
+As três seeds dão o piso de ruído. As seeds 1234, 2 e 3 da mesma receita de 48 passos atingiram recompensas finais de 0.758, 0.736 e 0.766 nos últimos 8 passos, com comprimentos de resposta de 447, 480 e 456 tokens. Todas as três aprenderam, e a recompensa final ainda variou em 0.03 sem nada mudado. Uma seed não consegue enxergar um ganho de 0.01 dentro dessa variação. Uma mudança de 0.05 em duas seeds vale uma terceira execução.
 
-The engine settings table is what a manifest looks like after the fact. It was read from the server arguments line of each run log, and it shows which runs differ in one column only: the deterministic runs differ from the base in the flag, the sampler and sometimes the backend, and the top-p run differs in the two sampler flags alone. The identity listing is the other half, taken before the runs: the image digest, the commit inside the image and the version of the engine build. Without those three lines, a run from last week cannot be compared with one from today, because the `latest` tag moves.
+A tabela de configurações da engine mostra como é um manifesto após o fato. Ela foi lida da linha de argumentos do servidor em cada log de execução, e mostra quais execuções diferem em apenas uma coluna: as rodadas em modo determinístico diferem da base na flag, no sampler e às vezes no backend, e a execução top-p difere apenas nas duas flags do sampler. A listagem de identidade é a outra metade, coletada antes das execuções: o digest da imagem, o commit dentro da imagem e a versão do build da engine. Sem essas três linhas, uma execução da semana passada não pode ser comparada com uma de hoje, porque a tag `latest` se move.
 
-The dtype table answers the third teammate before the run. With BF16 on both sides the median gap per token was 0.0073. With FP16 on the engine only it was 0.0085, and with FP16 on the trainer only 0.0079. Neither helped. With FP16 on both sides the median fell to 0.00094, about 7.8 times lower. The BF16 engine stayed near 0.0076 even against an FP32 trainer, so the rounding of the engine set that floor. A dtype change pays only when both sides make it.
+A tabela de dtype responde ao terceiro colega antes da execução. Com BF16 dos dois lados a diferença mediana por token foi 0.0073. Com FP16 apenas na engine foi 0.0085, e com FP16 apenas no trainer foi 0.0079. Nenhuma das duas ajudou. Com FP16 dos dois lados a mediana caiu para 0.00094, cerca de 7.8 vezes menor. A engine em BF16 ficou perto de 0.0076 mesmo contra um trainer em FP32, então o arredondamento da engine definiu esse piso. Uma mudança de dtype só compensa quando ambos os lados a fazem.
 
 ## Resolution
 
-The 12 percent is withdrawn. The defensible statement is that keeping the engine loaded saved 0.6 to 1.8 s of a rollout of about a minute on the steps that were clean in both runs of a same-day pair, on one seed, which is inside the step-to-step noise of this machine under heat pauses. The default offload stays. The reward gain of 0.01 is not reportable until it appears on two seeds and falls outside the 0.736 to 0.766 spread of the baseline seeds.
+Os 12 por cento são retirados. A afirmação defensável é que manter a engine carregada economizou de 0.6 a 1.8 s em um rollout de cerca de um minuto nos passos que ficaram limpos em ambas as execuções de um par do mesmo dia, em uma seed, o que está dentro do ruído passo a passo dessa máquina sob pausas térmicas. O offload padrão permanece. A melhoria de 0.01 na recompensa não é reportável até aparecer em duas seeds e ficar fora da faixa de 0.736 a 0.766 das seeds da linha de base.
 
-Before it starts, every run now records the image digest, the commit, the engine version, the full command, the seeds and the names of its log files. During the run the trainer, the engine and the heat guard each write their own log, and at the end the run writes one exit code line. A change gets one run against a baseline from the same day with one setting different, two seeds, and a comparison on the same step numbers, from clean steps only. The dtype of the engine and the trainer move together or not at all, and deterministic inference is kept for repeating an experiment, because it made the engine repeat its step 0 exactly and left the gap at 0.01518 against 0.01526 while it cost 40 to 45 percent more rollout time.
+Antes de começar, toda execução agora registra o digest da imagem, o commit, a versão da engine, o comando completo, as seeds e os nomes dos arquivos de log. Durante a execução o trainer, a engine e a guarda térmica escrevem cada um seu próprio log, e ao final a execução grava uma linha de código de saída. Uma mudança recebe uma execução contra uma linha de base do mesmo dia com uma configuração diferente, duas seeds e uma comparação nos mesmos números de passo, apenas a partir de passos limpos. O dtype da engine e do trainer mudam juntos ou não mudam, e a inferência determinística fica reservada para repetir um experimento, porque fez a engine repetir exatamente seu passo 0 e deixou a diferença em 0.01518 contra 0.01526 enquanto custou de 40 a 45 por cento mais tempo de rollout.
 
 ## Wrong turns
 
-- "Both runs had pauses, so the medians over all steps are fair." The pauses are not equal. The two runs of the pair had 4 and 3 clean steps, and their all-step medians of 102.0 and 102.2 s sit forty seconds above their clean medians.
-- "The run from before the heat guard is the clean baseline." Its 47.5 s covers 48 steps, with the late short answers inside. On the same 6 step numbers as the later run it took 60.9 s. Compare step numbers, not whole runs.
-- "A gain of 0.01 is small but the curve looks better." Three seeds of the same recipe spread by 0.03 at the end. One seed cannot see 0.01.
-- "Switch the engine to FP16 to lower the gap." On one side only the gap was 0.0085 and 0.0079, no better than 0.0073 with BF16 on both. Both sides or neither.
-- "Turn on deterministic inference so runs are comparable." It makes the engine repeat itself and costs 40 to 45 percent of the rollout time. The gap stayed between 0.01515 and 0.01526, and the trainer still drifted from step 1.
+- "Ambas as execuções tiveram pausas, então as medianas sobre todos os passos são justas." As pausas não são iguais. As duas execuções do par tiveram 4 e 3 passos limpos, e suas medianas de todos os passos de 102.0 e 102.2 s ficam quarenta segundos acima de suas medianas limpas.
+- "A execução de antes da guarda térmica é a linha de base limpa." Seus 47.5 s cobrem 48 passos, com as respostas curtas tardias dentro. Nos mesmos 6 números de passo da execução posterior ela levou 60.9 s. Compare números de passo, não execuções inteiras.
+- "Um ganho de 0.01 é pequeno, mas a curva parece melhor." Três seeds da mesma receita variam em 0.03 no final. Uma seed não consegue enxergar 0.01.
+- "Troque a engine para FP16 para baixar a diferença." De um lado só a diferença foi 0.0085 e 0.0079, nada melhor que 0.0073 com BF16 nos dois. Ambos os lados ou nenhum.
+- "Ligue a inferência determinística para as execuções serem comparáveis." Isso faz a engine se repetir e custa de 40 a 45 por cento do tempo de rollout. A diferença ficou entre 0.01515 e 0.01526, e o trainer ainda divergiu a partir do passo 1.
 
 ## Generalize
 
-A measured difference is a claim about everything that differed between two runs, so write down what differed before you write down the number. Hold the machine, the code and the data identity fixed, change one thing, pay for a second seed, and compare like with like down to the step. A result that survives that is small, and it is yours.
+Uma diferença medida é uma afirmação sobre tudo o que diferiu entre duas execuções, então anote o que diferiu antes de anotar o número. Mantenha fixos a máquina, o código e a identidade dos dados, mude uma coisa, pague por uma segunda seed e compare igual com igual até o passo. Um resultado que sobrevive a isso é pequeno, e é seu.
 
 ## Taught in
 
-The Miles manual gives the manifest in [the comparable runs page](../../../manuals/miles-101/sections/7-2-keep-runs-comparable.md), the seeds and the clean steps in [the repeat page](../../../manuals/miles-101/sections/5-3-repeat-a-run.md), the same-day pair in [the offload page](../../../manuals/miles-101/sections/2-2-choose-what-to-offload.md), the deterministic runs in [the repeatable engine page](../../../manuals/miles-101/sections/4-5-use-deterministic-inference.md) and the clean-step rule in [the lab notes](../../../manuals/miles-101/sections/r-3-lab-notes.md).
+O manual do Miles traz o manifesto na [página de execuções comparáveis](../../../manuals/miles-101/sections/7-2-keep-runs-comparable.md), as seeds e os passos limpos na [página de repetição](../../../manuals/miles-101/sections/5-3-repeat-a-run.md), o par do mesmo dia na [página de offload](../../../manuals/miles-101/sections/2-2-choose-what-to-offload.md), as execuções determinísticas na [página da engine repetível](../../../manuals/miles-101/sections/4-5-use-deterministic-inference.md) e a regra de passos limpos nas [notas de laboratório](../../../manuals/miles-101/sections/r-3-lab-notes.md).

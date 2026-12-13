@@ -1,8 +1,8 @@
-title: the loop of the heat guard
+title: o loop da guarda térmica
 source: manuals/miles-101/capture/gpu/heat-guard.sh
 lines: 14-28
 lang: bash
-note: Read the two thresholds, the two timers and which container it pauses.
+note: Leia os dois limiares, os dois temporizadores e qual contêiner ela pausa.
 ---
 while [ ! -f "$DONE" ]; do
   t=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | head -1)

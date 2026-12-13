@@ -1,8 +1,8 @@
-title: three consecutive calls of the MCP session
+title: três chamadas consecutivas da sessão MCP
 source: manuals/reverse-engineering-101/capture/out/10-mcp-session.txt
 lines: 12-14
 lang: text
-note: The call before and the call after the error both succeeded on the same open target.
+note: A chamada antes e a chamada depois do erro ambas tiveram sucesso no mesmo alvo aberto.
 ---
 12  tools/call analyze_function         ok     -> 10-mcp-12-analyze-function-grade-label-O1.json  (18 ms)
 13  tools/call analyze_function         error  -> 10-mcp-13-analyze-function-missing.json  (4 ms)

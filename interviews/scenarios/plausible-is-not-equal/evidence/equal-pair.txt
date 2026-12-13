@@ -1,8 +1,8 @@
-title: the equal pair over the grid
+title: o par igual na grade
 source: manuals/reverse-engineering-101/capture/out/17-harness-execute-equal.json
 lines: 1-13
 lang: json
-note: No mismatch and no oracle disagreement on the same 92 cells.
+note: Nenhuma divergência e nenhuma discordância de oráculo nas mesmas 92 células.
 ---
 {
   "candidates": {

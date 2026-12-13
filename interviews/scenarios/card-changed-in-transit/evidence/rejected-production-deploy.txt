@@ -1,8 +1,8 @@
-title: what the deployer answers to a production deploy
+title: o que o deployer responde a um deploy em produção
 source: manuals/a2a-101/capture/out/08-rejected.http
 lines: 27-54
 lang: text
-note: Read the state and the agent's message inside it.
+note: Leia o estado e a mensagem do agente dentro dele.
 ---
 
 {

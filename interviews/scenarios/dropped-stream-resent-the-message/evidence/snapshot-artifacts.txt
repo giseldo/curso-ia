@@ -1,8 +1,8 @@
-title: the artifact inside the first frame of the second stream
+title: o artefato dentro do primeiro frame do segundo stream
 source: manuals/a2a-101/capture/out/14-resubscribe.events.json
 lines: 137-157
 lang: text
-note: Count the parts and compare them with the two the first stream carried.
+note: Conte as partes e compare com as duas que o primeiro stream carregou.
 ---
             "artifacts": [
               {

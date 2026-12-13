@@ -1,8 +1,8 @@
-title: the end of the diagnostics object
+title: o final do objeto diagnostics
 source: manuals/reverse-engineering-101/capture/out/10-mcp-13-analyze-function-missing.json
 lines: 92-113
 lang: json
-note: The engine wrote nothing to stdout or stderr, the capture is complete, and the remote code is not_found.
+note: A engine não escreveu nada em stdout ou stderr, a captura está completa e o código remoto é not_found.
 ---
           "failure_output": {
             "stdout": {

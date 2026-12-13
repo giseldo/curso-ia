@@ -1,8 +1,8 @@
-title: the default run settings of the manual
+title: as configurações padrão de execução do manual
 source: manuals/miles-101/sections/r-3-lab-notes.md
 lines: 23-33
 lang: text
-note: Read the prompts per step, the answers per prompt and the answer limit, then the engine memory fraction.
+note: Leia os prompts por passo, as respostas por prompt e o limite de resposta, depois a fração de memória do motor.
 ---
 | Setting | Value |
 |---|---|

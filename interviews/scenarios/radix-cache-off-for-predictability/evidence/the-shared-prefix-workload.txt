@@ -1,8 +1,8 @@
-title: the shared-prefix benchmark: four groups of 16 prompts with one system prompt each
+title: o benchmark de prefixo compartilhado: quatro grupos de 16 prompts com um system prompt cada
 source: manuals/sglang-101/sections/3-3-radixcache.md
 lines: 11-13
 lang: text
-note: Read the second paragraph.
+note: Leia o segundo parágrafo.
 ---
 ## The same workload with and without the tree
 

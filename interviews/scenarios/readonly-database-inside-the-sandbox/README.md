@@ -1,6 +1,6 @@
 ---
 id: readonly-database-inside-the-sandbox
-title: A read-only database on a read-write mount
+title: Um banco somente leitura em uma montagem gravável
 card: scenarios
 kind: incident
 level: 3
@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: sbx v0.47.0 and docker-agent v1.149.0 on the host, with the main build of docker-agent inside the template
   model: none; the run stopped before its first model call
-  hardware: one Mac with the microVM runtime
+  hardware: um Mac com o runtime de microVM
 source:
   - manuals/docker-sandboxes-101/capture/out/27-sandbox-run.txt
   - manuals/docker-sandboxes-101/capture/out/27-data-dir-outside.txt
@@ -33,60 +33,60 @@ source:
 
 ## Situation
 
-A team runs its coding agent with `--sandbox`, so that its `shell` and `filesystem` tools act inside a microVM while the model stays on the host. The first sandboxed run on a developer's Mac prints a launch summary, pulls the template image, creates the sandbox, and exits with code 1 before the agent answers. The error names the session store: its migration could not create a table, because the database was read-only. The sandbox is still listed as running.
+Um time executa seu agente de código com `--sandbox`, para que suas ferramentas `shell` e `filesystem` atuem dentro de uma microVM enquanto o modelo fica no host. A primeira execução em sandbox no Mac de uma pessoa desenvolvedora imprime um resumo de inicialização, baixa a imagem de template, cria o sandbox e sai com código 1 antes de o agente responder. O erro nomeia a session store: sua migração não conseguiu criar uma tabela, porque o banco de dados era somente leitura. O sandbox ainda aparece listado como em execução.
 
-The team splits three ways in the channel. One engineer says the template image is broken and wants to pin an older tag. One says the workspace must have been mounted read-only by mistake. One says SQLite is missing from the guest. Before the second attempt, the developer gives you the launch output, a second run with the state directories at their defaults, and a shell inside the running VM.
+O time se divide em três frentes no canal. Uma pessoa diz que a imagem de template está quebrada e quer fixar uma tag mais antiga. Outra diz que o workspace deve ter sido montado como somente leitura por engano. Outra diz que o SQLite está faltando no guest. Antes da segunda tentativa, você recebe a saída de inicialização, uma segunda execução com os diretórios de estado nos valores padrão e um shell dentro da VM em execução.
 
 ## Evidence
 
-- [the sandboxed run, its state flags and the launch summary](evidence/the-command-and-its-mounts.txt)
-- [the last five lines of the sandboxed run](evidence/the-error-that-ended-the-run.txt)
-- [the same run with the state directories at their defaults](evidence/a-data-directory-outside-the-workspace.txt)
-- [a plain SQLite write inside the VM, then the mounts of the workspace](evidence/a-sqlite-write-and-the-mounts.txt)
-- [the auto-kit that docker-agent staged under the workspace](evidence/what-the-staged-kit-holds.txt)
-- [the version of the agent binary inside the VM](evidence/the-agent-binary-inside.txt)
-- [the same agent file started by hand inside the VM](evidence/the-run-that-worked-inside.txt)
+- [a execução em sandbox, suas flags de estado e o resumo de inicialização](evidence/the-command-and-its-mounts.txt)
+- [as últimas cinco linhas da execução em sandbox](evidence/the-error-that-ended-the-run.txt)
+- [a mesma execução com os diretórios de estado nos valores padrão](evidence/a-data-directory-outside-the-workspace.txt)
+- [uma escrita simples em SQLite dentro da VM, depois as montagens do workspace](evidence/a-sqlite-write-and-the-mounts.txt)
+- [o auto-kit que o docker-agent preparou sob o workspace](evidence/what-the-staged-kit-holds.txt)
+- [a versão do binário do agente dentro da VM](evidence/the-agent-binary-inside.txt)
+- [o mesmo arquivo de agente iniciado manualmente dentro da VM](evidence/the-run-that-worked-inside.txt)
 
 ## Questions
 
-1. Where did the data directory sit, and which mount held it?
-2. Three mounts are read-only in the summary. Does any of them explain the error?
-3. What does the SQLite probe add that the error message does not?
-4. Why did the second run fail before it created anything?
-5. The last listing is a run that completed. What does it prove, and what does it not prove?
-6. How would you run this agent in a sandbox on this host today, and what would you file?
+1. Onde o diretório de dados ficou, e qual montagem o continha?
+2. Três montagens estão como somente leitura no resumo. Alguma delas explica o erro?
+3. O que a sonda SQLite acrescenta que a mensagem de erro não diz?
+4. Por que a segunda execução falhou antes de criar qualquer coisa?
+5. A última listagem é uma execução que concluiu. O que ela prova, e o que ela não prova?
+6. Como você executaria esse agente em um sandbox neste host hoje, e o que registraria em chamado?
 
 ## Walkthrough
 
-1. **Read the state flags first.** The note after the command says that the config, data and cache directories sit under `.m101/` in the workspace. The error comes from the session store, which lives in the data directory, so the database file is on the workspace mount.
-2. **Read the four workspace lines.** The workspace is `(rw)`. The agent file directory, the staged kit under `.m101/cache/sandbox-kits/<hash>` and `.m101/cfg` are `(ro)`. The data directory is none of those three paths, so the mount modes do not explain the failure.
-3. **Rule out the mount flags with the probe.** Inside the VM, a plain Python `sqlite3` write under `.m101/probe/` fails with the same `attempt to write a readonly database` message. The mount table on the lines below lists the workspace as a `virtiofs` mount with `rw`. The kernel reports the mount as writable, and SQLite still cannot write a database through it. The fault sits between SQLite and this mount, not in the sandbox settings and not in a missing package: the probe imported `sqlite3` and connected without error.
-4. **Read why the defaults are no escape.** The run with the default state directories was refused before it made a sandbox: `--data-dir` must be inside the writable workspace. So the launcher forces the database onto the one mount where, on this host, SQLite cannot write it.
-5. **Separate the kit from the store.** The staged auto-kit holds a `manifest.json` with `agent_ref` and `built_at`, plus `prompt_files` and `skills`. Nothing in it configures a database. The template runs `docker-agent version main`, not the release the host runs, so the image tag is a second finding to record. The probe fails for any program, though, so a different agent build would not change the result.
-6. **Prove the model path with the run by hand.** Started inside the VM with its three state directories under `/tmp/m101`, the guest's own filesystem and not a mount, the same agent file answered with exit 0: the README has 1 line. The provider at `host.docker.internal:12434` was reached through the proxy. So the model path, the allowlist and the agent file are sound. Only the location of the session store fails.
+1. **Leia as flags de estado primeiro.** A nota após o comando diz que os diretórios de config, dados e cache ficam sob `.m101/` no workspace. O erro vem da session store, que mora no diretório de dados, então o arquivo do banco está na montagem do workspace.
+2. **Leia as quatro linhas do workspace.** O workspace é `(rw)`. O diretório do arquivo do agente, o kit preparado sob `.m101/cache/sandbox-kits/<hash>` e `.m101/cfg` são `(ro)`. O diretório de dados não é nenhum desses três caminhos, então os modos de montagem não explicam a falha.
+3. **Descarte as flags de montagem com a sonda.** Dentro da VM, uma escrita simples em Python `sqlite3` sob `.m101/probe/` falha com a mesma mensagem `attempt to write a readonly database`. A tabela de montagens nas linhas abaixo lista o workspace como uma montagem `virtiofs` com `rw`. O kernel reporta a montagem como gravável, e mesmo assim o SQLite não consegue gravar um banco através dela. A falha está entre o SQLite e essa montagem, não nas configurações do sandbox e não em um pacote ausente: a sonda importou `sqlite3` e conectou sem erro.
+4. **Leia por que os padrões não são saída.** A tentativa usando os caminhos padrão foi recusada antes de criar um sandbox: `--data-dir` precisa ficar dentro do workspace gravável. Assim, o launcher força o banco para a única montagem onde, neste host, o SQLite não consegue gravá-lo.
+5. **Separe o kit da store.** O auto-kit preparado guarda um `manifest.json` com `agent_ref` e `built_at`, além de `prompt_files` e `skills`. Nada nele configura um banco de dados. O template roda `docker-agent version main`, não a release que o host roda, então a tag da imagem é um segundo achado para registrar. A sonda falha para qualquer programa, porém, então um build diferente do agente não mudaria o resultado.
+6. **Prove o caminho do modelo com a execução manual.** Iniciado dentro da VM com seus três diretórios de estado sob `/tmp/m101`, o próprio filesystem do guest e não uma montagem, o mesmo arquivo de agente respondeu com saída 0: o README tem 1 linha. O provedor em `host.docker.internal:12434` foi alcançado pelo proxy. Portanto o caminho do modelo, a allowlist e o arquivo do agente estão íntegros. Apenas o local da session store falha.
 
 ## Resolution
 
-The session store could not write because SQLite cannot write a database through the `virtiofs` workspace mount on this host, although `mount` lists it as `rw`. The launcher requires the data directory inside that workspace, so a `--sandbox` launch has no supported place for the store on this machine. The sandbox itself worked: a run started by hand inside the VM, with its state under `/tmp/m101`, completed with the correct answer, and the same agent file reached the model through the proxy.
+A session store não conseguiu gravar porque o SQLite não consegue gravar um banco através da montagem `virtiofs` do workspace neste host, embora `mount` a liste como `rw`. O launcher exige o diretório de dados dentro desse workspace, então uma inicialização `--sandbox` não tem um lugar suportado para a store nesta máquina. O sandbox em si funcionou: uma execução iniciada manualmente dentro da VM, com seu estado sob `/tmp/m101`, concluiu com a resposta correta, e o mesmo arquivo de agente alcançou o modelo pelo proxy.
 
-What to do:
+O que fazer:
 
-1. On every new host, before the launcher is used with `--sandbox`, test a SQLite write inside the workspace from a shell in the VM, as the manual's checklist says.
-2. Until the data directory rule changes, start the agent inside the VM by hand with `sbx exec`, with `--data-dir` on the guest filesystem, and keep the host launcher for machines where the probe passes.
-3. Remove the sandbox with `sbx rm` when you are done, because the launcher leaves it running after the error.
-4. File two open items: the template runs the `main` build and not the pinned release, and the run printed no safety mode, so the mode a sandboxed run uses stays unknown, which is conflict C62 in the manual.
+1. Em todo host novo, antes de usar o launcher com `--sandbox`, teste uma escrita SQLite dentro do workspace a partir de um shell na VM, como diz o checklist do manual.
+2. Até que a regra do diretório de dados mude, inicie o agente dentro da VM manualmente com `sbx exec`, com `--data-dir` no filesystem do guest, e mantenha o launcher do host para máquinas onde a sonda passa.
+3. Remova o sandbox com `sbx rm` ao terminar, porque o launcher o deixa rodando após o erro.
+4. Abra dois itens: o template executa o build `main` e não a release fixada, e a execução não imprimiu nenhum modo de segurança, então o modo que uma execução em sandbox usa permanece desconhecido, o que é o conflito C62 no manual.
 
 ## Wrong turns
 
-- "The workspace was mounted read-only." The summary lists it as rw, and the mount table inside the VM agrees. The three read-only mounts are the agent file directory, the staged kit and the config directory, and the database is under none of them.
-- "Pin an older template tag." The probe fails for a plain Python script with no agent involved, so the agent build is not the cause. The main build is worth a ticket, not a fix.
-- "Move the data directory to the host default." The launcher refuses a data directory outside the writable workspace, before it creates anything.
-- "SQLite is missing from the guest." The probe imported the module and opened the database. It failed on the first write.
+- "O workspace foi montado como somente leitura." O resumo o lista como rw, e a tabela de montagens dentro da VM concorda. As três montagens somente leitura são o diretório do arquivo do agente, o kit preparado e o diretório de config, e o banco não está sob nenhuma delas.
+- "Fixe uma tag de template mais antiga." A sonda falha para um script Python simples sem agente envolvido, então o build do agente não é a causa. O build main merece um chamado, não uma correção.
+- "Mova o diretório de dados para o padrão do host." O launcher recusa um diretório de dados fora do workspace gravável, antes de criar qualquer coisa.
+- "O SQLite está faltando no guest." A sonda importou o módulo e abriu o banco. Falhou na primeira escrita.
 
 ## Generalize
 
-When a program reports a permission error on a path that the system lists as writable, repeat the operation with the smallest program that performs it, on the same path, outside the product. A failure there moves the fault from the product's settings to the layer under it, and a pass narrows it to the product. Then check whether the product gives you a way around that layer, and if it does not, write down the exact rule that blocks you.
+Quando um programa reporta erro de permissão em um caminho que o sistema lista como gravável, repita a operação com o menor programa que a executa, no mesmo caminho, fora do produto. Uma falha ali move o defeito das configurações do produto para a camada abaixo dele, e uma aprovação restringe ao produto. Depois verifique se o produto oferece uma forma de contornar essa camada e, se não oferecer, registre a regra exata que bloqueia você.
 
 ## Taught in
 
-The manual's [end to end run](../../../manuals/docker-sandboxes-101/sections/1-2-docker-agent-run-sandbox-end-to-end.md) records this failure and the probe, [the run page](../../../manuals/docker-sandboxes-101/sections/5-1-docker-agent-run-new-and-doctor.md) explains the state flags, and [the conflicts register](../../../manuals/docker-sandboxes-101/sections/r-7-sources-and-the-conflicts-register.md) keeps conflict C62 open.
+A [execução ponta a ponta](../../../manuals/docker-sandboxes-101/sections/1-2-docker-agent-run-sandbox-end-to-end.md) do manual registra essa falha e a sonda, [a página de execução](../../../manuals/docker-sandboxes-101/sections/5-1-docker-agent-run-new-and-doctor.md) explica as flags de estado, e [o registro de conflitos](../../../manuals/docker-sandboxes-101/sections/r-7-sources-and-the-conflicts-register.md) mantém o conflito C62 aberto.

@@ -1,7 +1,7 @@
-title: the decision for example.com from sbx policy check network
+title: a decisão para example.com de sbx policy check network
 source: manuals/docker-sandboxes-101/capture/out/09-check-verbose.json
 lang: json
-note: Read deny_kind and reason.
+note: Leia deny_kind e reason.
 ---
 {
   "action": "net:connect:tcp",

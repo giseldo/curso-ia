@@ -1,8 +1,8 @@
-title: how the kit's planner handled the same question
+title: como o planejador do kit tratou a mesma pergunta
 source: manuals/a2a-101/capture/out/19-planner.log
 lines: 7-11
 lang: text
-note: Five lines, from the delegation to the review result.
+note: Cinco linhas, da delegação ao resultado da revisão.
 ---
 delegate review-diff to code-reviewer
   task 80bc7784 is TASK_STATE_INPUT_REQUIRED

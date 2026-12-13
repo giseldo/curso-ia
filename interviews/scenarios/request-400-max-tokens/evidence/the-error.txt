@@ -1,8 +1,8 @@
-title: the 400 answer to a request with max_tokens of 50000
+title: a resposta 400 a uma requisição com max_tokens de 50000
 source: manuals/vllm-101/capture/gpu/out-l4/livecheck-2026-10-22.txt
 lines: 46-48
 lang: text
-note: Read the two numbers in the message and the parameter that it names.
+note: Leia os dois números na mensagem e o parâmetro que ela nomeia.
 ---
 == c44 max_tokens above max model len
 HTTP/1.1 400 Bad Request

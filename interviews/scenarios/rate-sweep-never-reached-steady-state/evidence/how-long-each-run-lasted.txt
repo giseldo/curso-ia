@@ -1,8 +1,8 @@
-title: the run length of the rate sweep
+title: a duração das execuções da varredura de taxa
 source: manuals/sglang-101/sections/5-3-reading-other-peoples-benchmarks.md
 lines: 204-206
 lang: text
-note: The last sentence gives the run length: at least 32 prompts, or 30 seconds of arrivals.
+note: A última frase dá a duração da execução: pelo menos 32 prompts, ou 30 segundos de chegadas.
 ---
 ### The same pair at a fixed arrival rate
 

@@ -1,8 +1,8 @@
-title: the three rules a verifier follows to rebuild the signed bytes
+title: as três regras que um verificador segue para reconstruir os bytes assinados
 source: manuals/a2a-101/sections/2-3-extended-cards-and-signatures.md
 lines: 67-71
 lang: text
-note: Rule 3 says what the signature cannot cover.
+note: A regra 3 diz o que a assinatura não pode cobrir.
 ---
 Each entry holds a base64url `protected` header and `signature` {{proto AgentCardSignature}}, and a verifier rebuilds the signed bytes from the received card under three rules {{spec §8.4.1}}:
 

@@ -1,8 +1,8 @@
-title: how the SGLang manual reads the two traffic shapes
+title: como o manual do SGLang lê os dois formatos de tráfego
 source: manuals/sglang-101/sections/5-3-reading-other-peoples-benchmarks.md
 lines: 275-279
 lang: text
-note: The last paragraph gives the mechanism.
+note: O último parágrafo traz o mecanismo.
 ---
 **We measured** a different winner for each traffic shape, with SGLang 0.5.22. With fixed lengths, the two engines tied on throughput. They made the same trade as at a full pool. The vLLM server gave the first token sooner, 1,499 against 1,775 ms, outside the seed spread. SGLang kept the stream smooth, with a P99 ITL of 81 against 502 ms.
 

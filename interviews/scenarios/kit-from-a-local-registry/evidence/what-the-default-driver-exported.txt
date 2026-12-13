@@ -1,7 +1,7 @@
-title: the same build with the default driver of the host daemon
+title: o mesmo build com o driver padrão do daemon do host
 source: manuals/docker-sandboxes-101/capture/out/28-buildx-docker-driver.txt
 lang: console
-note: Compare the export steps with the other build.
+note: Compare os passos de exportação com o outro build.
 ---
 $ docker buildx build --progress=plain -f fixtures/kits/hello-kit/kit.yaml -t localhost:15000/m101/hello-kit:docker-driver --push fixtures/kits/hello-kit
 #0 building with "desktop-linux" instance using docker driver

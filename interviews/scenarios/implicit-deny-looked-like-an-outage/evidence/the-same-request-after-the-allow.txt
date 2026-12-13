@@ -1,8 +1,8 @@
-title: the HEAD request after the allow rule
+title: a requisição HEAD após a regra allow
 source: manuals/docker-sandboxes-101/capture/out/09-allowed.txt
 lines: 1-7
 lang: console
-note: Compare the first status line with the one in the first listing.
+note: Compare a primeira linha de status com a da primeira listagem.
 ---
 $ sbx exec m101-policy sh -c 'curl -sS --max-time 10 -I https://example.com; echo exit=$?'
 HTTP/1.0 200 Connection established

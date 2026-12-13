@@ -1,8 +1,8 @@
-title: the start of each run in the repeated sweep, with the wait before it
+title: o início de cada execução na varredura repetida, com a espera antes dela
 source: manuals/sglang-101/capture/gpu/out-l4/graphs-sameday-starts.log
 lines: 1-42
 lang: text
-note: All 42 starts were at 72 C, after a wait that differs each time.
+note: Todos os 42 inícios foram a 72 C, após uma espera que difere a cada vez.
 ---
 [graphs-on-b] c1-s1 start 72 C after 161 s
 [graphs-on-b] c2-s1 start 72 C after 262 s

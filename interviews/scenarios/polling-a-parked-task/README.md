@@ -1,6 +1,6 @@
 ---
 id: polling-a-parked-task
-title: An hour of polling a task that waited for us
+title: Uma hora fazendo polling de uma tarefa aguardando
 card: scenarios
 kind: incident
 level: 2
@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: A2A 1.0.1 with the manual's capture kit (the test-runner, code-reviewer and deployer agents)
   model: no model; the agents are deterministic fixtures
-  hardware: one machine, localhost, no network
+  hardware: uma máquina, localhost, sem rede
 source:
   - manuals/a2a-101/capture/out/06-input-required.http
   - manuals/a2a-101/capture/out/04-polling.http
@@ -30,53 +30,53 @@ source:
 
 ## Situation
 
-A planner sends a diff of `payments-api` to the `code-reviewer` agent and waits for the findings. Its wait loop is the one it uses for every remote agent: send the message, then call `GetTask` every few seconds until the state is completed, failed or canceled. Last night a review never came back. The planner polled the same task for an hour, then its own run timed out, and the release waited for a human reviewer in the morning.
+Um planejador envia um diff de `payments-api` para o agente `code-reviewer` e aguarda os achados. Seu loop de espera é o mesmo usado para todo agente remoto: enviar a mensagem e chamar `GetTask` a cada poucos segundos até que o estado seja completed, failed ou canceled. Na noite passada, uma revisão nunca voltou. O planejador fez polling na mesma tarefa por uma hora, então sua própria execução sofreu timeout, e o release ficou esperando um revisor humano pela manhã.
 
-The on-call engineer pulls the first reply that the reviewer sent. It was not a failure, and the agent never went quiet. The planner knew the branch the diff was cut from, because it had checked the code out itself. You have the two exchanges of the review from the capture kit, a polling exchange on another agent for comparison, and the log of the kit's own planner, which handled the same question in its run.
+A pessoa de plantão puxa a primeira resposta que o revisor enviou. Não era uma falha, e o agente nunca ficou em silêncio. O planejador sabia o branch de onde o diff foi extraído, porque ele mesmo tinha feito o checkout do código. Você tem as duas trocas da revisão do kit de captura, uma troca de polling em outro agente para comparação e o log do próprio planejador do kit, que tratou a mesma pergunta em sua execução.
 
 ## Evidence
 
-- [the reply to the review request](evidence/first-reply.txt)
-- [a GetTask on a task that is still running, from another capture](evidence/a-working-task-for-comparison.txt)
-- [the message that answers the question](evidence/the-answer.txt)
-- [the reply to the answer](evidence/completed-reply.txt)
-- [how the kit's planner handled the same question](evidence/planner-log.txt)
-- [the nine states, their class, and the client's next step](evidence/state-table.txt)
-- [why the answer carries both ids](evidence/send-both-ids.txt)
+- [a resposta à solicitação de revisão](evidence/first-reply.txt)
+- [um GetTask em uma tarefa ainda em execução, de outra captura](evidence/a-working-task-for-comparison.txt)
+- [a mensagem que responde à pergunta](evidence/the-answer.txt)
+- [a resposta à resposta](evidence/completed-reply.txt)
+- [como o planejador do kit tratou a mesma pergunta](evidence/planner-log.txt)
+- [os nove estados, sua classe e o próximo passo do cliente](evidence/state-table.txt)
+- [por que a resposta carrega os dois ids](evidence/send-both-ids.txt)
 
 ## Questions
 
-1. What state did the first reply carry, and who wrote the message inside it?
-2. How does a task that waits for input differ from one that is working, when you look at two polls?
-3. Where does the planner's answer go, and which fields must it carry?
-4. Which states must a wait loop stop on, and what is the next step for each of them?
-5. The planner had the branch name in its own context. Why did the loop never use it?
+1. Qual estado a primeira resposta trouxe, e quem escreveu a mensagem dentro dela?
+2. Como uma tarefa que aguarda entrada difere de uma que está trabalhando, quando você olha dois polls?
+3. Para onde vai a resposta do planejador, e quais campos ela precisa carregar?
+4. Em quais estados um loop de espera precisa parar, e qual é o próximo passo para cada um deles?
+5. O planejador tinha o nome do branch em seu próprio contexto. Por que o loop nunca o usou?
 
 ## Walkthrough
 
-1. **Read the first reply.** The state is `TASK_STATE_INPUT_REQUIRED`. The status message has the role `ROLE_AGENT` and asks which base branch the diff should be compared against. A blocking send returns at a terminal or an interrupted state, so the question was in the planner's hands from the first reply, before the first poll.
-2. **Compare with a working task.** In the polling capture the state is `TASK_STATE_WORKING`, the status message reports progress, and the artifact grows between polls. A parked task does none of that. Its state is the agent saying "your turn", and no number of polls changes it.
-3. **Read the answer.** It is an ordinary `SendMessage`. The message has a fresh `messageId`, the role `ROLE_USER`, the text `main`, and both the `contextId` and the `taskId` copied from the task. The reference SDK does not infer the context from the task and stamps a fresh one, so a client sends both ids.
-4. **Read the second reply.** The same task id comes back in `TASK_STATE_COMPLETED` with the status message `2 findings`. The history now holds the question and the answer, and the `review.json` artifact names `main` as the base and lists the two findings with their lines. The task never left its id or its context.
-5. **Read the planner log.** The kit's planner sees the interrupted state, reads the question, answers from its own context with `main`, and reports the review one call later. The interrupted state is a branch in its loop, not a reason to wait.
-6. **Read the state table.** Nine states fall in three classes. Two are interrupted, and each has a different next step: answer on the same task for input, or pass the request to an approver and keep watching for authorization. Four are terminal, and the fourth, rejected, is the one most loops forget.
+1. **Leia a primeira resposta.** O estado é `TASK_STATE_INPUT_REQUIRED`. A mensagem de status tem o papel `ROLE_AGENT` e pergunta contra qual branch base o diff deve ser comparado. Um envio bloqueante retorna em um estado terminal ou interrompido, então a pergunta já estava nas mãos do planejador desde a primeira resposta, antes do primeiro poll.
+2. **Compare com uma tarefa em trabalho.** Na captura de polling o estado é `TASK_STATE_WORKING`, a mensagem de status reporta progresso e o artefato cresce entre polls. Uma tarefa estacionada não faz nada disso. Seu estado é o agente dizendo "sua vez", e nenhuma quantidade de polls o altera.
+3. **Leia a resposta.** É um `SendMessage` comum. A mensagem tem um `messageId` novo, o papel `ROLE_USER`, o texto `main`, e tanto o `contextId` quanto o `taskId` copiados da tarefa. O SDK de referência não infere o contexto a partir da tarefa e carimba um novo, então o cliente envia ambos os ids.
+4. **Leia a segunda resposta.** O mesmo id de tarefa volta em `TASK_STATE_COMPLETED` com a mensagem de status `2 findings`. O histórico agora guarda a pergunta e a resposta, e o artefato `review.json` nomeia `main` como a base e lista os dois achados com suas linhas. A tarefa nunca saiu do seu id nem do seu contexto.
+5. **Leia o log do planejador.** O planejador do kit vê o estado interrompido, lê a pergunta, responde a partir do próprio contexto com `main` e reporta a revisão uma chamada depois. O estado interrompido é um desvio no seu loop, não um motivo para esperar.
+6. **Leia a tabela de estados.** Nove estados se dividem em três classes. Dois são interrompidos, e cada um tem um próximo passo diferente: responder na mesma tarefa para entrada, ou passar a solicitação a um aprovador e continuar observando para autorização. Quatro são terminais, e o quarto, rejected, é o que a maioria dos loops esquece.
 
 ## Resolution
 
-The loop had the wrong stop set. It waited for three terminal states and treated everything else as "still running", so an interrupted task looked like a slow one. The fix adds the two interrupted states to the stop set and gives each a branch. For `TASK_STATE_INPUT_REQUIRED`, the planner reads the status message and answers with a new message that carries the task id and the context id of the parked task. For `TASK_STATE_AUTH_REQUIRED`, it hands the request to whoever approves and subscribes or polls. For `TASK_STATE_REJECTED`, it stops and follows the message. The capture proves the path: the reviewer finished one call after the answer and returned the review artifact, and the kit's planner log shows the same handling end to end.
+O loop tinha o conjunto de parada errado. Ele esperava por três estados terminais e tratava todo o resto como "ainda rodando", de modo que uma tarefa interrompida parecia uma lenta. A correção adiciona os dois estados interrompidos ao conjunto de parada e dá um desvio para cada um. Para `TASK_STATE_INPUT_REQUIRED`, o planejador lê a mensagem de status e responde com uma nova mensagem que carrega o id da tarefa e o id de contexto da tarefa estacionada. Para `TASK_STATE_AUTH_REQUIRED`, ele entrega a solicitação a quem aprova e assina ou faz polling. Para `TASK_STATE_REJECTED`, ele para e segue a mensagem. A captura prova o caminho: o revisor terminou uma chamada após a resposta e retornou o artefato de revisão, e o log do planejador do kit mostra o mesmo tratamento de ponta a ponta.
 
 ## Wrong turns
 
-- "Poll faster, the reviewer is slow." The state says that the agent waits for the client. The poll rate does not move it.
-- "Abandon the task and send a new request with the branch in it." It works, and it leaves a parked task behind on the agent, resends the diff, and loses the history. The protocol's path is a new message on the same task.
-- "Answer with the taskId only; the server knows the context." The reference SDK stamps a fresh context on such a message. Copy both ids.
-- "Treat an interrupted state as a failure and report it." The task kept its id, its history and its artifacts. Nothing failed, and the answer finishes it.
-- "Send the answer as ROLE_AGENT, because the planner is an agent." The role is the direction of the message, not the kind of party. The client side is `ROLE_USER`, and the kit refuses the other role with -32602.
+- "Faça polling mais rápido, o revisor está lento." O estado diz que o agente espera pelo cliente. A taxa de polling não o move.
+- "Abandone a tarefa e envie uma nova solicitação com o branch." Funciona, mas deixa uma tarefa estacionada no agente, reenvia o diff e perde o histórico. O caminho do protocolo é uma nova mensagem na mesma tarefa.
+- "Responda apenas com taskId; o servidor sabe o contexto." O SDK de referência carimba um contexto novo em uma mensagem assim. Copie ambos os ids.
+- "Trate um estado interrompido como falha e reporte." A tarefa manteve seu id, seu histórico e seus artefatos. Nada falhou, e a resposta a conclui.
+- "Envie a resposta como ROLE_AGENT, porque o planejador é um agente." O papel é a direção da mensagem, não o tipo de participante. O lado cliente é `ROLE_USER`, e o kit recusa o outro papel com -32602.
 
 ## Generalize
 
-A wait loop must know every state the other side can enter, and it must stop on each state that asks something of the caller, not only on the states that end the work. When a remote system pauses with a question, the answer is often already in the caller's context, and the loop is the only thing that stands between the two.
+Um loop de espera precisa conhecer todo estado em que o outro lado pode entrar, e precisa parar em cada estado que pede algo ao chamador, não apenas nos estados que encerram o trabalho. Quando um sistema remoto pausa com uma pergunta, a resposta muitas vezes já está no contexto do chamador, e o loop é a única coisa entre os dois.
 
 ## Taught in
 
-The [interrupted states page of A2A 101](../../../manuals/a2a-101/sections/4-2-input-required-and-auth-required.md) follows this review from the question to the answer, [the task state page](../../../manuals/a2a-101/sections/3-4-task-and-task-state.md) and [the state table](../../../manuals/a2a-101/sections/r-3-task-states.md) classify the nine states, [the message page](../../../manuals/a2a-101/sections/3-1-message.md) gives the id rules, and the [failure modes lesson](../../../phases/14-agent-engineering/26-failure-modes-agentic/) names context loss as one of the five ways an agent loop breaks.
+A [página de estados interrompidos de A2A 101](../../../manuals/a2a-101/sections/4-2-input-required-and-auth-required.md) acompanha esta revisão da pergunta até a resposta, [a página de estado de tarefa](../../../manuals/a2a-101/sections/3-4-task-and-task-state.md) e [a tabela de estados](../../../manuals/a2a-101/sections/r-3-task-states.md) classificam os nove estados, [a página de mensagem](../../../manuals/a2a-101/sections/3-1-message.md) traz as regras de id, e a [lição de modos de falha](../../../phases/14-agent-engineering/26-failure-modes-agentic/) nomeia a perda de contexto como uma das cinco formas pelas quais um loop de agente quebra.

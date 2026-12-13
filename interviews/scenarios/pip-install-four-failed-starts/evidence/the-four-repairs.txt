@@ -1,8 +1,8 @@
-title: the one fact behind the four failures, and the repair for each
+title: o único fato por trás das quatro falhas, e o reparo para cada uma
 source: manuals/sglang-101/sections/7-1-operating-sglang.md
 lines: 54-61
 lang: text
-note: One numbered item per failed start, in the order the starts failed.
+note: Um item numerado por inicialização com falha, na ordem em que as inicializações falharam.
 ---
 All four failures come from one fact. SGLang, Triton, and FlashInfer compile kernels on the target machine at startup, and a compiler needs a complete toolchain.
 

@@ -1,7 +1,7 @@
-title: the boot list of the machine, read four days later
+title: a lista de boots da máquina, lida quatro dias depois
 source: manuals/sglang-101/capture/gpu/incidents/gb10-boot-list.txt
 lang: text
-note: Three boots on 2026-10-18 lasted 13, 26 and 74 minutes, and the journal gives no cause.
+note: Três boots em 2026-10-18 duraram 13, 26 e 74 minutos, e o journal não dá causa.
 ---
 # journalctl --list-boots on the GB10, read 2026-10-22. Three boots on 2026-10-18 lasted 13, 26 and 74 minutes.
 IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY

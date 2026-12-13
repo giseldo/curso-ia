@@ -1,7 +1,7 @@
-title: the three requests as the receiver on the host saw them
+title: as três requisições como o receptor no host as viu
 source: manuals/docker-sandboxes-101/capture/out/10-receiver.log
 lang: text
-note: Read the Authorization and X-Demo values, and the Host line.
+note: Leia os valores de Authorization e X-Demo, e a linha Host.
 ---
 GET /from-variable HTTP/1.1
 Host: localhost:18080

@@ -1,8 +1,8 @@
-title: what the tensor parallel check does, and why it is right
+title: o que a verificação tensor parallel faz, e por que está certa
 source: manuals/sglang-101/sections/6-1-tp-size-dp-size-and-attn-dp-size.md
 lines: 115-117
 lang: text
-note: Two paragraphs from the manual.
+note: Dois parágrafos do manual.
 ---
 Before it loads weights, each rank measures its free memory, and the group keeps the smallest value. If that value is less than 90 percent of the local free memory, the server stops {{code}}. The second card had 18.28 GB free against the 19.53 GB that the check required. No flag turns the check off. At 0.5.22 and 1.0.0, the environment variable `SGLANG_ENABLE_TP_MEMORY_INBALANCE_CHECK=0` turns the stop into a warning {{code}}.
 

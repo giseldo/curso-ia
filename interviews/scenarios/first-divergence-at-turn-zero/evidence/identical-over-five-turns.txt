@@ -1,8 +1,8 @@
-title: the two replays compared
+title: os dois replays comparados
 source: manuals/docker-sandboxes-101/capture/out/21-sessions-diff.txt
 lines: 5-9
 lang: console
-note: Five turns and no difference.
+note: Cinco turnos e nenhuma diferença.
 ---
 $ docker-agent sessions diff -- -1 -2
 Comparing -1 (5 turns) against -2 (5 turns)

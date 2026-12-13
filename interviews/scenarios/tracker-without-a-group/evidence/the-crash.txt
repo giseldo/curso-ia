@@ -1,8 +1,8 @@
-title: the run with the tracker on and no group name
+title: a execução com o tracker ligado e sem nome de grupo
 source: manuals/miles-101/capture/gpu/out-gb10/tracker-eval-checks.txt
 lines: 2-4
 lang: text
-note: The error type and the two operand types.
+note: O tipo de erro e os dois tipos de operandos.
 ---
 ## wandb without --wandb-group (wandb-tb.log)
             ~~~~~~~~~~~~~~~~~^~~~~

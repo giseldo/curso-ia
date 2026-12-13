@@ -1,8 +1,8 @@
-title: what the scheduler log says about 64 users, and the goodput result
+title: o que o log do scheduler diz sobre 64 usuários e o resultado de goodput
 source: manuals/sglang-101/sections/4-3-quantization.md
 lines: 181-185
 lang: text
-note: The target was a first token under 1 s and a time per token under 100 ms.
+note: A meta era primeiro token abaixo de 1 s e tempo por token abaixo de 100 ms.
 ---
 The scheduler log of the sweep shows the cause at concurrency 64. The BF16 server ran at most 38 requests, with token usage at 0.96 and 26 requests in the queue. The FP8 server ran all 64 requests at token usage 0.29 with an empty queue. The BF16 throughput fell from 32 to 64 because more requests waited, and each waiting request added its wait to TTFT.
 

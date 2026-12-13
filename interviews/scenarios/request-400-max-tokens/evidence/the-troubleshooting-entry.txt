@@ -1,8 +1,8 @@
-title: the troubleshooting entry for this status code
+title: a entrada de troubleshooting para esse código de status
 source: manuals/vllm-101/sections/7-1-troubleshoot-by-symptom.md
 lines: 99-103
 lang: text
-note: Two shapes of the same error, and the fix for each side.
+note: Dois formatos do mesmo erro e a correção para cada lado.
 ---
 ### A request returns HTTP 400 about the maximum context length
 

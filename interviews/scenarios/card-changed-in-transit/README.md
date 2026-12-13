@@ -1,6 +1,6 @@
 ---
 id: card-changed-in-transit
-title: A card that said production
+title: Um card que dizia produção
 card: scenarios
 kind: incident
 level: 3
@@ -15,9 +15,9 @@ cheatsheet: [a2a]
 related: [scenarios/polling-a-parked-task]
 updated: 2026-11-03
 system:
-  version: A2A 1.0.1 with the manual's capture kit (the test-runner, code-reviewer and deployer agents)
-  model: no model; the agents are deterministic fixtures
-  hardware: one machine, localhost, no network
+  version: A2A 1.0.1 com o kit de captura do manual (os agentes test-runner, code-reviewer e deployer)
+  model: nenhum modelo; os agentes são fixtures determinísticas
+  hardware: uma máquina, localhost, sem rede
 source:
   - manuals/a2a-101/capture/out/17-signed-card.txt
   - manuals/a2a-101/capture/out/18-extended-card.http
@@ -29,54 +29,54 @@ source:
 
 ## Situation
 
-A planner builds its plan from the agent cards it fetches at startup. The cards pass through a caching proxy that another team runs, and the planner reads each card as a trusted description of what the agent will do. One morning the planner delegated the release step as `Deploy build 2026.10.06-1 to production`, because the copy of the deployer card it held described an agent that ships tagged builds to production. The deployer refused. The release stalled, and the on-call engineer found that the copy on the proxy differed from the card the agent serves in one word.
+Um planejador monta seu plano a partir dos agent cards que busca na inicialização. Os cards passam por um proxy de cache operado por outra equipe, e o planejador lê cada card como uma descrição confiável do que o agente fará. Certa manhã, o planejador delegou a etapa de release como `Deploy build 2026.10.06-1 to production`, porque a cópia do card do deployer que ele tinha descrevia um agente que envia builds com tag para produção. O deployer recusou. O release travou, e o engenheiro de plantão descobriu que a cópia no proxy diferia do card servido pelo agente em uma palavra.
 
-The deployer card carries a signature. Nobody on the planner team had looked at it. The card loader parsed the JSON, dropped the fields it did not know, and planned. You have the published card, the agent's own answer to an authenticated card request, the refusal, and the kit's record of canonicalizing, signing and verifying the card, with a check on a copy whose description names production.
+O card do deployer carrega uma assinatura. Ninguém na equipe do planejador tinha olhado para ela. O carregador de cards analisou o JSON, descartou os campos que não conhecia e planejou. Você tem o card publicado, a resposta do próprio agente a uma requisição de card autenticada, a recusa e o registro do kit de canonicalização, assinatura e verificação do card, com uma checagem em uma cópia cuja descrição cita produção.
 
 ## Evidence
 
-- [the skills and the signature of the published deployer card](evidence/skills-and-signature.txt)
-- [what the deployer itself says to an authenticated caller](evidence/the-agent-when-asked.txt)
-- [the canonical payload and the decoded protected header](evidence/canonical-and-header.txt)
-- [the three rules a verifier follows to rebuild the signed bytes](evidence/verify-rules.txt)
-- [the published signature entry and two verification results](evidence/signature-and-two-checks.txt)
-- [when a client verifies, and with which algorithms](evidence/verify-first.txt)
-- [what the deployer answers to a production deploy](evidence/rejected-production-deploy.txt)
+- [as skills e a assinatura do card publicado do deployer](evidence/skills-and-signature.txt)
+- [o que o próprio deployer diz a um chamador autenticado](evidence/the-agent-when-asked.txt)
+- [o payload canônico e o header protegido decodificado](evidence/canonical-and-header.txt)
+- [as três regras que um verificador segue para reconstruir os bytes assinados](evidence/verify-rules.txt)
+- [a entrada de assinatura publicada e dois resultados de verificação](evidence/signature-and-two-checks.txt)
+- [quando um cliente verifica e com quais algoritmos](evidence/verify-first.txt)
+- [o que o deployer responde a um deploy em produção](evidence/rejected-production-deploy.txt)
 
 ## Questions
 
-1. What does the published card say the deployer does, and what did the agent say when asked with a token?
-2. What does the signature cover, and what does it leave out?
-3. One check returned True and the other False. What changed between the two, and why does one word matter?
-4. Why does the kit sign with HS256, and why is that not acceptable for a real deployment?
-5. Where in the planner's startup does verification belong, and what happens when it fails?
-6. The deployer refused the production deploy. Why is that refusal not the defense?
+1. O que o card publicado diz que o deployer faz, e o que o agente disse quando consultado com um token?
+2. O que a assinatura cobre, e o que ela deixa de fora?
+3. Uma checagem retornou True e a outra False. O que mudou entre as duas, e por que uma palavra importa?
+4. Por que o kit assina com HS256, e por que isso não é aceitável em uma implantação real?
+5. Em que ponto da inicialização do planejador a verificação pertence, e o que acontece quando ela falha?
+6. O deployer recusou o deploy em produção. Por que essa recusa não é a defesa?
 
 ## Walkthrough
 
-1. **Read the published card.** The skill is `Deploy a build`, and its description says one tagged build to staging with operator approval. Its tags are `deploy` and `staging`, and its example is a staging deploy. Below the skills sits a `signatures` list with one entry: a `protected` header and a `signature`. The extended card, returned only to a caller with a bearer token, describes the same agent: it deploys to staging after an operator approves. The proxy copy alone named production.
-2. **Read the canonical payload.** It is the card without its signatures, with keys sorted and no spaces, as RFC 8785 defines. The description inside it says staging. The decoded header gives `alg` HS256, `typ` JOSE and `kid` deployer-key-1. The signing input joins the base64url header and the base64url payload with a period.
-3. **Read the three rules.** A verifier rebuilds those bytes from the card it received. A REQUIRED field is always present, even at its default. The JSON Canonicalization Scheme fixes the order and the form of every value. The `signatures` field stays out, because a signature cannot cover itself. So the signature binds every other field, the description among them.
-4. **Read the two checks.** On the published card the check returns True. On the altered copy, where the word staging became production, the canonical bytes differ, and the check returns False. One changed word changes the signed bytes, and the signature no longer matches. This is the test that the planner never ran.
-5. **Read the algorithm line.** The kit signs with HS256 because its standard library has no ECDSA. HS256 is an HMAC, so a verifier holds the signing key and could sign a card itself. Real cards use ES256 or RS256, with the public key published in a JWKS and fetched by `kid` and `jku` or taken from a trusted store. Verification has six MUST steps, and a client verifies at least one signature before it trusts a card, never with an expired or revoked key, and with an explicit list of allowed algorithms.
-6. **Read the refusal.** The deployer answered `TASK_STATE_REJECTED` and said that production deploys are outside its policy. That policy sits in the agent, and it caught this case. The card also names the interface URL the planner sends to. A copy that can change one word can change that field, and then the request goes to a server the attacker runs, where no policy refuses anything.
+1. **Leia o card publicado.** A skill é `Deploy a build`, e sua descrição diz uma build com tag para staging com aprovação de operador. Suas tags são `deploy` e `staging`, e seu exemplo é um deploy em staging. Abaixo das skills fica uma lista `signatures` com uma entrada: um header `protected` e uma `signature`. O extended card, retornado apenas a um chamador com bearer token, descreve o mesmo agente: ele faz deploy para staging após aprovação de um operador. Somente a cópia do proxy falava em produção.
+2. **Leia o payload canônico.** É o card sem suas assinaturas, com chaves ordenadas e sem espaços, como define a RFC 8785. A descrição dentro dele diz staging. O header decodificado traz `alg` HS256, `typ` JOSE e `kid` deployer-key-1. A entrada da assinatura junta o header em base64url e o payload em base64url com um ponto.
+3. **Leia as três regras.** Um verificador reconstrói esses bytes a partir do card que recebeu. Um campo REQUIRED está sempre presente, mesmo em seu valor padrão. O JSON Canonicalization Scheme fixa a ordem e a forma de cada valor. O campo `signatures` fica de fora, porque uma assinatura não pode cobrir a si mesma. Assim, a assinatura vincula todos os outros campos, entre eles a descrição.
+4. **Leia as duas checagens.** No card publicado, a checagem retorna True. Na cópia alterada, onde a palavra staging virou produção, os bytes canônicos diferem e a checagem retorna False. Uma palavra alterada muda os bytes assinados, e a assinatura não bate mais. Esse é o teste que o planejador nunca executou.
+5. **Leia a linha do algoritmo.** O kit assina com HS256 porque sua biblioteca padrão não tem ECDSA. HS256 é um HMAC, então um verificador detém a chave de assinatura e poderia assinar um card ele mesmo. Cards reais usam ES256 ou RS256, com a chave pública publicada em um JWKS e obtida por `kid` e `jku` ou vinda de um repositório confiável. A verificação tem seis passos MUST, e um cliente verifica pelo menos uma assinatura antes de confiar em um card, nunca com chave expirada ou revogada, e com uma lista explícita de algoritmos permitidos.
+6. **Leia a recusa.** O deployer respondeu `TASK_STATE_REJECTED` e disse que deploys em produção estão fora de sua política. Essa política fica no agente e pegou esse caso. O card também informa a URL de interface para a qual o planejador envia requisições. Uma cópia que pode mudar uma palavra pode mudar esse campo, e então a requisição vai para um servidor operado pelo atacante, onde nenhuma política recusa nada.
 
 ## Resolution
 
-The planner trusted an unverified copy of a signed document. The loader now verifies at least one signature before it reads any field for planning. It rebuilds the canonical bytes under the three rules, takes the key for the `kid` from a trusted store, and allows only the algorithms the team lists. A card that fails the check is rejected and raises an alert, and the planner does not fall back to its content. For an authenticated session, the planner also replaces the cached public card with the extended card that the agent itself returns. The kit's record is the proof of the mechanism: True on the published bytes, False on the same card with one word changed, and the agent's own description agrees with the published one.
+O planejador confiou em uma cópia não verificada de um documento assinado. O carregador agora verifica pelo menos uma assinatura antes de ler qualquer campo para o planejamento. Ele reconstrói os bytes canônicos sob as três regras, obtém a chave para o `kid` de um repositório confiável e permite apenas os algoritmos listados pela equipe. Um card que falha na checagem é rejeitado e gera um alerta, e o planejador não recorre ao seu conteúdo. Para uma sessão autenticada, o planejador também substitui o card público em cache pelo extended card que o próprio agente retorna. O registro do kit é a prova do mecanismo: True nos bytes publicados, False no mesmo card com uma palavra alterada, e a própria descrição do agente concorda com a publicada.
 
 ## Wrong turns
 
-- "Pin the proxy cache and move on." The card is still unverified. The next edit passes the same way.
-- "Compare the description with the version we saw last week." The `version` field is inside the signed payload, and an edited copy keeps it. Only the signature binds the fields together.
-- "Verify with whatever algorithm the header names." A header is part of the input. Give the verifier an explicit list, so that a changed `alg` cannot pick a weaker check.
-- "The deployer refused, so the system is safe." The refusal came from the honest agent at the published URL. A changed card can also change the URL, and the honest agent never sees the request.
-- "Fetch the extended card instead, it needs a token." The extended card is a fuller card for an authenticated caller, and it comes back without signatures. It helps once the planner trusts the agent it talks to, and the public card's signature is what earns that trust.
+- "Fixe o cache do proxy e siga em frente." O card continua sem verificação. A próxima edição passa da mesma forma.
+- "Compare a descrição com a versão que vimos na semana passada." O campo `version` está dentro do payload assinado, e uma cópia editada o mantém. Só a assinatura vincula os campos entre si.
+- "Verifique com qualquer algoritmo que o header informar." Um header faz parte da entrada. Dê ao verificador uma lista explícita, para que um `alg` alterado não possa escolher uma checagem mais fraca.
+- "O deployer recusou, então o sistema está seguro." A recusa veio do agente honesto na URL publicada. Um card alterado também pode mudar a URL, e o agente honesto nunca vê a requisição.
+- "Busque o extended card em vez disso, ele exige token." O extended card é um card mais completo para um chamador autenticado, e volta sem assinaturas. Ele ajuda depois que o planejador confia no agente com quem fala, e a assinatura do card público é o que conquista essa confiança.
 
 ## Generalize
 
-Anything an agent reads from the network is input, not truth, and the metadata that describes other agents is the input with the most leverage. Verify the integrity of such a document before you plan on it, with a key that did not travel with the document, and treat a policy check at the far end as a second layer, never the first.
+Tudo o que um agente lê da rede é entrada, não verdade, e os metadados que descrevem outros agentes são a entrada com maior alavancagem. Verifique a integridade desse documento antes de planejar sobre ele, com uma chave que não viajou junto com o documento, e trate uma verificação de política na ponta distante como segunda camada, nunca como a primeira.
 
 ## Taught in
 
-The [extended cards and signatures page of A2A 101](../../../manuals/a2a-101/sections/2-3-extended-cards-and-signatures.md) walks through this signing and both checks, the [security schemes page](../../../manuals/a2a-101/sections/6-1-security-schemes-and-in-task-authorization.md) covers the credential and the authorization scope, and the [indirect prompt injection lesson](../../../phases/18-ethics-safety-alignment/15-indirect-prompt-injection/) explains why content an agent reads without a user in the loop is the attack surface that filters on user input never see.
+A [página de extended cards e assinaturas de A2A 101](../../../manuals/a2a-101/sections/2-3-extended-cards-and-signatures.md) percorre essa assinatura e ambas as checagens, a [página de esquemas de segurança](../../../manuals/a2a-101/sections/6-1-security-schemes-and-in-task-authorization.md) cobre a credencial e o escopo de autorização, e a [lição de injeção indireta de prompt](../../../phases/18-ethics-safety-alignment/15-indirect-prompt-injection/) explica por que conteúdo lido por um agente sem usuário no loop é a superfície de ataque que filtros na entrada do usuário nunca enxergam.

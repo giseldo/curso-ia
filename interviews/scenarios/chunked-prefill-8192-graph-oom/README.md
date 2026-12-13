@@ -1,6 +1,6 @@
 ---
 id: chunked-prefill-8192-graph-oom
-title: A bigger prefill chunk that did not start
+title: Um chunk de prefill maior que não iniciou
 card: scenarios
 kind: incident
 level: 2
@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: SGLang 0.5.22
   model: Qwen/Qwen3-8B
-  hardware: one L4, the first GPU of a two-GPU node
+  hardware: uma L4, a primeira GPU de um nó de duas GPUs
 source:
   - manuals/sglang-101/capture/gpu/incidents/l4-chunk-8192-prefill-graph-oom.txt
   - manuals/sglang-101/capture/gpu/out-l4/server-default.log
@@ -28,53 +28,53 @@ source:
 
 ## Situation
 
-An engineer wants long prompts to get their first token sooner on an L4 server that runs `Qwen/Qwen3-8B`. The idea is simple: a prefill chunk twice as large means half as many scheduler turns for a long prompt. They start the server with `--chunked-prefill-size 8192` and leave every other flag at its default.
+Um engenheiro quer que prompts longos recebam o primeiro token mais rápido em um servidor L4 que executa `Qwen/Qwen3-8B`. A ideia é simples: um chunk de prefill duas vezes maior significa metade dos turnos do scheduler para um prompt longo. Ele inicia o servidor com `--chunked-prefill-size 8192` e deixa todas as outras flags no padrão.
 
-The server never becomes ready. The log ends with a `RuntimeError` from PyTorch that reads `INTERNAL ASSERT FAILED` and asks the reader to report a bug to PyTorch. The engineer opens a bug report with the PyTorch project and proposes to pin an older PyTorch for the whole fleet. The same server with no chunk flag has served every benchmark run on this card.
+O servidor nunca fica pronto. O log termina com um `RuntimeError` do PyTorch que diz `INTERNAL ASSERT FAILED` e pede ao leitor para reportar um bug ao PyTorch. O engenheiro abre um relato de bug no projeto PyTorch e propõe fixar um PyTorch mais antigo para toda a frota. O mesmo servidor sem a flag de chunk serviu todas as rodadas de benchmark nessa placa.
 
 ## Evidence
 
-- [the engine, the model, the card and the one changed flag](evidence/the-settings.txt)
-- [the last six lines of the failed start](evidence/the-failed-start.txt)
-- [the same server with the default chunk](evidence/the-control.txt)
-- [the default start on the same card: the pool, the free memory and the prefill capture](evidence/default-start-pool-and-capture.txt)
-- [the settings line of the default start](evidence/default-start-settings-line.txt)
-- [the default chunk and the largest decode batch, by GPU memory](evidence/default-chunk-by-gpu-memory.txt)
-- [how the manual reads the failed start](evidence/the-manual-reading.txt)
+- [o motor, o modelo, a placa e a única flag alterada](evidence/the-settings.txt)
+- [as últimas seis linhas da inicialização que falhou](evidence/the-failed-start.txt)
+- [o mesmo servidor com o chunk padrão](evidence/the-control.txt)
+- [a inicialização padrão na mesma placa: o pool, a memória livre e a captura de prefill](evidence/default-start-pool-and-capture.txt)
+- [a linha de configurações da inicialização padrão](evidence/default-start-settings-line.txt)
+- [o chunk padrão e o maior lote de decode, por memória da GPU](evidence/default-chunk-by-gpu-memory.txt)
+- [como o manual interpreta a inicialização que falhou](evidence/the-manual-reading.txt)
 
 ## Questions
 
-1. The last line asks for a PyTorch bug report. Which line holds the real error, and how do you tell a cause from a consequence in this log?
-2. The pool is the same size in the failed start and in the sweep. Where did the memory go?
-3. Which startup step runs after the pool and needs memory outside it? How does the chunk size change what that step needs?
-4. The default start captured the same step on the same card. How much memory did its first captured shape use, and how much was left when it began?
-5. If the team still wants a chunk of 8192 here, which flag makes room and which flag should they not touch?
+1. A última linha pede um relato de bug do PyTorch. Qual linha contém o erro real, e como distinguir causa de consequência nesse log?
+2. O pool tem o mesmo tamanho na subida que falhou e no sweep. Para onde foi a memória?
+3. Qual etapa da inicialização roda depois do pool e precisa de memória fora dele? Como o tamanho do chunk altera o que essa etapa precisa?
+4. A inicialização padrão capturou a mesma etapa na mesma placa. Quanta memória o primeiro formato capturado usou, e quanto sobrava quando ela começou?
+5. Se a equipe ainda quiser um chunk de 8192 aqui, qual flag abre espaço e qual flag não deve ser tocada?
 
 ## Walkthrough
 
-1. **Read upward from the assert and stop at the first error.** Two lines above the PyTorch assert is `torch.AcceleratorError: CUDA error: out of memory`. The assert, `markCaptureEnd called with no captures in progress`, is what the allocator says after a graph capture was cut short by that error. The scheduler then received a SIGQUIT from its child. The manual reads it the same way: the real error is the out-of-memory line, and the assert is the consequence.
-2. **Check what the pool took.** The failed start allocated a pool of 24,094 tokens, with 1.65 GB each for K and V, the same pool that the sweep servers on this card had. After the pool, 2.90 GB was free. So the pool did not grow with the chunk, and the memory that ran out was memory outside the pool.
-3. **Find the step that failed.** The line `Capturing prefill shape (num_tokens=8192 avail_mem=2.33 GB)` names it. Since the breakable graph for prefill arrived in the CUDA builds, startup captures a prefill graph for each shape up to the chunk size. The largest shape is the chunk itself. A capture of 8192 tokens holds the activations of an 8192-token prefill, and that needed more than the 2.33 GB that was left.
-4. **Compare with a start that worked.** The default start on this card shows the same sequence with a smaller shape. Its pool held 22,939 tokens that day, 2.93 GB was free after the pool, and the first captured shape was `num_tokens=4096` with 2.35 GB available. That capture ended after 29.33 s with 0.83 GB used and 1.52 GB still free. Twice the tokens in the capture asked for more than the whole remainder.
-5. **Read where the default comes from.** The table in the CUDA graphs page gives a chunk of 4096 for a card of 20 to 35 GB, and 8192 only from 60 GB upward. The default is sized to the memory that a capture can expect on that card. The scheduler page measured chunk changes on the GB10 and found no gain at 1 and 2 requests each second, and a loss at 0.5 with a smaller chunk. On the L4 the larger chunk never started, so there is no measurement of its gain.
+1. **Leia de baixo para cima a partir do assert e pare no primeiro erro.** Duas linhas acima do assert do PyTorch está `torch.AcceleratorError: CUDA error: out of memory`. O assert, `markCaptureEnd called with no captures in progress`, é o que o alocador diz depois que uma captura de grafo foi interrompida por esse erro. O scheduler então recebeu um SIGQUIT do processo filho. O manual lê da mesma forma: o erro real é a linha de out-of-memory, e o assert é a consequência.
+2. **Verifique o que o pool consumiu.** A subida abortada alocou um pool de 24,094 tokens, com 1.65 GB para K e 1.65 GB para V, o mesmo pool que os servidores de sweep nessa placa tinham. Depois do pool, restavam 2.90 GB livres. Logo o pool não cresceu com o chunk, e a memória que acabou era memória fora do pool.
+3. **Encontre a etapa que falhou.** A linha `Capturing prefill shape (num_tokens=8192 avail_mem=2.33 GB)` a nomeia. Desde que o grafo quebrável para prefill chegou nas builds CUDA, a inicialização captura um grafo de prefill para cada forma até o tamanho do chunk. A maior forma é o próprio chunk. Uma captura de 8192 tokens guarda as ativações de um prefill de 8192 tokens, e isso precisou de mais do que os 2.33 GB que restavam.
+4. **Compare com uma inicialização que funcionou.** A inicialização padrão nessa placa mostra a mesma sequência com uma forma menor. Seu pool comportava 22,939 tokens naquele dia, 2.93 GB estavam livres após o pool, e a primeira forma capturada foi `num_tokens=4096` com 2.35 GB disponíveis. Essa captura terminou após 29.33 s com 0.83 GB usados e 1.52 GB ainda livres. O dobro de tokens na captura pediu mais do que todo o restante.
+5. **Veja de onde vem o padrão.** A tabela na página de grafos CUDA dá um chunk de 4096 para uma placa de 20 a 35 GB, e 8192 apenas de 60 GB para cima. O padrão é dimensionado para a memória que uma captura pode esperar naquela placa. A página do scheduler mediu mudanças de chunk no GB10 e não encontrou ganho em 1 e 2 requisições por segundo, e encontrou perda em 0.5 com um chunk menor. Na L4 o chunk maior nunca iniciou, então não há medição de ganho.
 
 ## Resolution
 
-Close the PyTorch report. The assert is a symptom of a capture that an out-of-memory error interrupted, and the cause is the prefill graph for 8192 tokens on a card with 2.33 GB left after the pool. The team kept the default chunk of 4096, and that server, on that card, started and served every run, which is the control that the incident record states.
+Encerre o relato no PyTorch. O assert é um sintoma de uma captura interrompida por um erro de out-of-memory, e a causa é o grafo de prefill para 8192 tokens em uma placa com 2.33 GB restantes após o pool. A equipe manteve o chunk padrão de 4096, e esse servidor, nessa placa, iniciou e atendeu todas as execuções, que é o controle registrado no incidente.
 
-If a larger chunk is still wanted on this card, make room for the capture instead of removing it. Lower `--mem-fraction-static` by one step, so the pool shrinks and the capture has more than 2.33 GB, then read the `Capture target prefill CUDA graph end` line for the memory the capture used. The CUDA graphs page gives the order: fix capture memory with a smaller graph batch size or a lower fraction, and keep graphs on. Then measure the first token at the team's prompt lengths with both chunks before the change ships, because the manual found no gain from a chunk change on the machine where it could run both.
+Se um chunk maior ainda for desejado nessa placa, abra espaço para a captura em vez de removê-la. Reduza `--mem-fraction-static` em um passo, para que o pool encolha e a captura tenha mais de 2.33 GB, depois leia a linha `Capture target prefill CUDA graph end` para ver a memória que a captura usou. A página de grafos CUDA dá a ordem: corrija a memória de captura com um tamanho de lote de grafo menor ou uma fração menor, e mantenha os grafos ligados. Depois meça o primeiro token nos comprimentos de prompt da equipe com ambos os chunks antes de enviar a mudança, porque o manual não encontrou ganho com mudança de chunk na máquina em que pôde rodar os dois.
 
 ## Wrong turns
 
-- "Pin an older PyTorch, the assert says to report a bug." The assert reports an interrupted capture. The out-of-memory line two lines above it is the cause, and an older PyTorch changes nothing about free memory.
-- "Raise the memory fraction so the capture gets more memory." The fraction gives memory to the weights and the pool. Raising it shrinks what is left for the capture. Lower it.
-- "Turn CUDA graphs off and keep the big chunk." A server without decode graphs pays launch time on every token for every user. Fix the capture memory and keep the graphs.
-- "A bigger chunk always makes prefill faster, so it is worth the memory." The manual measured chunk sizes on the GB10 and found the three settings inside the seed spread of each other at 1 and 2 requests per second. Measure before you pay.
+- "Fixe um PyTorch mais antigo, o assert pede para reportar um bug." O assert relata uma captura interrompida. A linha de out-of-memory duas linhas acima dele é a causa, e um PyTorch mais antigo não muda nada na memória livre.
+- "Aumente a fração de memória para a captura receber mais memória." A fração entrega memória aos pesos e ao pool. Aumentá-la encolhe o que sobra para a captura. Reduza-a.
+- "Desligue os grafos CUDA e mantenha o chunk grande." Um servidor sem grafos de decode paga tempo de lançamento em cada token para cada usuário. Corrija a memória da captura e mantenha os grafos.
+- "Um chunk maior sempre acelera o prefill, então vale a memória." O manual mediu tamanhos de chunk no GB10 e encontrou as três configurações dentro da variação entre seeds em 1 e 2 requisições por segundo. Meça antes de pagar o custo.
 
 ## Generalize
 
-When a startup log ends in an assert from a library, read upward to the first error, because the library is often the second victim. Then ask which step the error fell in and what that step's memory depends on. A flag that changes a shape, such as a chunk size or a graph batch size, changes the memory of the capture that uses that shape, and the pool that the fraction sized does not move to make room. On a small card, the default chunk is a memory decision, not a speed decision.
+Quando um log de inicialização termina em um assert de biblioteca, leia de baixo para cima até o primeiro erro, porque a biblioteca muitas vezes é a segunda vítima. Depois pergunte em qual etapa o erro caiu e de que a memória dessa etapa depende. Uma flag que muda uma forma, como tamanho de chunk ou tamanho de lote de grafo, muda a memória da captura que usa essa forma, e o pool dimensionado pela fração não se move para abrir espaço. Em uma placa pequena, o chunk padrão é uma decisão de memória, não uma decisão de velocidade.
 
 ## Taught in
 
-The scheduler page of SGLang 101 records the failed start in [its chunked prefill part](../../../manuals/sglang-101/sections/2-2-the-scheduler-loop-and-schedule-policy.md), the graph capture section states [the default chunk by GPU memory and the rule for capture memory](../../../manuals/sglang-101/sections/4-1-forwardmode-and-cuda-graphs.md#what-sglang-captures-and-when-it-gives-up), and the memory page explains [how the fraction splits memory between the pool and everything else](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#how-sglang-decides-the-split).
+A página do scheduler do SGLang 101 registra a inicialização que falhou em [sua parte de chunked prefill](../../../manuals/sglang-101/sections/2-2-the-scheduler-loop-and-schedule-policy.md), a seção de captura de grafos define [o chunk padrão por memória de GPU e a regra para memória de captura](../../../manuals/sglang-101/sections/4-1-forwardmode-and-cuda-graphs.md#what-sglang-captures-and-when-it-gives-up), e a página de memória explica [como a fração divide a memória entre o pool e todo o resto](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#how-sglang-decides-the-split).

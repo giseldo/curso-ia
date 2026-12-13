@@ -1,8 +1,8 @@
-title: the first fifteen minutes of errors in a run that finished every step
+title: os primeiros quinze minutos de erros em uma execução que concluiu todos os passos
 source: manuals/miles-101/capture/gpu/out-gb10/503-bursts.txt
 lines: 41-56
 lang: console
-note: Look for the gaps between the minutes, and for the largest count in one minute.
+note: Procure os intervalos entre os minutos e a maior contagem em um minuto.
 ---
 $ grep "503 Service Unavailable" e2-n16.log | grep -o "20[0-9][0-9]-[0-9-]* [0-9][0-9]:[0-9][0-9]" | sort | uniq -c
     286 2026-10-22 07:16

@@ -1,8 +1,8 @@
-title: the coordinator agent of the team file
+title: o agente coordenador do arquivo team
 source: manuals/docker-sandboxes-101/capture/fixtures/agents/team.yaml
 lines: 3-15
 lang: yaml
-note: The root agent has an iteration limit, one sub-agent, one handoff target and the background_agents toolset.
+note: O agente raiz tem um limite de iterações, um sub-agente, um destino de handoff e o toolset background_agents.
 ---
 agents:
   root:

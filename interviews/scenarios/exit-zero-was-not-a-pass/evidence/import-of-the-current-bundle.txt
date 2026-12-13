@@ -1,7 +1,7 @@
-title: rea evidence-import on the bundle that 6.7.0 wrote
+title: rea evidence-import no bundle que a versão 6.7.0 gravou
 source: manuals/reverse-engineering-101/capture/out/13-evidence-import.json
 lang: json
-note: The counts of a bundle that validates.
+note: As contagens de um bundle que valida.
 ---
 {
   "imported": 8,

@@ -1,6 +1,6 @@
 ---
 id: cancel-a-finished-task
-title: A shutdown that retried a cancel forever
+title: Um desligamento que tentou cancelar para sempre
 card: scenarios
 kind: incident
 level: 2
@@ -15,9 +15,9 @@ cheatsheet: [a2a, agent-failure-modes]
 related: [scenarios/task-not-found-in-two-bindings]
 updated: 2026-11-03
 system:
-  version: A2A 1.0.1 with the manual's capture kit (the test-runner, code-reviewer and deployer agents)
-  model: no model; the agents are deterministic fixtures
-  hardware: one machine, localhost, no network
+  version: A2A 1.0.1 com o kit de captura do manual (os agentes test-runner, code-reviewer e deployer)
+  model: nenhum modelo; os agentes são fixtures determinísticas
+  hardware: uma máquina, localhost, sem rede
 source:
   - manuals/a2a-101/capture/out/10-cancel.http
   - manuals/a2a-101/sections/4-4-cancel-task-and-terminal-states.md
@@ -27,53 +27,53 @@ source:
 
 ## Situation
 
-A supervisor service drives a fleet of remote agents. At the end of a run it lists every task it started and sends `CancelTask` to each one. Its rule for every call is simple: an error means "not yet", so the call goes out again until it returns a task. Last night the shutdown never finished. Two tasks on the `test-runner` agent answered an error on every attempt, for the whole night.
+Um serviço supervisor controla uma frota de agentes remotos. Ao final de uma execução, ele lista cada tarefa iniciada e envia `CancelTask` para cada uma. Sua regra para toda chamada é simples: um erro significa "ainda não", então a chamada é reenviada até retornar uma tarefa. Na noite passada, o desligamento nunca terminou. Duas tarefas no agente `test-runner` responderam com erro em toda tentativa, durante a noite inteira.
 
-The on-call engineer reads the supervisor log. One of the two tasks had been stopped by an operator earlier in the run, by hand, through the same agent. After the shutdown routine failed to cancel it, the engineer sent it the message "Try again" to wake it up, and got a second kind of error. The ticket says that the agent is stuck and asks for a restart of the agent. You have the four exchanges that the capture kit recorded for the same sequence of calls.
+O engenheiro de plantão lê o log do supervisor. Uma das duas tarefas havia sido parada por um operador mais cedo na execução, manualmente, pelo mesmo agente. Depois que a rotina de desligamento falhou ao cancelá-la, o engenheiro enviou a mensagem "Try again" para acordá-la e recebeu um segundo tipo de erro. O chamado diz que o agente está travado e pede o reinício dele. Você tem as quatro trocas que o kit de captura registrou para a mesma sequência de chamadas.
 
 ## Evidence
 
-- [the send that started the suite, and the state it came back in](evidence/the-send.txt)
-- [the reply to the first CancelTask](evidence/first-cancel.txt)
-- [the second CancelTask on the same id, status and code](evidence/second-cancel.txt)
-- [the detail inside the second cancel error](evidence/second-cancel-reason.txt)
-- [a message sent to the canceled task, and the code it got](evidence/message-after-cancel.txt)
-- [the detail inside the error for the message](evidence/message-after-cancel-reason.txt)
-- [what the specification and the implementations say about a repeated cancel](evidence/after-a-cancel-that-errors.txt)
+- [o envio que iniciou a suíte e o estado em que ela retornou](evidence/the-send.txt)
+- [a resposta ao primeiro CancelTask](evidence/first-cancel.txt)
+- [o segundo CancelTask no mesmo id, status e código](evidence/second-cancel.txt)
+- [o detalhe dentro do erro do segundo cancelamento](evidence/second-cancel-reason.txt)
+- [uma mensagem enviada à tarefa cancelada e o código recebido](evidence/message-after-cancel.txt)
+- [o detalhe dentro do erro para a mensagem](evidence/message-after-cancel-reason.txt)
+- [o que a especificação e as implementações dizem sobre um cancelamento repetido](evidence/after-a-cancel-that-errors.txt)
 
 ## Questions
 
-1. What did the first cancel return, and what did the task still carry?
-2. The second cancel and the later message got two different codes. What do their details have in common?
-3. Is a repeated cancel an error or a no-op? What does the specification say, and what do the kit and the reference implementation do?
-4. Which call tells the supervisor whether to keep going, and what are its three possible outcomes?
-5. How does the supervisor continue the work that the canceled task was doing?
+1. O que o primeiro cancelamento retornou, e o que a tarefa ainda carregava?
+2. O segundo cancelamento e a mensagem posterior receberam dois códigos diferentes. O que seus detalhes têm em comum?
+3. Um cancelamento repetido é um erro ou um no-op? O que diz a especificação e o que fazem o kit e a implementação de referência?
+4. Qual chamada informa ao supervisor se deve continuar tentando, e quais são seus três desfechos possíveis?
+5. Como o supervisor continua o trabalho que a tarefa cancelada estava fazendo?
 
 ## Walkthrough
 
-1. **Read the send.** The planner asked for the full suite with `returnImmediately` set, and the task came back in `TASK_STATE_SUBMITTED`. The task exists and runs while the client is away.
-2. **Read the first cancel.** The reply is the task itself, now in `TASK_STATE_CANCELED`, with the status message "Canceled at the client's request." The history holds the request and the agent's progress message, and the artifacts hold the two log chunks the suite had written. A cancel is a request that the server may refuse, and this one succeeded.
-3. **Read the second cancel.** The HTTP status is 200, because JSON-RPC errors travel in a 200. The body has an `error` with code -32002 and the message "Task cannot be canceled". The detail gives the reason `TASK_NOT_CANCELABLE` and, in `metadata`, the state `TASK_STATE_CANCELED`. The error does not say "try later". It says that the task already ended, and how.
-4. **Read the message.** The "Try again" message carries the task id and the context id of the canceled task. The code is -32004 and the reason is `UNSUPPORTED_OPERATION`. The metadata names the same state. A terminal task refuses a message, a cancel and a subscription. Only `GetTask` still answers.
-5. **Read the rule.** One section of the specification lists `TaskNotCancelableError` for a finished task, and another calls cancel idempotent. Both this server and the reference SDK return -32002, and a cancel on a deleted task may return not found. A client cannot know which server it meets, so after a cancel that errors it calls `GetTask`. Canceled means an earlier cancel worked. Another terminal state means the task ended first. Running means the server could not stop it.
-6. **Check the stop set.** Four states are terminal: completed, failed, canceled and rejected. A loop that waits for "a task" as its success condition never ends on a task that is already in one of them.
+1. **Leia o envio.** O planejador pediu a suíte completa com `returnImmediately` definido, e a tarefa voltou em `TASK_STATE_SUBMITTED`. A tarefa existe e executa enquanto o cliente está ausente.
+2. **Leia o primeiro cancelamento.** A resposta é a própria tarefa, agora em `TASK_STATE_CANCELED`, com a mensagem de status "Canceled at the client's request." O histórico guarda a requisição e a mensagem de progresso do agente, e os artefatos guardam os dois blocos de log que a suíte havia gravado. Um cancelamento é um pedido que o servidor pode recusar, e este teve sucesso.
+3. **Leia o segundo cancelamento.** O status HTTP é 200, porque erros JSON-RPC trafegam em um 200. O corpo tem um `error` com código -32002 e a mensagem "Task cannot be canceled". O detalhe traz o motivo `TASK_NOT_CANCELABLE` e, em `metadata`, o estado `TASK_STATE_CANCELED`. O erro não diz "tente mais tarde". Ele diz que a tarefa já terminou, e como.
+4. **Leia a mensagem.** A mensagem "Try again" carrega o id da tarefa e o id de contexto da tarefa cancelada. O código é -32004 e o motivo é `UNSUPPORTED_OPERATION`. Os metadados nomeiam o mesmo estado. Uma tarefa terminal recusa mensagem, cancelamento e assinatura. Apenas `GetTask` continua respondendo.
+5. **Leia a regra.** Uma seção da especificação lista `TaskNotCancelableError` para uma tarefa finalizada, e outra chama o cancelamento de idempotente. Tanto este servidor quanto o SDK de referência retornam -32002, e um cancelamento em uma tarefa excluída pode retornar não encontrado. Um cliente não tem como saber qual servidor vai encontrar, então após um cancelamento que retorna erro ele chama `GetTask`. Cancelado significa que um cancelamento anterior funcionou. Outro estado terminal significa que a tarefa terminou primeiro. Em execução significa que o servidor não conseguiu pará-la.
+6. **Verifique o conjunto de parada.** Quatro estados são terminais: concluído, falho, cancelado e rejeitado. Um loop que espera por "uma tarefa" como condição de sucesso nunca termina em uma tarefa que já está em um deles.
 
 ## Resolution
 
-Nothing was stuck. The supervisor's retry rule treated a permanent state as a transient error, and the engineer's "Try again" repeated the same mistake with a message. The fix is in the client. When `CancelTask` returns an error, the supervisor calls `GetTask` once and reads the state. A terminal state closes the entry. The code -32004 is read with its metadata, because the same code also covers a card without streaming and a card without an extended card. To continue the work, the supervisor starts a new task in the same context and names the finished task in `referenceTaskIds`. It never sends a message to a terminal task. In the capture, every call after the cancel is one request and one definitive answer, which is what the shutdown now takes: one pass over the list.
+Nada estava travado. A regra de retry do supervisor tratou um estado permanente como erro transitório, e o "Try again" do engenheiro repetiu o mesmo erro com uma mensagem. A correção fica no cliente. Quando `CancelTask` retorna erro, o supervisor chama `GetTask` uma vez e lê o estado. Um estado terminal encerra a entrada. O código -32004 é lido junto com seus metadados, porque o mesmo código também cobre um card sem streaming e um card sem extended card. Para continuar o trabalho, o supervisor inicia uma nova tarefa no mesmo contexto e referencia a tarefa finalizada em `referenceTaskIds`. Ele nunca envia uma mensagem para uma tarefa terminal. Na captura, toda chamada após o cancelamento é uma requisição e uma resposta definitiva, que é o que o desligamento agora leva: uma passada pela lista.
 
 ## Wrong turns
 
-- "Retry the cancel until it returns the task." The second cancel answers -32002 every time, and its metadata already names the final state. The retry can only stop when the client stops it.
-- "Message the task to restart it." A terminal task never changes again. The message gets -32004. New work is a new task, with the old id in `referenceTaskIds`.
-- "Read -32004 as 'this server does not support cancel'." The code covers three cases: no streaming, no extended card, and a terminal task. The message and the metadata, or a `GetTask`, tell them apart.
-- "Stop the loop on completed, failed and canceled." Rejected is terminal too. A loop that forgets it polls a refused task forever.
-- "Restart the agent." The agent answered every call at once with a correct error. A restart would throw away the task store and turn the next lookup into a not found.
+- "Tente cancelar novamente até que retorne a tarefa." O segundo cancelamento responde -32002 todas as vezes, e seus metadados já nomeiam o estado final. A repetição só para quando o cliente a interrompe.
+- "Envie uma mensagem para a tarefa reiniciá-la." Uma tarefa terminal nunca mais muda. A mensagem recebe -32004. Trabalho novo é uma nova tarefa, com o id antigo em `referenceTaskIds`.
+- "Leia -32004 como 'este servidor não suporta cancelamento'." O código cobre três casos: sem streaming, sem extended card e tarefa terminal. A mensagem e os metadados, ou um `GetTask`, diferenciam os casos.
+- "Pare o loop em concluído, falho e cancelado." Rejeitado também é terminal. Um loop que o esquece fica consultando uma tarefa recusada para sempre.
+- "Reinicie o agente." O agente respondeu a todas as chamadas imediatamente com um erro correto. Um reinício descartaria o armazenamento de tarefas e transformaria a próxima consulta em não encontrado.
 
 ## Generalize
 
-An error from a mutation is not a reason to repeat the mutation. Read the state that the error names, or fetch it, and decide from the state. Separate the errors that time will change from the ones that no later call can change, and let the terminal set of your state machine end every loop, including the states you did not expect.
+Um erro de uma mutação não é motivo para repetir a mutação. Leia o estado que o erro nomeia, ou busque-o, e decida a partir do estado. Separe os erros que o tempo vai mudar daqueles que nenhuma chamada posterior pode alterar, e deixe o conjunto terminal da sua máquina de estados encerrar todo loop, incluindo os estados que você não esperava.
 
 ## Taught in
 
-The [cancel page of A2A 101](../../../manuals/a2a-101/sections/4-4-cancel-task-and-terminal-states.md) walks through these four exchanges, [the state table](../../../manuals/a2a-101/sections/r-3-task-states.md) gives the client's next step for every state, [the errors page](../../../manuals/a2a-101/sections/5-5-errors.md) explains why one code covers three cases, and the [failure modes lesson](../../../phases/14-agent-engineering/26-failure-modes-agentic/) describes the cascade that starts when a client cannot tell "I failed" from "this cannot be done".
+A [página de cancelamento de A2A 101](../../../manuals/a2a-101/sections/4-4-cancel-task-and-terminal-states.md) percorre essas quatro trocas, a [tabela de estados](../../../manuals/a2a-101/sections/r-3-task-states.md) dá o próximo passo do cliente para cada estado, a [página de erros](../../../manuals/a2a-101/sections/5-5-errors.md) explica por que um código cobre três casos, e a [lição de modos de falha](../../../phases/14-agent-engineering/26-failure-modes-agentic/) descreve a cascata que começa quando um cliente não distingue "eu falhei" de "isso não pode ser feito".

@@ -1,7 +1,7 @@
-title: five consecutive scheduler lines from a run at ratio 1.0
+title: cinco linhas consecutivas do scheduler de uma execução na razão 1.0
 source: manuals/sglang-101/capture/gpu/out-l4/server-waves-default.log
 lang: text
-note: Count the running requests in the first line, then watch the two prefill batches and the decode that follows.
+note: Conte as requisições em execução na primeira linha, depois observe os dois lotes de prefill e o decode que segue.
 ---
 [2026-12-05 20:05:40 PID2690288] Prefill batch, #new-seq: 1, #new-token: 512, #cached-token: 0, token usage: 0.06, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 56.74
 [2026-12-05 20:05:40 PID2690288] Prefill batch, #new-seq: 2, #new-token: 1022, #cached-token: 0, token usage: 0.23, #running-req: 1, #queue-req: 5, #pending-token: 0, cuda graph: True, input throughput (token/s): 3204.28

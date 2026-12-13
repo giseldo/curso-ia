@@ -1,8 +1,8 @@
-title: what the shifted value is
+title: o que é o valor deslocado
 source: manuals/miles-101/capture/gpu/out-l4/logprobs-top-p.txt
 lines: 14-16
 lang: text
-note: The residual against the formula is near zero, so the shift is the renormalization.
+note: O resíduo contra a fórmula é próximo de zero, logo o deslocamento é a renormalização.
 ---
 vLLM processed_logprobs minus (reference - log of the top-p kept mass): median residual 8e-9.
 So processed_logprobs is the logprob after the nucleus is renormalized, and raw_logprobs is the full-vocabulary logprob.

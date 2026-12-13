@@ -1,6 +1,6 @@
 ---
 id: plausible-is-not-equal
-title: A rebuilt function that was plausible, not equal
+title: Uma função reconstruída plausível, mas não igual
 card: scenarios
 kind: incident
 level: 4
@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: rea 6.7.0 at 27dc42d with the Ghidra provider
   model: no model; the fixtures are the ledger binaries built at -O1 and -O2
-  hardware: one aarch64 Mac
+  hardware: um Mac aarch64
 source:
   - manuals/reverse-engineering-101/capture/out/10-mcp-22-verify-reconstruction.json
   - manuals/reverse-engineering-101/capture/out/17-harness.txt
@@ -30,56 +30,56 @@ source:
 
 ## Situation
 
-An agent is asked to rebuild two functions of the `ledger` fixture from Ghidra pseudocode, `percent_change` and `grade`, so that a team can drop the original object file. It writes `percent_change` with the `long` that the decompiler offered and `grade` as four threshold comparisons. It runs the ten hand-written tests of the lesson harness, and all ten pass. It then calls `verify_reconstruction` over two `compare_functions` records that cover the `-O1` and `-O2` builds, sees two claims pass and two fail, and reports: "percent_change is verified equal; total has changed between builds, so the compiler broke it."
+Um agente recebe a tarefa de reconstruir duas funções da fixture `ledger` a partir do pseudocódigo do Ghidra, `percent_change` e `grade`, para que o time possa descartar o arquivo objeto original. Ele escreve `percent_change` com o `long` que o descompilador ofereceu e `grade` como quatro comparações de limiar. Ele executa os dez testes escritos à mão do harness da lição, e todos os dez passam. Em seguida, chama `verify_reconstruction` sobre dois registros `compare_functions` que cobrem os builds `-O1` e `-O2`, vê duas afirmações passarem e duas falharem, e reporta: "percent_change está verificado como igual; total mudou entre builds, então o compilador o quebrou."
 
-The team lead reads the report and asks two questions. What does a passed claim in that tool prove about a function, and what does a failed one prove? And which test decides whether the rebuilt functions are equal to the originals? You have the verification record, the harness notes, and the harness outputs for two candidate pairs.
+A liderança do time lê o relatório e faz duas perguntas. O que uma afirmação aprovada nessa ferramenta prova sobre uma função, e o que uma reprovada prova? E qual teste decide se as funções reconstruídas são iguais às originais? Você tem o registro de verificação, as notas do harness e as saídas do harness para dois pares candidatos.
 
 ## Evidence
 
-- [the verification status, the summary, and the first claim](evidence/verify-status-and-first-claim.txt)
-- [the total-assembly claim](evidence/total-assembly-claim.txt)
-- [what the harness is and what it ran](evidence/the-harness.txt)
-- [the agent's pair over the grid, head and first mismatch](evidence/plausible-pair.txt)
-- [the two grade cells that the threshold rebuild got wrong](evidence/plausible-grade-misses.txt)
-- [the equal pair over the same grid](evidence/equal-pair.txt)
-- [a rebuild with one wrong table entry in the byte comparison](evidence/wrong-constant-passes-bytes.txt)
+- [o status da verificação, o resumo e a primeira afirmação](evidence/verify-status-and-first-claim.txt)
+- [a afirmação de assembly de total](evidence/total-assembly-claim.txt)
+- [o que é o harness e o que ele executou](evidence/the-harness.txt)
+- [o par do agente na grade, início e primeira divergência](evidence/plausible-pair.txt)
+- [as duas células de grade que a reconstrução por limiar errou](evidence/plausible-grade-misses.txt)
+- [o par igual na mesma grade](evidence/equal-pair.txt)
+- [uma reconstrução com uma entrada errada na tabela na comparação de bytes](evidence/wrong-constant-passes-bytes.txt)
 
 ## Questions
 
-1. A claim passed with `observed_status: "unchanged"`. What was compared, and what does unchanged mean here?
-2. The `total` claims failed although both builds come from one source line. Does a failed claim say that the function changed its behaviour?
-3. All ten naive tests passed for the agent's pair. How many of the 92 grid cells did it get wrong, and which hazard classes do the failures belong to?
-4. Which pair agrees on every cell, and what else must that pair pass before you call it equal?
-5. A candidate with one wrong table entry has equal masked bytes and matching relocations. What check catches it?
-6. Write the acceptance rule for a rebuilt function, in order.
+1. Uma afirmação passou com `observed_status: "unchanged"`. O que foi comparado, e o que inalterado significa aqui?
+2. As afirmações de `total` falharam embora ambos os builds venham de uma única linha de código-fonte. Uma afirmação reprovada diz que a função mudou seu comportamento?
+3. Todos os dez testes ingênuos passaram para o par do agente. Quantas das 92 células da grade ele errou, e a quais classes de risco pertencem as falhas?
+4. Qual par concorda em cada célula, e em que mais esse par precisa passar antes de você chamá-lo de igual?
+5. Um candidato com uma entrada errada na tabela tem bytes mascarados iguais e relocações correspondentes. Qual verificação o pega?
+6. Escreva a regra de aceitação para uma função reconstruída, em ordem.
 
 ## Walkthrough
 
-1. **Read what the verifier compares.** The verification record has `status: "fail"` with two passed and two failed structural claims. The first claim, `percent-change-assembly`, reads `pass` with an observed status of `unchanged`. A structural claim takes its status from one dimension of one `compare_functions` record, and that dimension is a line diff of the text that Ghidra printed. So a pass says that the two assembly texts matched line for line, and nothing more. The record's own limitation says that a pass is no proof that the whole implementation is equivalent.
-2. **Read the failed claim.** `total-assembly` reads `fail` with an observed status of `changed`. The `-O2` build of `total` has different Ghidra text from the `-O1` build, because the optimizer unrolled the loop. The manual counts 62 instructions where `-O1` had 13. One source line, two texts. A failed text claim does not say that behaviour changed, and the agent's sentence about a broken `total` has no support.
-3. **Read what the harness does.** The harness notes describe two legs. Leg one compiles the original source and each candidate into one program and runs both over 92 cells. Leg two compiles each candidate for the original target and compares it with the original object after relocation masking. rea 6.7.0 has neither leg; this is the part that the agent had to run and did not.
-4. **Read the agent's pair on the grid.** The plausible pair is the `long` rebuild of `percent_change` with the threshold rebuild of `grade`. `naive_passed` is true and the mismatch list starts at once: at `before` 3 and `after` 2147483647 the original returns -133 and the candidate returns -1431655899. The manual's count over the file is 28 of the 92 cells, 26 of them overflow cells of `percent_change` where the original wraps the product to 32 bits before it divides and the `long` rebuild does not.
-5. **Read the two grade cells.** The threshold rebuild returns 4 for a score of 110 and for `INT_MAX`, where the original switch has no case and returns 0. The hazard class is "beyond the switch". Ten naive tests never reached either hazard, which is why they all passed.
-6. **Read the equal pair.** The pair that multiplies first and keeps the switch has an empty mismatch list and an empty oracle disagreement list on the same 92 cells. That is leg one passed. It is still not a proof of equal bytes.
-7. **Read leg two on the wrong constant.** The candidate `grade_case10_wrong` has 46 code bytes equal to the original after masking, one relocation of the same offset, type and section, and the status `fail`. Its table reads 1, 2, 3, 4, 3 against the original's 1, 2, 3, 4, 4. Only the read through the relocation catches it. A rebuild can pass a text claim, pass the masked byte compare, and still compute a different grade.
+1. **Leia o que o verificador compara.** Esse registro tem `status: "fail"` com duas afirmações estruturais aprovadas e duas reprovadas. A primeira afirmação, `percent-change-assembly`, lê `pass` com status observado `unchanged`. Uma afirmação estrutural obtém seu status de uma dimensão de um registro `compare_functions`, e essa dimensão é um diff linha a linha do texto que o Ghidra imprimiu. Portanto, uma aprovação diz que os dois textos de assembly coincidiram linha por linha, e nada mais. A própria limitação do registro diz que uma aprovação não prova que toda a implementação seja equivalente.
+2. **Leia a afirmação reprovada.** `total-assembly` lê `fail` com status observado `changed`. O build `-O2` de `total` tem texto do Ghidra diferente do build `-O1`, porque o otimizador desenrolou o loop. O manual conta 62 instruções onde `-O1` tinha 13. Uma linha de código-fonte, dois textos. Uma afirmação de texto reprovada não diz que o comportamento mudou, e a frase do agente sobre um `total` quebrado não tem suporte.
+3. **Leia o que o harness faz.** As notas do harness descrevem duas etapas. A etapa um compila o código-fonte original e cada candidato em um único programa e executa ambos sobre 92 células. A etapa dois compila cada candidato para o alvo original e o compara com o objeto original após mascaramento de relocações. O rea 6.7.0 não tem nenhuma das duas etapas; esta é a parte que o agente precisava rodar e não rodou.
+4. **Leia o par do agente na grade.** O par plausível é a reconstrução com `long` de `percent_change` com a reconstrução por limiar de `grade`. `naive_passed` é verdadeiro e a lista de divergências começa de imediato: em `before` 3 e `after` 2147483647 o original retorna -133 e o candidato retorna -1431655899. A contagem do manual no arquivo é 28 das 92 células, sendo 26 delas células de overflow de `percent_change` onde o original faz wrap do produto para 32 bits antes de dividir e a reconstrução com `long` não faz.
+5. **Leia as duas células de grade.** A reconstrução por limiar retorna 4 para uma pontuação de 110 e para `INT_MAX`, onde o switch original não tem case e retorna 0. A classe de risco é "além do switch". Dez testes ingênuos nunca alcançaram nenhum dos dois riscos, motivo pelo qual todos passaram.
+6. **Leia o par igual.** O par que multiplica primeiro e mantém o switch tem uma lista de divergências vazia e uma lista de discordâncias de oráculo vazia nas mesmas 92 células. Isso é a etapa um aprovada. Ainda não é prova de bytes iguais.
+7. **Leia a etapa dois na constante errada.** O candidato `grade_case10_wrong` tem 46 bytes de código iguais ao original após o mascaramento, uma relocação com o mesmo offset, tipo e seção, e o status `fail`. Sua tabela lê 1, 2, 3, 4, 3 contra 1, 2, 3, 4, 4 do original. Somente a leitura através da relocação o pega. Uma reconstrução pode passar na afirmação de texto, passar na comparação de bytes mascarados e ainda assim calcular uma nota diferente.
 
 ## Resolution
 
-The report is withdrawn and rewritten. The `percent_change` claims that passed say that Ghidra printed the same text for both builds, and the `total` claims that failed say that it printed different text; neither says anything about behaviour, and nothing in the `-O2` build is broken. The agent's two candidates are plausible: they compile, they pass the ten naive tests, and they fail 28 of the 92 grid cells. The accepted candidates are the multiply-first `percent_change` and the switch `grade`. They agree with the original on all 92 cells, their masked bytes equal the original's, their relocation records have the same shape, and the table they reference reads 1, 2, 3, 4, 4 on both sides.
+O relatório é retirado e reescrito. As afirmações de `percent_change` que passaram dizem que o Ghidra imprimiu o mesmo texto para ambos os builds, e as afirmações de `total` que falharam dizem que ele imprimiu texto diferente; nenhuma delas diz algo sobre comportamento, e nada no build `-O2` está quebrado. Os dois candidatos do agente são plausíveis: eles compilam, passam nos dez testes ingênuos e falham em 28 das 92 células da grade. Os candidatos aceitos são o `percent_change` que multiplica primeiro e o `grade` com switch. Eles concordam com o original em todas as 92 células, seus bytes mascarados são iguais aos do original, seus registros de relocação têm o mesmo formato e a tabela que referenciam lê 1, 2, 3, 4, 4 nos dois lados.
 
-The acceptance rule the team writes down has four steps, and nothing weaker than a pass at any step adds up to a pass: the structural claims pass in rea, leg one agrees on every grid cell on a named host, leg two matches the masked bytes and the relocation records, and the bytes that each relocation points at are read and compared. The host and the compiler are recorded with the proof, because the trap cell returns a value on this arm64 host and traps on x86-64.
+A regra de aceitação que o time registra tem quatro passos, e nada mais fraco que uma aprovação em qualquer passo soma uma aprovação final: as afirmações estruturais passam no rea, a etapa um concorda em cada célula da grade em um host nomeado, a etapa dois casa os bytes mascarados e os registros de relocação, e os bytes para os quais cada relocação aponta são lidos e comparados. O host e o compilador são registrados junto à prova, porque a célula de trap retorna um valor neste host arm64 e gera trap em x86-64.
 
 ## Wrong turns
 
-- "verify_reconstruction passed for percent_change, so the rebuild is verified." The claims compared two Ghidra texts of two builds of the original. They never saw the rebuild, and a pass means same text.
-- "The total claims failed, so the compiler changed what total computes." Different text from one source line. The failure says the texts differ and stops there.
-- "Ten tests pass, including a zero divisor and a negative score, so the rebuild is right." None of the ten reaches an overflow cell or a score beyond the last case. The grid has 92 cells for that reason.
-- "The masked bytes are equal and the relocation matches, so skip the table read." That is the one check that fails the wrong-constant candidate. Read the bytes each relocation points at.
+- "verify_reconstruction passou para percent_change, então a reconstrução está verificada." As afirmações compararam dois textos do Ghidra de dois builds do original. Elas nunca viram a reconstrução, e passar significa mesmo texto.
+- "As afirmações de total falharam, então o compilador mudou o que total calcula." Texto diferente a partir de uma única linha de código-fonte. A falha diz que os textos diferem e para por aí.
+- "Dez testes passam, incluindo divisor zero e pontuação negativa, então a reconstrução está certa." Nenhum dos dez alcança uma célula de overflow ou uma pontuação além do último case. A grade tem 92 células por esse motivo.
+- "Os bytes mascarados são iguais e a relocação bate, então pule a leitura da tabela." Essa é a única verificação que reprova o candidato com constante errada. Leia os bytes para os quais cada relocação aponta.
 
 ## Generalize
 
-A verifier can only grade the claims it was built to grade, and its pass carries the limitation it prints. Before you accept a verdict, ask what was compared and against what, and whether the artifact you care about was ever an input. For a rebuilt function, equality is a chain of checks, each one catching a defect the one before lets through: text, behaviour over a grid that reaches every hazard the listing shows, masked bytes, and the data those bytes point at. Tests that pass without reaching a hazard measure nothing about it.
+Um verificador só consegue avaliar as afirmações para as quais foi construído, e sua aprovação carrega a limitação que ele imprime. Antes de aceitar um veredito, pergunte o que foi comparado contra o quê, e se o artefato que importa para você sequer foi uma entrada. Para uma função reconstruída, igualdade é uma cadeia de verificações, cada uma pegando um defeito que a anterior deixa passar: texto, comportamento em uma grade que alcança todo risco mostrado na listagem, bytes mascarados e os dados para os quais esses bytes apontam. Testes que passam sem alcançar um risco não medem nada sobre ele.
 
 ## Taught in
 
-The [verification page of Reverse Engineering 101](../../../manuals/reverse-engineering-101/sections/7-1-verify-reconstruction.md#what-a-pass-does-not-prove) reads the four claims, the [harness page](../../../manuals/reverse-engineering-101/sections/7-2-a-proof-harness-outside-rea.md#leg-two-recompile-and-compare-bytes) runs both legs over these candidates, [lesson 36](../../../phases/13-tools-and-protocols/36-rebuild-and-prove-equal/) builds the harness, and the [failure modes lesson](../../../phases/14-agent-engineering/26-failure-modes-agentic/) names a success claim that no state check supports.
+A [página de verificação de Reverse Engineering 101](../../../manuals/reverse-engineering-101/sections/7-1-verify-reconstruction.md#what-a-pass-does-not-prove) lê as quatro afirmações, a [página do harness](../../../manuals/reverse-engineering-101/sections/7-2-a-proof-harness-outside-rea.md#leg-two-recompile-and-compare-bytes) executa ambas as etapas sobre esses candidatos, a [lição 36](../../../phases/13-tools-and-protocols/36-rebuild-and-prove-equal/) constrói o harness e a [lição de modos de falha](../../../phases/14-agent-engineering/26-failure-modes-agentic/) nomeia uma afirmação de sucesso que nenhuma verificação de estado sustenta.

@@ -1,8 +1,8 @@
-title: the end of the weight load
+title: o fim do carregamento dos pesos
 source: manuals/vllm-101/capture/gpu/out-gb10/server-load-vllm.log
 lines: 41-44
 lang: text
-note: Read the seconds in the first and the last line, and the memory that the weights took.
+note: Leia os segundos na primeira e na última linha e a memória que os pesos consumiram.
 ---
 (EngineCore pid=143) INFO 10-21 10:58:44 [default_loader.py:484] Loading weights took 325.26 seconds
 (EngineCore pid=143) INFO 10-21 10:58:44 [unquantized.py:504] Using MoEPrepareAndFinalizeNoDPEPModular

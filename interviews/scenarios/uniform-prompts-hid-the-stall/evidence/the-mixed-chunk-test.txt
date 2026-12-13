@@ -1,8 +1,8 @@
-title: SGLang with the mixed chunk against vLLM, by ratio
+title: SGLang com mixed chunk contra vLLM, por razão
 source: manuals/sglang-101/sections/5-3-reading-other-peoples-benchmarks.md
 lines: 294-302
 lang: text
-note: Read the three P99 ITL values on each row, then the cost at fixed lengths.
+note: Leia os três valores de P99 de ITL em cada linha, depois o custo em comprimentos fixos.
 ---
 | Length ratio | Output tok/s, SGLang mixed chunk / vLLM | Median TPOT, SGLang mixed chunk / vLLM | P99 ITL, SGLang default / mixed chunk / vLLM |
 |---|---|---|---|

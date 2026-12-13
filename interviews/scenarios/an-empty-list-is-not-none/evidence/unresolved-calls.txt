@@ -1,8 +1,8 @@
-title: the unresolved_calls facet of the same dossier
+title: a faceta unresolved_calls do mesmo dossiê
 source: manuals/reverse-engineering-101/capture/out/10-mcp-09-analyze-function-percent-change-O1.json
 lines: 1244-1245
 lang: json
-note: Also empty. Read it together with the coverage block before you decide what empty means.
+note: Também vazia. Leia em conjunto com o bloco de cobertura antes de decidir o que vazio significa.
 ---
           "unresolved_calls": [],
           "referenced_strings": [],

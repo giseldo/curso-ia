@@ -1,8 +1,8 @@
-title: the L4 rate sweep from 0.5 to 16 requests per second
+title: a varredura de taxa na L4 de 0.5 a 16 requisições por segundo
 source: manuals/vllm-101/sections/r-7-lab-notes.md
 lines: 81-96
 lang: text
-note: Follow the median TTFT column down the table, then read the output and the clock columns.
+note: Siga a coluna de mediana de TTFT descendo pela tabela, depois leia as colunas de saída e de clock.
 ---
 ### L4, rate: requests each second, 512 prompt and 128 output tokens
 

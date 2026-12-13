@@ -1,8 +1,8 @@
-title: the count of failed transfers and the benchmark summary at 8 requests per second
+title: a contagem de transferências com falha e o resumo do benchmark a 8 requisições por segundo
 source: manuals/sglang-101/capture/gpu/incidents/l4-pd-mooncake-tcp-queue.txt
 lines: 10-14
 lang: text
-note: Compare the successful requests with the retokenized tokens and the mean TTFT.
+note: Compare as requisições bem-sucedidas com os tokens retokenizados e o TTFT médio.
 ---
 Prefill transfer failed lines: 2902
 Successful requests:                     240       

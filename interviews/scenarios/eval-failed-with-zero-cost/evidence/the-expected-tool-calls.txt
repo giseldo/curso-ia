@@ -1,8 +1,8 @@
-title: the expected tool calls of the list-files eval
+title: as chamadas de ferramenta esperadas da eval list-files
 source: manuals/docker-sandboxes-101/capture/fixtures/evals/list-files.json
 lines: 13-30
 lang: json
-note: One call to list_directory, and nothing else.
+note: Uma chamada para list_directory, e nada mais.
 ---
     {
       "message": {

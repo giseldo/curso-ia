@@ -1,8 +1,8 @@
-title: the default chunk and the largest decode batch, by GPU memory
+title: o chunk padrão e o maior lote de decode, por memória da GPU
 source: manuals/sglang-101/sections/4-1-forwardmode-and-cuda-graphs.md
 lines: 52-59
 lang: text
-note: Find the row for a card of 20 to 35 GB.
+note: Encontre a linha para uma placa de 20 a 35 GB.
 ---
 | GPU memory | Example GPUs | Decode `max_bs` at TP below 4 | At TP 4 or more | `chunked_prefill_size` |
 |---|---|---|---|---|

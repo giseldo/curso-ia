@@ -1,6 +1,6 @@
 ---
 id: graphs-off-to-start-faster
-title: CUDA graphs turned off to start faster
+title: Grafos CUDA desligados para iniciar mais rápido
 card: scenarios
 kind: incident
 level: 2
@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: SGLang 0.5.22
   model: Qwen/Qwen3-30B-A3B-Instruct-2507
-  hardware: one GB10 with 128 GB of unified memory
+  hardware: um GB10 com 128 GB de memória unificada
 source:
   - manuals/sglang-101/capture/gpu/out-gb10/server-no-cuda-graph.command.txt
   - manuals/sglang-101/capture/gpu/out-gb10/server-default.command.txt
@@ -33,56 +33,56 @@ source:
 
 ## Situation
 
-A team runs `Qwen/Qwen3-30B-A3B-Instruct-2507` on GB10 nodes behind an autoscaler. New pods take more than six minutes to become ready, so the autoscaler starts extra pods during every ramp and the bill grows. An engineer reads the startup log, sees that it captures CUDA graphs twice, and proposes to disable both graph backends: "capture is pure startup cost, and the prefill capture alone takes half a minute". A reviewer blocks the change: "graphs are what make decode fast, you will double the time per token".
+Uma equipe executa `Qwen/Qwen3-30B-A3B-Instruct-2507` em nós GB10 atrás de um autoscaler. Novos pods levam mais de seis minutos para ficar prontos, então o autoscaler sobe pods extras durante cada rampa e a conta cresce. Um engenheiro lê o log de inicialização, vê que ele captura grafos CUDA duas vezes e propõe desabilitar ambos os backends de grafo: "captura é custo puro de startup, e a captura de prefill sozinha leva meio minuto". Um revisor bloqueia a mudança: "grafos são o que deixam o decode rápido, você vai dobrar o tempo por token".
 
-Both have read the same log and neither has measured. The pod has been restarted with each setting, and the kit output for both servers is on the shared drive.
+Ambos leram o mesmo log e nenhum dos dois mediu. O pod foi reiniciado com cada configuração, e a saída do kit para ambos os servidores está no disco compartilhado.
 
 ## Evidence
 
-- [the server command with both graph backends disabled](evidence/the-change.txt)
-- [the end of startup on the default server, with the timings line](evidence/startup-with-graphs.txt)
-- [the startup phases of the server without graphs](evidence/startup-without-graphs.txt)
-- [median TPOT and output with and without graphs, three seeds, 1 to 64 users](evidence/decode-on-the-gb10.txt)
-- [one kit run at one user with graphs on](evidence/one-user-with-graphs.txt)
-- [the same kit run at one user with graphs off](evidence/one-user-without-graphs.txt)
-- [the position of the manual on graphs, memory and startup](evidence/the-position.txt)
+- [o comando do servidor com ambos os backends de grafo desabilitados](evidence/the-change.txt)
+- [o fim da inicialização no servidor padrão, com a linha de timings](evidence/startup-with-graphs.txt)
+- [as fases de inicialização do servidor sem grafos](evidence/startup-without-graphs.txt)
+- [TPOT mediano e saída com e sem grafos, três seeds, 1 a 64 usuários](evidence/decode-on-the-gb10.txt)
+- [uma execução do kit com um usuário com grafos ligados](evidence/one-user-with-graphs.txt)
+- [a mesma execução do kit com um usuário com grafos desligados](evidence/one-user-without-graphs.txt)
+- [a posição do manual sobre grafos, memória e inicialização](evidence/the-position.txt)
 
 ## Questions
 
-1. From the startup timings line, where do the six minutes go, and how much of that is graph capture?
-2. What does a CUDA graph remove from a decode step, and on which model and GPU is that removal worth the most?
-3. Read the two kit runs at one user. What did graphs change in the typical token gap, and what in the worst one?
-4. The three-seed table shows a GB10 result that differs from the L4 result in the manual. Why would two cards disagree about the same feature?
-5. Does disabling graphs fix the autoscaler? What does?
-6. When would the reviewer be right? Name the model shape and the load.
+1. Pela linha de timings da inicialização, para onde vão os seis minutos, e quanto disso é captura de grafo?
+2. O que um grafo CUDA remove de um passo de decode, e em qual modelo e GPU essa remoção vale mais?
+3. Leia as duas execuções do kit com um usuário. O que os grafos mudaram no intervalo típico entre tokens, e o que mudaram no pior caso?
+4. A tabela de três seeds mostra um resultado no GB10 que difere do resultado na L4 no manual. Por que duas placas discordariam sobre o mesmo recurso?
+5. Desabilitar os grafos resolve o autoscaler? O que resolve?
+6. Quando o revisor estaria certo? Nomeie o formato do modelo e a carga.
 
 ## Walkthrough
 
-1. **Read the timings line of the default server.** It reads `load_weight=323.61`, `kv_cache_allocation=2.09`, `scheduler_e2e=369.03`, `cuda_graph={prefill=35.06, decode=4.61, ...}` and `tokenizer_e2e=373.52`. The weight load is 323.61 s of a 373.52 s start. The prefill capture took 35.06 s and the decode capture 4.61 s. The captures also cost memory: the section gives 2.14 GB for prefill and 1.73 GB for decode.
-2. **Read the startup without graphs.** The server logged that the prefill graph was disabled because the config resolved the backend to `disabled`, allocated a pool of 258017 tokens against 227243 with graphs, and finished with `scheduler_e2e=341.39` and `tokenizer_e2e=346.34`, with every graph field at 0.00. Its weight load was 322.24 s. So the change saved the capture time and bought a larger pool, and the start still took 346.34 s, because 322.24 s of weight load sit inside it.
-3. **Know what a graph saves.** A decode step is hundreds of small kernel launches, one token per request each. A graph records them once and replays them with one CPU call. The saving is launch time, a fixed cost per step that matters when the step itself is short: a small dense model on a fast GPU at batch 1 is the case the mechanism was built for.
-4. **Read the three-seed table.** On this mixture-of-experts model on the GB10, the median TPOT was 32.52 ms with graphs against 33.09 without at one user, 102.21 against 104.77 at 8 users, and 254.06 against 253.77 at 64. Output was 29.14 against 28.72, 74.11 against 73.46, and 235.38 against 235.79. The manual's reading: a step of this model takes about 32 ms at batch 1, memory bandwidth sets that time, and the launch time a graph removes is small next to it.
-5. **Read the kit's single runs.** At one user with graphs: a median TPOT of 30.84 ms, a median ITL of 30.79 and a P99 ITL of 32.21. Without graphs: 31.29, 31.40 and 41.72. The medians agree with the three-seed table. The P99 ITL moved more, from 32.21 to 41.72 ms, but these are single runs with no clock record, so the tail is a lead to measure, not a result. At 8 users the kit read 97.30 against 100.03 ms. Do not use the first-token column of these runs for the comparison, because the kit never flushed the cache between runs.
-6. **Read the position.** Keep graphs on and size them to your traffic. Do not turn them off to fix memory; lower `--cuda-graph-max-bs-decode` or `--mem-fraction-static` instead. On the GB10 graphs changed decode by 3 percent or less, and on the L4 with a dense 8B model they saved about 1 percent of each step. The old flag `--disable-cuda-graph` still works at v0.5.22 and is deprecated in favor of the two per-phase flags in the command.
+1. **Leia a linha de timings do servidor padrão.** Ela traz `load_weight=323.61`, `kv_cache_allocation=2.09`, `scheduler_e2e=369.03`, `cuda_graph={prefill=35.06, decode=4.61, ...}` e `tokenizer_e2e=373.52`. O carregamento dos pesos consome 323.61 s de uma inicialização de 373.52 s. A captura de prefill levou 35.06 s e a captura de decode 4.61 s. As capturas também custam memória: a seção informa 2.14 GB para prefill e 1.73 GB para decode.
+2. **Leia a inicialização sem grafos.** O servidor registrou que o grafo de prefill foi desabilitado porque a config resolveu o backend para `disabled`, alocou um pool de 258017 tokens contra 227243 com grafos, e terminou com `scheduler_e2e=341.39` e `tokenizer_e2e=346.34`, com todo campo de grafo em 0.00. Seu carregamento de pesos foi de 322.24 s. Logo a mudança economizou o tempo de captura e comprou um pool maior, e o start ainda levou 346.34 s, porque 322.24 s de carregamento de pesos estão dentro dele.
+3. **Saiba o que um grafo economiza.** Um passo de decode é formado por centenas de pequenos lançamentos de kernel, um token por requisição cada. Um grafo os grava uma vez e os reproduz com uma chamada de CPU. A economia é tempo de lançamento, um custo fixo por passo que importa quando o passo em si é curto: um modelo denso pequeno em uma GPU rápida com batch 1 é o caso para o qual o mecanismo foi construído.
+4. **Leia a tabela de três seeds.** Nesse modelo mixture-of-experts no GB10, o TPOT mediano foi 32.52 ms com grafos contra 33.09 sem eles com um usuário, 102.21 contra 104.77 com 8 usuários e 254.06 contra 253.77 com 64. A saída foi 29.14 contra 28.72, 74.11 contra 73.46 e 235.38 contra 235.79. A leitura do manual: um passo desse modelo leva cerca de 32 ms no batch 1, a largura de banda de memória define esse tempo, e o tempo de lançamento que um grafo remove é pequeno perto dele.
+5. **Leia as execuções isoladas do kit.** Com um usuário e grafos ligados: TPOT mediano de 30.84 ms, ITL mediano de 30.79 e ITL P99 de 32.21. Sem grafos: 31.29, 31.40 e 41.72. As medianas concordam com a tabela de três seeds. O ITL P99 se moveu mais, de 32.21 para 41.72 ms, mas essas são execuções isoladas sem registro de clock, então a cauda é uma pista para medir, não um resultado. Com 8 usuários, o kit leu 97.30 contra 100.03 ms. Não use a coluna de primeiro token dessas execuções para a comparação, porque o kit nunca limpou o cache entre execuções.
+6. **Leia a posição.** Mantenha os grafos ligados e dimensione-os para o seu tráfego. Não os desligue para corrigir memória; reduza `--cuda-graph-max-bs-decode` ou `--mem-fraction-static` no lugar. No GB10 os grafos mudaram o decode em 3 por cento ou menos, e na L4 com um modelo denso de 8B eles economizaram cerca de 1 por cento de cada passo. A flag antiga `--disable-cuda-graph` ainda funciona na v0.5.22 e está depreciada em favor das duas flags por fase no comando.
 
 ## Resolution
 
-Neither engineer was right about the size. Disabling the graphs saved the capture, 35.06 s for prefill and 4.61 s for decode, and the start still took 346.34 s instead of 373.52, because 322.24 s of weight load dominate the start. On the decode side the reviewer's fear did not materialize on this model and card: the median time per token changed by 3 percent or less from 1 to 64 users, and the output stayed within the seed spread.
+Nenhum dos dois engenheiros estava certo sobre a magnitude. Desabilitar os grafos economizou a captura, 35.06 s para prefill e 4.61 s para decode, e a inicialização ainda levou 346.34 s em vez de 373.52, porque 322.24 s de carregamento de pesos dominam o início. Do lado do decode, o medo do revisor não se concretizou nesse modelo e placa: o tempo mediano por token mudou 3 por cento ou menos de 1 a 64 usuários, e a saída ficou dentro da variação entre seeds.
 
-So the change does not solve the ramp, and the weight load is the problem to work on. Keep the weights on a local drive, keep the server running between ramps, mount the kernel caches and the model cache on volumes that survive the pod, and set the readiness probe and the scale-up policy from the measured 373.52 s, as the operating page describes. Keep the graphs on, because a server without decode graphs pays launch time on every token for every user, and that cost shows on smaller dense models where the step is short. If the team wants the memory back, the lever is `--cuda-graph-max-bs-decode`, not the capture itself. Before any change of this kind, measure the pair with a clock record and three seeds, as the table did, and read the tail as well as the median.
+Portanto a mudança não resolve a rampa, e o carregamento dos pesos é o problema a atacar. Mantenha os pesos em um disco local, mantenha o servidor rodando entre rampas, monte os caches de kernel e o cache de modelo em volumes que sobrevivam ao pod, e defina o probe de readiness e a política de scale-up a partir dos 373.52 s medidos, como descreve a página de operação. Mantenha os grafos ligados, porque um servidor sem grafos de decode paga tempo de lançamento em cada token para cada usuário, e esse custo aparece em modelos densos menores onde o passo é curto. Se a equipe quiser a memória de volta, a alavanca é `--cuda-graph-max-bs-decode`, não a captura em si. Antes de qualquer mudança desse tipo, meça o par com registro de clock e três seeds, como fez a tabela, e leia tanto a cauda quanto a mediana.
 
 ## Wrong turns
 
-- "Capture is pure startup cost, so remove it." It is 35.06 plus 4.61 s of a start that spends 323.61 s loading weights. Removing it moved the start from 373.52 to 346.34 s and left the ramp problem in place.
-- "Without graphs the time per token doubles." On this mixture-of-experts model on the GB10, the median TPOT moved from 32.52 to 33.09 ms at one user and from 254.06 to 253.77 at 64. The step is bound by memory bandwidth, not by launches.
-- "The GB10 result settles it for every model." On the L4 with a dense 8B model the graphs saved about 1 percent of each step, and on a small model on a fast GPU the launch share is larger still. The saving is a property of the step length.
-- "Turn graphs off to get the KV pool back." The pool grew from 227243 to 258017 tokens, but the manual says to lower the graph batch size or the memory fraction instead, so that decode keeps its graphs.
-- "Read the kit's first-token column to settle the tail." The kit never flushed the cache between runs, so the first token is not comparable. The P99 ITL gap at one user, 32.21 against 41.72 ms, needs a run with seeds and a clock record first.
+- "Captura é custo puro de startup, então remova." São 35.06 mais 4.61 s de uma inicialização que gasta 323.61 s carregando pesos. Removê-la moveu o início de 373.52 para 346.34 s e deixou o problema da rampa intacto.
+- "Sem grafos o tempo por token dobra." Nesse modelo mixture-of-experts no GB10, o TPOT mediano foi de 32.52 para 33.09 ms com um usuário e de 254.06 para 253.77 com 64. O passo é limitado pela largura de banda de memória, não por lançamentos.
+- "O resultado do GB10 decide para todo modelo." Na L4 com um modelo denso de 8B os grafos economizaram cerca de 1 por cento de cada passo, e em um modelo pequeno em uma GPU rápida a fatia de lançamento é ainda maior. A economia é uma propriedade da duração do passo.
+- "Desligue os grafos para recuperar o pool de KV." O pool cresceu de 227243 para 258017 tokens, mas o manual orienta reduzir o tamanho do lote de grafo ou a fração de memória no lugar, para que o decode mantenha seus grafos.
+- "Leia a coluna de primeiro token do kit para decidir sobre a cauda." O kit nunca limpou o cache entre execuções, então o primeiro token não é comparável. A diferença de ITL P99 com um usuário, 32.21 contra 41.72 ms, precisa primeiro de uma execução com seeds e registro de clock.
 
 ## Generalize
 
-Read where the time goes before you remove a phase. A startup, like a decode step, is a sum of parts of very different sizes, and the part that is easy to remove is rarely the part that dominates. Measure the cost and the gain of a feature on your own model and GPU, at your load, with seeds and a clock record, because a saving that is real on one step length is noise on another.
+Leia para onde vai o tempo antes de remover uma fase. Uma inicialização, como um passo de decode, é uma soma de partes de tamanhos muito diferentes, e a parte fácil de remover raramente é a parte que domina. Meça o custo e o ganho de um recurso no seu próprio modelo e GPU, na sua carga, com seeds e registro de clock, porque uma economia real em uma duração de passo é ruído em outra.
 
 ## Taught in
 
-The SGLang manual measures the pair on the GB10 and on the L4 in [the CUDA graphs page](../../../manuals/sglang-101/sections/4-1-forwardmode-and-cuda-graphs.md#what-we-measured-on-a-gb10) and breaks a cold start into its phases in [the operating page](../../../manuals/sglang-101/sections/7-1-operating-sglang.md#cold-start-is-weights-plus-compilers).
+O manual do SGLang mede o par no GB10 e na L4 na [página de grafos CUDA](../../../manuals/sglang-101/sections/4-1-forwardmode-and-cuda-graphs.md#what-we-measured-on-a-gb10) e divide um cold start em suas fases na [página de operação](../../../manuals/sglang-101/sections/7-1-operating-sglang.md#cold-start-is-weights-plus-compilers).

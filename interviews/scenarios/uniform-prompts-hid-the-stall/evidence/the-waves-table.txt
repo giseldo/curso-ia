@@ -1,8 +1,8 @@
-title: the waves workload on the L4 by length ratio, both engines
+title: a carga de trabalho em ondas na L4 por razão de comprimento, ambas as engines
 source: manuals/vllm-101/sections/r-7-lab-notes.md
 lines: 98-107
 lang: text
-note: Read the P99 ITL column at ratio 1, then at ratio 0.
+note: Leia a coluna P99 ITL na razão 1, depois na razão 0.
 ---
 ### L4, waves: 64 prompts at 16 users, by length ratio (1.0 means equal lengths)
 

@@ -1,8 +1,8 @@
-title: the startup lines of the server with the draft loaded on the L4
+title: as linhas de inicialização do servidor com o draft carregado na L4
 source: manuals/sglang-101/capture/gpu/out-l4/server-load-eagle3.log
 lines: 1-4
 lang: text
-note: Read the token pool and the running request limit in the last line.
+note: Leia o pool de tokens e o limite de requisições em execução na última linha.
 ---
 [2026-12-05 19:59:20 PID2688008] Load weight end. elapsed=3.58 s, type=Qwen3ForCausalLM, avail mem=6.59 GB, mem usage=15.28 GB.
 [2026-12-05 19:59:23 PID2688008] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 9951, K size: 0.68 GB, V size: 0.68 GB

@@ -1,8 +1,8 @@
-title: the troubleshooting entry for the sampler build on the other engine
+title: a entrada de troubleshooting para a compilação do sampler no outro motor
 source: manuals/vllm-101/sections/7-1-troubleshoot-by-symptom.md
 lines: 61-65
 lang: text
-note: The fix line gives the environment variable that skips the sampler build.
+note: A linha Fix dá a variável de ambiente que pula a compilação do sampler.
 ---
 ### The sampler fails to compile after you set CUDA_HOME
 

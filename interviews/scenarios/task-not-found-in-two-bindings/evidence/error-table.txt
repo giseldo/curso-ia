@@ -1,8 +1,8 @@
-title: every A2A error with its code in each binding
+title: cada erro A2A com seu código em cada binding
 source: manuals/a2a-101/sections/r-4-errors.md
 lines: 7-24
 lang: text
-note: Count how many rows share HTTP 400, and which rows have no HTTP status at all.
+note: Conte quantas linhas compartilham HTTP 400, e quais linhas não têm status HTTP algum.
 ---
 | Error | JSON-RPC | HTTP | gRPC |
 |---|---|---|---|

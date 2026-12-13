@@ -1,6 +1,6 @@
 ---
 id: rate-sweep-never-reached-steady-state
-title: A rate sweep that never reached steady state
+title: Uma varredura de taxa que nunca atingiu estado estacionário
 card: scenarios
 kind: incident
 level: 4
@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: vLLM 0.31.0 and SGLang 0.5.22
   model: Qwen/Qwen3-8B
-  hardware: one L4 with 24 GB of memory
+  hardware: uma L4 com 24 GB de memória
 source:
   - manuals/vllm-101/sections/r-7-lab-notes.md
   - manuals/vllm-101/sections/5-1-benchmark-your-server-in-15-minutes.md
@@ -29,55 +29,55 @@ source:
 
 ## Situation
 
-A platform team must size a fleet of L4 cards for a new chat API. They run a rate sweep against one card with `Qwen/Qwen3-8B`: requests arrive at a fixed rate from 0.5 to 16 per second, each request with a 512-token prompt and a 128-token answer. Every run completes and no request fails. The output rises to 286.6 tokens per second at 4 per second and is still 205.8 at 16. The capacity report concludes that one card can take 16 requests each second, so the fleet plan divides the expected peak by 16.
+Um time de plataforma precisa dimensionar uma frota de placas L4 para uma nova API de chat. Eles executam uma varredura de taxa contra uma placa com `Qwen/Qwen3-8B`: requisições chegam a uma taxa fixa de 0.5 a 16 por segundo, cada uma com um prompt de 512 tokens e uma resposta de 128 tokens. Todas as execuções terminam e nenhuma requisição falha. A saída sobe para 286.6 tokens por segundo em 4 por segundo e ainda é 205.8 em 16. O relatório de capacidade conclui que uma placa suporta 16 requisições por segundo, então o plano de frota divide o pico esperado por 16.
 
-You get the report the evening before the purchase order goes out. It shows throughput per rate and the median wait for the first token at each rate, and it labels that column "latency under load, expected". Nothing in the report says how long each run lasted or what the GPU clock did.
+Você recebe o relatório na véspera do pedido de compra. Ele mostra throughput por taxa e a espera mediana pelo primeiro token em cada taxa, rotulando essa coluna como "latência sob carga, esperada". Nada no relatório diz quanto tempo cada execução durou ou o que o clock da GPU fez.
 
 ## Evidence
 
-- [the L4 rate sweep from 0.5 to 16 requests per second](evidence/rate-sweep-table.txt)
-- [what a fixed request rate does that a closed loop cannot](evidence/closed-loop-against-fixed-rate.txt)
-- [the run length of the rate sweep](evidence/how-long-each-run-lasted.txt)
-- [the SGLang pool and one decode line with requests waiting](evidence/sglang-under-the-rate.txt)
-- [the vLLM pool and one stats line with requests waiting](evidence/vllm-under-the-rate.txt)
-- [which rates kept up, which met the target, and which row the manual refuses to compare](evidence/goodput-by-rate.txt)
-- [completed requests per second as the offered rate rose past the peak](evidence/overload-cost-throughput.txt)
+- [a varredura de taxa na L4 de 0.5 a 16 requisições por segundo](evidence/rate-sweep-table.txt)
+- [o que uma taxa fixa de requisições faz que um loop fechado não consegue](evidence/closed-loop-against-fixed-rate.txt)
+- [a duração das execuções da varredura de taxa](evidence/how-long-each-run-lasted.txt)
+- [o pool do SGLang e uma linha de decode com requisições aguardando](evidence/sglang-under-the-rate.txt)
+- [o pool do vLLM e uma linha de estatísticas com requisições aguardando](evidence/vllm-under-the-rate.txt)
+- [quais taxas acompanharam o ritmo, quais atingiram a meta e qual linha o manual se recusa a comparar](evidence/goodput-by-rate.txt)
+- [requisições concluídas por segundo conforme a taxa oferecida passou do pico](evidence/overload-cost-throughput.txt)
 
 ## Questions
 
-1. Which column of the report proves that the card kept up with the arrivals, and at which rate does that proof stop?
-2. A closed loop at 64 users and an open loop at 16 per second both complete. What is different about the queue in the two cases?
-3. The median first token at 16 per second was 94,322 ms. What would that number be if the run had lasted twice as long, and why?
-4. Read the two log lines. How many requests ran and how many waited on each engine, and what set that limit?
-5. Define the capacity of this card for a target of one second and 100 ms, from the evidence.
-6. Write the rate test you would run instead, and the stopping rule that tells you a point is above capacity.
+1. Qual coluna do relatório prova que a placa acompanhou as chegadas, e em qual taxa essa prova termina?
+2. Um loop fechado com 64 usuários e um loop aberto a 16 por segundo ambos terminam. O que é diferente na fila nos dois casos?
+3. O primeiro token mediano em 16 por segundo foi 94,322 ms. Qual seria esse número se a execução tivesse durado o dobro, e por quê?
+4. Leia as duas linhas de log. Quantas requisições rodaram e quantas esperaram em cada engine, e o que definiu esse limite?
+5. Defina a capacidade desta placa para uma meta de um segundo e 100 ms, a partir da evidência.
+6. Escreva o teste de taxa que você rodaria no lugar, e a regra de parada que indica que um ponto está acima da capacidade.
 
 ## Walkthrough
 
-1. **Read the table as a time series, not as a list of points.** Up to 2 per second the output grows with the rate: 70.6 at 0.5, 123.6 at 1 and 227.8 at 2 for vLLM, and the median TTFT stays between 180 and 317 ms. The server finishes work as fast as it arrives. At 4 per second the output is 286.6 and the median TTFT is 8,304 ms. At 8 the pair is 261.8 and 27,510 ms, and at 16 it is 205.8 and 94,322 ms. The output peaked at 4 and then fell, while each doubling of the rate multiplied the first token by more than three. The clock column falls from 1,245 MHz at 4 to 450 MHz at 16.
-2. **Name the loop.** The second listing separates the two kinds of load test. A closed loop with a fixed number of users never falls behind, because a user sends the next request only after the answer. A fixed rate keeps sending whether the server keeps up or not. Past the rate the server can serve, the queue grows, and the first token takes longer with every request. From 4 per second, the first-token column of the report measures queue time.
-3. **Ask how long the run was.** The third listing gives the run length: at least 32 prompts, or 30 seconds of arrivals. A median TTFT of 94,322 ms from a run with 30 seconds of arrivals means that the typical request waited longer than the whole arrival window. The queue was still growing when the last request arrived. Run the same rate for twice as long and the median grows, because every extra second of arrivals adds work that the server cannot drain. The number is a property of the run length, not of the card. That is what a point above capacity looks like: the latency never settles.
-4. **Count who ran and who waited.** SGLang ran 37 requests with 71 in its queue and the pool 93 percent full. vLLM ran 43 requests with 30 waiting and 99.7 percent of its pool in use. The pools hold 24,094 and 24,096 tokens, so about forty requests of 512 plus 128 tokens fit at once. Everything that arrives faster than those slots free up waits. The engines differ only in how many they admit before they queue.
-5. **Define capacity from goodput.** The manual set two limits, 1 s to the first token and 100 ms per token. At 2 per second, vLLM served a median of 1.36 requests per second within those limits and SGLang 0.88, with overlapping seed ranges. From 4 per second, no request met them on either engine. So the card sustains that target somewhere between 2 and 4 per second, and the number to plan with is 2. The row at 16 is not even comparable: every run of both engines stayed under 1,000 MHz after three tries, so the manual does not compare it.
-6. **Count what overload cost.** The last listing is the same card in the open loop of the SGLang manual. Past its peak, the BF16 server completed fewer requests as more were offered: 2.02 per second at 4 offered, 1.94 at 8 and 1.68 at 16. The median SM clock fell from 1,320 MHz at 4 offered to 465 MHz at 16, and 70 percent of the samples showed thermal slowdown. On this passively cooled card, overload is not free. It heats the GPU, the clock falls, and the server completes less than it did at a lower rate.
+1. **Leia a tabela como uma série temporal, não como uma lista de pontos.** Até 2 por segundo a saída cresce com a taxa: 70.6 em 0.5, 123.6 em 1 e 227.8 em 2 para o vLLM, e a mediana de TTFT fica entre 180 e 317 ms. O servidor termina o trabalho tão rápido quanto ele chega. Em 4 por segundo a saída é 286.6 e a mediana de TTFT é 8,304 ms. Em 8 o par é 261.8 e 27,510 ms, e em 16 é 205.8 e 94,322 ms. A saída atingiu o pico em 4 e depois caiu, enquanto cada duplicação da taxa multiplicou o primeiro token por mais de três. A coluna de clock cai de 1,245 MHz em 4 para 450 MHz em 16.
+2. **Nomeie o loop.** A segunda listagem separa os dois tipos de teste de carga. Um loop fechado com número fixo de usuários nunca fica para trás, porque um usuário só envia a próxima requisição após a resposta. Uma taxa fixa continua enviando quer o servidor acompanhe ou não. Passada a taxa que o servidor consegue atender, a fila cresce, e o primeiro token demora mais a cada requisição. A partir de 4 por segundo, a coluna de primeiro token do relatório mede tempo de fila.
+3. **Pergunte quanto tempo durou a execução.** A terceira listagem dá a duração: pelo menos 32 prompts, ou 30 segundos de chegadas. Uma mediana de TTFT de 94,322 ms em uma execução com 30 segundos de chegadas significa que a requisição típica esperou mais que toda a janela de chegada. A fila ainda crescia quando a última requisição chegou. Rode a mesma taxa pelo dobro do tempo e a mediana cresce, porque cada segundo extra de chegadas adiciona trabalho que o servidor não consegue drenar. O número é propriedade da duração do teste, não da placa. É assim que um ponto acima da capacidade se parece: a latência nunca estabiliza.
+4. **Conte quem rodou e quem esperou.** O SGLang rodou 37 requisições com 71 na fila e o pool 93 por cento cheio. O vLLM rodou 43 requisições com 30 aguardando e 99.7 por cento do pool em uso. Os pools comportam 24,094 e 24,096 tokens, então cerca de quarenta requisições de 512 mais 128 tokens cabem de uma vez. Tudo o que chega mais rápido do que esses slots liberam espera. As engines diferem apenas em quantas admitem antes de enfileirar.
+5. **Defina a capacidade pelo goodput.** O manual definiu dois limites, 1 s para o primeiro token e 100 ms por token. Em 2 por segundo, o vLLM atendeu mediana de 1.36 requisições por segundo dentro desses limites e o SGLang 0.88, com faixas de seed sobrepostas. A partir de 4 por segundo, nenhuma requisição os atingiu em nenhuma engine. Portanto, a placa sustenta essa meta em algum ponto entre 2 e 4 por segundo, e o número para planejar é 2. A linha em 16 nem é comparável: todas as execuções de ambas as engines ficaram abaixo de 1,000 MHz após três tentativas, então o manual não a compara.
+6. **Conte o custo da sobrecarga.** A última listagem é a mesma placa no loop aberto do manual do SGLang. Passado o pico, o servidor BF16 concluiu menos requisições conforme mais eram oferecidas: 2.02 por segundo com 4 oferecidas, 1.94 com 8 e 1.68 com 16. O clock SM mediano caiu de 1,320 MHz em 4 oferecidas para 465 MHz em 16, e 70 por cento das amostras mostraram desaceleração térmica. Nessa placa com resfriamento passivo, sobrecarga não sai de graça. Ela aquece a GPU, o clock cai e o servidor conclui menos do que em uma taxa menor.
 
 ## Resolution
 
-The report mistook completion for capacity. A fixed-rate run always completes, because the client stops sending at the end of its arrival window and the server drains the queue afterwards. The first-token column from 4 per second up is the length of that queue, and at 16 per second it reached 94,322 ms after 30 seconds of arrivals. The card never served 16 requests per second within any latency target. It served about 2 per second within the target of 1 s and 100 ms, with vLLM at 1.36 and SGLang at 0.88 requests per second of goodput at an offered 2.
+O relatório confundiu conclusão com capacidade. Uma execução de taxa fixa sempre termina, porque o cliente para de enviar ao fim da janela de chegada e o servidor drena a fila depois. A coluna de primeiro token a partir de 4 por segundo é o tamanho dessa fila, e em 16 por segundo atingiu 94,322 ms após 30 segundos de chegadas. A placa nunca sustentou essa taxa de 16 por segundo dentro de nenhuma meta de latência. Ela atendeu cerca de 2 por segundo dentro da meta de 1 s e 100 ms, com o vLLM em 1.36 e o SGLang em 0.88 requisições por segundo de goodput com 2 oferecidas.
 
-The peak is divided by 2, not by 16, before any headroom. The test changes in four ways. Run each rate long enough to see whether the first token settles; if the median TTFT rises when you extend the run, the rate is above capacity and the number is meaningless. Report goodput per offered rate against your own target, next to the throughput. Record the SM clock and the temperature, and repeat or discard any point that fell under the clock floor, as the manual did for the row at 16. Run the closed loop too, because the closed loop finds the knee by user count and the open loop finds the rate the card sustains, and a plan needs both.
+O pico é dividido por 2, não por 16, antes de qualquer margem de segurança. O teste muda de quatro formas. Execute cada taxa por tempo suficiente para ver se o primeiro token estabiliza; se a mediana de TTFT subir quando você estender a execução, essa taxa ultrapassou o limite sustentável e o número não tem significado. Reporte goodput por taxa oferecida contra sua própria meta, ao lado do throughput. Registre o clock SM e a temperatura, e repita ou descarte qualquer ponto que caia abaixo do piso de clock, como o manual fez para a linha em 16. Execute o loop fechado também, porque o loop fechado encontra o joelho por contagem de usuários e o loop aberto encontra a taxa que a placa sustenta, e um plano precisa dos dois.
 
 ## Wrong turns
 
-- "Every run finished, so the card handles 16 per second." A fixed-rate client stops sending at the end of its window and the server drains the queue afterwards. Completion is guaranteed. The 94,322 ms median first token is the queue, not the service.
-- "Output was still 205.8 tokens per second at 16, so throughput held." Output fell from 286.6 at 4 per second to 205.8 at 16 while the clock fell from 1,245 to 450 MHz. The server did less work at the higher rate, and the open loop of the SGLang manual shows the same fall in completed requests per second.
-- "Take the TTFT at 16 as the worst case users will see." That value depends on how long the test ran. Extend the run and it grows. A number that grows with the run length describes the test, not the server.
-- "Switch to the engine with the lower TTFT at 8 per second." At 8 per second both engines were far past capacity, 27,510 against 37,211 ms. Choosing between two overloaded servers by their queue length is not a capacity decision.
+- "Todas as execuções terminaram, então a placa aguenta 16 por segundo." Um cliente de taxa fixa para de enviar ao fim da janela e o servidor drena a fila depois. A conclusão é garantida. A mediana de 94,322 ms no primeiro token é a fila, não o serviço.
+- "A saída ainda era 205.8 tokens por segundo em 16, então o throughput se manteve." A saída caiu de 286.6 em 4 por segundo para 205.8 em 16 enquanto o clock caiu de 1,245 para 450 MHz. O servidor fez menos trabalho na taxa maior, e o loop aberto do manual do SGLang mostra a mesma queda em requisições concluídas por segundo.
+- "Pegue o TTFT em 16 como o pior caso que os usuários verão." Esse valor depende de quanto tempo o teste rodou. Estenda a execução e ele cresce. Um número que cresce com a duração do teste descreve o teste, não o servidor.
+- "Troque para a engine com menor TTFT em 8 por segundo." Em 8 por segundo ambas as engines estavam muito além da capacidade, 27,510 contra 37,211 ms. Escolher entre dois servidores sobrecarregados pelo tamanho da fila não é decisão de capacidade.
 
 ## Generalize
 
-A system above its service rate has no steady state, so every latency you measure there is a function of how long you measured. Capacity is the highest offered rate at which the latency settles and the goodput holds, found with an open loop that runs long enough to prove the settling, and confirmed with a closed loop for the user count. Completion, throughput and a median taken from a growing queue are not capacity.
+Um sistema acima da sua taxa de serviço não tem estado estacionário, então toda latência medida ali é função de por quanto tempo você mediu. Capacidade é a maior taxa oferecida na qual a latência estabiliza e o goodput se mantém, encontrada com um loop aberto longo o suficiente para provar a estabilização, e confirmada com um loop fechado para a contagem de usuários. Conclusão, throughput e uma mediana tirada de uma fila crescente não são capacidade.
 
 ## Taught in
 
-The vLLM manual gives the sweep in [the lab notes](../../../manuals/vllm-101/sections/r-7-lab-notes.md) and the two loops in [the benchmark page](../../../manuals/vllm-101/sections/5-1-benchmark-your-server-in-15-minutes.md#choose-a-closed-loop-or-a-fixed-rate), the SGLang manual reads the same pair at [a fixed arrival rate](../../../manuals/sglang-101/sections/5-3-reading-other-peoples-benchmarks.md#the-same-pair-at-a-fixed-arrival-rate) and runs its own open loop in [the benchmark serving page](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md), and [the inference metrics lesson](../../../phases/17-infrastructure-and-production/08-inference-metrics-goodput/docs/en.md) defines goodput while [the load testing lesson](../../../phases/17-infrastructure-and-production/22-load-testing-llm-apis/docs/en.md) names the four load patterns.
+O manual do vLLM traz a varredura nas [notas de laboratório](../../../manuals/vllm-101/sections/r-7-lab-notes.md) e os dois loops na [página de benchmark](../../../manuals/vllm-101/sections/5-1-benchmark-your-server-in-15-minutes.md#choose-a-closed-loop-or-a-fixed-rate), o manual do SGLang lê o mesmo par em [uma taxa de chegada fixa](../../../manuals/sglang-101/sections/5-3-reading-other-peoples-benchmarks.md#the-same-pair-at-a-fixed-arrival-rate) e executa seu próprio loop aberto na [página de benchmark serving](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md), e a [lição de métricas de inferência](../../../phases/17-infrastructure-and-production/08-inference-metrics-goodput/docs/en.md) define goodput enquanto a [lição de testes de carga](../../../phases/17-infrastructure-and-production/22-load-testing-llm-apis/docs/en.md) nomeia os quatro padrões de carga.

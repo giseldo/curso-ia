@@ -1,8 +1,8 @@
-title: the forced exit, the variable name trap and the grace period rule
+title: a saída forçada, a armadilha de nome de variável e a regra do período de carência
 source: manuals/sglang-101/sections/7-1-operating-sglang.md
 lines: 165-169
 lang: text
-note: Read which variable name the watchdog reads at 0.5.22, then the rule for the grace period.
+note: Leia qual nome de variável o watchdog lê na 0.5.22, depois a regra para o período de carência.
 ---
 The code has two exits that skip the drain. If the server is already `UnHealthy`, the watchdog exits at once. It also exits at once if the environment variable `SGLANG_FORCE_SHUTDOWN` is true {{code}}. If you need a forced stop, set `SGLANG_FORCE_SHUTDOWN=1`.
 

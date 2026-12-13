@@ -1,8 +1,8 @@
-title: the toolset, the hook and the two patterns of the guarded agent
+title: o toolset, o hook e os dois padrões do agente protegido
 source: manuals/docker-sandboxes-101/capture/fixtures/agents/guarded.yaml
 lines: 12-28
 lang: yaml
-note: One allow pattern for echo, one deny pattern for rm, and a preempting hook on every shell call.
+note: Um padrão allow para echo, um padrão deny para rm e um hook preemptivo em toda chamada de shell.
 ---
     toolsets:
       - type: shell

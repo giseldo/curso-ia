@@ -1,6 +1,6 @@
 ---
 id: implicit-deny-looked-like-an-outage
-title: An implicit deny that looked like an outage
+title: Um deny implícito que parecia uma queda
 card: scenarios
 kind: incident
 level: 2
@@ -16,8 +16,8 @@ related: []
 updated: 2026-11-03
 system:
   version: sbx v0.47.0
-  model: none; shell commands inside the sandbox
-  hardware: one Mac with the microVM runtime
+  model: nenhum; comandos de shell dentro do sandbox
+  hardware: um Mac com o runtime microVM
 source:
   - manuals/docker-sandboxes-101/capture/out/09-blocked.txt
   - manuals/docker-sandboxes-101/capture/out/09-check-verbose.json
@@ -32,59 +32,59 @@ source:
 
 ## Situation
 
-A shell agent in a sandbox is asked to fetch a page from `example.com` as the first step of a larger task. It reports back that the network is down inside the sandbox and asks the operator to repair the connection. The operator pastes the agent's command into `sbx exec` and gets a reply within a second, so nothing timed out. The sandbox was created with the balanced preset and no rule of its own.
+Um agente de shell em um sandbox recebe a tarefa de buscar uma página de `example.com` como primeiro passo de uma tarefa maior. Ele reporta que a rede está fora do ar dentro do sandbox e pede ao operador para reparar a conexão. O operador cola o comando do agente em `sbx exec` e obtém uma resposta em menos de um segundo, então nada expirou. O sandbox foi criado com o preset balanced e nenhuma regra própria.
 
-The team's first guess is a broken proxy, because the reply holds two status lines that disagree. The second guess is a DNS failure. You have the two requests the operator ran, the policy check for that host, the policy log, and the commands that changed the rules afterwards.
+O primeiro palpite da equipe é um proxy quebrado, porque a resposta traz duas linhas de status que discordam. O segundo palpite é uma falha de DNS. Você tem as duas requisições que o operador rodou, a checagem de política para esse host, o log de política e os comandos que alteraram as regras depois.
 
 ## Evidence
 
-- [a HEAD request and a GET request to example.com from inside m101-policy](evidence/what-the-agent-saw.txt)
-- [the decision for example.com from sbx policy check network](evidence/check-network-before-any-rule.txt)
-- [the policy log of m101-policy](evidence/the-policy-log.txt)
-- [a sandbox-scoped allow rule and the policy list after it](evidence/one-allow-rule-later.txt)
-- [the HEAD request after the allow rule](evidence/the-same-request-after-the-allow.txt)
-- [the GET request after a deny rule replaced the allow](evidence/an-explicit-deny-reads-differently.txt)
-- [a deny rule added while the allow rule still exists](evidence/a-deny-against-an-existing-allow.txt)
+- [uma requisição HEAD e uma GET para example.com de dentro de m101-policy](evidence/what-the-agent-saw.txt)
+- [a decisão para example.com de sbx policy check network](evidence/check-network-before-any-rule.txt)
+- [o log de política de m101-policy](evidence/the-policy-log.txt)
+- [uma regra allow com escopo de sandbox e a lista de políticas depois dela](evidence/one-allow-rule-later.txt)
+- [a requisição HEAD após a regra allow](evidence/the-same-request-after-the-allow.txt)
+- [a requisição GET após uma regra deny substituir o allow](evidence/an-explicit-deny-reads-differently.txt)
+- [uma regra deny adicionada enquanto a regra allow ainda existe](evidence/a-deny-against-an-existing-allow.txt)
 
 ## Questions
 
-1. The HEAD request printed two status lines and exited 0. Which component sent each line, and why is the exit code 0?
-2. The check says implicit and names no rule. What decided the request?
-3. The log shows two allowed hosts with different proxy paths. What does forward-bypass tell you?
-4. After the allow rule, what changed in the first status line of the same request?
-5. An explicit deny gives a different body. How do you tell the two denials apart from inside the sandbox and from the host?
-6. Why was the deny rule refused the first time, and what is the right order of operations?
+1. A requisição HEAD imprimiu duas linhas de status e saiu com 0. Qual componente enviou cada linha, e por que o código de saída é 0?
+2. A checagem diz implicit e não nomeia nenhuma regra. O que decidiu a requisição?
+3. O log mostra dois hosts permitidos com caminhos de proxy diferentes. O que forward-bypass informa?
+4. Após a regra allow, o que mudou na primeira linha de status da mesma requisição?
+5. Um deny explícito retorna um corpo diferente. Como distinguir as duas negações de dentro do sandbox e do host?
+6. Por que a regra deny foi recusada na primeira vez, e qual é a ordem correta das operações?
 
 ## Walkthrough
 
-1. **Read the HEAD request line by line.** `HTTP/1.1 200 OK` is the forward proxy accepting the `CONNECT`. The `HTTP/1.1 403 Forbidden` below it arrived inside the TLS session, with a 90 byte plain text body, under a certificate the sandbox trusts. curl printed both and exited 0 because it received a complete reply. The GET shows the body: an approval is required for `example.com:443`. Nothing was slow and nothing was unreachable. A proxy answered with a decision.
-2. **Ask the authorizer.** `sbx policy check network` runs the same authorizer as the proxy, without sending anything. For this host in the sandbox context it returns `allowed: false`, `deny_kind: implicit`, the reason `No matching allow rule (default deny)`, and no rule. The balanced preset lists 194 hosts, and `example.com` is not one of them. The request matched nothing and was denied by default.
-3. **Read the log.** The blocked row names the host, the proxy path `forward`, the rule text `no applicable policies for op(...)` and the same reason. Two allowed rows show what the preset admits: a package host over `forward`, and a download host over `forward-bypass`, a tunnel that the proxy does not inspect. The log says what passed, and the check says why.
-4. **Add the narrow rule.** `sbx policy allow network --sandbox m101-policy example.com` adds a rule in the local scope for that one sandbox, and `policy ls` then counts 195 hosts. The same HEAD request now begins with `HTTP/1.0 200 Connection established`, and the origin's `HTTP/2 200` follows. The proxy tunnels the connection and no longer speaks.
-5. **Compare the two denials.** With a deny rule in place of the allow, the GET body reads `Blocked by local rule for example.com:443`. The implicit one asks for an approval. On the host, the check reports `deny_kind: explicit` with the rule id for the second case, and `implicit` for the first.
-6. **Mind the order.** The deny for `example.com` was refused while the allow for the same host existed in the same scope, and the error named the allow rule. Remove the allow first, then add the deny. Deny wins at evaluation time, but the CLI does not store the pair.
+1. **Leia a requisição HEAD linha por linha.** `HTTP/1.1 200 OK` é o forward proxy aceitando o `CONNECT`. O `HTTP/1.1 403 Forbidden` abaixo dele chegou dentro da sessão TLS, com um corpo de texto puro de 90 bytes, sob um certificado em que o sandbox confia. O curl imprimiu ambos e saiu com 0 porque recebeu uma resposta completa. O GET mostra o corpo: uma aprovação é exigida para `example.com:443`. Nada estava lento e nada estava inalcançável. Um proxy respondeu com uma decisão.
+2. **Pergunte ao autorizador.** `sbx policy check network` executa o mesmo autorizador que o proxy, sem enviar nada. Para esse host no contexto do sandbox, ele retorna `allowed: false`, `deny_kind: implicit`, o motivo `No matching allow rule (default deny)` e nenhuma regra. O preset balanced lista 194 hosts, e `example.com` não é um deles. A requisição não casou com nada e foi negada por padrão.
+3. **Leia o log.** A linha bloqueada nomeia o host, o caminho de proxy `forward`, o texto da regra `no applicable policies for op(...)` e o mesmo motivo. Duas linhas permitidas mostram o que o preset admite: um host de pacotes via `forward`, e um host de download via `forward-bypass`, um túnel que o proxy não inspeciona. O log diz o que passou, e a checagem diz por quê.
+4. **Adicione a regra estreita.** `sbx policy allow network --sandbox m101-policy example.com` adiciona uma regra no escopo local apenas para aquele sandbox, e `policy ls` então conta 195 hosts. A mesma requisição HEAD agora começa com `HTTP/1.0 200 Connection established`, e o `HTTP/2 200` da origem vem em seguida. O proxy tuneliza a conexão e não fala mais.
+5. **Compare as duas negações.** Com uma regra deny no lugar do allow, o corpo do GET lê `Blocked by local rule for example.com:443`. A implícita pede uma aprovação. No host, a checagem reporta `deny_kind: explicit` com o id da regra para o segundo caso, e `implicit` para o primeiro.
+6. **Respeite a ordem.** O deny para `example.com` foi recusado enquanto o allow para o mesmo host existia no mesmo escopo, e o erro nomeou a regra allow. Remova o allow primeiro, depois adicione o deny. Deny vence em tempo de avaliação, mas a CLI não armazena o par.
 
 ## Resolution
 
-There was no outage. `example.com` is not on the allow list of the balanced preset, which has 194 hosts. The proxy denied the connection as an implicit default and answered inside TLS with a 403 and an approval message. A sandbox-scoped allow rule turned the same request into a tunnelled 200 from the origin. The agent's report was wrong in the way the lesson on failure modes predicts: it read one status code and reported a cause it had not checked.
+Não houve queda. `example.com` não está na lista allow do preset balanced, que tem 194 hosts. O proxy negou a conexão como padrão implícito e respondeu dentro do TLS com 403 e uma mensagem de aprovação. Uma regra allow com escopo de sandbox transformou a mesma requisição em um 200 tunelizado da origem. O relato do agente estava errado da forma que a lição sobre modos de falha prevê: ele leu um código de status e reportou uma hipótese não verificada.
 
-Fixes:
+Correções:
 
-1. Change the agent's instructions so that a 403 with an approval body is reported as a policy decision, with the host and the port, so the operator can add a rule.
-2. Run `sbx policy check network --sandbox NAME host:port --json` before you touch the network, and read `deny_kind` and `rule`.
-3. Add rules with `--sandbox` for one agent, and keep the global policy for hosts every agent needs. Before you add a deny in a scope, remove any allow for that host in that scope.
+1. Altere as instruções do agente para que um 403 com corpo de aprovação seja reportado como decisão de política, com o host e a porta, para que o operador possa adicionar uma regra.
+2. Execute `sbx policy check network --sandbox NAME host:port --json` antes de mexer na rede, e leia `deny_kind` e `rule`.
+3. Adicione regras com `--sandbox` para um agente, e mantenha a política global para hosts de que todo agente precisa. Antes de adicionar um deny em um escopo, remova qualquer allow para aquele host naquele escopo.
 
 ## Wrong turns
 
-- "Restart the daemon, the proxy returns two different codes." Both lines are the proxy doing its job: the first accepts the tunnel, the second refuses the host. A restart changes no rule.
-- "It is DNS, because example.com does not resolve." The request reached the proxy with the host name, and the proxy denied the host by policy. The body, the check and the log all name the host and the port.
-- "Allow example.com globally so this stops." A global rule admits the host for every sandbox. The local scope exists for one agent's need.
-- "Add a deny rule now so the agent cannot try again." The deny conflicts with the allow in the same scope and is refused, and the agent's task needed the host. Fix the report, not the host.
+- "Reinicie o daemon, o proxy retorna dois códigos diferentes." Ambas as linhas são o proxy fazendo seu trabalho: a primeira aceita o túnel, a segunda recusa o host. Um reinício não muda nenhuma regra.
+- "É DNS, porque example.com não resolve." A requisição chegou ao proxy com o nome do host, e o proxy negou o host por política. O corpo, a checagem e o log nomeiam o host e a porta.
+- "Permita example.com globalmente para isso parar." Uma regra global admite o host para todo sandbox. O escopo local existe para a necessidade de um único agente.
+- "Adicione uma regra deny agora para o agente não tentar de novo." O deny conflita com o allow no mesmo escopo e é recusado, e a tarefa do agente precisava do host. Corrija o relato, não o host.
 
 ## Generalize
 
-An agent that reports a failure gives you a claim, not a diagnosis. Reproduce the call outside the agent, read the whole reply and not only the first status line, and ask the policy layer for its decision before you look for a fault in the network. A deny with a body is an answer. A timeout is a fault.
+Um agente que reporta uma falha entrega uma afirmação, não um diagnóstico. Reproduza a chamada fora do agente, leia a resposta inteira e não apenas a primeira linha de status, e pergunte à camada de política qual foi sua decisão antes de procurar um defeito na rede. Um deny com corpo é uma resposta. Um timeout é um defeito.
 
 ## Taught in
 
-[The policy page](../../../manuals/docker-sandboxes-101/sections/3-3-sbx-policy-init-allow-deny-and-check-network.md) explains the scopes and `check network`, [the proxy page](../../../manuals/docker-sandboxes-101/sections/3-4-sbx-policy-log-and-the-proxy.md) reads the 403 and the log, and [the failure modes lesson](../../../phases/14-agent-engineering/26-failure-modes-agentic/) names the mode where an agent reports a cause it did not check.
+[A página de políticas](../../../manuals/docker-sandboxes-101/sections/3-3-sbx-policy-init-allow-deny-and-check-network.md) explica os escopos e `check network`, [a página do proxy](../../../manuals/docker-sandboxes-101/sections/3-4-sbx-policy-log-and-the-proxy.md) lê o 403 e o log, e [a lição de modos de falha](../../../phases/14-agent-engineering/26-failure-modes-agentic/) nomeia o modo em que um agente reporta uma causa que não verificou.

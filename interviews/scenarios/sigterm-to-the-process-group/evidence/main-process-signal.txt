@@ -1,8 +1,8 @@
-title: SIGTERM to the main process only, with one request running
+title: SIGTERM apenas no processo principal, com uma requisição em execução
 source: manuals/sglang-101/capture/out/shutdown-exploratory.log
 lines: 120-127
 lang: text
-note: The decode batches continue after the signal, and the health check returns 503 during the drain.
+note: Os lotes de decode continuam após o sinal, e a verificação de health retorna 503 durante o dreno.
 ---
 [2026-10-16 14:13:54] SIGTERM received. signum=None frame=None. Draining requests and shutting down...
 [2026-10-16 14:13:54] Decode batch, #running-req: 1, #token: 8, token usage: 0.00, cuda graph: False, gen throughput (token/s): 155.12, #queue-req: 0

@@ -1,6 +1,6 @@
 ---
 id: logprobs-after-top-p
-title: The logprob gap that jumped when the engine changed
+title: O gap de logprob que saltou quando o motor mudou
 card: scenarios
 kind: incident
 level: 3
@@ -15,9 +15,9 @@ cheatsheet: []
 related: [scenarios/rl-experiment-hygiene, scenarios/temperature-zero-two-answers]
 updated: 2026-11-03
 system:
-  version: SGLang 0.5.22 and vLLM 0.31.0 as rollout engines, with Miles main 08752a12
-  model: Qwen/Qwen3-0.6B in BF16
-  hardware: the shared second L4 of a two-GPU node, with no clock lock
+  version: SGLang 0.5.22 e vLLM 0.31.0 como motores de rollout, com Miles main 08752a12
+  model: Qwen/Qwen3-0.6B em BF16
+  hardware: a segunda L4 compartilhada de um nó de duas GPUs, sem trava de clock
 source:
   - manuals/miles-101/capture/gpu/out-l4/logprobs-top-p.txt
   - manuals/miles-101/capture/gpu/out-gb10/engine-settings.txt
@@ -26,55 +26,55 @@ source:
 
 ## Situation
 
-An RL team samples its rollouts at temperature 1 with top-p 0.9. The trainer scores each sampled token against the whole vocabulary and compares that score with the log probability that the engine returned. The gap between the two, `train/train_rollout_logprob_abs_diff`, has sat between 0.0148 and 0.0157 at step 0 in all healthy runs.
+Uma equipe de RL amostra seus rollouts com temperatura 1 junto de top-p 0.9. O trainer pontua cada token amostrado contra todo o vocabulário e compara essa pontuação com a log-probabilidade que o motor retornou. A diferença entre os dois, `train/train_rollout_logprob_abs_diff`, ficou entre 0.0148 e 0.0157 no passo 0 em todas as execuções saudáveis.
 
-The team moves the rollouts to a second engine. That engine has a flag for which log probability it returns, and the engineer picks the processed value, "because that is the distribution we sampled from". The step-0 gap of the new run lands about 0.053 above the old range. One teammate says the new engine's kernels are worse and wants to switch back. Another wants to switch the engine to its deterministic mode. A third says the gap is a constant and the trainer can subtract it. You have a probe that a colleague ran on the lab L4.
+A equipe move os rollouts para um segundo motor. Esse motor tem uma flag para escolher qual log-probabilidade ele retorna, e o engenheiro escolhe o valor processado, "porque essa é a distribuição da qual amostramos". O gap no passo 0 da nova execução cai cerca de 0.053 acima da faixa antiga. Um colega diz que os kernels do novo motor são piores e quer voltar atrás. Outro quer colocar o motor em modo determinístico. Um terceiro diz que o gap é uma constante e o trainer pode subtraí-la. Você tem uma sondagem que um colega rodou na L4 do laboratório.
 
 ## Evidence
 
-- [the probe: two engines, one model, one float32 reference](evidence/probe-setup.txt)
-- [returned logprob minus the reference, by engine and mode](evidence/four-rows.txt)
-- [what the shifted value is](evidence/formula-check.txt)
-- [how much mass top-p dropped on these tokens](evidence/how-often-the-cut-bites.txt)
-- [the engine settings of five Miles runs](evidence/engine-settings.txt)
-- [the gap with and without sampling replay, 12 steps, one seed](evidence/replay-result.txt)
+- [a sondagem: dois motores, um modelo, uma referência float32](evidence/probe-setup.txt)
+- [logprob retornado menos a referência, por motor e modo](evidence/four-rows.txt)
+- [o que é o valor deslocado](evidence/formula-check.txt)
+- [quanta massa o top-p descartou nesses tokens](evidence/how-often-the-cut-bites.txt)
+- [as configurações de motor de cinco execuções do Miles](evidence/engine-settings.txt)
+- [o gap com e sem replay de amostragem, 12 passos, uma seed](evidence/replay-result.txt)
 
 ## Questions
 
-1. Three of the four rows agree with the reference and one does not. Which number is the kernel gap, and which is something else?
-2. Derive the shifted value. In which direction does it move from the full-vocabulary value, and by how much for a token whose kept mass is 0.9?
-3. The teammate calls the gap a constant to subtract. Is it constant across tokens, and which direction does it push the importance ratio?
-4. Which value must the engine return for a trainer that scores the full vocabulary, and which setting pairs with a trainer that scores the kept set?
-5. Why did the Miles run with top-p 0.95 and top-k 64 end with a lower gap than the run without them?
-6. What does the deterministic mode change about this gap, and what does the temperature change about the value the first engine returns?
+1. Três das quatro linhas concordam com a referência e uma não. Qual número é o gap de kernel, e qual é outra coisa?
+2. Derive o valor deslocado. Em qual direção ele se move em relação ao valor sem corte, e de quanto para um token cuja massa mantida é 0.9?
+3. O colega chama o gap de constante para subtrair. Ele é constante entre tokens, e para qual direção empurra a razão de importância?
+4. Qual valor o motor deve retornar para um trainer que pontua o vocabulário inteiro? E qual configuração combina com um trainer que pontua o conjunto mantido?
+5. Por que a execução do Miles com top-p 0.95 e top-k 64 terminou com um gap menor do que a execução sem eles?
+6. O que o modo determinístico muda nesse gap, e o que a temperatura muda no valor que o primeiro motor retorna?
 
 ## Walkthrough
 
-1. **Read the probe.** Both engines ran the same model in BF16 on the same GPU. The client sent 16 prompts and sampled 48 tokens for each, at temperature 1 and top-p 0.9. The reference is a float32 forward pass over the same tokens with a full-vocabulary `log_softmax`. The GPU was shared and had no clock lock, which changes the speed and not these values.
-2. **Read the four rows.** The second engine in raw mode returned the reference value, with a median difference of 0.0000 and a median absolute difference of 0.005. The first engine returned the reference value too, with a median absolute difference of 0.0066, with its environment variable at 0 and at 1. The second engine in processed mode returned a value higher than the reference by a median of 0.0527. The 0.005 and the 0.0066 are the kernel gap. The 0.0527 is a definition.
-3. **Check the formula.** Top-p keeps the smallest set of tokens whose probabilities add up to at least 0.9, then scales the kept probabilities so that they add up to 1 again. The log probability of a kept token after that scaling is the score over the whole vocabulary minus the log of the kept mass. The probe subtracted that formula from the processed value and got a median residual of 8e-9. So the processed value is the log probability inside the renormalized nucleus, and the raw value is the full-vocabulary one.
-4. **Read how often the cut bites.** The kept mass was below 0.99 for 74 to 79 percent of the sampled tokens, and the median of minus the log of the kept mass was 0.055 to 0.067. That is the size of the shift, and it differs from token to token. Because the kept mass is never above 1, the shift is never negative. It pushes the trainer-to-engine ratio the same way on every token, so it is a bias and not noise.
-5. **Read the Miles runs.** The engine settings table shows a run that passed `--rollout-top-p 0.95` and `--rollout-top-k 64`, and a base run that passed neither. Miles turns on sampling replay when top-p is below 1 or top-k is above 0: the engine returns the set of tokens that each step could sample from, and the trainer then scores every token over that set only. The replay run had a median gap of 0.0135 against 0.0153 for the base run over 12 steps, with no overlap between their step ranges. Both sides meant the same log probability, so the sampler part of the gap went away and the kernel part stayed.
-6. **Place the other two proposals.** Deterministic inference makes the engine repeat itself and changes nothing about which value the sampler reports. The first engine computes its returned value as `log_softmax(logits / temperature)` unless its original-logprob variable is set, so at a temperature other than 1 that engine returns a scaled value, while at temperature 1 the variable makes no difference, as the two rows show.
+1. **Leia a sondagem.** Ambos os motores rodaram o mesmo modelo em BF16 na mesma GPU. O cliente enviou 16 prompts e amostrou 48 tokens para cada um, com temperatura 1 e top-p 0.9. A referência é um forward pass em float32 sobre os mesmos tokens com um `log_softmax` de vocabulário completo. A GPU era compartilhada e não tinha trava de clock, o que muda a velocidade e não esses valores.
+2. **Leia as quatro linhas.** O segundo motor no modo raw retornou o valor de referência, com diferença mediana de 0.0000 e diferença absoluta mediana de 0.005. O primeiro motor também retornou o valor de referência, com diferença absoluta mediana de 0.0066, com sua variável de ambiente em 0 e em 1. O segundo motor no modo processado retornou um valor maior que a referência em uma mediana de 0.0527. O 0.005 e o 0.0066 são o gap de kernel. O 0.0527 é uma definição.
+3. **Verifique a fórmula.** O top-p mantém o menor conjunto de tokens cujas probabilidades somam pelo menos 0.9, depois reescala as probabilidades mantidas para que voltem a somar 1. A log-probabilidade de um token mantido após esse reescalonamento é a pontuação sobre o vocabulário completo menos o log da massa mantida. A sondagem subtraiu essa fórmula do valor processado e obteve um resíduo mediano de 8e-9. Portanto o valor processado é a log-probabilidade dentro do núcleo renormalizado, e o valor raw é o do vocabulário completo.
+4. **Leia com que frequência o corte atua.** A massa mantida ficou abaixo de 0.99 para 74 a 79 por cento dos tokens amostrados, e a mediana de menos o log da massa mantida foi de 0.055 a 0.067. Esse é o tamanho do deslocamento, e ele varia de token para token. Como a massa mantida nunca passa de 1, o deslocamento nunca é negativo. Ele empurra a razão trainer-para-motor na mesma direção em todo token, logo é um viés e não ruído.
+5. **Leia as execuções do Miles.** A tabela de configurações do motor mostra uma execução que passou `--rollout-top-p 0.95` e `--rollout-top-k 64`, e uma execução base que não passou nenhum dos dois. O Miles ativa o replay de amostragem quando top-p está abaixo de 1 ou top-k está acima de 0: o motor retorna o conjunto de tokens de que cada passo pôde amostrar, e o trainer então pontua todo token apenas sobre esse conjunto. A execução com replay teve gap mediano de 0.0135 contra 0.0153 da execução base ao longo de 12 passos, sem sobreposição entre suas faixas por passo. Ambos os lados significavam a mesma log-probabilidade, então a parte do sampler no gap desapareceu e a parte do kernel ficou.
+6. **Posicione as outras duas propostas.** A inferência determinística faz o motor se repetir e não muda nada sobre qual valor o sampler reporta. O primeiro motor calcula seu valor retornado como `log_softmax(logits / temperature)` a menos que sua variável de original-logprob esteja definida, então em uma temperatura diferente de 1 esse motor retorna um valor escalado, enquanto em temperatura 1 a variável não faz diferença, como mostram as duas linhas.
 
 ## Resolution
 
-The gap jumped because the engine and the trainer no longer meant the same log probability. The trainer scored every token over the whole vocabulary, and the engine returned the value after top-p renormalized the kept set, which is higher by minus the log of the kept mass, 0.0527 at the median on these tokens. Nothing changed in the kernels: the raw mode of the second engine matched the reference with a median absolute difference of 0.005.
+O gap saltou porque o motor e o trainer deixaram de significar a mesma log-probabilidade. O trainer pontuou cada token sobre todo o vocabulário, e o motor retornou o valor após o top-p renormalizar o conjunto mantido, que é maior em menos o log da massa mantida, 0.0527 na mediana nesses tokens. Nada mudou nos kernels: o modo raw do segundo motor bateu com a referência com diferença absoluta mediana de 0.005.
 
-Choose one of two consistent pairs. Either set the engine to its raw mode, so that both sides use the full vocabulary, or turn on replay in Miles with both `--rollout-top-p` and `--rollout-top-k`, so that both sides use the kept set. The proof is the step-0 gap: back inside 0.0148 to 0.0157 with the raw mode, or near 0.0136 with replay, which is the step-0 value the manual recorded for the top-p run. Then keep reading the gap at every step, because a gap that grows later means the weights did not reach the engine, which is a different fault.
+Escolha um de dois pares consistentes. Ou defina o motor para o modo raw, para que ambos os lados usem o vocabulário completo, ou ative o replay no Miles com ambos `--rollout-top-p` e `--rollout-top-k`, para que ambos os lados usem o conjunto mantido. A prova é o gap do passo 0: de volta dentro de 0.0148 a 0.0157 com o modo raw, ou perto de 0.0136 com replay, que é o valor de passo 0 que o manual registrou para a execução com top-p. Depois continue lendo o gap a cada passo, porque um gap que cresce mais tarde significa que os pesos não chegaram ao motor, o que é outra falha.
 
 ## Wrong turns
 
-- "The new engine's kernels are worse, switch back." In raw mode the new engine matched the float32 reference with a median absolute difference of 0.005, about the same as the old engine's 0.0066. The jump came from the value the flag selected.
-- "Turn on deterministic inference." It makes the engine repeat its own output and costs rollout time. It does not change the definition of the returned value, so the shift stays.
-- "The gap is a constant, subtract it in the trainer." The shift is minus the log of the kept mass of each token, which spread over the tokens and sat below 0.99 for 74 to 79 percent of them. A constant correction leaves a bias on every token, in the same direction.
-- "Lower top-p so that sampling gets sharper and the gap settles." A smaller kept mass makes minus its log larger. The shift grows.
-- "Set the original-logprob variable on the first engine and the problem is solved everywhere." At temperature 1 that variable changed nothing in the probe. It matters when you sample at another temperature and the trainer scores at 1, which is a different mismatch.
+- "Os kernels do novo motor são piores, volte atrás." No modo raw o novo motor bateu com a referência float32 com diferença absoluta mediana de 0.005, quase o mesmo que os 0.0066 do motor antigo. O salto veio do valor que a flag selecionou.
+- "Ligue a inferência determinística." Ela faz o motor repetir sua própria saída e custa tempo de rollout. Ela não muda a definição do valor retornado, então o deslocamento permanece.
+- "O gap é constante, subtraia no trainer." O deslocamento é menos o log da massa mantida de cada token, que se espalhou pelos tokens e ficou abaixo de 0.99 para 74 a 79 por cento deles. Uma correção constante deixa um viés em todo token, na mesma direção.
+- "Reduza o top-p para a amostragem ficar mais concentrada e o gap estabilizar." Uma massa mantida menor torna menos o seu log maior. O deslocamento cresce.
+- "Defina a variável original-logprob no primeiro motor e o problema está resolvido em todo lugar." Em temperatura 1 essa variável não mudou nada na sondagem. Ela importa quando você amostra em outra temperatura e o trainer pontua em 1, o que é outra incompatibilidade.
 
 ## Generalize
 
-Two systems that compare a number must agree on its definition before they compare its value. A sampler that truncates and renormalizes changes the definition of a log probability, and the change is a one-sided bias per token, not noise. Before you read a gap between two sides, probe each side against one reference you compute yourself, and keep the two sides on the same side of the sampler, both before the cut or both after it.
+Dois sistemas que comparam um número precisam concordar sobre sua definição antes de comparar seu valor. Um sampler que trunca e renormaliza muda a definição de uma log-probabilidade, e a mudança é um viés unilateral por token, não ruído. Antes de ler um gap entre dois lados, sonde cada lado contra uma referência calculada por você mesmo e mantenha ambos os lados do mesmo lado do sampler, ambos antes do corte ou ambos depois dele.
 
 ## Taught in
 
-The Miles manual derives the shift and measures replay in [the logprob gap page](../../../manuals/miles-101/sections/4-4-lower-the-logprob-gap.md) and gives the step-0 ranges in [the first step page](../../../manuals/miles-101/sections/5-2-check-the-first-step.md), the vLLM manual explains the two modes in [its RL rollout page](../../../manuals/vllm-101/sections/3-9-use-vllm-as-an-rl-rollout-engine.md), and the SGLang manual explains the temperature-scaled value in [its logprobs page](../../../manuals/sglang-101/sections/4-6-deterministic-inference-and-logprobs.md).
+O manual do Miles deriva o deslocamento e mede o replay na [página do gap de logprob](../../../manuals/miles-101/sections/4-4-lower-the-logprob-gap.md) e traz as faixas do passo 0 na [página do primeiro passo](../../../manuals/miles-101/sections/5-2-check-the-first-step.md), o manual do vLLM explica os dois modos em sua [página de rollout de RL](../../../manuals/vllm-101/sections/3-9-use-vllm-as-an-rl-rollout-engine.md), e o manual do SGLang explica o valor escalado pela temperatura em sua [página de logprobs](../../../manuals/sglang-101/sections/4-6-deterministic-inference-and-logprobs.md).

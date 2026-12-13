@@ -1,8 +1,8 @@
-title: a cap of 16 sequences against the default at 32 users
+title: um teto de 16 sequências contra o padrão em 32 usuários
 source: manuals/vllm-101/sections/3-1-tune-chat-for-many-users.md
 lines: 63-66
 lang: text
-note: Compare the median TTFT, the P99 ITL and the output of the two rows.
+note: Compare o TTFT mediano, o P99 ITL e a saída das duas linhas.
 ---
 | Users, L4 full-clock session | Config | Output tok/s | Median TTFT | Median ITL | P99 ITL | Median SM clock |
 |---|---|---|---|---|---|---|

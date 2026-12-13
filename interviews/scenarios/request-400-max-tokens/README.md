@@ -1,6 +1,6 @@
 ---
 id: request-400-max-tokens
-title: A 400 for long answers
+title: Um erro 400 para respostas longas
 card: scenarios
 kind: incident
 level: 1
@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: vLLM 0.31.0
   model: Qwen/Qwen3-0.6B
-  hardware: the shared second L4 of a two-GPU node, with another user's processes on it
+  hardware: a segunda L4 compartilhada de um nó com duas GPUs, com processos de outro usuário nela
 source:
   - manuals/vllm-101/capture/gpu/out-l4/livecheck-2026-10-22.txt
   - manuals/vllm-101/sections/7-1-troubleshoot-by-symptom.md
@@ -27,50 +27,50 @@ source:
 
 ## Situation
 
-A product team runs `Qwen/Qwen3-0.6B` on one vLLM server for an internal writing tool. A support ticket arrives: "the API rejects long answers". The client sets `max_tokens` to 50000 so that the model never cuts an answer short, and every such request comes back as HTTP 400 at once, before any token streams. Shorter requests work.
+Um time de produto executa `Qwen/Qwen3-0.6B` em um servidor vLLM para uma ferramenta interna de escrita. Chega um chamado de suporte: "a API rejeita respostas longas". O cliente define `max_tokens` como 50000 para que o modelo nunca corte uma resposta, e toda requisição assim volta como HTTP 400 imediatamente, antes que qualquer token seja transmitido. Requisições mais curtas funcionam.
 
-The ticket asks the platform team to "turn off the limit". You pick it up with the error body, the startup log of the server and the manual.
+O chamado pede ao time de plataforma para "desligar o limite". Você assume o caso com o corpo do erro, o log de inicialização do servidor e o manual.
 
 ## Evidence
 
-- [the answer the client got](evidence/the-error.txt)
-- [the pool and the maximum length of that server at startup](evidence/the-pool-at-startup.txt)
-- [a request that the server cut at its own cap](evidence/a-cut-answer.txt)
-- [the troubleshooting entry for this status code](evidence/the-troubleshooting-entry.txt)
-- [the four choices when the pool holds too few users](evidence/four-ways-to-fit-more.txt)
+- [a resposta que o cliente recebeu](evidence/the-error.txt)
+- [o pool e o comprimento máximo desse servidor na inicialização](evidence/the-pool-at-startup.txt)
+- [uma requisição que o servidor cortou no próprio teto](evidence/a-cut-answer.txt)
+- [a entrada de troubleshooting para esse código de status](evidence/the-troubleshooting-entry.txt)
+- [as quatro escolhas quando o pool comporta poucos usuários](evidence/four-ways-to-fit-more.txt)
 
 ## Questions
 
-1. Read the error body. Which two numbers does it compare, and which parameter does it name?
-2. Where does the server get the second number, and what does it have to do with the KV pool?
-3. The ticket asks to turn off the limit. What are the two honest fixes, and who makes each change?
-4. A second ticket reports the same status code, but the message names the prompt length. What is different, and what is the fix?
+1. Leia o corpo do erro. Quais dois números ele compara, e qual parâmetro ele nomeia?
+2. De onde o servidor tira o segundo número, e o que isso tem a ver com o pool de KV?
+3. O chamado pede para desligar o limite. Quais são as duas correções honestas, e quem faz cada alteração?
+4. Um segundo chamado reporta o mesmo código de status, mas a mensagem nomeia o comprimento do prompt. O que é diferente, e qual é a correção?
 
 ## Walkthrough
 
-1. **Read the body.** The message says that `max_tokens=50000` cannot be greater than `max_model_len=40960`, and the `param` field names `max_tokens`. The server checks the numbers of a request before it schedules anything, so the 400 arrives at once and no token is generated. The client asked for more output than one request may hold.
-2. **Read the startup lines.** The server derived a longest request of 40,960 tokens from the model config, and it sized its pool at 84,480 tokens from 9.02 GiB of KV cache memory. The second line says that 2.06 requests at the full length fit at once. The maximum length is a budget for one request, and the pool is the budget for everyone. A request for 50,000 output tokens would exceed the first budget on an empty server.
-3. **Read what a cut answer looks like.** In the same check session a request with `max_tokens` of 64 ran, and the server stopped it with the finish reason `length`. That is how a client learns that an answer was cut: the stream ends with `length` instead of `stop`. A huge `max_tokens` is not the way to avoid a cut; the finish reason is the way to see one.
-4. **Read the two shapes of the error.** The troubleshooting entry gives both. When the prompt tokens plus `max_tokens` exceed the limit, the message names the model's maximum context length and gives the counts. When `max_tokens` alone is above the limit, the message is the one in this ticket. The fix is the same pair in both cases: a shorter prompt or a smaller `max_tokens` on the client, or a larger maximum length on the server if the pool allows it.
-5. **Read the order of server-side choices.** The manual lists four moves when the pool holds too few users, in order of cost, and the first is to lower the maximum length to the longest context that users send. The direction of this ticket is the opposite: raising the limit lets one request take a larger share of the pool. The startup line already said that about two full-length requests fit. A larger limit means fewer users at full length, so it is a measured decision, not a ticket closure.
+1. **Leia o corpo.** A mensagem diz que `max_tokens=50000` não pode ser maior que `max_model_len=40960`, e o campo `param` nomeia `max_tokens`. O servidor verifica os números da requisição antes de agendar qualquer coisa, então o 400 chega de imediato e nenhum token é gerado. O cliente pediu mais saída do que uma requisição pode comportar.
+2. **Leia as linhas de inicialização.** O servidor derivou uma requisição máxima de 40,960 tokens da config do modelo, e dimensionou seu pool em 84,480 tokens a partir de 9.02 GiB de memória de KV cache. A segunda linha diz que 2.06 requisições no comprimento total cabem de uma vez. O comprimento máximo é um orçamento para uma requisição, e o pool é o orçamento para todos. Um pedido de 50,000 tokens de saída excederia o primeiro orçamento em um servidor vazio.
+3. **Leia como é uma resposta cortada.** Na mesma sessão de verificação, uma requisição com `max_tokens` de 64 rodou, e o servidor a encerrou com o motivo de término `length`. É assim que um cliente descobre que uma resposta foi cortada: o stream termina com `length` em vez de `stop`. Um `max_tokens` enorme não é a forma de evitar cortes; o motivo de término é a forma de enxergá-los.
+4. **Leia os dois formatos do erro.** A entrada de troubleshooting traz ambos. Quando os tokens de prompt mais `max_tokens` excedem o limite, a mensagem aponta o limite máximo de contexto do modelo e dá as contagens. Quando apenas `max_tokens` está acima do limite, a mensagem é a deste chamado. A correção é o mesmo par nos dois casos: um prompt menor ou um `max_tokens` menor no cliente, ou um comprimento máximo maior no servidor se o pool permitir.
+5. **Leia a ordem das escolhas do lado do servidor.** O manual lista quatro movimentos quando o pool comporta poucos usuários, em ordem de custo, e o primeiro é baixar o comprimento máximo para o contexto mais longo que os usuários enviam. A direção deste chamado é a oposta: subir o limite deixa uma requisição tomar uma fatia maior do pool. A linha de inicialização já disse que cerca de duas requisições no comprimento total cabem. Um limite maior significa menos usuários no comprimento total, então é uma decisão medida, não um fechamento de chamado.
 
 ## Resolution
 
-The limit is a budget, not a bug. The client asked for 50,000 output tokens on a server whose longest request is 40,960 tokens, and the server refused before any work. The client fix is a `max_tokens` that the product needs, far below the limit, and a check of the finish reason so that a cut answer is visible to the user. That is what the 64-token check shows: the server reports `length` when it cuts.
+O limite é um orçamento, não um bug. O cliente pediu 50,000 tokens de saída em um servidor cuja requisição mais longa é de 40,960 tokens, e o servidor recusou antes de qualquer trabalho. A correção no cliente é um `max_tokens` de que o produto precisa, muito abaixo do limite, e uma verificação do motivo de término para que uma resposta cortada seja visível ao usuário. É isso que a verificação de 64 tokens mostra: o servidor reporta `length` quando corta.
 
-The server fix exists, and it is conditional. Raise `--max-model-len` only after you measured the longest prompt plus answer that users send, and only if one request at that length still fits the pool next to the other users. On a pool of 84,480 tokens, each step up in the limit lowers the count of full-length requests that fit, from the 2.06 of the startup line. The startup check enforces the same rule from the other side: a server whose one full-length request does not fit refuses to start, as the shared-GPU start in the manual did at 2,928 tokens when only 2,912 fit.
+A correção no servidor existe, e é condicional. Aumente `--max-model-len` apenas depois de medir o prompt mais resposta mais longo que os usuários enviam, e apenas se uma requisição nesse comprimento ainda couber no pool ao lado dos outros usuários. Em um pool de 84,480 tokens, cada passo para cima no limite reduz a contagem de requisições de comprimento total que cabem, a partir dos 2.06 da linha de inicialização. A checagem de inicialização aplica a mesma regra pelo outro lado: um servidor cuja única requisição de comprimento total não cabe recusa iniciar, como ocorreu ao subir o servidor em GPU compartilhada no manual em 2,928 tokens quando apenas 2,912 cabiam.
 
 ## Wrong turns
 
-- "Turn off the limit on the server." The maximum length is the KV cache that one request may take, and the pool sizes it. Without it one request can claim most of the pool and starve every other user.
-- "Set max_tokens to exactly the limit." Then the prompt plus the answer exceeds the context, and the server returns the other shape of the same 400, the one that names the prompt tokens.
-- "Raise the maximum length until the ticket stops." A longer limit means fewer requests fit at once. Measure the longest real request first, and check that it fits the pool.
-- "Retry the request." A 400 is a check on the numbers in the request, and the same request gets the same answer.
+- "Desligue o limite no servidor." O comprimento máximo é o KV cache que uma requisição pode tomar, e o pool o dimensiona. Sem ele uma requisição pode reivindicar quase todo o pool e deixar todo outro usuário sem espaço.
+- "Defina max_tokens exatamente igual ao limite." Então o prompt mais a resposta excede o contexto, e o servidor retorna o outro formato do mesmo 400, aquele que nomeia os tokens do prompt.
+- "Suba o comprimento máximo até o chamado parar." Um limite maior significa menos requisições cabendo de uma vez. Meça a requisição real mais longa primeiro, e verifique se ela cabe no pool.
+- "Tente a requisição novamente." Um 400 é uma verificação nos números da requisição, e a mesma requisição recebe a mesma resposta.
 
 ## Generalize
 
-A 400 from a model server is usually a budget that the operator set on purpose. Read the two numbers in the message, find which side owns each one, and change the side that is wrong: the client's request, or the server's measured limit. Never remove a limit to close a ticket, and teach clients to read the finish reason instead of asking for an unbounded answer.
+Um 400 de um servidor de modelo geralmente é um orçamento que a operação definiu de propósito. Leia os dois números na mensagem, descubra qual lado é dono de cada um e mude o lado que está errado: a requisição do cliente ou o limite medido do servidor. Nunca remova um limite para fechar um chamado, e ensine clientes a ler o motivo de término em vez de pedir uma resposta sem teto.
 
 ## Taught in
 
-The vLLM manual lists this status code in [the troubleshooting page](../../../manuals/vllm-101/sections/7-1-troubleshoot-by-symptom.md#a-request-returns-http-400-about-the-maximum-context-length), orders the server-side choices in [the memory counting page](../../../manuals/vllm-101/sections/2-1-count-the-memory-before-you-pick-a-gpu.md#decide-what-to-change) and shows the same budget at startup in [the out-of-memory page](../../../manuals/vllm-101/sections/2-2-fix-out-of-memory-at-startup.md#fix-a-shared-gpu).
+O manual do vLLM lista esse código de status na [página de troubleshooting](../../../manuals/vllm-101/sections/7-1-troubleshoot-by-symptom.md#a-request-returns-http-400-about-the-maximum-context-length), ordena as escolhas do servidor na [página de contagem de memória](../../../manuals/vllm-101/sections/2-1-count-the-memory-before-you-pick-a-gpu.md#decide-what-to-change) e mostra o mesmo orçamento na inicialização na [página de out-of-memory](../../../manuals/vllm-101/sections/2-2-fix-out-of-memory-at-startup.md#fix-a-shared-gpu).

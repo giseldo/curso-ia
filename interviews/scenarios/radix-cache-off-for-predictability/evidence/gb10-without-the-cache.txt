@@ -1,8 +1,8 @@
-title: the same run on the GB10 with --disable-radix-cache
+title: a mesma execução na GB10 com --disable-radix-cache
 source: manuals/sglang-101/capture/gpu/out-gb10/no-radix-cache-bench-shared-prefix.txt
 lines: 11-39
 lang: text
-note: The input token count is the same as before; compare the duration, the output and the TTFT block.
+note: A contagem de tokens de entrada é a mesma de antes; compare a duração, a saída e o bloco de TTFT.
 ---
 ============ Serving Benchmark Result ============
 Backend:                                 sglang    

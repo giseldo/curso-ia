@@ -1,8 +1,8 @@
-title: the skills and the signature of the published deployer card
+title: as skills e a assinatura do card publicado do deployer
 source: manuals/a2a-101/capture/out/01-agent-cards.http
 lines: 181-200
 lang: text
-note: Read where the skill says the build goes, then the two fields of the signature entry.
+note: Leia para onde a skill diz que a build vai e depois os dois campos da entrada de assinatura.
 ---
   "skills": [
     {

@@ -1,8 +1,8 @@
-title: the reply to the review request
+title: a resposta à solicitação de revisão
 source: manuals/a2a-101/capture/out/06-input-required.http
 lines: 32-53
 lang: text
-note: Read the state, the role of the status message, and what it asks.
+note: Leia o estado, o papel da mensagem de status e o que ela pergunta.
 ---
 {
   "jsonrpc": "2.0",

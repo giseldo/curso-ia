@@ -1,8 +1,8 @@
-title: the second and third commands under --safety strict
+title: o segundo e o terceiro comandos sob --safety strict
 source: manuals/docker-sandboxes-101/capture/out/20-strict.txt
 lines: 7-17
 lang: text
-note: Compare the wording of the two refusals, and read the metadata of the confirmation.
+note: Compare o texto das duas recusas e leia os metadados da confirmação.
 ---
 user: Run the shell command: pwd
 tool_call_confirmation: {"agent_name": "root", "tool_call": {"id": "<call-id>", "type": "function", "function": {"name": "shell", "arguments": "{\"cmd\": \"pwd\"}"}}, "metadata": {"blast_radius": "safe", "category": "fs-read", "reason": "Command matches safe read-only pattern: pwd", "safety_label": "safe"}}

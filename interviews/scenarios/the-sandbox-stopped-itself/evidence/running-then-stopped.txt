@@ -1,8 +1,8 @@
-title: sbx ls before and after the last session closed
+title: sbx ls antes e depois de a última sessão fechar
 source: manuals/docker-sandboxes-101/capture/out/04-auto-stop.txt
 lines: 1-9
 lang: console
-note: The sandbox is still listed, with a new status.
+note: O sandbox ainda está listado, com um novo status.
 ---
 $ sbx ls
 SANDBOX     AGENT   STATUS    PORTS   WORKSPACE

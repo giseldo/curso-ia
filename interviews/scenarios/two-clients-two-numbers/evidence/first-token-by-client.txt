@@ -1,8 +1,8 @@
-title: median TTFT in ms from three clients at two temperatures
+title: mediana de TTFT em ms de três clientes em duas temperaturas
 source: manuals/vllm-101/capture/gpu/out-l4/bench-client-bias.txt
 lines: 8-16
 lang: text
-note: Compare the SGLang client column with the vllm bench column on each row.
+note: Compare a coluna do cliente SGLang com a coluna vllm bench em cada linha.
 ---
 Median TTFT in ms, two rounds per cell:
 

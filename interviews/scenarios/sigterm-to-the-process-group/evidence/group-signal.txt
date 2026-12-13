@@ -1,8 +1,8 @@
-title: the end of the default run, after a SIGTERM to the whole process group
+title: o final da execução padrão, após um SIGTERM para todo o grupo de processos
 source: manuals/sglang-101/capture/out/server-default.log
 lines: 565-570
 lang: text
-note: The scheduler child died with exit code -15 before the parent could drain, so the parent took the crash path and killed the tree.
+note: O filho scheduler morreu com código de saída -15 antes que o pai pudesse drenar, então o pai seguiu o caminho de crash e matou a árvore.
 ---
 [2026-10-16 14:01:45] SIGTERM received. signum=None frame=None. Draining requests and shutting down...
 [2026-10-16 14:01:45] Subprocess scheduler_0 (pid=5909) crashed with exit code -15. Triggering SIGQUIT for cleanup...

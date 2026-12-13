@@ -1,7 +1,7 @@
-title: the policy log of m101-policy
+title: o log de política de m101-policy
 source: manuals/docker-sandboxes-101/capture/out/09-policy-log.txt
 lang: console
-note: One blocked row with its rule text, and two allowed rows with their proxy path.
+note: Uma linha bloqueada com o texto da regra e duas linhas permitidas com seu caminho de proxy.
 ---
 $ sbx policy log m101-policy
 Blocked requests:

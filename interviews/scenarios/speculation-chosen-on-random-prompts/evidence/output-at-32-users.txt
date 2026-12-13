@@ -1,8 +1,8 @@
-title: output tokens per second at 32 users, by dataset and method
+title: tokens de saída por segundo em 32 usuários, por dataset e método
 source: manuals/sglang-101/capture/gpu/out-l4/spec-real-prompts.txt
 lines: 19-23
 lang: text
-note: Find the two rows where EAGLE3 gives less output than the default.
+note: Encontre as duas linhas em que o EAGLE3 dá menos saída que o padrão.
 ---
 output tok/s at 32 users: default / EAGLE3 / NGRAM
 random     250 to 254 / 239 to 242 / 236 to 250

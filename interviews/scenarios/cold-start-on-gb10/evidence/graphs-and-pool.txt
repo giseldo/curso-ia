@@ -1,8 +1,8 @@
-title: the graph capture and the KV cache sizing
+title: a captura de grafos e o dimensionamento do KV cache
 source: manuals/vllm-101/capture/gpu/out-gb10/server-load-vllm.log
 lines: 58-62
 lang: text
-note: Read the capture time, the free memory for the cache, and the block override in the second to last line.
+note: Leia o tempo de captura, a memória livre para o cache e o override de blocos na penúltima linha.
 ---
 (EngineCore pid=143) INFO 10-21 10:59:45 [model_runner.py:1087] Graph capturing finished in 39 secs, took 1.17 GiB
 (EngineCore pid=143) INFO 10-21 10:59:46 [gpu_worker.py:692] Available KV cache memory: 31.32 GiB

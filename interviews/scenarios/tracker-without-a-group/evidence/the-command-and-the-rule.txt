@@ -1,8 +1,8 @@
-title: the tracker flags the manual uses, and the rule about the group
+title: as flags de tracker que o manual usa e a regra sobre o grupo
 source: manuals/miles-101/sections/5-1-read-the-run.md
 lines: 41-44
 lang: text
-note: The last line names the error you see without the group.
+note: A última linha nomeia o erro que você vê sem o grupo.
 ---
 -e MILES_EXTRA_ARGS="--use-wandb --wandb-mode offline --wandb-project miles-lab --wandb-group plain --wandb-dir /root/lab/runs/plain/wandb"
 ```

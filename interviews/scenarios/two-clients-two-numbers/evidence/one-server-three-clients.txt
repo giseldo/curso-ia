@@ -1,8 +1,8 @@
-title: one server, three clients, and the rules of the run
+title: um servidor, três clientes e as regras da execução
 source: manuals/vllm-101/capture/gpu/out-l4/bench-client-bias.txt
 lines: 1-6
 lang: text
-note: Read the clock line and the last line: the cache was flushed before every run and the clients took turns.
+note: Leia a linha de clock e a última linha: o cache recebeu flush antes de cada execução e os clientes se revezaram.
 ---
 Three benchmark clients against one server (backlog B-14)
 Date: 2026-10-23

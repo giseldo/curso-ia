@@ -1,7 +1,7 @@
-title: the whole envelope of the failed CLI call
+title: o envelope completo da chamada CLI com falha
 source: manuals/reverse-engineering-101/capture/out/04-inspect-binary-layout.json
 lang: json
-note: Read code, category and retryable before the message.
+note: Leia code, category e retryable antes da mensagem.
 ---
 {
   "code": "capability_unavailable",

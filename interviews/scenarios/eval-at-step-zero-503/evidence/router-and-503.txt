@@ -1,8 +1,8 @@
-title: what the router is and what a 503 from it means
+title: o que é o roteador e o que um 503 vindo dele significa
 source: manuals/miles-101/sections/1-2-add-a-watchdog.md
 lines: 40-42
 lang: text
-note: Two definitions from the watchdog page.
+note: Duas definições da página do watchdog.
 ---
 **Router:** the small service that forwards each rollout request to an engine. [Section 8.6](#s-which-router-to-use) explains it.
 

@@ -1,6 +1,6 @@
 ---
 id: the-key-that-was-a-placeholder
-title: The key in the log was a placeholder
+title: A chave no log era um placeholder
 card: scenarios
 kind: incident
 level: 2
@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: sbx v0.47.0
   model: none; shell commands inside the sandbox
-  hardware: one Mac with the microVM runtime
+  hardware: um Mac com o runtime de microVM
 source:
   - manuals/docker-sandboxes-101/capture/out/10-env-sentinel.txt
   - manuals/docker-sandboxes-101/capture/out/10-placeholder.txt
@@ -30,51 +30,51 @@ source:
 
 ## Situation
 
-A security reviewer reads the transcript of a sandboxed agent session. The agent was asked to debug a failing request, so it ran `env` and printed its environment into the log that the team shares. One line reads `M101_RECV_KEY=sbx-cs-<rand>`, where the capture masks the random part. The reviewer files a ticket: the agent holds a credential in plain text, the value sits in a shared log, rotate it now.
+Uma pessoa revisora de segurança lê a transcrição de uma sessão de agente em sandbox. O agente foi instruído a depurar uma requisição que falhou, então executou `env` e imprimiu seu ambiente no log que o time compartilha. Uma linha lê `M101_RECV_KEY=sbx-cs-<rand>`, onde a captura mascara a parte aleatória. A revisão abre um chamado: o agente guarda uma credencial em texto claro, o valor está em um log compartilhado, rotacione agora.
 
-The platform engineer disagrees and says the value is not a secret. Nobody can show why. You get the printed lines, the record of the secret in the store, four requests sent from inside the same sandbox, and the log kept by the host receiver that those requests reached.
+A pessoa de plataforma discorda e diz que o valor não é um segredo. Ninguém consegue mostrar o porquê. Você recebe as linhas impressas, o registro do segredo na store, quatro requisições enviadas de dentro do mesmo sandbox e o log mantido pelo receptor no host que essas requisições alcançaram.
 
 ## Evidence
 
-- [the two custom lines of the environment inside m101-secret](evidence/what-the-agent-printed.txt)
-- [a custom secret with a chosen placeholder prefix](evidence/how-a-placeholder-is-set.txt)
-- [the record of M101_RECV_KEY in sbx secret ls](evidence/the-stored-record.txt)
-- [four requests from the sandbox that carry the placeholder](evidence/four-requests-from-inside.txt)
-- [the three requests as the receiver on the host saw them](evidence/what-the-receiver-logged.txt)
+- [as duas linhas customizadas do ambiente dentro de m101-secret](evidence/what-the-agent-printed.txt)
+- [um segredo customizado com um prefixo de placeholder escolhido](evidence/how-a-placeholder-is-set.txt)
+- [o registro de M101_RECV_KEY em sbx secret ls](evidence/the-stored-record.txt)
+- [quatro requisições do sandbox que carregam o placeholder](evidence/four-requests-from-inside.txt)
+- [as três requisições como o receptor no host as viu](evidence/what-the-receiver-logged.txt)
 
 ## Questions
 
-1. Is the printed value the credential? What in the store record settles it?
-2. The first three requests returned 204. What did the receiver get in each header, and what does that say about where the swap happens?
-3. The fourth request got no reply and the code 000. Why, and what does that tell you about a placeholder sent to a host it is not bound to?
-4. Which row of the manual's claims ledger does this evidence confirm, and which claim about the proxy stays unchecked?
-5. What should the ticket become?
+1. O valor impresso é a credencial? O que no registro da store resolve isso?
+2. As três primeiras requisições retornaram 204. O que o receptor recebeu em cada cabeçalho, e o que isso diz sobre onde a troca acontece?
+3. A quarta requisição não teve resposta e recebeu o código 000. Por quê, e o que isso diz sobre um placeholder enviado a um host ao qual não está vinculado?
+4. Qual linha da tabela de afirmações do manual essa evidência confirma, e qual afirmação sobre o proxy permanece não verificada?
+5. No que o chamado deve se tornar?
 
 ## Walkthrough
 
-1. **Read the two printed lines.** `M101_RECV_KEY` holds `sbx-cs-<rand>`, and the other custom line holds the word `proxy-managed`. The manual names three sentinel formats in this release: `proxy-managed` for the provider keys, a token-shaped value for the git host, and `sbx-cs-<rand>` for custom secrets. The printed value has the custom shape.
-2. **Read how a placeholder is made and stored.** `set-custom` saves a placeholder for a target host and an env name, and with `--placeholder 'sk-{rand}'` the saved value is `sk-<rand>`. The `secret ls` record for `M101_RECV_KEY` has two fields that matter: `placeholder` is `sbx-cs-<rand>`, and `secret` is masked as `m101-d**************0000`. The environment inside the sandbox holds the first field. The second never left the store.
-3. **Follow the placeholder to a bound host.** From inside, three requests to `host.docker.internal:18080` returned 204: one with the variable inside `Bearer`, one with the placeholder typed as a literal, and one with the bare value and no scheme. The receiver logged `Bearer m101-dummy-receiver-0000` for the first two, the same value in `X-Demo`, and the bare value as the whole `Authorization` header for the third. The real value appears only on the host side, wherever the placeholder stood. So the swap is a substring replacement in the forward proxy, and it happens for a host that the secret is bound to.
-4. **Follow it to another name.** The fourth request went to `gateway.docker.internal:18080`. That name is in `NO_PROXY`, so curl skipped the forward proxy and opened a direct connection. The transparent proxy blocked it: an empty reply, the code 000 and exit 52. Nothing was swapped. A placeholder sent anywhere else stays a placeholder.
-5. **Place the result in the ledger.** The manual's claims table marks "credential values never enter the VM" as confirmed by these two files, and the header swap for a bound host as confirmed on both sides. It marks TLS interception as not checked, because no certificate chain was read, and the question of data leaving through an allowed host as disputed, with no capture. Say exactly that much.
+1. **Leia as duas linhas impressas.** `M101_RECV_KEY` guarda `sbx-cs-<rand>`, e a outra linha customizada guarda a palavra `proxy-managed`. O manual nomeia três formatos de sentinela nesta versão: `proxy-managed` para chaves de provedores, um valor em formato de token para o host git e `sbx-cs-<rand>` para segredos customizados. O valor impresso tem o formato customizado.
+2. **Leia como um placeholder é criado e armazenado.** `set-custom` salva um placeholder para um host alvo e um nome de variável de ambiente, e com `--placeholder 'sk-{rand}'` o valor salvo é `sk-<rand>`. O registro de `secret ls` para `M101_RECV_KEY` tem dois campos que importam: `placeholder` é `sbx-cs-<rand>`, e `secret` está mascarado como `m101-d**************0000`. O ambiente dentro do sandbox guarda o primeiro campo. O segundo nunca saiu da store.
+3. **Acompanhe o placeholder até um host vinculado.** De dentro, três requisições para `host.docker.internal:18080` retornaram 204: uma com a variável dentro de `Bearer`, uma com o placeholder digitado como literal e uma com o valor puro e sem esquema. O receptor registrou `Bearer m101-dummy-receiver-0000` para as duas primeiras, o mesmo valor em `X-Demo`, e o valor puro como todo o cabeçalho `Authorization` para a terceira. O valor real aparece apenas do lado do host, onde quer que o placeholder estivesse. Assim, a troca é uma substituição de substring no proxy de saída, e acontece para um host ao qual o segredo está vinculado.
+4. **Acompanhe até outro nome.** A quarta requisição foi para `gateway.docker.internal:18080`. Esse nome está em `NO_PROXY`, então o curl pulou o proxy de saída e abriu uma conexão direta. O proxy transparente a bloqueou: resposta vazia, código 000 e saída 52. Nada foi trocado. Um placeholder enviado para qualquer outro lugar continua sendo um placeholder.
+5. **Posicione o resultado na tabela.** Esse registro no manual marca "valores de credenciais nunca entram na VM" como confirmada por esses dois arquivos, e a troca de cabeçalho para um host vinculado como confirmada dos dois lados. Ela marca a interceptação TLS como não verificada, porque nenhuma cadeia de certificados foi lida, e a questão de dados saindo por um host permitido como contestada, sem captura. Diga exatamente isso.
 
 ## Resolution
 
-The value in the log is the placeholder of a custom secret, not the credential. The credential stays in the host store. The forward proxy puts it into requests to the two bound hosts only, and the receiver log shows that this is where the real value first exists. A request to any other name carries the placeholder or is blocked. The ticket closes as no leak, with two notes: the placeholder tells a reader that a bound secret exists for those hosts, and the sandbox could reach `localhost:18080` only because a policy rule allowed it, so the receiver was a host the operator chose.
+O valor no log é o placeholder de um segredo customizado, não a credencial. A credencial permanece na store do host. O proxy de saída a coloca apenas em requisições para os dois hosts vinculados, e o log do receptor mostra que é ali que o valor real passa a existir. Uma requisição para qualquer outro nome carrega o placeholder ou é bloqueada. O chamado fecha como ausência de vazamento, com duas notas: o placeholder indica a um leitor que existe um segredo vinculado para aqueles hosts, e o sandbox só conseguiu alcançar `localhost:18080` porque uma regra de política permitiu, então o receptor era um host escolhido pela operação.
 
-Two checks go into the runbook. For a suspected leak from a sandbox, compare the printed value with the `placeholder` field of `sbx secret ls --json` before anything is rotated. For a new custom secret, bind it to exact hosts and send one request to a receiver you control, so the swap is proven once, as the capture did.
+Duas verificações entram no runbook. Para uma suspeita de vazamento de um sandbox, compare o valor impresso com o campo `placeholder` de `sbx secret ls --json` antes de rotacionar qualquer coisa. Para um novo segredo customizado, vincule-o a hosts exatos e envie uma requisição a um receptor que você controla, para que a troca seja provada uma vez, como a captura fez.
 
 ## Wrong turns
 
-- "Rotate the key and purge the log." Nothing in the log is the key. A rotation costs a change on the host and on the receiver and fixes nothing, and the next transcript shows the same placeholder.
-- "The agent read the host keychain." The guest has no path to the store. The swap happens in the proxy on the host, after the request leaves the VM.
-- "Pass the real key with -e so the agent can call the API itself." A plain variable is not a secret, and the sentinel exists so that the value never enters the VM. The store and the binding are the supported path.
-- "The proxy touches only the Authorization header, so a value in another header is safe." The receiver shows the value in X-Demo too. A custom secret is replaced wherever the placeholder appears in a request to a bound host, so bind it to exact hosts.
+- "Rotacione a chave e limpe o log." Nada no log é a chave. Uma rotação custa uma alteração no host e no receptor e não corrige nada, e a próxima transcrição mostra o mesmo placeholder.
+- "O agente leu o keychain do host." O guest não tem caminho até a store. A troca acontece no proxy no host, depois que a requisição sai da VM.
+- "Passe a chave real com -e para que o agente possa chamar a API diretamente." Uma variável comum não é um segredo, e o sentinela existe para que o valor nunca entre na VM. A store e o vínculo são o caminho suportado.
+- "O proxy toca apenas no cabeçalho Authorization, então um valor em outro cabeçalho está seguro." O receptor mostra o valor em X-Demo também. Um segredo customizado é substituído onde quer que o placeholder apareça em uma requisição para um host vinculado, então vincule a hosts exatos.
 
 ## Generalize
 
-A secret shown by a process inside a boundary is a secret only if the same bytes work outside the boundary. Before you call a leak, find where the value is stored, compare the printed bytes with the stored placeholder, and send the printed bytes to a receiver you control from an intended and from an unintended destination. Then write down what the test proved and what it did not, with the file names.
+Um segredo exibido por um processo dentro de uma fronteira só é um segredo se os mesmos bytes funcionarem fora da fronteira. Antes de declarar um vazamento, descubra onde o valor é armazenado, compare os bytes impressos com o placeholder armazenado e envie os bytes impressos para um receptor sob seu controle a partir de um destino pretendido e de um não pretendido. Depois anote o que o teste provou e o que não provou, com os nomes dos arquivos.
 
 ## Taught in
 
-The manual's [secret page](../../../manuals/docker-sandboxes-101/sections/3-5-sbx-secret-set-import-and-set-custom.md) records the placeholder, the swap and the receiver, [the proxy page](../../../manuals/docker-sandboxes-101/sections/3-4-sbx-policy-log-and-the-proxy.md) explains the two proxy paths, and [the claims ledger](../../../manuals/docker-sandboxes-101/sections/7-4-kit-tck-diagnose-and-the-claims-this-manual-checked.md) says which claim these files confirm.
+A [página de segredos](../../../manuals/docker-sandboxes-101/sections/3-5-sbx-secret-set-import-and-set-custom.md) do manual registra o placeholder, a troca e o receptor, [a página de proxy](../../../manuals/docker-sandboxes-101/sections/3-4-sbx-policy-log-and-the-proxy.md) explica os dois caminhos de proxy, e [a tabela de afirmações](../../../manuals/docker-sandboxes-101/sections/7-4-kit-tck-diagnose-and-the-claims-this-manual-checked.md) diz qual afirmação esses arquivos confirmam.

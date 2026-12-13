@@ -1,8 +1,8 @@
-title: a third SubscribeToTask after the task completed, status and code
+title: um terceiro SubscribeToTask após a tarefa concluir, status e código
 source: manuals/a2a-101/capture/out/14-resubscribe.http
 lines: 85-95
 lang: text
-note: Read the content type and the code.
+note: Leia o content type e o código.
 ---
 HTTP/1.1 200 OK
 Content-Type: application/json

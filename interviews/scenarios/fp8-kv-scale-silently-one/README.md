@@ -1,6 +1,6 @@
 ---
 id: fp8-kv-scale-silently-one
-title: FP8 KV scales silently at 1.0
+title: Escalas de KV em FP8 silenciosamente em 1.0
 card: scenarios
 kind: incident
 level: 3
@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: vLLM 0.31.0
   model: Qwen/Qwen3-8B
-  hardware: one L4 with 24 GB of memory
+  hardware: uma L4 com 24 GB de memória
 source:
   - manuals/vllm-101/capture/gpu/incidents/l4-vllm-kv-fp8-flashinfer-attention-jit.txt
   - manuals/vllm-101/capture/gpu/out-l4/gsm8k-fp8-accuracy.txt
@@ -27,55 +27,55 @@ source:
 
 ## Situation
 
-A team serves `Qwen/Qwen3-8B` on one L4. Requests queue because the KV pool is full, so they add `--kv-cache-dtype fp8` to store each cached value in one byte instead of two. The first start fails with a compiler error from a kernel library. A colleague adds a backend flag, the server starts, and a quick benchmark shows the time per token a little lower than before.
+Uma equipe serve `Qwen/Qwen3-8B` em uma L4. Requisições entram em fila porque o pool de KV está cheio, então adicionam `--kv-cache-dtype fp8` para armazenar cada valor em cache em um byte em vez de dois. A primeira inicialização falha com um erro de compilador de uma biblioteca de kernels. Um colega adiciona uma flag de backend, o servidor sobe, e um benchmark rápido mostra o tempo por token um pouco menor que antes.
 
-Before the rollout, the team runs GSM8K on its first 500 questions in BF16 and in FP8 and sees the same accuracy within the error bars. They ship. In the review, a staff engineer asks one question: "Which scale did the cache use?" Nobody knows. The production model is not this one, it is a newer family whose checkpoint ships calibrated scales.
+Antes do rollout, a equipe roda o GSM8K nas primeiras 500 questões em BF16 e em FP8 e vê a mesma acurácia dentro das barras de erro. Eles colocam no ar. Na revisão, um staff engineer faz uma pergunta: "Qual escala o cache usou?" Ninguém sabe. O modelo de produção não é este, é uma família mais nova cujo checkpoint traz escalas calibradas.
 
 ## Evidence
 
-- [the first start with an FP8 KV cache on the L4](evidence/first-start-fails.txt)
-- [the FP8 KV cache with the Triton backend against the BF16 default, pool held fixed](evidence/speed-at-a-fixed-pool.txt)
-- [GSM8K accuracy of the four configs on both engines](evidence/accuracy-check.txt)
-- [three rows of the incident index at 0.31.0](evidence/known-loader-bugs.txt)
-- [the manual's check for scales in the checkpoint and in the startup log](evidence/the-check.txt)
+- [a primeira inicialização com um KV cache FP8 na L4](evidence/first-start-fails.txt)
+- [o KV cache FP8 com o backend Triton contra o padrão BF16, pool mantido fixo](evidence/speed-at-a-fixed-pool.txt)
+- [acurácia no GSM8K das quatro configs em ambos os motores](evidence/accuracy-check.txt)
+- [três linhas do índice de incidentes na 0.31.0](evidence/known-loader-bugs.txt)
+- [a checagem do manual por escalas no checkpoint e no log de inicialização](evidence/the-check.txt)
 
 ## Questions
 
-1. The server picked a different attention backend when the KV data type changed. Why does the data type decide the backend, and why did that backend fail on this host?
-2. Two things changed between the BF16 and FP8 runs in the speed table. What can you claim from it, at which user count, and what can you not claim?
-3. What is a KV scale, what does a scale of 1.0 do to an FP8 value, and for which checkpoints is 1.0 the only option?
-4. Every interval in the accuracy table overlaps. What does that prove, and what can 500 questions not rule out?
-5. The production checkpoint carries calibrated scales. Give the three checks, in order, that prove the running server uses them.
+1. O servidor escolheu outro backend de atenção quando o tipo de dado de KV mudou. Por que o tipo de dado decide o backend, e por que esse backend falhou neste host?
+2. Duas coisas mudaram entre as execuções BF16 e FP8 na tabela de velocidade. O que você pode afirmar a partir dela, com qual contagem de usuários, e o que não pode afirmar?
+3. O que é uma escala de KV, o que uma escala de 1.0 faz a um valor FP8, e para quais checkpoints 1.0 é a única opção?
+4. Todo intervalo na tabela de acurácia se sobrepõe. O que isso prova, e o que 500 questões deixam em aberto?
+5. O checkpoint de produção carrega escalas calibradas. Dê as três checagens, em ordem, que provam que o servidor em execução as utiliza.
 
 ## Walkthrough
 
-Start with the failed start. The second line shows the backend choice: `FLASHINFER` out of the two candidates `FLASHINFER` and `TRITON_ATTN`. FlashAttention is missing from that list. On an L4, vLLM tries FlashAttention first, but at 0.31.0 FlashAttention reads an FP8 KV cache only on Hopper and Blackwell data center GPUs, and the L4 is an Ada GPU with SM 8.9. So vLLM moved to the next backend in its list. FlashInfer builds its kernels on the first start, and the fourth line shows that build failing because the CUDA compiler and the CUDA headers came from different releases. The fix is `--attention-backend TRITON_ATTN`, which reads an FP8 KV cache without that build, plus `VLLM_USE_FLASHINFER_SAMPLER=0` because the sampler fails to build in the same way.
+Comece pela inicialização que falhou. A segunda linha mostra a escolha de backend: `FLASHINFER` dentre os dois candidatos `FLASHINFER` e `TRITON_ATTN`. FlashAttention está ausente dessa lista. Em uma L4, o vLLM tenta FlashAttention primeiro, mas na 0.31.0 o FlashAttention lê um KV cache FP8 apenas em GPUs de data center Hopper e Blackwell, e a L4 é uma GPU Ada com SM 8.9. Então o vLLM passou para o próximo backend da lista. O FlashInfer compila seus kernels na primeira inicialização, e a quarta linha mostra essa compilação falhando porque o compilador CUDA e os headers CUDA vieram de versões diferentes. A correção é `--attention-backend TRITON_ATTN`, que lê um KV cache FP8 sem essa compilação, mais `VLLM_USE_FLASHINFER_SAMPLER=0` porque o sampler falha ao compilar da mesma forma.
 
-The speed table holds the pool at 24,096 tokens in both runs, so it does not show the larger pool at all. It shows the change in speed. At one user, FP8 was 2.3 percent faster per token, 101.8 against 104.1 ms, at the same clock of 210 MHz, and the seed ranges did not overlap. At 32 users the seed ranges overlapped and the FP8 run had the higher clock, 480 against 450 MHz, so no claim holds there. Two things changed together, the KV data type and the backend, so even the gain at one user cannot be attributed to the data type alone.
+A tabela de velocidade mantém o pool em 24,096 tokens em ambas as execuções, portanto não mostra o pool maior de forma alguma. Ela mostra a mudança na velocidade. Com um usuário, FP8 foi 2.3 por cento mais rápido por token, 101.8 contra 104.1 ms, no mesmo clock de 210 MHz, e os intervalos das seeds não se sobrepuseram. Com 32 usuários os intervalos das seeds se sobrepuseram e a execução FP8 teve clock mais alto, 480 contra 450 MHz, então nenhuma afirmação se sustenta ali. Duas coisas mudaram juntas, o tipo de dado de KV e o backend, portanto nem mesmo o ganho com um usuário pode ser atribuído apenas ao tipo de dado.
 
-The accuracy table starts with the sentence that answers the staff engineer. Neither checkpoint carries KV scales, so the FP8 KV runs used a scale of 1.0. An FP8 value has few bits, and a scale maps the range of the real keys and values onto that range. With no calibrated scale the server stores the values as they are. For this model the result was 454 of 500 correct against 459 in BF16, 90.8 percent against 91.8, with intervals of 87.9 to 93.0 and 89.1 to 93.9. Every interval overlaps every other one. That means the run did not show a difference. It does not mean there is none. With 500 questions the test cannot rule out a loss of a few points, and it covers one model and one benchmark.
+A tabela de acurácia começa com a frase que responde ao staff engineer. Nenhum dos checkpoints carrega escalas de KV, então as execuções FP8 KV usaram escala de 1.0. Um valor FP8 tem poucos bits, e uma escala mapeia a faixa das chaves e valores reais para essa faixa. Sem escala calibrada, o servidor armazena os valores como estão. Para esse modelo o resultado foi 454 de 500 acertos contra 459 em BF16, 90.8 por cento contra 91.8, com intervalos de 87.9 a 93.0 e 89.1 a 93.9. Todo intervalo se sobrepõe a todo outro. Isso significa que a execução não mostrou diferença. Não significa que não exista nenhuma. Com 500 questões o teste não consegue descartar uma perda de alguns pontos, e cobre um modelo e um benchmark.
 
-The incident index adds the part that makes the question dangerous. Issue 54623 reports that the Qwen3.5 model family never loads its checkpoint KV scales, so an FP8 KV cache runs at scale 1.0 even when the checkpoint has calibrated scales. Issue 60333 reports the same for one MTP draft loader. Both are open at 0.31.0. So a checkpoint with scales does not prove that the server uses them.
+O índice de incidentes acrescenta a parte que torna a pergunta perigosa. A issue 54623 relata que a família de modelos Qwen3.5 nunca carrega suas escalas de KV do checkpoint, então um KV cache FP8 roda com escala 1.0 mesmo quando o checkpoint tem escalas calibradas. A issue 60333 relata o mesmo para um carregador de draft MTP. Ambas estão abertas na 0.31.0. Logo um checkpoint com escalas não prova que o servidor as utiliza.
 
-The last listing gives the check. Search the weight index for tensor names that end in `k_scale` or `v_scale`. No output means the checkpoint has no scales. Then read the startup log for the warning `Using KV cache scaling factor 1.0`. If the checkpoint has scales and the warning is still there, the loader dropped them. Last, run your own prompts with and without FP8 and compare the answers.
+A última listagem traz a checagem. Pesquise no índice de pesos por nomes de tensores que terminem em `k_scale` ou `v_scale`. Nenhuma saída significa que o checkpoint não tem escalas. Depois leia o log de inicialização procurando o aviso `Using KV cache scaling factor 1.0`. Se o checkpoint tiver escalas e o aviso ainda estiver lá, o carregador as descartou. Por fim, rode seus próprios prompts com e sem FP8 e compare as respostas.
 
 ## Resolution
 
-The incident is a missing question, not a crash. For `Qwen/Qwen3-8B` a scale of 1.0 was the only option, and the accuracy check on 500 questions could not tell the two configs apart. For the production model the team had to prove three things before the rollout: that the checkpoint holds `k_scale` and `v_scale` tensors, that the startup log does not print the scale 1.0 warning, and that a sample of their own prompts gives the same answers with and without FP8.
+O incidente é uma pergunta ausente, não um crash. Para `Qwen/Qwen3-8B`, uma escala de 1.0 era a única opção, e a validação de acurácia em 500 questões não conseguiu distinguir as duas configs. Para o modelo de produção, a equipe teve de provar três coisas antes do rollout: que o checkpoint contém tensores `k_scale` e `v_scale`, que o log de inicialização não imprime o aviso de escala 1.0, e que uma amostra dos seus próprios prompts dá as mesmas respostas com e sem FP8.
 
-They also had to read the backend line after every change to the KV data type. On this L4 the change moved the server from FlashAttention to Triton, and the speed table measured that move as much as the data type. Write the backend, the scale and the accuracy interval next to the result, and keep the accuracy test on your own task, because a model with a different attention layout can lose more.
+Eles também tiveram de ler a linha do backend após cada alteração no tipo de dado de KV. Nessa L4, a mudança moveu o servidor de FlashAttention para Triton, e a tabela de velocidade mediu essa mudança tanto quanto o tipo de dado. Registre o backend, a escala e o intervalo de acurácia ao lado do resultado, e mantenha o teste de acurácia na sua própria tarefa, porque um modelo com outro layout de atenção pode perder mais.
 
 ## Wrong turns
 
-- "The accuracy matched, so FP8 is safe for every model." The check covered one model with no scales, one benchmark and 500 questions. It could not rule out a loss of a few points, and a different model can lose more.
-- "The checkpoint has scales, so the server uses them." At 0.31.0 two open issues report loaders that drop the scales and run at 1.0. Only the startup log proves what the server used.
-- "FP8 made each token 2.3 percent faster, so the data type paid off." The backend changed in the same run, and the gain held only at one user. The table cannot say which change gave it.
-- "Fix the compiler error so FlashInfer builds." That is a host repair, not a serving decision. The Triton backend reads the FP8 cache without the build, and the backend line in the log says which one runs.
+- "A acurácia bateu, logo FP8 é seguro para todo modelo." A checagem cobriu um modelo sem escalas, um benchmark e 500 questões. Ela não pôde descartar uma perda de alguns pontos, e um modelo diferente pode perder mais.
+- "O checkpoint tem escalas, logo o servidor as usa." Na 0.31.0 duas issues abertas relatam carregadores que descartam as escalas e rodam em 1.0. Apenas o log de inicialização prova o que o servidor usou.
+- "FP8 deixou cada token 2.3 por cento mais rápido, então o tipo de dado valeu a pena." O backend mudou na mesma execução, e o ganho se manteve apenas com um usuário. A tabela não consegue dizer qual mudança o gerou.
+- "Corrija o erro de compilador para o FlashInfer compilar." Isso é um reparo no host, não uma decisão de serving. O backend Triton lê o cache FP8 sem a compilação, e a linha do backend no log diz qual deles roda.
 
 ## Generalize
 
-A quantized store needs a scale, and a default scale of 1.0 is a silent choice that the server makes for you. Whenever you change a data type, read the three lines that follow from it: which kernel now runs, which scale it uses and what the quality check can and cannot detect at its sample size. A test that shows no difference bounds the loss, it does not remove it.
+Um armazenamento quantizado precisa de uma escala, e uma escala padrão de 1.0 é uma escolha silenciosa que o servidor faz por você. Sempre que mudar um tipo de dado, leia as três linhas que decorrem disso: qual kernel agora roda, qual escala ele usa e o que a checagem de qualidade consegue e não consegue detectar no seu tamanho de amostra. Um teste que não mostra diferença limita a perda, ele não a remove.
 
 ## Taught in
 
-The vLLM manual turns on the FP8 KV cache and checks the scales in [the FP8 KV cache page](../../../manuals/vllm-101/sections/2-4-fit-more-users-with-an-fp8-kv-cache.md), explains the backend choice in [the attention backend page](../../../manuals/vllm-101/sections/4-5-change-the-attention-backend-only-for-a-reason.md) and lists the open loader issues in [the incident index](../../../manuals/vllm-101/sections/r-3-incident-index.md), and the SGLang manual runs the same accuracy check in [its quantization page](../../../manuals/sglang-101/sections/4-3-quantization.md).
+O manual do vLLM liga o KV cache FP8 e verifica as escalas na [página de KV cache FP8](../../../manuals/vllm-101/sections/2-4-fit-more-users-with-an-fp8-kv-cache.md), explica a escolha de backend na [página de backend de atenção](../../../manuals/vllm-101/sections/4-5-change-the-attention-backend-only-for-a-reason.md) e lista as issues abertas de carregador no [índice de incidentes](../../../manuals/vllm-101/sections/r-3-incident-index.md), enquanto o manual do SGLang executa a mesma checagem de acurácia em sua [página de quantização](../../../manuals/sglang-101/sections/4-3-quantization.md).

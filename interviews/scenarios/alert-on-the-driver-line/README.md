@@ -1,6 +1,6 @@
 ---
 id: alert-on-the-driver-line
-title: An alert on a driver line that paged nine times
+title: Um alerta em linha de driver que acionou nove vezes
 card: scenarios
 kind: incident
 level: 3
@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: SGLang 0.5.22
   model: Qwen/Qwen3-30B-A3B-Instruct-2507
-  hardware: one GB10 with 121.7 GiB of unified memory, shared with other users
+  hardware: um GB10 com 121.7 GiB de memória unificada, compartilhada com outros usuários
 source:
   - manuals/sglang-101/capture/gpu/incidents/gb10-driver-no-memory.txt
   - manuals/sglang-101/capture/gpu/out-gb10/server-default.log
@@ -28,51 +28,51 @@ source:
 
 ## Situation
 
-A platform team runs SGLang on desktop machines with unified memory, which several teams share. After a memory incident elsewhere, they add an alert rule to the kernel log: page on-call whenever the GPU driver logs `NV_ERR_NO_MEMORY`. On the first afternoon the rule pages nine times between 13:52 and 16:46. Each page is a burst of 3 to 13 identical lines inside one minute, then silence.
+Uma equipe de plataforma executa o SGLang em máquinas desktop com memória unificada, compartilhada por vários times. Após um incidente de memória em outro ambiente, eles adicionam uma regra de alerta ao log do kernel: acionar o plantão sempre que o driver de GPU registrar `NV_ERR_NO_MEMORY`. Na primeira tarde, a regra aciona nove vezes entre 13:52 e 16:46. Cada acionamento é uma rajada de 3 a 13 linhas idênticas dentro de um minuto, seguida de silêncio.
 
-On-call finds no user complaint, no failed request and every server healthy. The team proposes to keep the rule and raise its threshold so that only a long burst pages. You review the alert design before the next on-call week, with the burst table, the server log of one start on that machine and the manual.
+O plantão não encontra nenhuma reclamação de usuário, nenhuma requisição com falha e todos os servidores saudáveis. A equipe propõe manter a regra e aumentar o limiar para que apenas uma rajada longa acione o alerta. Você revisa o design do alerta antes da próxima semana de plantão, com a tabela de rajadas, o log do servidor de um start nessa máquina e o manual.
 
 ## Evidence
 
-- [the kernel log bursts that the alert rule matched, by minute](evidence/the-alert-feed.txt)
-- [a server start on the same machine: the probe before and after the ready line](evidence/a-server-that-became-healthy.txt)
-- [the weights and the pool of one start on unified memory](evidence/the-startup-memory-moves.txt)
-- [what the manual says about the driver line and what it could not match](evidence/what-the-manual-could-match.txt)
-- [the row of the incident index for this line](evidence/the-incident-index-row.txt)
+- [as rajadas no log do kernel que a regra de alerta capturou, por minuto](evidence/the-alert-feed.txt)
+- [uma inicialização do servidor na mesma máquina: o probe antes e depois da linha de ready](evidence/a-server-that-became-healthy.txt)
+- [os pesos e o pool de uma inicialização em memória unificada](evidence/the-startup-memory-moves.txt)
+- [o que o manual diz sobre a linha do driver e o que não conseguiu correlacionar](evidence/what-the-manual-could-match.txt)
+- [a linha do índice de incidentes para esse erro](evidence/the-incident-index-row.txt)
 
 ## Questions
 
-1. Read the burst table. What pattern do the timestamps and the counts show, and what does a server do at those moments?
-2. The server log shows a 503 and then a 200 on the health route. Which signal did on-call need, and did the rule carry it?
-3. The manual could not match each burst to one start. Why not, and what does that say about the evidence you keep?
-4. Design the alert: which signal pages a person, which signal is a diagnostic, and where does the driver line go?
-5. Which runbook turns this page into a five-minute check instead of an investigation?
+1. Leia a tabela de rajadas. Qual padrão os timestamps e as contagens mostram, e o que um servidor faz nesses momentos?
+2. O log do servidor mostra um 503 e depois um 200 na rota de health. Qual sinal o plantão precisava, e a regra carregava esse sinal?
+3. O manual não conseguiu correlacionar cada rajada a uma inicialização. Por que não, e o que isso diz sobre as evidências que você guarda?
+4. Projete o alerta: qual sinal aciona uma pessoa, qual sinal é diagnóstico e para onde vai a linha do driver?
+5. Qual runbook transforma esse acionamento em uma verificação de cinco minutos em vez de uma investigação?
 
 ## Walkthrough
 
-1. **Read the shape of the bursts.** Nine minutes carry lines, over about three hours of 2026-10-16, and every burst sits inside a single minute. The manual dates them: that was the day of the first test and sweep starts on that machine. A server start on unified memory is a burst of allocation. In the startup listing the weights settle at 57.75 GB, and three seconds later the pool takes 10.40 GB for keys and 10.40 GB for values. The manual's position is that every other program on the machine sees that memory go. The driver line is something the machine prints around a start, and the rule paged on starts.
-2. **Read the signal that matters.** In the server log the first health probe returns 503 at 14:19:12, because the server is still starting. Two seconds later the ready line prints, and the probe at 14:19:15 returns 200. That transition answers the on-call question: did the server come up and serve? The driver line answers nothing about that. It fires on an allocation whether the start succeeds or fails, so it carries no health information at all.
-3. **Read what could not be matched.** The manual says the server logs of that day were not kept, so no burst can be matched to one start, and that every server in the later captures became healthy and finished its benchmarks. The incident index records the same status and the same rule: alert on health, not on this line. The evidence lesson sits inside that sentence. A kernel line without the server log of the same minute is a clue with no suspect. Keep both logs, with timestamps, or you cannot say which process caused which line.
-4. **Design the alert.** Page on a server that does not reach its ready line inside its start budget, and on a server that stops answering its readiness probe after it was ready. Page on a queue that grows for longer than the users accept. Turn the driver line into a counter on the dashboard, attached to a page as context and never a page on its own. On a shared machine of this kind the manual adds two more measures: run the server in a container with a memory limit, and log the free memory of the machine once a second during startup, so that the next burst comes with the number that explains it.
-5. **Write the runbook.** The SRE lesson gives the shape: symptom, hypothesis, verify, act. Symptom: a burst of the driver line. Hypothesis: a server allocated its pool in that minute. Verify: find a start in the server log within the same minute, and read the health transition after its ready line. Act: nothing if the server became healthy; if a start failed, the startup page of the manual takes over. With the logs kept, this is a five-minute check.
+1. **Leia o formato das rajadas.** Nove minutos trazem linhas, ao longo de cerca de três horas de 2026-10-16, e cada rajada fica dentro de um único minuto. O manual data essas ocorrências: foi o dia dos primeiros testes e inicializações de sweep nessa máquina. Uma inicialização de servidor em memória unificada é uma rajada de alocação. Na listagem de inicialização, os pesos estabilizam em 57.75 GB e, três segundos depois, o pool toma 10.40 GB para chaves e 10.40 GB para valores. A posição do manual é que todos os outros programas na máquina veem essa memória ir embora. A linha do driver é algo que a máquina imprime durante uma inicialização, e a regra acionou o alerta nas inicializações.
+2. **Leia o sinal que importa.** No log do servidor, o primeiro health probe retorna 503 às 14:19:12, porque o servidor ainda está subindo. Dois segundos depois, a linha de ready é impressa, e o probe às 14:19:15 retorna 200. Essa transição responde à pergunta do plantão: o servidor subiu e está servindo? A linha do driver não responde nada sobre isso. Ela dispara em uma alocação, quer a inicialização tenha sucesso ou falhe, portanto não carrega nenhuma informação de saúde.
+3. **Leia o que não pôde ser correlacionado.** O manual diz que os logs do servidor daquele dia não foram guardados, então nenhuma rajada pode ser associada a uma inicialização, e que todos os servidores nas capturas posteriores ficaram saudáveis e concluíram seus benchmarks. O índice de incidentes registra o mesmo status e a mesma regra: alertar pela saúde, não por essa linha. A lição sobre evidências está nessa frase. Uma linha de kernel sem o log do servidor do mesmo minuto é uma pista sem suspeito. Guarde ambos os logs, com timestamps, ou não será possível dizer qual processo causou qual linha.
+4. **Projete o alerta.** Acione o plantão quando um servidor não atingir a linha de ready dentro do orçamento de inicialização, e quando um servidor parar de responder ao probe de readiness depois de ficar pronto. Acione quando uma fila crescer por mais tempo do que os usuários aceitam. Transforme a linha do driver em um contador no painel, anexado a um acionamento como contexto e nunca como um alerta próprio. Em uma máquina compartilhada desse tipo, o manual acrescenta duas medidas: execute o servidor em um contêiner com limite de memória e registre a memória livre da máquina uma vez por segundo durante a inicialização, para que a próxima rajada venha com o número que a explica.
+5. **Escreva o runbook.** A lição de SRE dá o formato: sintoma, hipótese, verificação, ação. Sintoma: uma rajada da linha do driver. Hipótese: um servidor alocou seu pool naquele minuto. Verificação: encontre uma inicialização no log do servidor dentro do mesmo minuto e leia a transição de saúde após a linha de ready. Ação: nada, se o servidor ficou saudável; se uma inicialização falhou, a página de inicialização do manual assume daí. Com os logs guardados, isso vira uma checagem de cinco minutos.
 
 ## Resolution
 
-The rule measured allocations, not failures. It paged on every start of a healthy server, nine times in one afternoon, and gave on-call nothing to act on. The rule is retired as a pager and kept as a diagnostic counter. The pages that replace it are the health transitions: a start that does not reach its ready line in its budget, and a ready server whose probe fails. On the days with server logs, every start on that machine reached its ready line, so the health rule pages zero times where the driver rule paged on every start.
+A regra media alocações, e não falhas. Ela acionou o plantão em toda inicialização de um servidor saudável, nove vezes em uma tarde, sem dar ao plantão nada sobre o que agir. A regra é aposentada como acionamento de plantão e mantida como contador de diagnóstico. Os alertas que a substituem são as transições de saúde: uma inicialização que não atinge a linha de ready no seu orçamento e um servidor pronto cujo probe falha. Nos dias com logs de servidor, toda inicialização nessa máquina atingiu a linha de ready, então a regra de saúde aciona zero vezes onde a regra do driver acionava a cada inicialização.
 
-Two changes to the evidence come with it. The kernel log and the server log of each machine are kept together, so that a future burst can be matched to a process. During startup the machine's free memory is logged once a second, which puts the allocation that the driver line reports next to the pool size the server prints. The threshold proposal is dropped, because a higher threshold silences a rule that was never a signal.
+Duas mudanças nas evidências acompanham essa decisão. O log do kernel e o log do servidor de cada máquina passam a ser guardados juntos, para que uma rajada futura possa ser associada a um processo. Durante a inicialização, a memória livre da máquina é registrada uma vez por segundo, o que coloca a alocação reportada pela linha do driver ao lado do tamanho do pool impresso pelo servidor. A proposta de limiar é descartada, porque um limiar mais alto apenas silencia uma regra que nunca foi um sinal.
 
 ## Wrong turns
 
-- "Raise the threshold so that only a long burst pages." The bursts were 3 to 13 lines. A threshold above them silences the rule on a day like this one, and on a worse day it still says nothing about whether a server serves.
-- "Lower the memory fraction until the driver stops complaining." Nobody matched a burst to a start, so nobody knows that a smaller pool removes the line, and a smaller pool costs users at every load. Set the fraction on purpose for the shared machine, for its own reason.
-- "Keep the page, a driver error is always serious." Every server in the later captures became healthy. A page with no action teaches on-call to ignore pages.
-- "Drop the line from the log pipeline." Keep it as a diagnostic next to the health signal. It dates an allocation, and with the server logs kept it names the process.
+- "Aumente o limiar para que apenas uma rajada longa acione o alerta." As rajadas tinham de 3 a 13 linhas. Um limiar acima delas silencia a regra em um dia como este, e em um dia pior ainda não diz nada sobre se um servidor está servindo.
+- "Reduza a fração de memória até o driver parar de reclamar." Ninguém associou uma rajada a uma inicialização, então ninguém sabe se um pool menor remove a linha, e um pool menor prejudica os usuários em qualquer carga. Defina a fração de propósito para a máquina compartilhada, pelo seu próprio motivo.
+- "Mantenha o alerta, um erro de driver é sempre grave." Todos os servidores nas capturas posteriores ficaram saudáveis. Um alerta sem ação ensina o plantão a ignorar alertas.
+- "Remova a linha do pipeline de logs." Mantenha-a como diagnóstico ao lado do sinal de saúde. Ela data uma alocação e, com os logs do servidor guardados, nomeia o processo.
 
 ## Generalize
 
-Alert on the symptom a user would feel, and keep the mechanism lines as diagnostics. A line that fires on normal work pages you on every success. Before a rule pages a person, replay it against a known-good day, and keep the logs that let you match each firing to a cause.
+Alerte sobre o sintoma que um usuário sentiria e mantenha as linhas de mecanismo como diagnósticos. Uma linha que dispara no trabalho normal aciona você a cada sucesso. Antes de uma regra acionar uma pessoa, reexecute-a contra um dia sabidamente bom e guarde os logs que permitem ligar cada disparo a uma causa.
 
 ## Taught in
 
-The SGLang manual records the bursts and sets the rule in [the shared-pool part of the memory page](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#a-pool-that-other-programs-see), lists the status in [the incident index](../../../manuals/sglang-101/sections/r-3-incident-index.md), names the health endpoints in [the operating page](../../../manuals/sglang-101/sections/7-1-operating-sglang.md), and [the SRE for AI lesson](../../../phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md#runbooks-as-code) gives the runbook shape.
+O manual do SGLang registra as rajadas e define a regra na [parte de pool compartilhado da página de memória](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#a-pool-that-other-programs-see), lista o status no [índice de incidentes](../../../manuals/sglang-101/sections/r-3-incident-index.md), nomeia os endpoints de health na [página de operação](../../../manuals/sglang-101/sections/7-1-operating-sglang.md), e a [lição de SRE para IA](../../../phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md#runbooks-as-code) apresenta o formato do runbook.

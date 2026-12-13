@@ -1,6 +1,6 @@
 ---
 id: fp8-cleared-the-queue-at-64-users
-title: FP8 cleared the queue at 64 users
+title: FP8 zerou a fila com 64 usuários
 card: scenarios
 kind: incident
 level: 2
@@ -16,8 +16,8 @@ related: [scenarios/fp8-kv-scale-silently-one, scenarios/load-knee-and-admission
 updated: 2026-11-03
 system:
   version: SGLang 0.5.22
-  model: Qwen/Qwen3-8B in BF16, against Qwen/Qwen3-8B-FP8 with an FP8 KV cache
-  hardware: one L4 with 24 GB of memory
+  model: Qwen/Qwen3-8B em BF16, contra Qwen/Qwen3-8B-FP8 com KV cache em FP8
+  hardware: uma L4 com 24 GB de memória
 source:
   - manuals/sglang-101/capture/gpu/out-l4/server-load-c64-scheduler.log
   - manuals/sglang-101/capture/gpu/out-l4/server-load-default.log
@@ -31,55 +31,55 @@ source:
 
 ## Situation
 
-A team serves `Qwen/Qwen3-8B` in BF16 on one L4 for an internal assistant. At 64 concurrent users the median first token is about eighteen seconds and the GPU reports full utilization. The on-call engineer reads one decode line from the scheduler log: 38 running requests, a token usage of 0.99 and 26 requests waiting. The team's first plan is a second L4 and a load balancer in front of the pair.
+Uma equipe serve `Qwen/Qwen3-8B` em BF16 em uma L4 para um assistente interno. Com 64 usuários concorrentes, o tempo mediano até o primeiro token é de cerca de dezoito segundos e a GPU reporta utilização total. O engenheiro de plantão lê uma linha de decode no log do scheduler: 38 requisições em andamento, uso de tokens em 0.99 e 26 requisições esperando. O primeiro plano da equipe é uma segunda L4 e um load balancer na frente do par.
 
-A colleague proposes a checkpoint of this model in FP8, with an FP8 KV cache on the same card. The team worries about accuracy, and about a change of two things at once. You have the startup logs of both servers from the same sweep, one decode line from each at 64 users, the accuracy run and the manual's table.
+Um colega propõe um checkpoint desse modelo em FP8, com KV cache em FP8 na mesma placa. A equipe se preocupa com a acurácia e com mudar duas coisas ao mesmo tempo. Você tem os logs de inicialização de ambos os servidores do mesmo sweep, uma linha de decode de cada um com 64 usuários, a execução de acurácia e a tabela do manual.
 
 ## Evidence
 
-- [one decode line from each server at 64 users](evidence/two-decode-lines-at-64-users.txt)
-- [the BF16 server at startup: weights and pool](evidence/bf16-pool.txt)
-- [the FP8 server at startup: weights and pool](evidence/fp8-pool.txt)
-- [the FP8 start: the checkpoint detection and the warning about scales](evidence/the-scale-warning.txt)
-- [throughput and first token from 1 to 64 users, both servers](evidence/the-sweep-table.txt)
-- [what the scheduler log says about 64 users, and the goodput result](evidence/goodput-and-the-cause.txt)
-- [GSM8K accuracy on 500 questions for the four SGLang configs](evidence/accuracy-check.txt)
+- [uma linha de decode de cada servidor com 64 usuários](evidence/two-decode-lines-at-64-users.txt)
+- [o servidor BF16 na inicialização: pesos e pool](evidence/bf16-pool.txt)
+- [o servidor FP8 na inicialização: pesos e pool](evidence/fp8-pool.txt)
+- [a inicialização FP8: detecção do checkpoint e o aviso sobre escalas](evidence/the-scale-warning.txt)
+- [throughput e primeiro token de 1 a 64 usuários, ambos os servidores](evidence/the-sweep-table.txt)
+- [o que o log do scheduler diz sobre 64 usuários e o resultado de goodput](evidence/goodput-and-the-cause.txt)
+- [acurácia no GSM8K em 500 questões para as quatro configs do SGLang](evidence/accuracy-check.txt)
 
 ## Questions
 
-1. Read the two decode lines. Why does the BF16 server run 38 requests and not 64, and what does the usage column tell you?
-2. From the two startup listings, which two numbers changed, and which of them grew the pool?
-3. The FP8 log prints a warning about scaling factors. What does it mean, and what must you check before you trust it?
-4. The table shows FP8 faster at one user too. Why does the pool not explain that row?
-5. Two things changed at once. What can you claim from this sweep, and what would you still measure before the rollout?
-6. Which goodput target did the manual use, and what did each server deliver at 64 users?
+1. Leia as duas linhas de decode. Por que o servidor BF16 executa 38 requisições e não 64, e o que a coluna de uso informa?
+2. Das duas listagens de inicialização, quais dois números mudaram, e qual deles aumentou o pool?
+3. O log FP8 imprime um aviso sobre fatores de escala. O que ele significa, e o que você precisa checar antes de confiar nele?
+4. A tabela mostra FP8 mais rápido também com um usuário. Por que o pool não explica essa linha?
+5. Duas coisas mudaram ao mesmo tempo. O que você pode afirmar a partir desse sweep, e o que ainda mediria antes do rollout?
+6. Qual meta de goodput o manual usou, e o que cada servidor entregou com 64 usuários?
 
 ## Walkthrough
 
-1. **Read the pool in the decode line.** The BF16 line holds 23240 tokens at usage 0.96, so the pool is nearly full. Each request in the sweep carries 512 input tokens and 128 output tokens, and the manual counts that the BF16 pool holds about 37 such requests. The server ran 38 and parked the other 26 in the queue, and each parked request added its wait to its own first token. The FP8 line runs all 64 requests at 40635 tokens and usage 0.29 with an empty queue. The GPU was busy on both servers, so utilization never showed the difference. The pool did.
-2. **Read what changed at startup.** Two numbers moved. The weights took 15.28 GB in BF16 and 8.81 GB in FP8, and the freed memory went to the pool. The cache data type went from bfloat16 to float8_e4m3fn, which halves the bytes per token. Together the pool went from 24094 tokens to 142369, which the manual gives as 5.91 times as many. The data type alone would double the pool, and the smaller weights give the rest. Both servers used one memory fraction, 0.85, so the comparison is fair on memory.
-3. **Read the warning.** The FP8 start detects the checkpoint, then prints that no scaling factors were provided and that every scale defaults to 1.0. The checkpoint carries weight scales and no KV scales, so every key and value is stored with a scale of 1.0. The accuracy file says the same in its first line. Before you trust that, search the weight index for tensor names that end in `k_scale` or `v_scale`, and read the load log for scales that the loader skipped. The scenario on the other engine shows what happens when a loader drops scales that exist.
-4. **Read the table at one user.** FP8 gave 24.62 output tokens per second against 13.62, and a first token of 140.99 ms against 188.24 ms. At one user the pool does not matter, so this row is the weights. Decode on an L4 reads every weight for every token, and FP8 weights are half the bytes; the manual gives 39.65 ms per token against 60.16 ms. At 32 users the BF16 first token was already 2,931.30 ms against 201.08 ms, and at 64 users it was 18,328.23 ms against 307.02 ms. The BF16 throughput fell from 271.17 to 255.40 tokens per second between 32 and 64 users, because more requests waited.
-5. **Read the goodput.** The manual's target was a first token under 1 s and a time per token under 100 ms. BF16 served 0 requests per second within target at 32 and at 64 users. FP8 served 2.88 requests per second within target at 64. That is the number a user feels, and it is the number to put in the proposal.
-6. **Read the accuracy check.** On the first 500 GSM8K questions, 8-shot and greedy, the four SGLang configs scored 458, 456, 458 and 460 correct, and every interval overlaps every other. The run did not show a difference. It also cannot rule out a loss of a few points at this sample size, and it covers one model and one benchmark.
+1. **Leia o pool na linha de decode.** A linha BF16 contém 23240 tokens com uso 0.96, então o pool está quase cheio. Cada requisição no sweep carrega 512 tokens de entrada e 128 tokens de saída, e o manual calcula que o pool BF16 comporta cerca de 37 dessas requisições. O servidor executou 38 e estacionou as outras 26 na fila, e cada requisição estacionada somou sua espera ao próprio primeiro token. A linha FP8 executa todas as 64 requisições em 40635 tokens e uso 0.29 com fila vazia. A GPU estava ocupada nos dois servidores, então a utilização nunca mostrou a diferença. O pool mostrou.
+2. **Leia o que mudou na inicialização.** Dois números se moveram. Os pesos consumiram 15.28 GB em BF16 e 8.81 GB em FP8, e a memória liberada foi para o pool. O tipo de dado do cache passou de bfloat16 para float8_e4m3fn, o que reduz pela metade os bytes por token. Juntos, o pool foi de 24094 tokens para 142369, o que o manual dá como 5.91 vezes maior. O tipo de dado sozinho dobraria o pool, e os pesos menores entregam o restante. Ambos os servidores usaram uma única fração de memória, 0.85, então a comparação é justa em memória.
+3. **Leia o aviso.** A inicialização FP8 detecta o checkpoint e então imprime que nenhum fator de escala foi fornecido e que toda escala assume 1.0 por padrão. O checkpoint traz escalas de peso e nenhuma escala de KV, então toda chave e valor é armazenada com escala 1.0. O arquivo de acurácia diz o mesmo em sua primeira linha. Antes de confiar nisso, pesquise no índice de pesos por nomes de tensores que terminem em `k_scale` ou `v_scale`, e leia o log de carregamento para escalas que o carregador ignorou. O cenário no outro motor mostra o que acontece quando um carregador descarta escalas que existem.
+4. **Leia a tabela com um usuário.** FP8 deu 24.62 tokens de saída por segundo contra 13.62, e um primeiro token de 140.99 ms contra 188.24 ms. Com um usuário o pool não importa, então essa linha vem dos pesos. O decode em uma L4 lê todos os pesos para cada token, e pesos FP8 têm metade dos bytes; o manual dá 39.65 ms por token contra 60.16 ms. Com 32 usuários o primeiro token BF16 já era 2,931.30 ms contra 201.08 ms, e com 64 usuários era 18,328.23 ms contra 307.02 ms. O throughput BF16 caiu de 271.17 para 255.40 tokens por segundo entre 32 e 64 usuários, porque mais requisições esperaram.
+5. **Leia o goodput.** A meta do manual era primeiro token abaixo de 1 s e tempo por token abaixo de 100 ms. BF16 serviu 0 requisições por segundo dentro da meta em 32 e em 64 usuários. FP8 serviu 2.88 requisições por segundo dentro da meta em 64. Esse é o número que um usuário sente, e é o número para colocar na proposta.
+6. **Leia a checagem de acurácia.** Nas primeiras 500 questões do GSM8K, 8-shot e greedy, as quatro configs do SGLang pontuaram 458, 456, 458 e 460 acertos, e cada intervalo se sobrepõe a todos os outros. A execução não mostrou diferença. Ela também não consegue descartar uma perda de alguns pontos nesse tamanho de amostra, e cobre um modelo e um benchmark.
 
 ## Resolution
 
-The queue was the pool. The BF16 pool of 24094 tokens held about 37 requests of this shape, so 26 of 64 users waited, and the wait went into their first token. FP8 weights and an FP8 KV cache made the pool 5.91 times larger on the same card. At 64 users the queue was empty, the median first token was 307.02 ms, and the server delivered 2.88 requests per second within the goodput target where BF16 delivered none.
+A fila era o pool. O pool BF16 de 24094 tokens comportava cerca de 37 requisições desse formato, então 26 de 64 usuários esperaram, e a espera entrou no primeiro token deles. Pesos FP8 e KV cache em FP8 tornaram o pool 5.91 vezes maior na mesma placa. Com 64 usuários a fila ficou vazia, a mediana do primeiro token foi 307.02 ms, e o servidor entregou 2.88 requisições por segundo dentro da meta de goodput onde BF16 não entregou nenhuma.
 
-The team ships the FP8 pair with three conditions written next to the result. The sweep changed the weights and the cache together, so the gain is claimed for the pair, not for either alone. The KV scale was 1.0 on this checkpoint, and the manual's check for scales in the index and in the load log is recorded with the deployment. The accuracy check on 500 questions bounded the loss at a few points on one benchmark, so the team repeats it on their own prompts before the switch. The second L4 waits until the FP8 pool fills.
+A equipe coloca o par FP8 em produção com três condições registradas ao lado do resultado. O sweep mudou os pesos e o cache juntos, então o ganho é reivindicado para o par, não para nenhum deles isolado. A escala de KV era 1.0 nesse checkpoint, e a checagem do manual por escalas no índice e no log de carregamento fica registrada com a implantação. A checagem de acurácia em 500 questões limitou a perda a poucos pontos em um benchmark, então a equipe a repete nos seus próprios prompts antes da virada. A segunda L4 espera até que o pool FP8 encha.
 
 ## Wrong turns
 
-- "Buy a second L4 and balance across both." The queue came from a pool of 24094 tokens that held about 37 requests. A second card doubles the pool at twice the cost, and the FP8 pool was 5.91 times larger on one card.
-- "Change one thing: keep BF16 weights and switch only the KV cache to FP8." A fair experiment, and this sweep did not run it. The manual's evidence for an FP8 cache alone is a field report, and that cache needs a scale file.
-- "The accuracy matched, so FP8 is safe for every model." The check covered one model, one benchmark and 500 questions. It bounds the loss at a few points, and a different model can lose more.
-- "FP8 is faster per token, so switch for speed." The manual's position is to choose the KV cache data type from memory, not from speed. Here the queue was the symptom and the pool was the cause; the speed gain at one user is a second effect.
+- "Compre uma segunda L4 e balanceie entre as duas." A fila veio de um pool de 24094 tokens que comportava cerca de 37 requisições. Uma segunda placa dobra o pool pelo dobro do custo, e o pool FP8 foi 5.91 vezes maior em uma placa.
+- "Mude uma coisa só: mantenha pesos BF16 e troque apenas o KV cache para FP8." Um experimento justo, e este sweep não o executou. A evidência do manual para um cache FP8 isolado é um relato de campo, e esse cache precisa de um arquivo de escala.
+- "A acurácia bateu, logo FP8 é seguro para todo modelo." A checagem cobriu um modelo, um benchmark e 500 questões. Ela limita a perda a alguns pontos, e um modelo diferente pode perder mais.
+- "FP8 é mais rápido por token, então troque pela velocidade." A posição do manual é escolher o tipo de dado do KV cache pela memória, não pela velocidade. Aqui a fila era o sintoma e o pool era a causa; o ganho de velocidade com um usuário é um segundo efeito.
 
 ## Generalize
 
-When requests queue while the GPU is busy, read the pool before you read the kernels. A full pool is a capacity problem, and the cheapest capacity on one card is bytes per token: smaller weights free memory for the cache, and a smaller cache data type doubles what fits. Pay for it with an accuracy check on your own task, and write down which scale the cache used.
+Quando requisições entram em fila enquanto a GPU está ocupada, leia o pool antes de ler os kernels. Um pool cheio é um problema de capacidade, e a capacidade mais barata em uma placa são bytes por token: pesos menores liberam memória para o cache, e um tipo de dado menor no cache dobra o que cabe. Pague por isso com uma checagem de acurácia na sua própria tarefa e anote qual escala o cache usou.
 
 ## Taught in
 
-The SGLang manual runs this pair on the L4 in [the quantization page](../../../manuals/sglang-101/sections/4-3-quantization.md#the-same-test-on-a-24-gb-l4) and sizes the pool in [the KV bytes page](../../../manuals/sglang-101/sections/3-1-kv-bytes-per-token-and-the-kv-pool.md), the vLLM manual measures FP8 weights at a fixed pool in [the FP8 weights page](../../../manuals/vllm-101/sections/2-5-fit-a-bigger-model-with-fp8-weights.md), and [the inference metrics lesson](../../../phases/17-infrastructure-and-production/08-inference-metrics-goodput/) defines the goodput that settles the decision.
+O manual do SGLang executa esse par na L4 na [página de quantização](../../../manuals/sglang-101/sections/4-3-quantization.md#the-same-test-on-a-24-gb-l4) e dimensiona o pool na [página de bytes de KV](../../../manuals/sglang-101/sections/3-1-kv-bytes-per-token-and-the-kv-pool.md), o manual do vLLM mede pesos FP8 em um pool fixo na [página de pesos FP8](../../../manuals/vllm-101/sections/2-5-fit-a-bigger-model-with-fp8-weights.md), e a [lição de métricas de inferência](../../../phases/17-infrastructure-and-production/08-inference-metrics-goodput/) define o goodput que decide a escolha.

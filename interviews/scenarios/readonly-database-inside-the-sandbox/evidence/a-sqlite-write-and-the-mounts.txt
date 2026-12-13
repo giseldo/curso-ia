@@ -1,7 +1,7 @@
-title: a plain SQLite write inside the VM, then the mounts of the workspace
+title: uma escrita simples em SQLite dentro da VM, depois as montagens do workspace
 source: manuals/docker-sandboxes-101/capture/out/27-sqlite-probe.txt
 lang: console
-note: Compare the error with the mode letters of the first mount.
+note: Compare o erro com as letras de modo da primeira montagem.
 ---
 $ sbx exec docker-agent-<hash> sh -c 'cd "$PWD" && mkdir -p .m101/probe && python3 -c '"'"'import sqlite3; c = sqlite3.connect(".m101/probe/x.db"); c.execute("create table t(a)"); c.execute("insert into t values (1)"); c.commit(); print("sqlite write ok")'"'"' 2>&1 | tail -1; mount | grep repo-sandbox'
 sqlite3.OperationalError: attempt to write a readonly database

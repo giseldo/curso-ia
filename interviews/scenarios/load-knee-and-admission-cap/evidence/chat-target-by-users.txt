@@ -1,8 +1,8 @@
-title: the chat sweep with the share of requests that met the target
+title: o sweep de chat com a fatia de requisições que atingiu a meta
 source: manuals/vllm-101/sections/3-1-tune-chat-for-many-users.md
 lines: 19-24
 lang: text
-note: Read the output column and the share column together, row by row.
+note: Leia a coluna de saída e a coluna de fatia juntas, linha por linha.
 ---
 | Users, L4 full-clock session | Output tok/s | Median TTFT | P99 ITL | Share of requests that met the target | Median SM clock |
 |---|---|---|---|---|---|

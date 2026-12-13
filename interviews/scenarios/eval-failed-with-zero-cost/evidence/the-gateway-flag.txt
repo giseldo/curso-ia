@@ -1,8 +1,8 @@
-title: the second attempt, with the models gateway on the command
+title: a segunda tentativa, com o gateway de modelos no comando
 source: manuals/docker-sandboxes-101/capture/out/22-eval-gateway.txt
 lines: 1-14
 lang: console
-note: The failure comes before any eval runs, and it names the judge.
+note: A falha vem antes de qualquer eval rodar, e ela nomeia o juiz.
 ---
 $ docker-agent eval fixtures/agents/files.yaml fixtures/evals --judge-model dmr/ai/qwen3:4b -c 1 --models-gateway http://model-runner.docker.internal/engines --output work/eval-results-gateway
 Evaluation run: <run>

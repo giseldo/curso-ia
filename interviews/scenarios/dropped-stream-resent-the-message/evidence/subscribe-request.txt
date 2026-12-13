@@ -1,8 +1,8 @@
-title: the request that picks the stream back up
+title: a requisição que retoma o stream
 source: manuals/a2a-101/capture/out/14-resubscribe.http
 lines: 38-52
 lang: text
-note: Compare the method and the params with the first request. There is no message here.
+note: Compare o método e os parâmetros com a primeira requisição. Não há mensagem aqui.
 ---
 ### 2 · SubscribeToTask: pick the stream back up
 POST /a2a/jsonrpc HTTP/1.1
