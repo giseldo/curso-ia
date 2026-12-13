@@ -3118,10 +3118,10 @@
     </div>
   </header>
 
-  <button class="lesson-sidebar-toggle" id="sidebarToggle" aria-label="Toggle lesson menu" aria-controls="lessonSidebar" aria-expanded="false" type="button">
+  <button class="lesson-sidebar-toggle" id="sidebarToggle" aria-label="Alternar menu de lições" aria-controls="lessonSidebar" aria-expanded="false" type="button">
     <span class="sidebar-toggle-menu" aria-hidden="true">&#9776;</span>
     <span class="sidebar-toggle-hide" aria-hidden="true">&#8249;</span>
-    <span class="sidebar-toggle-label">Lessons</span>
+    <span class="sidebar-toggle-label">Lições</span>
   </button>
 
   <div class="mermaid-modal-overlay" id="mermaidModalOverlay" aria-hidden="true">
@@ -3924,23 +3924,23 @@
           var supplementalLesson = certificationLesson || (supplementalCore && supplementalCore.lesson) || {};
           var lessonLabel = supplementalLesson.name || supplementalLesson.title || lessonPath.split('/').pop().replace(/^\d+-/, '').replace(/-/g, ' ');
           var supplementalProgress = lessonProgressClass(lessonPath, true);
-          var supplementalHtml = '<div class="sidebar-phase-nav"><a href="certification?id=' + encodeURIComponent(certificationOriginTrack.id) + '">&larr; Back to ' + escapeHtml(originLabel) + '</a></div>';
-          supplementalHtml += '<div class="sidebar-phase-header">Supplemental lesson</div>';
-          supplementalHtml += '<span class="sidebar-lesson-link active"><span class="sidebar-lesson-dot ' + supplementalProgress + '"></span>' + escapeHtml(lessonLabel) + '</span>';
+          var supplementalHtml = '<div class="sidebar-phase-nav"><a href="certification?id=' + encodeURIComponent(certificationOriginTrack.id) + '">&larr; Voltar para ' + escapeHtml(originLabel) + '</a></div>';
+          supplementalHtml += '<div class="sidebar-phase-header">Lição complementar</div>';
+          supplementalHtml += '<span class="sidebar-lesson-link active"><span class="sidebar-lesson-dot ' + supplementalProgress + '"></span><span>' + escapeHtml(lessonLabel) + '</span></span>';
           sidebar.innerHTML = supplementalHtml;
           return;
         }
 
         if (certificationMode) {
-          var certHtml = '<div class="sidebar-phase-nav"><a href="certification?id=' + encodeURIComponent(certificationTrack.id) + '">&larr; Back to ' + escapeHtml(certificationTrack.examCode || certificationTrack.shortName || 'track') + '</a></div>';
-          certHtml += '<div class="sidebar-phase-header">' + escapeHtml(certificationTrack.examCode || 'Certification') + ' · ' + escapeHtml(certificationTrack.shortName || certificationTrack.credential || certificationTrack.title || 'Study path') + '</div>';
+          var certHtml = '<div class="sidebar-phase-nav"><a href="certification?id=' + encodeURIComponent(certificationTrack.id) + '">&larr; Voltar para ' + escapeHtml(certificationTrack.examCode || certificationTrack.shortName || 'trilha') + '</a></div>';
+          certHtml += '<div class="sidebar-phase-header">' + escapeHtml(certificationTrack.examCode || 'Certificação') + ' · ' + escapeHtml(certificationTrack.shortName || certificationTrack.credential || certificationTrack.title || 'Trilha de estudo') + '</div>';
           for (var ci = 0; ci < flatLessons.length; ci++) {
             var certLesson = flatLessons[ci];
             var certActive = certLesson.path === lessonPath;
             var certProgress = lessonProgressClass(certLesson.path, true);
             certHtml += '<a class="sidebar-lesson-link' + (certActive ? ' active' : '') + '" href="' + window.AIFSLessonUrl(certLesson.path, { track: certificationTrack.id }) + '">';
             certHtml += '<span class="sidebar-lesson-dot ' + certProgress + '"></span>';
-            certHtml += escapeHtml(certLesson.lessonName) + '</a>';
+            certHtml += '<span>' + escapeHtml(certLesson.lessonName) + '</span></a>';
           }
           sidebar.innerHTML = certHtml;
           return;
@@ -3948,31 +3948,31 @@
 
         if (learningPathMode) {
           var pathReturnHref = 'catalog.html';
-          var pathReturnLabel = 'Full course catalog';
+          var pathReturnLabel = 'Catálogo completo do curso';
           if (learningPath.kind === 'career-route') {
             pathReturnHref = 'learning-paths.html#career-route-' + encodeURIComponent(learningPath.id);
-            pathReturnLabel = 'Back to career route';
+            pathReturnLabel = 'Voltar para trilha de carreira';
           }
           var pathHtml = '<div class="sidebar-phase-nav"><a href="' + pathReturnHref + '">&larr; ' + pathReturnLabel + '</a>' +
-            '<a href="' + window.AIFSLessonUrl(lessonPath) + '">Phase view</a></div>';
+            '<a href="' + window.AIFSLessonUrl(lessonPath) + '">Visão por fase</a></div>';
           var requiredPathLessons = flatLessons.filter(function (item) { return item.required !== false; });
           var optionalPathLessons = flatLessons.filter(function (item) { return item.required === false; });
-          pathHtml += '<div class="sidebar-phase-header">' + escapeHtml(learningPath.title || learningPath.id) + ' · ' + requiredPathLessons.length + ' lessons</div>';
+          pathHtml += '<div class="sidebar-phase-header"><span>' + escapeHtml(learningPath.title || learningPath.id) + '</span> · ' + requiredPathLessons.length + ' lições</div>';
           for (var lpi = 0; lpi < requiredPathLessons.length; lpi++) {
             var pathLesson = requiredPathLessons[lpi];
             var pathActive = pathLesson.path === lessonPath;
             pathHtml += '<a class="sidebar-lesson-link' + (pathActive ? ' active' : '') + learningPathGateClass(pathLesson) + '" href="' + learningPathLessonHref(pathLesson.path) + '"' + learningPathGateAttributes(pathLesson) + '>';
             pathHtml += '<span class="sidebar-lesson-dot ' + lessonProgressClass(pathLesson.path, true) + '"></span>';
-            pathHtml += escapeHtml(pathLesson.lessonName) + '</a>';
+            pathHtml += '<span>' + escapeHtml(pathLesson.lessonName) + '</span></a>';
           }
           if (optionalPathLessons.length) {
-            pathHtml += '<div class="sidebar-phase-header">Optional capstone</div>';
+            pathHtml += '<div class="sidebar-phase-header">Projeto final opcional</div>';
             for (var lpo = 0; lpo < optionalPathLessons.length; lpo++) {
               var optionalLesson = optionalPathLessons[lpo];
               var optionalActive = optionalLesson.path === lessonPath;
               pathHtml += '<a class="sidebar-lesson-link' + (optionalActive ? ' active' : '') + learningPathGateClass(optionalLesson) + '" href="' + learningPathLessonHref(optionalLesson.path) + '"' + learningPathGateAttributes(optionalLesson) + '>';
               pathHtml += '<span class="sidebar-lesson-dot ' + lessonProgressClass(optionalLesson.path, true) + '"></span>';
-              pathHtml += escapeHtml(optionalLesson.lessonName) + '</a>';
+              pathHtml += '<span>' + escapeHtml(optionalLesson.lessonName) + '</span></a>';
             }
           }
           sidebar.innerHTML = pathHtml;
@@ -3992,20 +3992,20 @@
             var pp = PHASES[prevPhaseIdx];
             var ppSlug = extractPhaseSlug(pp, prevPhaseIdx);
             var ppFirstLesson = pp.lessons[0] ? extractLessonSlug(pp.lessons[0], 0) : '';
-            html += '<a href="' + window.AIFSLessonUrl('phases/' + ppSlug + '/' + ppFirstLesson) + '">&larr; Phase ' + String(pp.id).padStart(2, '0') + ': ' + escapeHtml(pp.name) + '</a>';
+            html += '<a href="' + window.AIFSLessonUrl('phases/' + ppSlug + '/' + ppFirstLesson) + '">&larr; Fase ' + String(pp.id).padStart(2, '0') + ': <span>' + escapeHtml(pp.name) + '</span></a>';
           }
           if (nextPhaseIdx >= 0) {
             var np = PHASES[nextPhaseIdx];
             var npSlug = extractPhaseSlug(np, nextPhaseIdx);
             var npFirstLesson = np.lessons[0] ? extractLessonSlug(np.lessons[0], 0) : '';
-            html += '<a href="' + window.AIFSLessonUrl('phases/' + npSlug + '/' + npFirstLesson) + '">Phase ' + String(np.id).padStart(2, '0') + ': ' + escapeHtml(np.name) + ' &rarr;</a>';
+            html += '<a href="' + window.AIFSLessonUrl('phases/' + npSlug + '/' + npFirstLesson) + '">Fase ' + String(np.id).padStart(2, '0') + ': <span>' + escapeHtml(np.name) + '</span> &rarr;</a>';
           }
           html += '</div>';
         }
 
         if (currentPhaseIndex >= 0) {
           var phase = PHASES[currentPhaseIndex];
-          html += '<div class="sidebar-phase-header">Phase ' + String(phase.id).padStart(2, '0') + ' · ' + escapeHtml(phase.name) + '</div>';
+          html += '<div class="sidebar-phase-header">Fase ' + String(phase.id).padStart(2, '0') + ' · <span>' + escapeHtml(phase.name) + '</span></div>';
           for (var k = 0; k < phase.lessons.length; k++) {
             var les = phase.lessons[k];
             var lesSlug = extractLessonSlug(les, k);
@@ -4019,7 +4019,7 @@
               html += '<span class="sidebar-lesson-link disabled">';
             }
             html += '<span class="sidebar-lesson-dot ' + lessonProgressClass(lesPath, lesReadable) + '"></span>';
-            html += escapeHtml(les.name);
+            html += '<span>' + escapeHtml(les.name) + '</span>';
             html += lesReadable ? '</a>' : '</span>';
           }
         }
@@ -7099,13 +7099,13 @@
         html += '<div class="continue-panel">';
 
         if (!next || !next.path) {
-          html += '<div class="phase-finished">\u2705 You finished this phase!</div>';
+          html += '<div class="phase-finished">\u2705 Você concluiu esta fase!</div>';
         }
 
         html += '<div class="continue-links">';
 
-        html += '<a class="continue-link" href="catalog.html?phase=' + encodeURIComponent(phase.id) + '">Browse all Phase ' + String(phase.id).padStart(2, '0') + ' lessons</a>';
-        html += '<a class="continue-link" href="catalog.html">Full course catalog</a>';
+        html += '<a class="continue-link" href="catalog.html?phase=' + encodeURIComponent(phase.id) + '">Explorar todas as lições da Fase ' + String(phase.id).padStart(2, '0') + '</a>';
+        html += '<a class="continue-link" href="catalog.html">Catálogo completo do curso</a>';
         html += '</div>';
 
         html += '<div class="continue-callout">Run <code>/find-your-level</code> in Claude, Cursor, Codex, OpenClaw, Hermes, or any agent with the curriculum skills installed for a personalized learning path</div>';
