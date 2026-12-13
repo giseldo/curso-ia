@@ -4750,9 +4750,9 @@
           copyButton.addEventListener('click', function () {
             if (!panel._lessonRunCommand || !navigator.clipboard) return;
             navigator.clipboard.writeText(panel._lessonRunCommand).then(function () {
-              copyButton.textContent = 'Copied';
+              copyButton.textContent = 'Copiado';
               window.setTimeout(function () {
-                if (copyButton.isConnected) copyButton.textContent = 'Copy command';
+                if (copyButton.isConnected) copyButton.textContent = 'Copiar comando';
               }, 1200);
             });
           });

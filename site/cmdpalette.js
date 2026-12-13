@@ -200,7 +200,7 @@
         _index.push({
           kind:     'certification-track',
           id:       'ct:' + trackId,
-          name:     track.credential || track.name || track.shortName || track.examCode || 'Certification track',
+          name:     track.credential || track.name || track.shortName || track.examCode || 'Trilha de certificação',
           summary:  track.summary || track.audience || '',
           keywords: [track.shortName, track.examCode, track.level, track.audience, domainNames].filter(Boolean).join(' '),
           examCode: track.examCode || '',
@@ -225,7 +225,7 @@
         _index.push({
           kind:       'certification-lesson',
           id:         'cl:' + certPath,
-          name:       certLesson.name || certLesson.title || certLesson.slug || 'Certification lesson',
+          name:       certLesson.name || certLesson.title || certLesson.slug || 'Lição de certificação',
           summary:    certLesson.summary || '',
           keywords:   certLesson.keywords || '',
           type:       certLesson.type || '',
@@ -567,7 +567,7 @@
 
       if (r.kind === 'learning-path') {
         dest = r.url;
-        chip = 'Learning path';
+        chip = 'Trilha de aprendizado';
         chipClass += ' cp-item-chip--alt';
       } else if (r.kind === 'lesson') {
         // Prefer the in-site reader; fall back to GitHub URL
