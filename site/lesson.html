@@ -9,7 +9,7 @@
       var saved = '';
       try { saved = localStorage.getItem('theme') || ''; } catch (_) {}
       var system = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      var active = saved === 'light' || saved === 'dark' || saved === 'matrix'
+      var active = saved === 'light' || saved === 'dark' || saved === 'matrix' || saved === 'amber'
         ? saved
         : (saved === 'system' ? system : 'matrix');
       document.documentElement.setAttribute('data-theme', active);
@@ -5253,7 +5253,8 @@
       }
 
       function mermaidThemeVariables() {
-        if (document.documentElement.getAttribute('data-theme') === 'matrix') {
+        var theme = document.documentElement.getAttribute('data-theme');
+        if (theme === 'matrix') {
           return {
             fontSize: '13px',
             darkMode: true,
@@ -5264,6 +5265,19 @@
             lineColor: '#00ff41',
             secondaryColor: '#0d2612',
             tertiaryColor: '#041207'
+          };
+        }
+        if (theme === 'amber') {
+          return {
+            fontSize: '13px',
+            darkMode: true,
+            background: '#0d0800',
+            primaryColor: '#171002',
+            primaryTextColor: '#ffd27d',
+            primaryBorderColor: '#ffb000',
+            lineColor: '#ffb000',
+            secondaryColor: '#241904',
+            tertiaryColor: '#140d01'
           };
         }
         return { fontSize: '13px' };

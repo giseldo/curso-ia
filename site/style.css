@@ -183,6 +183,98 @@
   }
 }
 
+[data-theme="amber"] {
+  color-scheme: dark;
+  accent-color: #ffb000;
+  scrollbar-color: #cc8800 #0d0800;
+
+  --font-body: 'JetBrains Mono', ui-monospace, 'Consolas', monospace;
+  --bg: #0d0800;
+  --bg-surface: #171002;
+  --bg-surface-hover: #241904;
+  --ink: #ffd27d;
+  --ink-soft: #e0a843;
+  --ink-mute: #a87b2a;
+  --rule: #ffb000;
+  --rule-soft: rgba(255, 176, 0, 0.28);
+  --paper-rule: rgba(255, 176, 0, 0.14);
+
+  --blueprint: #ffb000;
+  --blueprint-tint: rgba(255, 176, 0, 0.12);
+  --blueprint-tint-strong: rgba(255, 176, 0, 0.22);
+
+  --status-complete: #ffb000;
+  --status-in-progress: #ffd27d;
+  --status-planned: #61440a;
+  --warn: #ffe066;
+
+  --code-bg: #140d01;
+  --modal-bg: #120b01;
+  --overlay-bg: rgba(8, 5, 0, 0.84);
+  --header-bg: rgba(13, 8, 0, 0.94);
+
+  --accent-hover: #ffc94d;
+  --shadow-color: rgba(255, 176, 0, 0.35);
+  --shadow-hard: 3px 3px 0 rgba(255, 176, 0, 0.38);
+  --shadow-hard-lg: 5px 5px 0 rgba(255, 176, 0, 0.35);
+}
+
+[data-theme="amber"] ::selection {
+  background: #ffb000;
+  color: #0d0800;
+}
+
+[data-theme="amber"] h1,
+[data-theme="amber"] h2,
+[data-theme="amber"] .manual-title,
+[data-theme="amber"] .site-logo {
+  text-shadow: 0 0 10px rgba(255, 176, 0, 0.32);
+}
+
+[data-theme="amber"] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 176, 0, 0.025) 0 1px,
+    transparent 1px 4px
+  );
+}
+
+@supports not (scrollbar-color: auto) {
+  [data-theme="amber"]::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  [data-theme="amber"]::-webkit-scrollbar-thumb {
+    background: #cc8800;
+  }
+  [data-theme="amber"]::-webkit-scrollbar-track {
+    background: #0d0800;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="amber"] body::after {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-theme="amber"] body::after {
+    display: none;
+  }
+  [data-theme="amber"] h1,
+  [data-theme="amber"] h2,
+  [data-theme="amber"] .manual-title,
+  [data-theme="amber"] .site-logo {
+    text-shadow: none;
+  }
+}
+
 *,
 *::before,
 *::after {

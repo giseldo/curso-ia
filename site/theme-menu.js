@@ -2,11 +2,11 @@
   'use strict';
 
   var KEY = 'theme';
-  var MODES = ['matrix', 'system', 'light', 'dark'];
-  var LABELS = { matrix: 'Matrix', system: 'System', light: 'Light', dark: 'Dark' };
+  var MODES = ['matrix', 'system', 'light', 'dark', 'amber'];
+  var LABELS = { matrix: 'Matrix', system: 'System', light: 'Light', dark: 'Dark', amber: 'Amber' };
 
   function modeFrom(stored) {
-    return stored === 'light' || stored === 'dark' || stored === 'system' || stored === 'matrix' ? stored : 'matrix';
+    return stored === 'light' || stored === 'dark' || stored === 'system' || stored === 'matrix' || stored === 'amber' ? stored : 'matrix';
   }
 
   function resolve(mode, prefersDark) {
@@ -16,7 +16,7 @@
 
   function storageValue(mode) {
     var m = modeFrom(mode);
-    return m === 'matrix' || m === 'light' || m === 'dark' || m === 'system' ? m : 'matrix';
+    return m === 'matrix' || m === 'light' || m === 'dark' || m === 'system' || m === 'amber' ? m : 'matrix';
   }
 
   var api = { KEY: KEY, MODES: MODES, LABELS: LABELS, modeFrom: modeFrom, resolve: resolve, storageValue: storageValue };
@@ -35,7 +35,8 @@
     matrix: SVG + '<rect x="1.5" y="2.25" width="13" height="11.5"/><path d="M4.5 6.25L7 8.5L4.5 10.75M8.5 10.75h3"/></svg>',
     system: SVG + '<rect x="1.75" y="2.75" width="12.5" height="8.5"/><path d="M5.5 14h5M8 11.25V14"/></svg>',
     light: SVG + '<circle cx="8" cy="8" r="2.75"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4"/></svg>',
-    dark: SVG + '<path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1z"/></svg>'
+    dark: SVG + '<path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1z"/></svg>',
+    amber: SVG + '<rect x="1.5" y="2.25" width="13" height="11.5"/><circle cx="8" cy="8" r="2.25"/></svg>'
   };
   var CSS = [
     '.theme-toggle[data-theme-menu] svg{display:block}',

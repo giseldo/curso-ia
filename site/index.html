@@ -31,7 +31,7 @@
     try {
       const saved = localStorage.getItem('theme');
       const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      const active = saved === 'light' || saved === 'dark' || saved === 'matrix'
+      const active = saved === 'light' || saved === 'dark' || saved === 'matrix' || saved === 'amber'
         ? saved
         : (saved === 'system' ? system : 'matrix');
       document.documentElement.dataset.theme = active;

@@ -234,7 +234,8 @@
     "Matrix",
     "System",
     "Light",
-    "Dark"
+    "Dark",
+    "Amber"
   ],
   "overrides": {
     "pt-BR": {
@@ -408,8 +409,9 @@
       "Theme": "Tema",
       "Matrix": "Matrix",
       "System": "Sistema",
-      "Light": "Claro",
-      "Dark": "Escuro"
+      "Light": "Azul Original",
+      "Dark": "Azul Noturno",
+      "Amber": "Âmbar"
     }
   }
 }
