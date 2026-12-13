@@ -1,6 +1,6 @@
 ---
 id: a-turn-cap-for-every-task
-title: One turn cap for every task, what number do you give
+title: "Um limite de turnos para toda tarefa: qual número dar"
 card: agents
 kind: estimate
 level: 2
@@ -16,52 +16,52 @@ related: [agents/the-agent-loops-forever, agents/pick-the-permission-mode]
 updated: 2026-11-03
 ---
 
-The product team wants a single maximum number of turns that applies to every run of your agent. The agent handles one-line edits, multi-file refactors, and unattended runs that drive a computer for hours. What number do you give them, and how do you defend it?
+O time de produto quer um único número máximo de turnos que se aplique a toda execução do seu agente. O agente lida com edições de uma linha, refatorações em vários arquivos e execuções autônomas que operam um computador por horas. Qual número você entrega a eles e como você o defende?
 
 ## Short answer
 
-There is no single number, and the estimate shows why. Agents run 40 to 400 steps per task, and a computer-use task runs dozens to hundreds of steps as a normal case. A cap that fits a one-line edit stops every refactor, and a cap that fits an unattended run lets a stuck edit spend hundreds of turns. Give one cap per task class, set each from the trace distribution of successful runs in that class, and pair every cap with a wall-clock budget and a cost cap.
+Não existe um número único, e a estimativa mostra o porquê. Agentes rodam de 40 a 400 passos por tarefa, e uma tarefa de uso de computador roda dezenas a centenas de passos como caso normal. Um teto que serve para uma edição de uma linha interrompe toda refatoração, e um teto que serve para uma execução autônoma deixa uma edição travada gastar centenas de turnos. Estabeleça um teto para cada categoria de tarefa, calibre cada um pela distribuição dos traces de execuções bem-sucedidas nessa classe e combine cada limite com um orçamento de tempo de relógio e um teto de custo.
 
 ## Full answer
 
-### Why one number fails
+### Por que um único número falha
 
-| Task class | Normal length | Effect of one shared cap |
+| Classe de tarefa | Duração normal | Efeito de um limite único |
 |---|---|---|
-| One-line edit | A handful of turns | A high cap lets a stuck run burn hundreds of turns before anyone sees it |
-| Multi-file refactor | Tens of turns | A low cap ends the run with half the files changed |
-| Unattended computer use | Dozens to hundreds of steps | A low cap makes the mode unusable |
+| Edição de uma linha | Poucos turnos | Um limite alto deixa uma execução travada queimar centenas de turnos antes de alguém notar |
+| Refatoração multiarquivo | Dezenas de turnos | Um limite baixo encerra a execução com metade dos arquivos alterados |
+| Uso autônomo de computador | Dezenas a centenas de passos | Um limite baixo torna o modo inutilizável |
 
-The lesson's rule is to pick a cap that fits the task class, not one size for all.
+A regra da lição é escolher um limite que caiba na classe de tarefa, não um tamanho único para tudo.
 
-### How to set each cap
+### Como definir cada limite
 
-1. Pull the traces for the class and read the turn counts of the runs that passed the gate.
-2. Set the cap above the longest passing run with a margin, and below the point where the traces show repeated actions.
-3. Treat the cap as a yield, not a kill. When the loop reaches it, the caller sees the partial state and decides whether to extend.
-4. Review the caps when the traces move. A new model or a new tool changes the distribution.
+1. Puxe os traces da classe e leia a contagem de turnos das execuções que passaram pelo gate.
+2. Defina o limite acima da execução aprovada mais longa com uma margem, e abaixo do ponto em que os traces mostram ações repetidas.
+3. Trate o limite como uma pausa controlada, não como um abate. Quando o loop chega nele, o chamador enxerga o estado parcial e decide se estende.
+4. Revise os limites quando os traces mudarem. Um modelo novo ou uma ferramenta nova muda a distribuição.
 
-### The other two budgets
+### Os outros dois orçamentos
 
-A turn cap alone misses two failure shapes. A run can spend few turns and a lot of wall-clock time, waiting on slow tools. A run can spend few turns and a lot of money, with long contexts on an expensive model. The unattended mode in the lesson ships a turn cap, a dollar cap that aborts the session, and action-count limits per tool. A 24-hour unattended run needs all three, plus an allowlist, and each number needs a written reason.
+Um limite de turnos sozinho deixa passar dois formatos de falha. Uma execução pode gastar poucos turnos e muito tempo de relógio, esperando ferramentas lentas. Uma execução pode gastar poucos turnos e muito dinheiro, com contextos longos em um modelo caro. O modo autônomo na lição entrega um limite de turnos, um teto em dólares que aborta a sessão e limites de contagem de ações por ferramenta. Uma execução autônoma de 24 horas precisa dos três, mais uma allowlist, e cada número precisa de uma justificativa por escrito.
 
-### What to tell the product team
+### O que dizer ao time de produto
 
-Give them a table, not a number: one row per task class with the turn cap, the wall-clock budget, the cost cap and the per-tool limits, and the trace data that each row came from. Offer one default for an unclassified task, set low, so that an unknown task yields early and a human decides.
+Entregue a eles uma tabela, não um número: uma linha por classe de tarefa com o limite de turnos, o orçamento de tempo de relógio, o teto de custo e os limites por ferramenta, além dos dados de traces de onde cada linha saiu. Ofereça um valor padrão para tarefa não classificada, definido baixo, para que uma tarefa desconhecida pause cedo e um humano decida.
 
 ## Follow-ups
 
-- **Level 2:** A run reaches the cap with the task almost done. What happens? Expected: the loop yields with a budget reason, the caller inspects the partial state, and the caller extends the budget or closes the session with a handoff.
-- **Level 2:** Why should the fallback cap for a task with no class be small? Expected: an unknown task is the one most likely to loop, and an early yield costs a human decision while a late one costs hours.
-- **Level 3:** How do you tell a long run from a stuck run before the cap? Expected: a repeat detector over the action and observation hashes, so that five near-identical actions in a row pause the run early.
-- **Level 3:** The traces for a class show two clusters of turn counts. What does that tell you? Expected: the class is two classes, and each needs its own cap.
+- **Level 2:** Uma execução atinge o limite com a tarefa quase pronta. O que acontece? Expected: o loop pausa com motivo de orçamento, o chamador inspeciona o estado parcial e decide estender o orçamento ou encerrar a sessão com um handoff.
+- **Level 2:** Por que o limite padrão de reserva para uma tarefa sem classe deve ser pequeno? Expected: uma tarefa desconhecida é a que tem maior chance de entrar em loop, e uma pausa cedo custa uma decisão humana enquanto uma pausa tardia custa horas.
+- **Level 3:** Como diferenciar uma execução longa de uma execução travada antes do limite? Expected: um detector de repetição sobre os hashes de ação e observação, para que cinco ações quase idênticas seguidas pausem a execução cedo.
+- **Level 3:** Os traces de uma classe mostram dois agrupamentos na contagem de turnos. O que isso indica? Expected: a classe na verdade são duas classes, e cada uma precisa do seu próprio limite.
 
 ## Wrong answers
 
-- "Set it high so that no legitimate task is cut off." A high cap on a short task class lets a stuck run spend hundreds of turns, and the point of the cap is to catch the stuck run.
-- "Set it low and let users retry." A low cap on a refactor ends every run with half the work, and a retry starts from zero.
-- "The turn cap is enough, because turns are what cost money." Turns are one axis, and a run can be slow in time or expensive in tokens with few turns.
+- "Defina o limite alto para nenhuma tarefa legítima ser cortada." Um limite alto em uma classe de tarefa curta deixa uma execução travada gastar centenas de turnos, e o objetivo do limite é justamente pegar a execução travada.
+- "Defina baixo e deixe o usuário tentar de novo." Um limite baixo em uma refatoração encerra toda execução pela metade, e tentar de novo começa do zero.
+- "O limite de turnos basta, porque turnos são o que custa dinheiro." Turnos são apenas um eixo, e uma execução pode ser lenta no tempo ou cara em tokens com poucos turnos.
 
 ## Taught in
 
-The [agent loop lesson](../../../phases/14-agent-engineering/01-the-agent-loop/) sets the cap per task class, and the [permission modes lesson](../../../phases/15-autonomous-systems/10-claude-code-permission-modes/) pairs it with a cost cap and per-tool limits.
+A [lição do loop de agente](../../../phases/14-agent-engineering/01-the-agent-loop/) define o limite por classe de tarefa, e a [lição de modos de permissão](../../../phases/15-autonomous-systems/10-claude-code-permission-modes/) combina isso com um teto de custo e limites por ferramenta.

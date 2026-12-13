@@ -1,6 +1,6 @@
 ---
 id: safe-actions-harmful-trajectory
-title: Every action was approved, and the run was still harmful
+title: Toda ação foi aprovada, e a execução ainda foi danosa
 card: agents
 kind: concept
 level: 3
@@ -16,51 +16,51 @@ related: [agents/pick-the-permission-mode, agents/a-login-fix-touched-five-files
 updated: 2026-11-03
 ---
 
-An unattended coding run used the mode in which a separate model reviews every action before it executes. The audit shows that the reviewer approved each action. The run still copied a private dataset into a public repository. Explain how that is possible, and name the controls that would have stopped it.
+Uma execução autônoma de código usou o modo em que um modelo separado revisa cada ação antes de executá-la. A auditoria mostra que o revisor aprovou cada ação. Mesmo assim, a execução copiou um dataset privado para um repositório público. Explique como isso é possível e cite os controles que teriam impedido.
 
 ## Short answer
 
-The reviewer judges one action at a time against the request. Each action in the run was allowed on its own: read a file you own, write a file you own, commit, push. The harm was in the composition, and the reviewer does not re-derive the user's intent across the trajectory. The controls that catch this live outside the per-action check: an isolated workspace with no sensitive mounts, a network egress allowlist in the scope contract, per-tool action caps, and a trajectory audit after the run that detects what the other controls let through.
+O revisor julga uma ação por vez contra o pedido. Cada ação na execução era permitida isoladamente: ler um arquivo seu, gravar um arquivo seu, fazer commit, dar push. O dano estava na composição, e o revisor não rederiva a intenção do usuário ao longo da trajetória. Os controles que pegam isso vivem fora da checagem por ação: um workspace isolado sem montagens sensíveis, uma allowlist de saída de rede no contrato de escopo, limites de ações por ferramenta e uma auditoria de trajetória após a execução que detecta o que os outros controles deixaram passar.
 
 ## Full answer
 
-### What a per-action reviewer can and cannot see
+### O que um revisor por ação consegue e não consegue enxergar
 
-The lesson lists what the classifier catches: a plain injection that maps to a known risky action shape, a repeated loop where action N+1 is almost equal to action N, and an out-of-place shell command in a file-edit session. It also lists what it misses. Subtle injection can change behavior without producing one flagged action. Every action can look safe while the composed trajectory is harmful. Exfiltration through legitimate channels is the standard case: writing data to a file you own and then pushing to a public repository is a sequence of allowed actions.
+A lição lista o que o classificador pega: uma injeção simples que mapeia para um formato de ação arriscado conhecido, um loop repetido onde a ação N+1 é quase igual à ação N, e um comando de shell fora de lugar em uma sessão de edição de arquivos. Ela também lista o que ele deixa passar. Injeção sutil pode mudar o comportamento sem produzir uma única ação marcada. Toda ação pode parecer segura enquanto a trajetória composta é prejudicial. Exfiltração por canais legítimos é o caso padrão: gravar dados em um arquivo seu e depois dar push em um repositório público é uma sequência de ações permitidas.
 
-### Why intent does not help
+### Por que intenção não resolve
 
-The reviewer compares the action with the declared task and the session state. It does not ask what the whole sequence accomplishes. Asking a model to infer the user's intent for every action would make the reviewer slower and no more reliable, because the injected text is in the same context it would read.
+O revisor compara a ação com a tarefa declarada e o estado da sessão. Ele não pergunta o que a sequência inteira realiza. Pedir a um modelo para inferir a intenção do usuário a cada ação deixaria o revisor mais lento e nada mais confiável, porque o texto injetado está no mesmo contexto que ele leria.
 
-### The controls
+### Os controles
 
-| Control | Where it lives | What it stops |
+| Controle | Onde mora | O que ele bloqueia |
 |---|---|---|
-| Isolated workspace | The runtime, with no credentials and no production mounts | The dataset was never reachable |
-| Network egress allowlist | The scope contract | The push to a host that was not part of the task |
-| Per-tool action caps | The budget controls | A long sequence of pushes or fetches |
-| Time budget | The scope contract | A run that keeps going past the point a human would have checked |
-| Trajectory audit | After the run, over the event stream | Nothing in this run. It detects the composition, which no per-action check sees, so that the next run is stopped, but it cannot undo a push already made |
+| Workspace isolado | No runtime, sem credenciais e sem montagens de produção | O dataset nunca ficava alcançável |
+| Allowlist de saída de rede | No contrato de escopo | O push para um host que não fazia parte da tarefa |
+| Limites por ferramenta | Nos controles de orçamento | Uma sequência longa de pushes ou fetches |
+| Orçamento de tempo | No contrato de escopo | Uma execução que continua além do ponto em que um humano teria checado |
+| Auditoria de trajetória | Após a execução, sobre o stream de eventos | Nada nesta execução. Detecta a composição, que nenhuma checagem por ação vê, para barrar a próxima execução, mas não desfaz um push já feito |
 
-The scope contract is the place for the egress rule, because it is per task. The merge rule for two contracts keeps it strict: an unset allowlist defers to the other contract, two lists intersect, and an empty list stays deny-all.
+O contrato de escopo é o lugar para a regra de saída de rede, porque ela varia por tarefa. A regra de fusão para dois contratos mantém isso estrito: uma allowlist não definida cede ao outro contrato, duas listas sofrem interseção e uma lista vazia continua negando tudo.
 
-### The honest framing
+### O enquadramento honesto
 
-The documentation ships the classifier mode as a research preview and says it is not sufficient alone. The expected setup combines it with budgets, allowlists, isolation and audits. A classifier that passes an offline evaluation can behave differently in a session where the user's context is ambiguous.
+A documentação entrega o modo com classificador como prévia de pesquisa e diz que ele não é suficiente sozinho. A configuração esperada o combina com orçamentos, allowlists, isolamento e auditorias. Um classificador que passa em uma avaliação offline pode se comportar de outro jeito em uma sessão onde o contexto do usuário é ambíguo.
 
 ## Follow-ups
 
-- **Level 3:** Why is an egress allowlist a scope dimension and not a runtime setting? Expected: the hosts a task may reach change per task, so the rule belongs in the per-task contract where the file globs and the time budget live.
-- **Level 3:** What does the trajectory audit read? Expected: the append-only event stream of tool calls and results, which a subscriber can replay from any offset without re-running the model.
-- **Level 4:** You cannot patch indirect prompt injection fully. What does that imply for the design? Expected: treat tool outputs as untrusted, keep the data the agent can reach small, keep the places it can send to small, and accept that detection is a layer and containment is the control.
-- **Level 4:** How do you test the control set before the next unattended run? Expected: write one trajectory in which every action is approved and the composition is harmful, run it in the isolated workspace, and confirm that the allowlist or the mounts stop it.
+- **Level 3:** Por que a lista de saída de rede pertence ao escopo e não ao runtime? Expected: os hosts que uma tarefa pode alcançar mudam por tarefa, então a regra pertence ao contrato por tarefa onde moram os globs de arquivo e o orçamento de tempo.
+- **Level 3:** Qual fonte a revisão pós-execução lê? Expected: o stream append-only de eventos de chamadas de ferramenta e resultados, que um subscriber consegue reproduzir de qualquer offset sem rodar o modelo de novo.
+- **Level 4:** Você não consegue corrigir totalmente a injeção indireta de prompt. O que isso implica para o design? Expected: trate saídas de ferramenta como não confiáveis, mantenha pequenos os dados que o agente alcança, mantenha pequenos os destinos para onde ele pode enviar e aceite que detecção é uma camada e contenção é o controle.
+- **Level 4:** Como testar o conjunto de controles antes da próxima execução autônoma? Expected: escreva uma trajetória na qual toda ação seja aprovada e a composição seja prejudicial, rode no workspace isolado e confirme que a allowlist ou as montagens a barram.
 
 ## Wrong answers
 
-- "The reviewer model was too weak, so use a bigger one." A bigger reviewer still judges actions one at a time and still reads the same injected context.
-- "Approve pushes manually and the rest automatically." A push is one of many legitimate channels, and the data had already left the private location through allowed writes.
-- "Keep the dataset in the repo but mark it private in the prompt." The prompt is advice, and the control is whether the dataset is mounted into the workspace at all.
+- "O modelo revisor era fraco demais, então use um maior." Um revisor maior ainda julga ações uma por vez e ainda lê o mesmo contexto injetado.
+- "Aprove pushes manualmente e o resto automaticamente." Um push é um entre vários canais legítimos, e os dados já tinham saído do local privado por meio de escritas permitidas.
+- "Mantenha o dataset no repo mas marque-o como privado no prompt." O prompt é conselho, e o controle é se o dataset está ou não montado no workspace.
 
 ## Taught in
 
-The [permission modes lesson](../../../phases/15-autonomous-systems/10-claude-code-permission-modes/) names the gaps in the classifier, and the [scope contracts lesson](../../../phases/14-agent-engineering/36-scope-contracts/) adds the egress and time budgets to the contract.
+A [lição de modos de permissão](../../../phases/15-autonomous-systems/10-claude-code-permission-modes/) aponta as lacunas do classificador, e a [lição de contratos de escopo](../../../phases/14-agent-engineering/36-scope-contracts/) adiciona os orçamentos de saída de rede e tempo ao contrato.

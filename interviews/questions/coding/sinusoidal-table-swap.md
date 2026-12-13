@@ -1,6 +1,6 @@
 ---
 id: sinusoidal-table-swap
-title: Swap the learned position table for a fixed one
+title: Troque a tabela posicional aprendida por uma fixa
 card: coding
 kind: take-home
 level: 2
@@ -16,15 +16,15 @@ related: [coding/top-k-then-sample]
 updated: 2026-11-03
 ---
 
-The reference small GPT configuration uses a learned position embedding of shape 1024 by 768. Replace it with a sinusoidal table computed at construction time, add it to a batch of token embeddings, and tell me by how much the parameter count changes and why the model still forwards.
+A configuração de referência do GPT pequeno usa um embedding posicional aprendido de shape 1024 por 768. Substitua-o por uma tabela senoidal calculada no momento da construção, some-a a um batch de embeddings de tokens e diga quanto muda o total de parâmetros e por que o modelo continua executando o forward.
 
 ## Short answer
 
-Build a table with one row per position and one column per feature, where column `2i` holds the sine and column `2i + 1` holds the cosine of the position divided by the base raised to `2i` over the model width. Register it as a buffer, slice the first `T` rows at each forward and add them to the token embeddings without changing the caller's array. The table has the same shape as the learned one, so the forward pass is unchanged, and the count drops by 786,432 parameters because the table is no longer learned.
+Construa uma tabela com uma linha por posição e uma coluna por feature, onde a coluna `2i` guarda o seno e a coluna `2i + 1` guarda o cosseno da posição dividida pela base elevada a `2i` sobre a largura do modelo. Registre-a como buffer, fatie as primeiras `T` linhas em cada forward e some aos embeddings de tokens sem alterar o array do chamador. A tabela tem o mesmo shape da aprendida, então o forward não muda, e a contagem cai em 786,432 parâmetros porque a tabela deixa de ser aprendida.
 
 ## Full answer
 
-### The table
+### A tabela
 
 ```python
 def sinusoidal_pe(max_len, d_model, base):
@@ -48,34 +48,34 @@ class SinusoidalPositions(nn.Module):
         return x + self.pe[: x.shape[1]]
 ```
 
-The exponent is `2i` over the width, so the frequencies fall from one down to one over the base across the columns. The columns alternate between sine and cosine; putting all sines in the first half and all cosines in the second is a different layout and does not match the reference. Positions start at zero. An odd width has no pair for its last column, so that column stays zero. The table is built once with numpy and stored as a torch buffer, so it moves to the device of the model and the add sees two tensors on the same device.
+O expoente é `2i` sobre a largura, então as frequências caem de um até um sobre a base ao longo das colunas. As colunas alternam entre seno e cosseno; colocar todos os senos na primeira metade e todos os cossenos na segunda é outro layout e não bate com a referência. As posições começam em zero. Uma largura ímpar não tem par para sua última coluna, então essa coluna fica em zero. A tabela é construída uma vez com numpy e guardada como buffer torch, então ela se move para o dispositivo do modelo e a soma enxerga dois tensores no mesmo dispositivo.
 
-### Why the forward pass is unchanged
+### Por que o forward não muda
 
-The assembly adds a position vector to each token vector before the first block. Nothing downstream knows whether that vector came from a learned table or a fixed one. The shape contract is the same, so the blocks, the final LayerNorm and the tied head run unchanged.
+A montagem soma um vetor de posição a cada vetor de token antes do primeiro bloco. Nada à jusante sabe se esse vetor veio de uma tabela aprendida ou de uma fixa. O contrato de shape é o mesmo, então os blocos, a LayerNorm final e a cabeça compartilhada rodam sem alterações.
 
-### The parameter count
+### A contagem de parâmetros
 
-The learned table holds 1024 rows of 768 values each. Removing it from the parameter list drops the unique parameter count by 786,432. The parameter counter must count unique tensors, so that the tied language model head is not counted twice, and it must not count buffers.
+A tabela aprendida guarda 1024 linhas de 768 valores cada. Removê-la da lista de parâmetros reduz a contagem de parâmetros únicos em 786,432. O contador de parâmetros precisa contar tensores únicos, para que a cabeça compartilhada do modelo de linguagem não seja contada duas vezes, e não pode contar buffers.
 
-### Two mistakes to avoid
+### Dois erros a evitar
 
-- Adding the table in place with `+=` changes the caller's embeddings, which the training loop still holds.
-- Dividing the exponent by the width of the even part instead of the full width gives an odd width the frequencies of a narrower model.
+- Somar a tabela in place com `+=` altera os embeddings do chamador, que o loop de treino ainda segura.
+- Dividir o expoente pela largura da parte par em vez da largura completa dá a uma largura ímpar as frequências de um modelo mais estreito.
 
 ## Follow-ups
 
-- **Level 2:** Why interleave sine and cosine rather than put them in two halves? Expected: a checkpoint trained with the interleaved layout expects each pair of neighbor columns to form one rotation, and the two layouts are not interchangeable.
-- **Level 2:** What does the base control? Expected: the lowest frequency, and so the longest position range before the slowest columns repeat.
-- **Level 3:** Which position scheme does the assembly lesson say turns this model into the next model family? Expected: a rotary scheme applied inside attention replaces the additive table and leaves the block and the head unchanged.
-- **Level 3:** A fixed table has no parameters; what does the model lose? Expected: the ability to learn position features from data, in exchange for a table that extends to any length at construction.
+- **Level 2:** Por que intercalar seno e cosseno em vez de colocá-los em duas metades? Expected: um checkpoint treinado com layout intercalado espera que cada par de colunas vizinhas forme uma rotação, e os dois layouts não são intercambiáveis.
+- **Level 2:** O que a base controla? Expected: a frequência mais baixa, e portanto o maior intervalo de posições antes que as colunas mais lentas se repitam.
+- **Level 3:** Qual esquema de posição a lição de montagem diz que transforma esse modelo na próxima família de modelos? Expected: um esquema rotatório aplicado dentro da atenção substitui a tabela aditiva e deixa o bloco e a cabeça inalterados.
+- **Level 3:** Uma tabela fixa não tem parâmetros; o que o modelo perde? Expected: a capacidade de aprender características posicionais a partir dos dados, em troca de uma tabela que se estende para qualquer comprimento na construção.
 
 ## Wrong answers
 
-- "Register the table as a parameter so the optimizer can refine it." Then it is a learned table again and the count does not drop.
-- "Start positions at one so the first row is not all zeros and ones." The reference starts at zero; row zero is the code of position zero.
-- "Use the same exponent for sine and cosine columns but a different base." Both columns of a pair share one angle; only the function differs.
+- "Registre a tabela como parâmetro para que o otimizador possa refiná-la." Então ela volta a ser uma tabela aprendida e a contagem não cai.
+- "Comece as posições em um para que a primeira linha não seja só zeros e uns." A referência começa em zero; a linha zero é o código da posição zero.
+- "Use o mesmo expoente para colunas de seno e cosseno, mas uma base diferente." Ambas as colunas de um par compartilham um único ângulo; apenas a função difere.
 
 ## Taught in
 
-The [GPT assembly lesson](../../../phases/19-capstone-projects/35-gpt-model-assembly/) sets this swap as an exercise and gives the parameter delta, and the [sinusoidal encoding practice](../../../practice/sinusoidal-positional-encoding/) checks the interleaved layout.
+A [lição de montagem do GPT](../../../phases/19-capstone-projects/35-gpt-model-assembly/) propõe essa troca como exercício e dá o delta de parâmetros, e a [prática de codificação senoidal](../../../practice/sinusoidal-positional-encoding/) verifica o layout intercalado.

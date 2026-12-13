@@ -1,6 +1,6 @@
 ---
 id: rl-custom-reward-take-home
-title: Write and prove a custom reward for GRPO
+title: Escreva e comprove uma recompensa customizada para GRPO
 card: post-training
 kind: take-home
 level: 3
@@ -16,15 +16,15 @@ related: [post-training/grpo-groups-teach-nothing]
 updated: 2026-11-03
 ---
 
-Take-home. The RL framework you use scores each sampled answer with a reward function that you swap in by import path. Write a reward for a task with a numeric final answer, write a test plan for it, and explain how you would prove that your reward does not break the GRPO advantages before a long run. Keep the function and the plan short enough to read in five minutes.
+Take-home. O framework de RL que você usa pontua cada resposta amostrada com uma função de recompensa que você troca por caminho de importação. Escreva uma recompensa para uma tarefa com resposta final numérica, escreva um plano de testes para ela e explique como você provaria que sua recompensa não quebra as vantagens do GRPO antes de uma execução longa. Mantenha a função e o plano curtos o bastante para serem lidos em cinco minutos.
 
 ## Short answer
 
-Write an async function that receives the run arguments and one sample, extracts the last number from the answer and from the label, and returns 1.0 for a match and 0.0 otherwise, comparing as values so that 142 never matches 42. Test it on ten answers you scored by hand, with a correct one, a wrong one, an empty one and one cut at the length limit, because a reward that crashes on an empty answer stops the rollout of the whole step. Then check the advantages: a group where every answer gets the same reward must get an advantage of 0 for every member, and a fractional reward can fail that through float32 rounding.
+Escreva uma função assíncrona que recebe os argumentos da execução e uma amostra, extrai o último número da resposta e do rótulo, e retorna 1.0 para correspondência e 0.0 caso contrário, comparando como valores para que 142 nunca case com 42. Teste-a em dez respostas que você pontuou manualmente, com uma certa, uma errada, uma vazia e uma cortada no limite de comprimento, porque uma recompensa que quebra em uma resposta vazia interrompe o rollout de todo o passo. Depois verifique as vantagens: um grupo onde toda resposta recebe a mesma recompensa precisa receber vantagem 0 para todo membro, e uma recompensa fracionária pode falhar nisso por arredondamento em float32.
 
 ## Full answer
 
-### The function
+### A função
 
 ```python
 import re
@@ -41,39 +41,39 @@ async def custom_rm(args, sample, **kwargs):
     return 1.0 if answer is not None and answer == label else 0.0
 ```
 
-Three rules from the manual. Write it as `async def`, because the framework awaits the result and a plain function fails at the first call. The function receives the run arguments and one sample, with the answer in `sample.response` and the label in `sample.label`. If it returns a dict, name the field that holds the reward with the reward key flag; with the group flag, the function receives the whole group as a list and returns one reward per sample.
+Três regras do manual. Escreva como `async def`, porque o framework faz await do resultado e uma função comum falha na primeira chamada. A função recebe os argumentos da execução e uma amostra, com a resposta em `sample.response` e o rótulo em `sample.label`. Se ela retornar um dict, nomeie o campo que guarda a recompensa com a flag de chave de recompensa; com a flag de grupo, a função recebe o grupo inteiro como lista e retorna uma recompensa por amostra.
 
-### Plug it in
+### Conecte-a
 
-Save the module in the mounted lab folder, put that folder on `PYTHONPATH`, and pass the import path with `--custom-rm-path my_rewards.custom_rm`. When the import works, the first `rollout 0` line shows a reward that your function produced. When it does not, the log shows `ModuleNotFoundError`, and the run does not stop by itself. The manual's test stayed up for two hours with no step, and the watchdog did not fire, because the engine wrote only 44 error lines. Stop the container, fix the path, and start again.
+Salve o módulo na pasta montada do laboratório, coloque essa pasta no `PYTHONPATH` e passe o caminho de importação com `--custom-rm-path my_rewards.custom_rm`. Quando a importação funciona, a primeira linha `rollout 0` mostra uma recompensa que sua função produziu. Quando não funciona, o log mostra `ModuleNotFoundError`, e a execução não para sozinha. O teste do manual ficou no ar por duas horas sem nenhum passo, e o watchdog não disparou, porque o motor escreveu apenas 44 linhas de erro. Pare o contêiner, corrija o caminho e inicie novamente.
 
-### The test plan
+### O plano de testes
 
-1. One call inside the container on a hand-written sample before any GPU work: the answer "So the answer is 42." with the label "42" must return 1.0.
-2. Ten answers scored by hand: correct, wrong, correct in a different format, a number with a comma, an empty answer, an answer with no number, an answer cut at the length limit, a negative label, a decimal label, and an answer with two numbers where the last is right.
-3. A two-step run with the reward in place; read `rollout/raw_reward` on the first step and compare a few logged samples with your hand scores.
+1. Uma chamada dentro do contêiner em uma amostra escrita à mão antes de qualquer trabalho em GPU: a resposta "So the answer is 42." com o rótulo "42" deve retornar 1.0.
+2. Dez respostas pontuadas manualmente: certa, errada, certa em outro formato, um número com vírgula, uma resposta vazia, uma resposta sem número, uma resposta cortada no limite de comprimento, um rótulo negativo, um rótulo decimal e uma resposta com dois números onde o último está certo.
+3. Uma execução de dois passos com a recompensa no lugar; leia `rollout/raw_reward` no primeiro passo e compare algumas amostras registradas com suas pontuações manuais.
 
-### Prove the advantages
+### Prove as vantagens
 
-GRPO subtracts the group mean from each reward and divides by the group standard deviation. A binary reward gives an exact mean, so a group of equal rewards gets exactly 0 for every member. A fractional reward can fail: in float32 the mean of 16 rewards of 0.3 is not exactly 0.3, and the division by a standard deviation near 0 inflates the remainder to about 0.029 per answer. If you move to partial credit, use values a float32 holds exactly, such as multiples of 0.25, and check a group of equal rewards for zero advantages before the long run.
+O GRPO subtrai a média do grupo de cada recompensa e divide pelo desvio padrão do grupo. Uma recompensa binária gera uma média exata, então um grupo de recompensas iguais recebe exatamente 0 para todo membro. Uma recompensa fracionária pode falhar: em float32 a média de 16 recompensas de 0.3 não é exatamente 0.3, e a divisão por um desvio padrão perto de 0 infla o resto para cerca de 0.029 por resposta. Se você passar para crédito parcial, use valores que um float32 representa exatamente, como múltiplos de 0.25, e verifique um grupo de recompensas iguais quanto a vantagens zero antes da execução longa.
 
-### Use the smallest hook
+### Use o menor gancho
 
-A scoring rule needs only the reward hook. The group filter and the generate function stay as they are, so batching, the metrics and the gap checks keep working for you.
+Uma regra de pontuação precisa apenas do gancho de recompensa. O filtro de grupo e a função de geração permanecem como estão, então o batching, as métricas e as verificações de lacuna continuam funcionando para você.
 
 ## Follow-ups
 
-- **Level 3:** Why compare the numbers as values and not as strings? Expected: so that a trailing zero or a comma does not fail a right answer, and so that 142 does not match 42 by substring.
-- **Level 3:** The task has a free-text answer. What changes? Expected: the extraction; use a built-in overlap or multiple-choice scorer when one fits, because it is already tested, and keep the same ten-answer test plan.
-- **Level 4:** Which built-in reward gives minus one for a wrong answer, and what does that change downstream? Expected: the DAPO-style reward returns a dict with the score, so it needs the reward key flag; the sign changes the mean, not the zero-advantage property of a two-valued reward.
-- **Level 4:** How would you test a reward change without new rollouts? Expected: save the rollout samples of one run and replay them with the trainer alone, so that every candidate reward scores the same samples.
+- **Level 3:** Por que comparar os números como valores e não como strings? Expected: para que um zero à direita ou uma vírgula não reprove uma resposta certa, e para que 142 não case com 42 por substring.
+- **Level 3:** A tarefa tem uma resposta em texto livre. O que muda? Expected: a extração; use um pontuador embutido de sobreposição ou múltipla escolha quando couber, porque já está testado, e mantenha o mesmo plano de testes de dez respostas.
+- **Level 4:** Qual recompensa embutida dá menos um para uma resposta errada, e o que isso muda a jusante? Expected: a recompensa estilo DAPO retorna um dict com a pontuação, então precisa da flag de chave de recompensa; o sinal muda a média, não a propriedade de vantagem zero de uma recompensa de dois valores.
+- **Level 4:** Como você testaria uma mudança de recompensa sem novos rollouts? Expected: salve as amostras de rollout de uma execução e reproduza-as apenas com o treinador, para que cada recompensa candidata pontue as mesmas amostras.
 
 ## Wrong answers
 
-- "Write a plain function; the flag help shows one." The framework awaits the result, so a plain function fails at the first call; write it as an async function.
-- "Return any float between 0 and 1 for partial credit; GRPO handles it." Fractions that float32 cannot hold exactly give groups of equal rewards a nonzero advantage; round to exact values and test such a group.
-- "Skip the empty-answer case; the model always writes something." A cut or empty answer reaches the reward every step, and a crash there stops the whole rollout.
+- "Escreva uma função comum; a ajuda da flag mostra uma." O framework faz await do resultado, então uma função comum falha na primeira chamada; escreva como função assíncrona.
+- "Retorne qualquer float entre 0 e 1 para crédito parcial; o GRPO lida com isso." Frações que o float32 não representa exatamente dão a grupos de recompensas iguais uma vantagem não nula; arredonde para valores exatos e teste tal grupo.
+- "Pule o caso de resposta vazia; o modelo sempre escreve alguma coisa." Uma resposta cortada ou vazia chega à recompensa em todo passo, e uma quebra ali interrompe todo o rollout.
 
 ## Taught in
 
-[Section 3.5 of Miles 101](../../../manuals/miles-101/sections/3-5-write-a-custom-reward.md) gives the function, the import rules and the float32 advantage check, and [section 8.5](../../../manuals/miles-101/sections/8-5-how-rollout-functions-plug-in.md) explains why the reward hook is the smallest one for this change.
+A [seção 3.5 de Miles 101](../../../manuals/miles-101/sections/3-5-write-a-custom-reward.md) traz a função, as regras de importação e a verificação de vantagens em float32, e a [seção 8.5](../../../manuals/miles-101/sections/8-5-how-rollout-functions-plug-in.md) explica por que o gancho de recompensa é o menor para essa mudança.

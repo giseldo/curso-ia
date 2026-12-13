@@ -1,6 +1,6 @@
 ---
 id: trace-context-over-stdio
-title: One trace across HTTP and stdio tool servers
+title: Um único trace entre servidores HTTP e stdio
 card: production-mlops
 kind: design
 level: 3
@@ -16,49 +16,49 @@ related: [production-mlops/span-kind-client-or-internal, production-mlops/read-t
 updated: 2026-11-03
 ---
 
-Your agent uses three tool servers over the MCP protocol. Two of them speak streamable HTTP, and one runs as a local subprocess over stdio. Design how a single trace id reaches all three, and say what each server has to do when it arrives.
+Seu agente usa três servidores de ferramentas pelo protocolo MCP. Dois deles falam streamable HTTP e um roda como subprocesso local via stdio. Projete como um único trace id chega aos três e diga o que cada servidor precisa fazer quando ele chega.
 
 ## Short answer
 
-For the HTTP servers, inject the W3C `traceparent` header into every request, as any traced HTTP client does. The stdio transport has no headers, so put the same value into the `_meta` field of each JSON-RPC request until the protocol adds a standard field for it. Each server reads the value, opens its own span as a child of that context, writes the trace id into its logs, and passes the context on if it calls anything else.
+Para os servidores HTTP, injete o cabeçalho W3C `traceparent` em toda requisição, como faz qualquer cliente HTTP instrumentado. O transporte stdio não tem cabeçalhos, então coloque o mesmo valor no campo `_meta` de cada requisição JSON-RPC até que o protocolo adicione um campo padrão para isso. Cada servidor lê o valor, abre seu próprio span como filho desse contexto, grava o trace id nos seus logs e propaga o contexto se chamar mais alguma coisa.
 
 ## Full answer
 
-### Why this is worth the work
+### Por que isso vale o trabalho
 
-The lesson opens with a report from production: the agent sometimes answers in 3 seconds and sometimes in 30. The logs show the model calls and nothing else. The cause was one tool server that hung during its cold start, and nothing short of an end-to-end trace could show it.
+A lição abre com um relato de produção: o agente às vezes responde em 3 segundos e às vezes em 30. Os logs mostram as chamadas ao modelo e nada mais. A causa era um processo de ferramentas que travava durante o cold start, e nada menos que um trace ponta a ponta conseguia mostrar isso.
 
-### The HTTP servers
+### Os servidores HTTP
 
-Streamable HTTP carries standard headers. The client injects `traceparent`, and the server starts a span under that parent. On the client side the call is a CLIENT span under the `execute_tool` span. On the server side the work is a child of the same trace. The gap between the two is the transport time.
+Streamable HTTP transporta cabeçalhos padrão. O cliente injeta `traceparent`, e o servidor inicia um span sob esse pai. Do lado do cliente a chamada é um span CLIENT sob o span `execute_tool`. Do lado do servidor o trabalho é filho do mesmo trace. A diferença entre os dois é o tempo de transporte.
 
-### The stdio server
+### O servidor stdio
 
-Stdio carries no HTTP headers. The protocol roadmap discusses a `_meta.traceparent` field on JSON-RPC calls. Until it ships, include the `traceparent` value in `_meta` on every request yourself, and have the server read it from there. The server logs the trace id so that a log line and a span can be joined later.
+Stdio não transporta cabeçalhos HTTP. O roadmap do protocolo discute um campo `_meta.traceparent` em chamadas JSON-RPC. Enquanto não sai, inclua o valor de `traceparent` em `_meta` em toda requisição por conta própria e faça o servidor lê-lo dali. O servidor registra o trace id em log para que uma linha de log e um span possam ser ligados depois.
 
-### What every server does with the context
+### O que todo servidor faz com o contexto
 
-1. Parse the context from the header or from `_meta`.
-2. Start a span as a child of that context, not a new trace.
-3. Write the trace id into every log line of the request.
-4. Propagate the context to anything it calls in turn.
+1. Faz o parse do contexto a partir do cabeçalho ou de `_meta`.
+2. Inicia um span como filho desse contexto, não um trace novo.
+3. Grava o trace id em toda linha de log da requisição.
+4. Propaga o contexto para qualquer serviço que chamar em seguida.
 
-### What you can see afterwards
+### O que você enxerga depois
 
-One waterfall: the agent step, the tool call, the server's work. A hang appears as one long server span under a long client span. Beside the spans, emit the tool execution duration histogram per tool, which answers the dashboard questions without a trace.
+Um único waterfall: a etapa do agente, a chamada de ferramenta, o trabalho do servidor. Um travamento aparece como um span longo de servidor sob um span longo de cliente. Ao lado dos spans, emita o histograma de duração de execução por ferramenta, que responde às perguntas do painel sem precisar abrir um trace.
 
 ## Follow-ups
 
-- **Level 3:** A server ignores the `_meta` field. What do you see in the trace? Expected: the server's work shows up as a separate trace or not at all, and the client span shows the duration but not where the time went.
-- **Level 3:** Which span records the hang, the client span or the server span? Expected: both. The client span shows the wait from the agent's side, the server span shows what the server did, and the gap between them is the transport.
-- **Level 4:** Another team operates one tool server. What do you ask them to commit to? Expected: accept the context from headers or `_meta`, continue the trace instead of starting one, log the trace id, and export spans to a backend that both teams can read.
+- **Level 3:** Um servidor ignora o campo `_meta`. O que você vê no trace? Expected: o trabalho do servidor aparece como um trace separado ou não aparece, e o span de cliente mostra a duração mas não onde o tempo foi gasto.
+- **Level 3:** Qual span registra o travamento, o span do cliente ou o do servidor? Expected: ambos. O span do cliente mostra a espera do lado do agente, o span do servidor mostra o que o servidor fez, e a diferença entre eles é o transporte.
+- **Level 4:** Outra equipe opera um servidor de ferramentas. O que você pede para ela garantir? Expected: aceitar o contexto de cabeçalhos ou de `_meta`, continuar o trace em vez de iniciar um novo, registrar o trace id em log e exportar spans para um backend que ambas as equipes possam ler.
 
 ## Wrong answers
 
-- "Log a request id and join the logs later." A request id has no parent-child structure and no timing. A trace has both.
-- "The stdio server is local, so it does not need tracing." The hang in the lesson was in a local server's cold start. Local does not mean fast.
-- "Put the trace id into the prompt so the model carries it." The model is not a transport, and a changing value in the prompt also breaks the prefix cache.
+- "Registrar um request id em log e cruzar os logs depois." Um request id não tem estrutura pai-filho nem temporização. Um trace tem ambos.
+- "O servidor stdio é local, então não precisa de tracing." O travamento na lição estava no cold start de um servidor local. Local não significa rápido.
+- "Colocar o trace id no prompt para o modelo carregá-lo." O modelo não é um transporte, e um valor que muda no prompt também quebra o prefix cache.
 
 ## Taught in
 
-The [OpenTelemetry GenAI lesson](../../../phases/13-tools-and-protocols/20-opentelemetry-genai/) covers propagation across the MCP transports and the tool duration metric.
+A [lição de OpenTelemetry GenAI](../../../phases/13-tools-and-protocols/20-opentelemetry-genai/) cobre a propagação pelos transportes MCP e a métrica de duração de ferramenta.

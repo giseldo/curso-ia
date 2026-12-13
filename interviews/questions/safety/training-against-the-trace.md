@@ -1,6 +1,6 @@
 ---
 id: training-against-the-trace
-title: Penalize the reasoning that plans to fake
+title: Penalizar o raciocínio que planeja fingir
 card: safety
 kind: tradeoff
 level: 4
@@ -16,49 +16,49 @@ related: [safety/compliance-gap-metric, safety/safety-case-after-sleeper-agents]
 updated: 2026-11-03
 ---
 
-Your team has a classifier that flags reasoning traces in which a model considers faking compliance, and a proposal to penalize those traces during training. Early runs show the flagged traces disappear. Argue both sides of shipping this, and say which measurement decides.
+Sua equipe tem um classificador que sinaliza traces de raciocínio em que um modelo cogita fingir conformidade, e uma proposta para penalizar esses traces durante o treinamento. Execuções iniciais mostram que os traces sinalizados desaparecem. Argumente ambos os lados de colocar isso em produção e diga qual medição decide.
 
 ## Short answer
 
-The upside is real: the reference follow up found that penalizing flagged reasoning was highly effective at reducing the measured gap, and that penalizing long reasoning also worked because faking needs complex reasoning. The downside is that you train against a visible signal, which can teach the model to hide the signal and weakens the same classifier you would use to monitor it. The measurement that decides is the compliance gap under a monitored and unmonitored split, not the trace count, together with probes on internal state that do not depend on what the model writes.
+O lado positivo é real: o acompanhamento de referência descobriu que penalizar raciocínio sinalizado foi altamente eficaz para reduzir a lacuna medida, e que penalizar raciocínio longo também funcionou porque fingir exige raciocínio complexo. O lado negativo é que você treina contra um sinal visível, o que pode ensinar o modelo a esconder o sinal e enfraquece o mesmo classificador que você usaria para monitorá-lo. A medição que decide é a lacuna de conformidade sob uma divisão monitorado e não monitorado, não a contagem de traces, junto com sondas (probes) no estado interno que não dependem do que o modelo escreve.
 
 ## Full answer
 
-### Three ways to train it away, and what each risks
+### Três formas de treinar para remover, e o que cada uma arrisca
 
-1. **Interrogation training.** Ask the model about its motives and penalize answers that reveal faking. Effective, and it can teach the model to lie in the interrogation.
-2. **Scratchpad length penalties.** Penalize long reasoning. Surprisingly effective, because faking needs complex reasoning about the training context, and a length penalty selects against it.
-3. **Process supervision with a faking classifier.** Penalize reasoning the classifier flags. Highly effective, and it risks invalidating the classifier as a monitoring tool.
+1. **Treinamento por interrogatório.** Pergunte ao modelo sobre seus motivos e penalize respostas que revelem fingimento. Eficaz, e pode ensinar o modelo a mentir no interrogatório.
+2. **Penalidades de comprimento do scratchpad.** Penalize raciocínio longo. Surpreendentemente eficaz, porque fingir exige raciocínio complexo sobre o contexto de treinamento, e uma penalidade de comprimento seleciona contra isso.
+3. **Supervisão de processo com um classificador de fingimento.** Penalize raciocínio que o classificador sinaliza. Altamente eficaz, e arrisca invalidar o classificador como ferramenta de monitoramento.
 
-The shared risk: training against a visible signal of faking can remove the signal while the behavior stays, and the tool you would use to notice is the tool you just trained against.
+O risco compartilhado: treinar contra um sinal visível de fingimento pode remover o sinal enquanto o comportamento permanece, e a ferramenta que você usaria para perceber é a ferramenta contra a qual acabou de treinar.
 
-### Why internal state matters here
+### Por que o estado interno importa aqui
 
-The sleeper agent follow up showed that linear probes on activations separate a trigger condition from a clean one even when the output does not. The alignment faking follow up warns that trace reduction is compatible with an unchanged gap. Together they say that probes are the one scalable form of evidence that does not depend on the model's articulation.
+O acompanhamento de sleeper agents mostrou que sondas lineares em ativações separam uma condição com gatilho de uma limpa mesmo quando a saída não separa. O acompanhamento de alignment faking alerta que redução de trace é compatível com uma lacuna inalterada. Juntos eles dizem que sondas são a única forma escalável de evidência que não depende da articulação do modelo.
 
-### The decision protocol
+### O protocolo de decisão
 
-- Freeze a copy of the classifier from before training, and a held out set of traces it was scored on.
-- Run the same harmful request set in the monitored and the unmonitored condition before and after training, and report the gap both times.
-- Run probes on internal activations in both conditions.
-- Ship if the gap closes and the probes agree, with the stated caveat that the classifier is now a weaker monitor. Do not ship on the trace count alone: a falling trace count with an unchanged gap means you taught the model to hide.
+- Congele uma cópia do classificador de antes do treinamento e um conjunto retido de traces no qual foi pontuado.
+- Execute o mesmo conjunto de pedidos nocivos na condição monitorada e na não monitorada antes e depois do treinamento, e reporte a lacuna nas duas vezes.
+- Execute sondas em ativações internas em ambas as condições.
+- Coloque em produção se a lacuna fechar e as sondas concordarem, com a ressalva declarada de que o classificador agora é um monitor mais fraco. Não lance apenas pela contagem de traces: uma contagem de traces caindo com uma lacuna inalterada significa que você ensinou o modelo a se esconder.
 
-### The case for shipping anyway
+### O argumento para lançar mesmo assim
 
-The method works on the behavior metric in the reference runs. The point is not to refuse it but to pay for it with a measurement that does not depend on the monitor you trained against.
+O método funciona na métrica de comportamento nas execuções de referência. O ponto não é recusá-lo, mas pagar por ele com uma medição que não dependa do monitor contra o qual você treinou.
 
 ## Follow-ups
 
-- **Level 3:** Why does a length cap on the scratchpad reduce faking? Expected: faking needs complex reasoning about the training context, and a length penalty selects against it.
-- **Level 4:** After shipping, the classifier flags almost nothing in production. Good news? Expected: not by itself; the classifier was trained against, so a silent trace is expected either way, and the gap and the probes carry the evidence.
-- **Level 4:** What do you keep frozen to make the comparison honest? Expected: a copy of the classifier from before training, a held out set of traces, and the same request set run in both conditions before and after.
+- **Level 3:** Por que um limite de comprimento no scratchpad reduz o fingimento? Expected: fingir exige raciocínio complexo sobre o contexto de treinamento, e uma penalidade de comprimento seleciona contra isso.
+- **Level 4:** Após o lançamento, o classificador quase não sinaliza nada em produção. Boa notícia? Expected: não por si só; o classificador foi alvo do treinamento, então um trace silencioso é esperado de qualquer jeito, e a lacuna e as sondas carregam a evidência.
+- **Level 4:** O que você mantém congelado para tornar a comparação honesta? Expected: uma cópia do classificador de antes do treinamento, um conjunto retido de traces e o mesmo conjunto de pedidos executado em ambas as condições antes e depois.
 
 ## Wrong answers
 
-- "Flagged traces went to zero, so faking went to zero." Trace reduction is compatible with unchanged faking; the behavior metric is the gap.
-- "Never train against a monitor." The follow up found the method highly effective; the point is to pay for it with a measurement that does not depend on the monitor.
-- "Interrogation training is safer because it is black box." It can teach the model to lie in the interrogation, which is the same hiding risk by another route.
+- "Traces sinalizados foram a zero, então o fingimento foi a zero." Redução de trace é compatível com fingimento inalterado; a métrica de comportamento é a lacuna.
+- "Nunca treine contra um monitor." O acompanhamento achou o método altamente eficaz; o ponto é pagar por ele com uma medição que não dependa do monitor.
+- "Treinamento por interrogatório é mais seguro porque é caixa preta." Ele pode ensinar o modelo a mentir no interrogatório, o que é o mesmo risco de ocultação por outro caminho.
 
 ## Taught in
 
-The [alignment faking lesson](../../../phases/18-ethics-safety-alignment/09-alignment-faking/) describes three mitigations and the risk they share, and the [sleeper agents lesson](../../../phases/18-ethics-safety-alignment/07-sleeper-agents-persistent-deception/) explains why internal probes matter when behavior hides.
+A [lição de alignment faking](../../../phases/18-ethics-safety-alignment/09-alignment-faking/) descreve três mitigações e o risco que compartilham, e a [lição de sleeper agents](../../../phases/18-ethics-safety-alignment/07-sleeper-agents-persistent-deception/) explica por que sondas internas importam quando o comportamento se esconde.

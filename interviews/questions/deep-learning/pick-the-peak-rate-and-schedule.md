@@ -1,6 +1,6 @@
 ---
 id: pick-the-peak-rate-and-schedule
-title: Choose a peak learning rate and a schedule in a few hours
+title: Escolha pico de taxa e schedule em poucas horas
 card: deep-learning
 kind: design
 level: 4
@@ -16,57 +16,57 @@ related: [deep-learning/cosine-warmup-schedule-boundaries, deep-learning/loss-be
 updated: 2026-11-03
 ---
 
-You inherit a model with no known good learning rate and a compute budget of a few hours. Design the procedure that picks the peak learning rate and the schedule for the run, and say what you log to defend the choice.
+Você herda um modelo sem taxa de aprendizado boa conhecida e um orçamento de computação de poucas horas. Projete o procedimento que escolhe a taxa de aprendizado de pico e o schedule para a execução, e diga o que você registra para defender a escolha.
 
 ## Short answer
 
-Run a learning rate range test first: train for about a hundred steps while the rate grows exponentially from 1e-7 toward 10 and record the loss at each rate. Take the rate where the loss falls fastest and set the peak about 10 times lower. Then run a linear warmup over 1 to 5 percent of the steps into a cosine decay with a floor near a tenth of the peak, or the 1cycle policy when the budget is short and the total step count is fixed. Log the range test curve, the schedule curve and the gradient norm beside the learning rate at every step.
+Execute primeiro um teste de intervalo de taxa de aprendizado: treine por cerca de cem passos enquanto a taxa cresce exponencialmente de 1e-7 em direção a 10 e registre a loss em cada taxa. Pegue a taxa onde a loss cai mais rápido e defina o pico cerca de 10 vezes menor. Em seguida, execute um warmup linear sobre 1 a 5 por cento dos passos até um decaimento cosseno com piso perto de um décimo do pico, ou a política 1cycle quando o orçamento é curto e a contagem total de passos é fixa. Registre a curva do teste de intervalo, a curva do schedule e a norma do gradiente ao lado da taxa de aprendizado em cada passo.
 
 ## Full answer
 
-### Step one: measure, do not guess
+### Passo um: meça, não chute
 
-The debugging lesson's range test: save the weights, start at 1e-7, multiply the rate by a constant factor each step so it reaches about 10 after a hundred steps, record the loss, and stop when the loss turns NaN or exceeds ten times the best value seen. Restore the weights. The loss is flat at the low end, falls fastest around some rate, reaches its minimum, and diverges. The suggested peak is about 10 times below the steepest fall, which in the lesson's example puts the best rate near 1e-3 when the steepest point sits near 1e-2. The lesson's second rule covers the case where the curve is unclear: try three rates 10 times apart, such as 1e-2, 1e-3 and 1e-4, and read the loss after a few epochs.
+O teste de intervalo da lição de depuração: salve os pesos, comece em 1e-7, multiplique a taxa por um fator constante a cada passo para que alcance cerca de 10 após cem passos, registre a loss e pare quando a loss virar NaN ou exceder dez vezes o melhor valor visto. Restaure os pesos. A loss é plana na extremidade baixa, cai mais rápido em torno de alguma taxa, atinge seu mínimo e diverge. O pico sugerido fica cerca de 10 vezes abaixo da queda mais íngreme, o que no exemplo da lição coloca a melhor taxa perto de 1e-3 quando o ponto mais íngreme fica perto de 1e-2. A segunda regra da lição cobre o caso em que a curva não está clara: tente três taxas espaçadas por 10 vezes, como 1e-2, 1e-3 e 1e-4, e leia a loss após algumas épocas.
 
-### Step two: pick the shape from the budget
+### Passo dois: escolha a forma pelo orçamento
 
-| Situation | Schedule | Why |
+| Situação | Schedule | Por quê |
 |---|---|---|
-| Total steps unknown | constant, with manual drops | nothing else can be computed |
-| Hours, step count fixed | 1cycle | fastest convergence for a fixed budget |
-| Moderate budget | cosine, floor at a tenth of the peak | safe default with no extra knobs |
-| Days or weeks | warmup plus cosine | the default for large transformer runs |
+| Total de passos desconhecido | constante, com quedas manuais | nada mais pode ser computado |
+| Horas, contagem de passos fixa | 1cycle | convergência mais rápida para um orçamento fixo |
+| Orçamento moderado | cosseno, piso em um décimo do pico | padrão seguro sem botões extras |
+| Dias ou semanas | warmup mais cosseno | o padrão para grandes execuções de transformers |
 
-For a few hours with a known step count the schedules lesson points at 1cycle, which ramps from the peak over 25 up to the peak over the first half and down to the peak over 10000 in the second half. For anything longer, warmup plus cosine with a warmup of 1 to 5 percent. With an adaptive optimizer the warmup is not optional: its moment estimates are poor for the first steps.
+Para poucas horas com uma contagem de passos conhecida a lição de schedules aponta para 1cycle, que sobe do pico sobre 25 até o pico na primeira metade e desce até o pico sobre 10000 na segunda metade. Para qualquer coisa mais longa, warmup mais cosseno com warmup de 1 a 5 por cento. Com um otimizador adaptativo o warmup não é opcional: suas estimativas de momento são ruins nos primeiros passos.
 
-### Step three: sanity check the peak
+### Passo três: verifique a sanidade do pico
 
-The schedules lesson's sensitivity run trains a few epochs at a constant rate and labels each run diverged, barely moved, learning or converged. Run it at the chosen peak and at the rates one step above and below. The peak should land in learning or converged, and the rate above it should show the first signs of trouble.
+A execução de sensibilidade da lição de schedules treina algumas épocas em uma taxa constante e rotula cada execução como diverged, barely moved, learning ou converged. Execute-a no pico escolhido e nas taxas um passo acima e um abaixo. O pico deve cair em learning ou converged, e a taxa acima dele deve mostrar os primeiros sinais de problema.
 
-### What to log
+### O que registrar
 
-- The range test curve, loss against rate on a log axis, with the chosen peak marked.
-- The schedule rendered over the step axis, saved in the run directory so a reviewer can read it without running anything.
-- Per step: step, learning rate, gradient L2 norm and loss, in that order. The capstone lesson's rule is that a healthy warmup shows the norm rising with the rate and settling after the peak, and that a peak set too high shows a norm that stays high.
-- The four schedule numbers in a versioned config, with the warmup as a fraction of the total so the choice survives a longer run.
+- A curva do teste de intervalo, loss contra taxa em um eixo log, com o pico escolhido marcado.
+- O schedule renderizado sobre o eixo de passos, salvo no diretório da execução para que um revisor possa lê-lo sem rodar nada.
+- Por passo: passo, taxa de aprendizado, norma L2 do gradiente e loss, nessa ordem. A regra da lição capstone é que um warmup saudável mostra a norma subindo com a taxa e estabilizando após o pico, e que um pico alto demais mostra uma norma que permanece alta.
+- Os quatro números do schedule em uma configuração versionada, com o warmup como fração do total para que a escolha sobreviva a uma execução mais longa.
 
-### Defaults for when there is no time
+### Padrões para quando não há tempo
 
-The optimizers lesson's fallback: AdamW at 3e-4 with weight decay 0.01 for an unknown model, 2e-5 for fine-tuning a pretrained one. Treat these as the starting point of the range test, not as its result.
+O fallback da lição de otimizadores: AdamW em 3e-4 com weight decay 0.01 para um modelo desconhecido, 2e-5 para fine-tuning de um pré-treinado. Trate esses valores como o ponto de partida do teste de intervalo, não como seu resultado.
 
 ## Follow-ups
 
-- **Level 3:** Why set the peak below the steepest point rather than at it? Expected: the steepest point is close to where the loss starts to diverge, and a long run needs a margin; one order of magnitude lower keeps it.
-- **Level 4:** When do you choose 1cycle over warmup plus cosine? Expected: a short, fixed budget where the total step count is known; it converges faster for a fixed compute and needs the step count in advance.
-- **Level 4:** The peak is right and the loss still oscillates near the end. What do you adjust? Expected: the decay, not the peak; a schedule that ends too high leaves steps too large for the final minimum, so lower the floor or lengthen the decay.
-- **Level 4:** How does the model's size change the plan? Expected: sweep the peak on a smaller version first as a prior, then confirm with the range test on the full model, because the optimum shifts with size.
+- **Level 3:** Por que definir o pico abaixo do ponto mais íngreme em vez de exatamente nele? Expected: o ponto mais íngreme fica perto de onde a loss começa a divergir, e uma execução longa precisa de margem; uma ordem de grandeza abaixo mantém essa margem.
+- **Level 4:** Quando escolher 1cycle em vez de warmup mais cosseno? Expected: um orçamento curto e fixo em que a contagem total de passos é conhecida; ele converge mais rápido para computação fixa e precisa da contagem de passos com antecedência.
+- **Level 4:** O pico está certo e a loss ainda oscila perto do fim. O que você ajusta? Expected: o decaimento, não o pico; um schedule que termina alto demais deixa passos grandes demais para o mínimo final, então reduza o piso ou alongue o decaimento.
+- **Level 4:** Como o tamanho do modelo altera o plano? Expected: faça uma varredura do pico em uma versão menor primeiro como prior, depois confirme com o teste de intervalo no modelo completo, porque o ótimo se desloca com o tamanho.
 
 ## Wrong answers
 
-- "Use 3e-4 for Adam, it always works." It is the lesson's starting default when nothing is known, not a result; the range test takes minutes and replaces a guess with a measurement.
-- "Pick the rate with the lowest loss in the range test." The lowest point sits next to divergence; the lesson picks about 10 times lower than the steepest fall.
-- "A constant rate is fine if it is the right one." The right rate changes during training; a constant that fits the start is too large at the end, and the lesson keeps constant rates for small models and debugging.
+- "Use 3e-4 para Adam, sempre funciona." É o padrão inicial da lição quando nada é conhecido, não um resultado; o teste de intervalo leva minutos e substitui um palpite por uma medição.
+- "Escolha a taxa com a menor loss no teste de intervalo." O ponto mais baixo fica ao lado da divergência; a lição escolhe cerca de 10 vezes menor que a queda mais íngreme.
+- "Uma taxa constante serve se for a taxa certa." A taxa certa muda durante o treino; uma constante que serve no início é grande demais no final, e a lição reserva taxas constantes para modelos pequenos e depuração.
 
 ## Taught in
 
-The [debugging lesson](../../../phases/03-deep-learning-core/13-debugging-neural-networks/) builds the range test, the [learning rate schedules lesson](../../../phases/03-deep-learning-core/09-learning-rate-schedules/) compares the schedules and gives the decision flow, the [optimizers lesson](../../../phases/03-deep-learning-core/06-optimizers/) gives the fallback defaults, and the [cosine warmup capstone](../../../phases/19-capstone-projects/44-cosine-lr-warmup/) sets the logging schema.
+A [lição de depuração](../../../phases/03-deep-learning-core/13-debugging-neural-networks/) constrói o teste de intervalo, a [lição de schedules de taxa de aprendizado](../../../phases/03-deep-learning-core/09-learning-rate-schedules/) compara os schedules e dá o fluxo de decisão, a [lição de otimizadores](../../../phases/03-deep-learning-core/06-optimizers/) dá os padrões de fallback, e o [capstone de warmup cosseno](../../../phases/19-capstone-projects/44-cosine-lr-warmup/) define o esquema de logs.

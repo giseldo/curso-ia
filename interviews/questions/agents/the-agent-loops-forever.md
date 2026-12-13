@@ -1,6 +1,6 @@
 ---
 id: the-agent-loops-forever
-title: This agent loops forever, find out why
+title: "Este agente entrou em loop infinito: descubra o motivo"
 card: agents
 kind: debug
 level: 2
@@ -16,45 +16,45 @@ related: [agents/five-parts-of-an-agent-loop]
 updated: 2026-11-03
 ---
 
-An on-call engineer pages you. A coding agent has run for two hours on a task that normally takes ten minutes. The trace shows one shell command, one result, and then the same command again, over and over. Walk through how you find the cause and what you change so that this cannot happen again.
+Um engenheiro de plantão aciona você. Um agente de código está rodando há duas horas em uma tarefa que normalmente leva dez minutos. O trace mostra um comando de shell, um resultado e depois o mesmo comando de novo, repetidamente. Explique como encontrar a causa e o que você muda para que isso não possa acontecer novamente.
 
 ## Short answer
 
-Read the trace for the pair of action and observation that repeats, then ask why the model does not react to the observation. The usual causes are an error that the loop never shows to the model, an observation that reads the same on every turn, and a missing turn budget. Fix the cause, then add the two guards that stop any future loop: a budget that yields control to the caller, and a check for a repeated action with a repeated observation.
+Leia o trace procurando o par de ação e observação que se repete, e então pergunte por que o modelo não reage à observação. As causas usuais são um erro que o loop nunca mostra ao modelo, uma observação que vem igual em todo turno e a falta de um orçamento de turnos. Corrija a causa e depois adicione as duas proteções que param qualquer loop futuro: um orçamento que cede o controle ao chamador e uma checagem de ação repetida com observação repetida.
 
 ## Full answer
 
-### Find the cause
+### Encontre a causa
 
-1. **Find the repeated pair.** Pull the last twenty turns and compare each action with the one before it. A loop is an action plus observation that repeats with no change in the message buffer between them.
-2. **Check what the model saw.** If the tool raised an exception and the runner caught it outside the loop, the model never received an observation. It then does the only thing it knows: the same call. The lesson rule is that every error, including a 400 from a service, must come back as an observation string.
-3. **Check whether the observation carries information.** An observation of `ok` after a write that did nothing, or a test runner that prints nothing on failure, gives the model no reason to change its plan. The observation formatter must include the exit code and the tail of the output.
-4. **Check the stop conditions.** A loop that ends only on an explicit finish call runs until the context is full when the model never calls finish. A loop with no turn budget runs until someone pages you.
+1. **Ache o par repetido.** Puxe os últimos vinte turnos e compare cada ação com a anterior. Um loop é uma ação mais observação que se repete sem mudança no buffer de mensagens entre elas.
+2. **Verifique o que o modelo enxergou.** Se a ferramenta lançou uma exceção e o executor a capturou fora do loop, o modelo nunca recebeu uma observação. Ele então faz a única coisa que sabe: a mesma chamada. A regra da lição é que todo erro, incluindo um 400 de um serviço, deve voltar como uma string de observação.
+3. **Verifique se a observação carrega informação.** Uma observação `ok` após uma escrita que não fez nada, ou um executor de testes que não imprime nada na falha, não dá ao modelo motivo para mudar o plano. O componente que formata a observação precisa incluir o código de saída e o final da saída.
+4. **Verifique as condições de parada.** Um loop que termina apenas em uma chamada explícita de finish roda até o contexto encher quando o modelo nunca chama finish. Um loop sem orçamento de turnos roda até alguém acionar o plantão.
 
-### Fix it so the loop cannot recur
+### Corrija para que o loop não se repita
 
-- **A turn budget per task class.** Agents run 40 to 400 steps per task, so pick a cap for the class, not one cap for every task. In the harness contract the budget is not a kill switch. When a limit is reached the loop fires `on_budget_exceeded`, emits `budget.warn`, and yields to the caller. The caller extends the budget or closes the session.
-- **A repeat detector.** The permission-mode lesson describes a classifier that sees action N+1 as almost equal to action N five times in a row. You do not need a model for the simple case. Hash the action and the observation, keep the last few hashes, and pause when one repeats.
-- **Errors as observations.** Route every exception through the formatter so that the model can correct the call.
-- **A no-tool-call stop.** When an assistant turn contains no tool call, treat the run as finished.
+- **Um orçamento de turnos por classe de tarefa.** Agentes rodam de 40 a 400 passos por tarefa, então escolha um limite para a classe, não um limite único para toda tarefa. No contrato do harness o orçamento não é um botão de abate. Quando um limite é atingido o loop dispara `on_budget_exceeded`, emite `budget.warn` e cede o controle ao chamador. O chamador estende o orçamento ou encerra a sessão.
+- **Um detector de repetição.** O material sobre permissões descreve um classificador que vê a ação N+1 quase igual à ação N cinco vezes seguidas. Você não precisa de um modelo para o caso simples. Faça hash da ação e da observação, guarde os últimos hashes e pause quando um se repetir.
+- **Erros como observações.** Roteie toda exceção pelo formatador para que o modelo consiga corrigir a chamada.
+- **Parada sem chamada de ferramenta.** Quando um turno do assistente não contém nenhuma chamada de ferramenta, trate a execução como concluída.
 
-### Prove the fix
+### Prove a correção
 
-Replay the saved trace through the fixed loop. The harness contract is a deterministic state machine, so the same event log re-enters the same state without a new model call. The replay must pause at the repeat and emit the budget event where the old run kept going.
+Reproduza o trace salvo através do loop corrigido. O contrato do harness é uma máquina de estados determinística, então o mesmo log de eventos reentra no mesmo estado sem uma nova chamada ao modelo. A reprodução precisa pausar na repetição e emitir o evento de orçamento onde a execução antiga continuava rodando.
 
 ## Follow-ups
 
-- **Level 2:** The model repeats a call because the tool returns an empty string on failure. Who owns the fix? Expected: the observation formatter, which must add the exit code and the error text so that the observation changes when the call fails.
-- **Level 3:** Why does the harness yield on a budget instead of raising? Expected: a yield is a return value that the caller can inspect and resume from, while an exception loses the partial state and forces a restart.
-- **Level 3:** A repeat detector hashes the action only. What loop does it miss? Expected: a loop where the action changes slightly each time, such as a counter in an argument, while the observation never changes, so hash the observation too.
-- **Level 4:** The loop is fixed, but the agent still ran for two hours before anyone noticed. What is the missing surface? Expected: observability, a wall-clock budget with an alert, and a trace that someone can read at step 38 without reading the whole run.
+- **Level 2:** O modelo repete uma chamada porque a ferramenta retorna string vazia na falha. Quem é dono da correção? Expected: a camada que formata o retorno da ferramenta, que precisa adicionar o código de saída e o texto de erro para que a observação mude quando a chamada falha.
+- **Level 3:** Por que o harness cede o controle no orçamento em vez de lançar exceção? Expected: ceder é um valor de retorno que o chamador consegue inspecionar e retomar, enquanto uma exceção perde o estado parcial e força um recomeço.
+- **Level 3:** O detector de ações repetidas faz hash só da ação. Qual loop ele deixa passar? Expected: um loop em que a ação muda levemente a cada vez, como um contador em um argumento, enquanto a observação nunca muda, então faça hash da observação também.
+- **Level 4:** O loop foi corrigido, mas o agente ainda rodou por duas horas antes de alguém notar. Qual é a superfície ausente? Expected: observabilidade, um orçamento de tempo de relógio com alerta e um trace que alguém consiga ler no passo 38 sem ler a execução inteira.
 
 ## Wrong answers
 
-- "Raise the maximum turns so that the task can finish." The task was not progressing, so more turns give more of the same call.
-- "Add a line to the prompt that says do not repeat yourself." The model repeated because it never saw the error, and a prompt cannot show it what the loop hid.
-- "Kill the process when the budget is reached." A kill loses the partial state, while a yield lets the caller inspect it, extend the budget, or close the session with a clean handoff.
+- "Aumente o máximo de turnos para que a tarefa consiga terminar." A tarefa não estava progredindo, então mais turnos só geram mais da mesma chamada.
+- "Adicione uma linha no prompt dizendo para não se repetir." O modelo repetiu porque nunca viu o erro, e um prompt não consegue mostrar a ele o que o loop escondeu.
+- "Mate o processo quando o orçamento for atingido." Matar perde o estado parcial, enquanto ceder o controle deixa o chamador inspecioná-lo, estender o orçamento ou encerrar a sessão com um handoff limpo.
 
 ## Taught in
 
-The [agent loop lesson](../../../phases/14-agent-engineering/01-the-agent-loop/) names the turn budget and the formatter for observations, the [harness loop contract](../../../phases/19-capstone-projects/20-agent-harness-loop-contract/) makes the budget a yield, and the [permission modes lesson](../../../phases/15-autonomous-systems/10-claude-code-permission-modes/) describes the repeated-action classifier.
+A [lição do loop de agente](../../../phases/14-agent-engineering/01-the-agent-loop/) nomeia o orçamento de turnos e o formatador de observações, o [contrato de loop do harness de agente](../../../phases/19-capstone-projects/20-agent-harness-loop-contract/) transforma o orçamento em uma pausa controlada, e a [lição de modos de permissão](../../../phases/15-autonomous-systems/10-claude-code-permission-modes/) descreve o classificador de ações repetidas.

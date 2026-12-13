@@ -1,6 +1,6 @@
 ---
 id: filter-before-search
-title: Filter on metadata ahead of the vector search
+title: Filtragem prévia na busca vetorial
 card: rag
 kind: design
 level: 2
@@ -16,50 +16,50 @@ related: [rag/jurisdiction-leak-in-shared-index, rag/design-rag-over-company-doc
 updated: 2026-11-03
 ---
 
-A question asks what changed in the security policy last month. Your vector search returns a two-year-old security document because it is semantically close. Design the retrieval step so that this cannot happen, and say what else the same mechanism buys you in a regulated deployment.
+Uma pergunta questiona o que mudou na política de segurança no mês passado. Sua busca vetorial retorna um documento de segurança de dois anos atrás porque ele é semanticamente próximo. Projete a etapa de recuperação para que isso não possa acontecer, e diga o que mais esse mesmo mecanismo garante em uma implantação regulada.
 
 ## Short answer
 
-Store metadata with each chunk, such as the source, the creation date, the category, the author and the version, and filter on it before the similarity search runs. For this question the filter is the security category and the last 30 days, so the old document is never a candidate. Under regulation the same pre-filter carries role labels and jurisdiction tags, so a user only retrieves chunks they are allowed to see.
+Armazene metadados com cada chunk, como a fonte, a data de criação, a categoria, o autor e a versão, e filtre por eles antes de a busca por similaridade rodar. Para essa pergunta o filtro é a categoria segurança e os últimos 30 dias, para que o documento antigo nunca seja um candidato. Sob regulação o mesmo pré-filtro carrega rótulos de papel e tags de jurisdição, para que um usuário só recupere chunks que tem permissão para ver.
 
 ## Full answer
 
-### Pre-filter, not post-filter
+### Pré-filtro, não pós-filtro
 
-A filter after the top k comes back can leave nothing: if every slot in the top k went to old documents, the right one never had a chance. A filter applied ahead of the search shrinks the space the similarity search runs over, which the advanced RAG lesson calls critical for performance at scale, and an excluded document cannot fill a slot. Vector stores support this as metadata pre-filtering.
+Um filtro depois que o top k volta pode não deixar nada: se cada vaga no top k foi para documentos antigos, o documento certo nunca teve chance. Um filtro aplicado antes da busca encolhe o espaço sobre o qual a busca por similaridade roda, o que a lição de RAG avançado chama de crítico para performance em escala, e um documento excluído não pode ocupar uma vaga. Bancos vetoriais oferecem suporte a isso aplicando o filtro de atributos previamente à busca.
 
-### What to store
+### O que armazenar
 
-| Field | Used for |
+| Campo | Usado para |
 |---|---|
-| Source document | citations and per-document de-duplication |
-| Creation date and version | time windows and stale-document control |
-| Category | scope, such as security or billing |
-| Author | provenance |
-| Role label | who may see the chunk |
-| Jurisdiction tag | which regulatory scope the chunk belongs to |
+| Documento fonte | citações e deduplicação por documento |
+| Data de criação e versão | janelas de tempo e controle de documentos obsoletos |
+| Categoria | escopo, como segurança ou faturamento |
+| Autor | proveniência |
+| Rótulo de papel | quem pode ver o chunk |
+| Tag de jurisdição | a qual escopo regulatório o chunk pertence |
 
-### The regulated pipeline
+### O pipeline regulado
 
-The production capstone orders the query side as: filter by role and jurisdiction first, then parallel dense and BM25 retrieval, then rank fusion, then the top 20 to the reranker, then the top 5 to the generator. The labels are produced at ingestion, next to the chunk summaries, so nothing downstream has to guess them.
+O capstone de produção ordena o lado de consulta assim: filtra por papel e jurisdição primeiro, depois recuperação densa e BM25 em paralelo, depois fusão por rank, depois os top 20 para o reranker, depois os top 5 para o gerador. Os rótulos são produzidos na ingestão, ao lado dos resumos dos chunks, para que nada a jusante precise adivinhá-los.
 
-### Prove it
+### Comprove
 
-Access control that is not tested is a hope. The capstone runs a pre-release red team with cross-jurisdiction leak probes, and its exercise builds a second corpus slice under another jurisdiction and runs a 20-question cross-jurisdiction probe, scored pass or fail.
+Controle de acesso que não é testado é uma esperança. O capstone roda um red team pré-lançamento com sondas de vazamento entre jurisdições, e seu exercício constrói uma segunda fatia do corpus sob outra jurisdição e roda uma sonda de 20 perguntas entre jurisdições, pontuada como aprovado ou reprovado.
 
 ## Follow-ups
 
-- **Level 2:** Why filter before the search and not after? Expected: the search space shrinks, which helps at scale, and an excluded document can never take a slot in the top k.
-- **Level 2:** Which fields do you store with each chunk? Expected: source, date, category, author and version, plus role and jurisdiction labels in a regulated setting.
-- **Level 3:** How do you test that the role filter holds? Expected: a probe set of cross-jurisdiction questions, which the capstone runs as a 20-question check scored pass or fail.
-- **Level 3:** Where does the filter sit relative to the reranker and the generator? Expected: before retrieval; the capstone filters, then runs hybrid retrieval, then the reranker gets the top 20 and the generator gets the top 5.
+- **Level 2:** Por que filtrar antes da busca e não depois? Expected: o espaço de busca encolhe, o que ajuda em escala, e um documento excluído nunca consegue ocupar uma vaga no top k.
+- **Level 2:** Quais campos você armazena com cada chunk? Expected: fonte, data, categoria, autor e versão, além de rótulos de papel e jurisdição em um ambiente regulado.
+- **Level 3:** Como você testa que o filtro de papel se sustenta? Expected: um conjunto de sondas de perguntas entre jurisdições, que o capstone roda como uma verificação de 20 perguntas pontuada como aprovado ou reprovado.
+- **Level 3:** Onde fica o filtro em relação ao reranker e ao gerador? Expected: antes da recuperação; o capstone filtra, depois roda recuperação híbrida, depois o reranker recebe os top 20 e o gerador recebe os top 5.
 
 ## Wrong answers
 
-- "Put the date into the query text so the embedding reflects it." An embedding does not enforce a date; a semantically close old document still scores high.
-- "Filter the results after the top k comes back." If the top k is all old documents the filter leaves nothing, and the right one never had a chance.
-- "Tell the model not to use documents from another jurisdiction." Access control belongs in retrieval, before the text reaches the prompt.
+- "Coloque a data no texto da query para que o embedding a reflita." Um embedding não impõe uma data; um documento antigo semanticamente próximo ainda pontua alto.
+- "Filtre os resultados depois que o top k voltar." Se o top k for todo de documentos antigos, o filtro não deixa nada, e o certo nunca teve chance.
+- "Diga ao modelo para não usar documentos de outra jurisdição." Controle de acesso pertence à recuperação, antes que o texto chegue ao prompt.
 
 ## Taught in
 
-The lesson [advanced RAG](../../../phases/11-llm-engineering/07-advanced-rag/) explains metadata pre-filtering, and the capstone [production RAG](../../../phases/19-capstone-projects/08-production-rag-chatbot/) applies the access filters ahead of retrieval and probes them in the red team.
+A lição [RAG avançado](../../../phases/11-llm-engineering/07-advanced-rag/) explica pré-filtragem de metadados, e o capstone [RAG em produção](../../../phases/19-capstone-projects/08-production-rag-chatbot/) aplica os filtros de acesso antes da recuperação e os testa no red team.

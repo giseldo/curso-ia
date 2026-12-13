@@ -1,6 +1,6 @@
 ---
 id: chameleon-diverged
-title: An early-fusion run that diverges at scale
+title: Treino early-fusion que diverge em escala
 card: multimodal
 kind: debug
 level: 3
@@ -16,51 +16,51 @@ related: [multimodal/vq-tokenizer-ceiling]
 updated: 2026-11-03
 ---
 
-You pretrain an early-fusion model on interleaved text and image codes. The small runs are fine, but the large run's loss spikes and diverges after a while, and the attention scores climb from layer to layer. What is happening, and what did the published recipe change to make such a run converge?
+Você pré-treina um modelo early-fusion em sequências intercaladas de texto e códigos de imagem. As execuções pequenas vão bem, mas a loss da execução grande dispara e diverge depois de um tempo, e as pontuações de atenção sobem de camada em camada. O que está acontecendo e o que a receita publicada mudou para fazer essa execução convergir?
 
 ## Short answer
 
-Early-fusion training at scale is unstable because image codes and text tokens share one softmax and one residual stream, and their gradients and norms differ; the attention logits grow with depth until the softmax saturates and the loss blows up. The published recipe at 34B parameters diverged at several checkpoints without three changes: normalization of the query and key projections before the dot product, dropout after every residual addition rather than only after attention and the MLP, and pre-normalization on the residual branch plus an extra normalization on the skip connection of the last block. The training recipe is as much of the contribution as the architecture.
+O treino early-fusion em escala é instável porque códigos de imagem e tokens de texto compartilham um único softmax e um único fluxo residual, e seus gradientes e normas diferem; os logits de atenção crescem com a profundidade até o softmax saturar e a loss explodir. A receita publicada com 34B de parâmetros divergiu em vários checkpoints sem três mudanças: normalização das projeções de query e key antes do produto escalar, dropout após cada soma residual em vez de apenas após a atenção e o MLP, e pré-normalização no ramo residual mais uma normalização extra na skip connection do último bloco. A receita de treino é uma parte tão importante da contribuição quanto a arquitetura.
 
 ## Full answer
 
-### The signature
+### A assinatura
 
-Norm growth. The query and key vectors grow in magnitude through the layers, the attention logits grow with them, the softmax turns into a near one-hot, and the gradients become spiky. Small runs do not reach the depth or the step count where this compounds; the large run does.
+Crescimento de norma. Os vetores de query e key crescem em magnitude ao longo das camadas, os logits de atenção crescem junto, o softmax vira quase um one-hot e os gradientes ficam cheios de picos. Execuções pequenas não atingem a profundidade ou o número de passos em que isso se acumula; a execução grande atinge.
 
-### Why early fusion makes it worse
+### Por que o early fusion piora o quadro
 
-A shared vocabulary of 65,536 entries holds the text tokens and 8192 image codes, and one image is 1024 codes in a row. Long runs of image codes carry gradients on a different scale from text, and they can dominate an update. The two modalities also occupy different regions of the hidden space, which pushes the norms apart.
+Um vocabulário compartilhado de 65,536 entradas guarda os tokens de texto e 8192 códigos de imagem, e uma imagem equivale a 1024 códigos seguidos. Sequências longas de códigos de imagem carregam gradientes em uma escala diferente da do texto, e podem dominar uma atualização. As duas modalidades também ocupam regiões diferentes do espaço oculto, o que afasta ainda mais as normas.
 
-### The three changes
+### As três mudanças
 
-1. QK-Norm. Apply layer normalization to the query and key projections inside attention, before the dot product. It bounds the logit magnitude at every depth, and several large models after this adopted it.
-2. Dropout placement. Dropout after every residual addition, not only after attention and after the MLP. More regularization where image-code gradients can dominate.
-3. Normalization ordering. Pre-normalization on the residual branch, which is standard, plus an extra normalization on the skip connection of the last block, which stabilizes the gradient flow at the final layer.
+1. QK-Norm. Aplique layer normalization às projeções de query e key dentro da atenção, antes do produto escalar. Isso limita a magnitude dos logits em toda profundidade, e vários modelos grandes depois desse adotaram a técnica.
+2. Posicionamento do dropout. Dropout após cada soma residual, não apenas após a atenção e após o MLP. Mais regularização onde gradientes de códigos de imagem podem dominar.
+3. Ordem de normalização. Pré-normalização no ramo residual, que é o padrão, mais uma normalização extra na skip connection do último bloco, o que estabiliza o fluxo de gradiente na camada final.
 
-### How you would confirm it on your run
+### Como confirmar na sua execução
 
-- Log the norm of the queries and keys and the maximum attention logit per layer over training; the divergence should follow growth in the deep layers.
-- Log the gradient norm split by the modality of the token; a dominance of image-code gradients points at the second change.
-- Restart from a checkpoint before the spike with QK-Norm on, and compare the logit curves.
+- Registre a norma das queries e keys e o logit máximo de atenção por camada ao longo do treino; a divergência deve acompanhar o crescimento nas camadas profundas.
+- Registre a norma do gradiente separada pela modalidade do token; predominância de gradientes de códigos de imagem aponta para a segunda mudança.
+- Reinicie de um checkpoint anterior ao pico com QK-Norm ligado e compare as curvas de logits.
 
-### The alternative family
+### A família alternativa
 
-A continuous design that trains a diffusion loss on image patches next to the text loss avoids the shared softmax over image codes, but it has a balance problem of its own: the two losses live on different scales, and the weights between them are a search of their own.
+Um design contínuo que treina uma loss de difusão em patches de imagem ao lado da loss de texto evita o softmax compartilhado sobre códigos de imagem, mas traz um problema próprio de equilíbrio: as duas losses vivem em escalas diferentes, e os pesos entre elas exigem uma busca própria.
 
 ## Follow-ups
 
-- **Level 3:** Why does normalizing the queries and keys bound the logits? Expected: the dot product of two normalized vectors is bounded by their scale, so the logits cannot grow without limit as the residual stream grows.
-- **Level 3:** Why not lower the learning rate instead? Expected: a lower rate slows the growth but does not remove the mechanism; the norms still drift with depth, and the run pays in steps for a problem that normalization removes.
-- **Level 4:** What did the paper report at 34B without the changes? Expected: repeated divergence at several checkpoints, driven by growth of the attention logits, a norm explosion, which the three changes removed.
-- **Level 4:** How does the two-loss continuous design trade this problem for another? Expected: it removes the shared softmax over image codes but introduces two losses of different magnitude, where one head can dominate without careful loss weights and schedules.
+- **Level 3:** Por que normalizar queries e keys limita os logits? Expected: o produto escalar de dois vetores normalizados é limitado pela escala deles, então os logits não podem crescer sem limite conforme o fluxo residual cresce.
+- **Level 3:** Por que não apenas reduzir a taxa de aprendizado? Expected: uma taxa menor desacelera o crescimento mas não remove o mecanismo; as normas continuam sofrendo drift com a profundidade, e a execução paga em passos por um problema que a normalização remove.
+- **Level 4:** O que o artigo relatou em 34B sem as mudanças? Expected: divergência repetida em vários checkpoints, causada pelo crescimento dos logits de atenção, uma explosão de norma, que as três mudanças eliminaram.
+- **Level 4:** Como o design contínuo de duas losses troca esse problema por outro? Expected: ele remove o softmax compartilhado sobre códigos de imagem, mas introduz duas losses de magnitudes diferentes, em que uma cabeça pode dominar sem pesos e agendamentos cuidadosos.
 
 ## Wrong answers
 
-- "Early fusion is unstable by nature; use smaller models." The published recipe converged at 34B with the three changes; the instability is a recipe problem.
-- "Clip the gradients harder." Clipping bounds the update, not the logit growth that causes the saturation; the norms keep drifting under a clip.
-- "Use post-normalization everywhere; it is more stable." The recipe kept pre-normalization on the residual branch and added normalization where the norms grew: the queries, the keys, and the skip of the last block.
+- "Early fusion é instável por natureza; use modelos menores." A receita publicada convergiu em 34B com as três mudanças; a instabilidade é um problema de receita.
+- "Faça clipping mais agressivo dos gradientes." O clipping limita a atualização, não o crescimento dos logits que causa a saturação; as normas continuam sofrendo drift sob o clipping.
+- "Use pós-normalização em tudo; ela é mais estável." A receita manteve pré-normalização no ramo residual e adicionou normalização onde as normas cresciam: nas queries, nas keys e na skip do último bloco.
 
 ## Taught in
 
-The [Chameleon lesson](../../../phases/12-multimodal-ai/11-chameleon-early-fusion-tokens/) documents the three stability changes and the divergence at scale, and the [Transfusion lesson](../../../phases/12-multimodal-ai/13-transfusion-autoregressive-diffusion/) gives the continuous alternative and its own balance problem.
+A [lição de Chameleon](../../../phases/12-multimodal-ai/11-chameleon-early-fusion-tokens/) documenta as três mudanças de estabilidade e a divergência em escala, e a [lição de Transfusion](../../../phases/12-multimodal-ai/13-transfusion-autoregressive-diffusion/) apresenta a alternativa contínua e seu próprio problema de equilíbrio.

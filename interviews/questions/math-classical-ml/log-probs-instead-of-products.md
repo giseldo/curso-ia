@@ -1,6 +1,6 @@
 ---
 id: log-probs-instead-of-products
-title: A sentence score that comes out as exactly zero
+title: Uma pontuação de frase que sai exatamente como zero
 card: math-classical-ml
 kind: concept
 level: 1
@@ -16,43 +16,43 @@ related: [math-classical-ml/softmax-inf-at-large-logits]
 updated: 2026-11-03
 ---
 
-A language model scores a sentence as the product of the probability of each word. For long sentences the score is exactly zero, and two long sentences can no longer be compared. What went wrong, and what do you compute instead?
+Um modelo de linguagem pontua uma frase como o produto da probabilidade de cada palavra. Para frases longas a pontuação é exatamente zero, e duas frases longas não podem mais ser comparadas. O que deu errado e o que você computa no lugar?
 
 ## Short answer
 
-The product of many small probabilities underflows to zero in floating point. Add the log probabilities instead, and the sum stays a finite negative number. A more negative sum means a less likely sentence, and the order of the sentences is unchanged.
+O produto de muitas probabilidades pequenas sofre underflow para zero em ponto flutuante. Some as log-probabilidades em vez disso, e a soma permanece um número negativo finito. Uma soma mais negativa significa uma frase menos provável, e a ordem das frases fica inalterada.
 
 ## Full answer
 
-### Why the product dies
+### Por que o produto morre
 
-Each word has a probability below 1, often far below. The lesson shows the product falling to 0.0 after about 30 terms. Once the product is zero, every longer sentence gets the same score, and a comparison between them is meaningless.
+Cada palavra tem uma probabilidade abaixo de 1, muitas vezes bem abaixo. A lição mostra o produto caindo para 0.0 após cerca de 30 termos. Uma vez que o produto é zero, toda frase mais longa recebe a mesma pontuação, e uma comparação entre elas perde o sentido.
 
-### What the log does
+### O que o log faz
 
-The log turns a product into a sum: log(a times b) equals log(a) plus log(b). Each term is at most 0, because each probability is at most 1, so the sum is a negative number that grows in size with the sentence length but never underflows. The lesson gives the extreme case: 50 words with probability 0.01 each have a raw probability of 10 to the minus 100, and a log probability of about minus 230.26.
+O log transforma um produto em uma soma: log(a vezes b) é igual a log(a) mais log(b). Cada termo é no máximo 0, porque cada probabilidade é no máximo 1, logo a soma é um número negativo que cresce em magnitude com o comprimento da frase mas nunca sofre underflow. A lição dá o caso extremo: 50 palavras com probabilidade 0.01 cada têm uma probabilidade bruta de 10 elevado a menos 100, e uma log-probabilidade de cerca de menos 230.26.
 
-### Where you already use it
+### Onde você já usa isso
 
-Cross-entropy loss is the negative log probability of the correct class. Training a classifier or a language model already works in log space. Log-softmax computes the log probabilities straight from the logits, so the tiny probabilities are never formed.
+A perda de cross-entropy equivale à log-probabilidade negativa da classe correta. Treinar um classificador ou um modelo de linguagem já funciona no espaço log. Log-softmax calcula as log-probabilidades diretamente dos logits, de modo que as probabilidades minúsculas nunca são formadas.
 
-### Comparing sentences
+### Comparando frases
 
-A longer sentence has a more negative sum even when every word is likely. To compare a short sentence with a long one, divide by the token count, or report the perplexity, which is the exponential of the mean negative log probability.
+Uma frase mais longa tem uma soma mais negativa mesmo quando toda palavra é provável. Para comparar uma frase curta com uma longa, divida pela contagem de tokens, ou relate a perplexidade, que é a exponencial da log-probabilidade negativa média.
 
 ## Follow-ups
 
-- **Level 1:** Why is every log probability zero or negative? Expected: a probability is between 0 and 1, and the log of such a number is at most 0.
-- **Level 2:** How do you compare two sentences of different length? Expected: compare the mean log probability per token, or the perplexity, not the raw sum.
-- **Level 2:** Where does this appear in a loss function? Expected: cross-entropy is the negative log probability of the correct class, so training already runs in log space.
-- **Level 3:** How do you get log probabilities from logits without forming the probabilities first? Expected: log-softmax, which subtracts the log-sum-exp of the logits from each logit.
+- **Level 1:** Por que toda log-probabilidade é zero ou negativa? Expected: uma probabilidade está entre 0 e 1, e o log de tal número é no máximo 0.
+- **Level 2:** Como comparar duas frases de comprimentos diferentes? Expected: compare a log-probabilidade média por token, ou a perplexidade, não a soma bruta.
+- **Level 2:** Onde isso aparece em uma função de loss? Expected: cross-entropy é a log-probabilidade negativa da classe correta, portanto o treino já roda no espaço log.
+- **Level 3:** Como obter log-probabilidades a partir de logits sem formar as probabilidades primeiro? Expected: log-softmax, que subtrai o log-sum-exp dos logits de cada logit.
 
 ## Wrong answers
 
-- "Use a wider float type and the product will be fine." A wider format only moves the point of underflow. Fifty words with probability 0.01 give 10 to the minus 100, and a longer sentence pushes it further down.
-- "Multiply the probabilities and take the log at the end." The product is already zero before the log, and the log of zero is minus infinity.
-- "Clip each probability to a minimum value." That changes the score of every rare word and still underflows for a long enough sentence.
+- "Use um tipo float mais largo e o produto ficará bem." Um formato mais largo apenas desloca o ponto de underflow. Cinquenta palavras com probabilidade 0.01 dão 10 elevado a menos 100, e uma frase mais longa empurra ainda mais para baixo.
+- "Multiplique as probabilidades e tire o log no final." O produto já é zero antes do log, e o log de zero é menos infinito.
+- "Faça clipping de cada probabilidade para um valor mínimo." Isso altera a pontuação de toda palavra rara e ainda sofre underflow para uma frase longa o suficiente.
 
 ## Taught in
 
-The [probability lesson](../../../phases/01-math-foundations/06-probability-and-distributions/) shows the underflow, the log rules, and the log-softmax function.
+A [lição de probabilidade](../../../phases/01-math-foundations/06-probability-and-distributions/) mostra o underflow, as regras de log e a função log-softmax.

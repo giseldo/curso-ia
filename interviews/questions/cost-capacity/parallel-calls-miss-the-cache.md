@@ -1,6 +1,6 @@
 ---
 id: parallel-calls-miss-the-cache
-title: Ten parallel tool calls, ten cache writes, no reads
+title: Dez chamadas paralelas, dez gravações e zero leituras
 card: cost-capacity
 kind: debug
 level: 2
@@ -16,42 +16,42 @@ related: [cost-capacity/cache-break-even, cost-capacity/two-cache-layers]
 updated: 2026-11-03
 ---
 
-An agent fans out ten tool calls at once for every user question. All ten share the same long system prompt, and prompt caching is on. The bill is several times what the cache should allow, and the usage fields show cache writes on nearly all calls and almost no cache reads. What is happening?
+Um agente dispara dez chamadas de ferramentas em paralelo para cada pergunta de usuário. Todas as dez compartilham o mesmo system prompt longo, e o prompt caching está ligado. A fatura está várias vezes acima do que o cache deveria permitir, e os campos de uso mostram gravações de cache em quase todas as chamadas e quase nenhuma leitura. O que está acontecendo?
 
 ## Short answer
 
-All ten requests reach the provider before the first one has finished writing the prefix into the cache. Each one sees a miss, each one pays the write premium, and none of them reads. The fix is sequential-first: send one request alone, let its cache write land, then fan out the other nine. It adds about one write latency to the first tool call and removes the inflation.
+Todas as dez requisições chegam ao provedor antes que a primeira tenha terminado de gravar o prefixo no cache. Cada uma enxerga um miss, cada uma paga o adicional de gravação e nenhuma delas lê. A correção é sequencial primeiro: envie uma requisição sozinha, deixe a gravação no cache concluir e só então dispare as outras nove em paralelo. Isso adiciona cerca de uma latência de gravação à primeira chamada de ferramenta e elimina a inflação.
 
 ## Full answer
 
-### The mechanism
+### O mecanismo
 
-Cache writes happen per request. The lesson puts the first write at about 300 ms after the provider sees the prompt. Requests that arrive inside that window find nothing to read, so each of them writes. Ten writes and zero reads, on every user question that finds the prefix cold. A question that arrives while an earlier write is still inside the cache lifetime reads it, so the trap shows when the questions are further apart than that lifetime. The lesson reports a bill of 5 to 10 times the expected cached cost from this pattern alone.
+Gravações no cache acontecem por requisição. A lição coloca a primeira gravação em cerca de 300 ms após o provedor ver o prompt. Requisições que chegam dentro dessa janela não encontram nada para ler, então cada uma delas grava. São dez escritas e nenhuma leitura, em toda pergunta de usuário que encontra o prefixo frio. Uma pergunta que chega enquanto uma gravação anterior ainda está dentro da vida útil do cache a lê, então a armadilha aparece quando as perguntas chegam mais espaçadas do que essa vida útil. A lição relata uma fatura de 5 a 10 vezes o custo esperado com cache só por causa desse padrão.
 
-### Read the usage fields
+### Leia os campos de uso
 
-Each response reports the tokens written to the cache and the tokens read from it. In this incident the written count is high on every request and the read count is near zero. That is the signature. A later sequential request with the same prefix does read, which separates this case from a prefix that never matches.
+Cada resposta informa os tokens gravados no cache e os tokens lidos dele. Neste incidente, a contagem gravada é alta em toda requisição e a contagem lida fica perto de zero. Essa é a assinatura. Uma requisição sequencial posterior com o mesmo prefixo lê normalmente, o que separa esse caso de um prefixo que nunca casa.
 
-### The fix
+### A correção
 
-Send the first request alone and wait for it to return. Its write has landed by then. Fan out the remaining nine, and each of them reads. The cost is about 300 ms on the first tool call. The lesson's exercise asks for the same fix without adding end-to-end latency: warm the prefix with one call at the start of the session, before the first fan-out, so the first tool call already reads.
+Envie a primeira requisição sozinha e espere retornar. A gravação dela já terá concluído até lá. Dispare as nove restantes em paralelo, e cada uma delas lê. O custo é cerca de 300 ms na primeira chamada de ferramenta. O exercício da lição pede a mesma correção sem adicionar latência ponta a ponta: aqueça o prefixo com uma chamada no início da sessão, antes do primeiro fan-out, para que a primeira chamada de ferramenta já leia.
 
-### Rule out the other cause
+### Descarte a outra causa
 
-A prefix that carries dynamic text looks the same in the usage fields: writes on every request, no reads ever. The lesson's example has the time to the minute, a user id and a reshuffled example order inside the system prompt. One field report moved the hit rate from 7 to 74 percent by moving that text below the cache boundary. Check the prompt template before you blame the fan-out.
+Um prefixo que carrega texto dinâmico parece igual nos campos de uso: gravações em toda requisição, nenhuma leitura nunca. O exemplo da lição tem a hora até o minuto, um id de usuário e uma ordem embaralhada de exemplos dentro do system prompt. Um relato de campo subiu a taxa de acerto de 7 para 74 por cento ao mover esse texto para baixo da fronteira do cache. Verifique o template do prompt antes de culpar o fan-out.
 
 ## Follow-ups
 
-- **Level 2:** How do you tell the fan-out trap from dynamic text in the prefix? Expected: both show writes and no reads. After the fan-out trap, a later sequential request with the same prefix reads. With dynamic text, nothing ever reads.
-- **Level 3:** How do you fix the fan-out without adding latency for the user? Expected: warm the prefix with one call when the session starts, so the first fan-out already reads.
-- **Level 3:** Does a self-hosted prefix cache have the same trap? Expected: the lesson says the self-hosted caches follow the same prefix pattern at your own compute, so measure the cached tokens on a fan-out before you assume they are shared.
+- **Level 2:** Como diferenciar a armadilha de fan-out de texto dinâmico no prefixo? Expected: ambos mostram gravações e nenhuma leitura. Após a armadilha de fan-out, uma requisição sequencial posterior com o mesmo prefixo lê. Com texto dinâmico, nada nunca lê.
+- **Level 3:** Como resolver o fan-out sem aumentar a espera do usuário? Expected: aqueça o prefixo com uma chamada quando a sessão começar, para que o primeiro fan-out já leia.
+- **Level 3:** Um prefix cache auto-hospedado tem a mesma armadilha? Expected: a lição diz que os caches auto-hospedados seguem o mesmo padrão de prefixo no seu próprio compute, então meça os tokens em cache em um fan-out antes de assumir que são compartilhados.
 
 ## Wrong answers
 
-- "Caching is on, so the provider should deduplicate them." Writes are per request, and the cache can be read only after the first write has landed.
-- "Shorten the system prompt." That lowers every bill a little and leaves ten writes and zero reads in place.
-- "Turn caching off, it costs more." It costs more only because of the arrival pattern. Sequential-first turns ten writes into one write and nine reads.
+- "O caching está ligado, então o provedor deveria deduplicar." Gravações são por requisição, e o cache só pode ser lido depois que a primeira gravação concluiu.
+- "Encurtar o system prompt." Isso reduz um pouco cada fatura e mantém dez escritas sem nenhuma leitura no lugar.
+- "Desligar o caching, ele custa mais." Ele custa mais apenas pelo padrão de chegada. Sequencial primeiro transforma dez gravações em uma gravação e nove leituras.
 
 ## Taught in
 
-The [caching economics lesson](../../../phases/17-infrastructure-and-production/14-prompt-semantic-caching/) names the parallelization anti-pattern and its fix, and the [prompt caching lesson](../../../phases/11-llm-engineering/15-prompt-caching/) shows the usage fields to read.
+A [lição de economia de caching](../../../phases/17-infrastructure-and-production/14-prompt-semantic-caching/) nomeia o antipadrão de paralelização e sua correção, e a [lição de prompt caching](../../../phases/11-llm-engineering/15-prompt-caching/) mostra os campos de uso a observar.

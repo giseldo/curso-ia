@@ -1,6 +1,6 @@
 ---
 id: five-agents-and-a-vote
-title: Five agents and a vote made the answers worse
+title: Cinco agentes e uma votação pioraram as respostas
 card: multi-agent
 kind: tradeoff
 level: 2
@@ -16,57 +16,57 @@ related: [multi-agent/three-copies-of-one-model-voted]
 updated: 2026-11-03
 ---
 
-A team added an ensemble to a question-answering task: five agents on the same model debate until they agree, then answer. Accuracy fell below the single agent. They want to add more agents. What went wrong, and what would you change first?
+Uma equipe adicionou um ensemble a uma tarefa de perguntas e respostas: cinco agentes no mesmo modelo debatem até concordar e então respondem. A acurácia caiu abaixo da de um único agente. Eles querem adicionar mais agentes. O que deu errado e o que você mudaria primeiro?
 
 ## Short answer
 
-Whether debate helps depends on structure, not on the count: who talks to whom, how many rounds, whether the agents are different, and whether anyone argues against. Five copies of one model share their errors, so the vote is correlated, and debate until agreement rewards the most confident agent through conformity. Change the composition before the count: start from self-consistency with one strong model, then swap one agent for a different base model, bound the rounds at two or three, and add a judge that does not vote.
+Se o debate ajuda depende da estrutura, não da quantidade: quem fala com quem, quantas rodadas, se os agentes são diferentes e se alguém argumenta contra. Cinco cópias de um modelo compartilham seus erros, então o voto é correlacionado, e debater até concordar recompensa o agente mais confiante por conformidade. Mude a composição antes da contagem: comece com autoconsistência (self-consistency) em um modelo forte, depois troque um agente por um modelo base diferente, limite as rodadas a duas ou três e adicione um juiz que não vota.
 
 ## Full answer
 
-### The baseline they skipped
+### A linha de base que eles pularam
 
-Self-consistency samples one model several times at a temperature above zero and takes the majority over the reasoning paths. On a grade-school math set it gave large gains with 40 samples over one greedy decode. Its limit is that one model's errors are correlated by construction. A systematic bias is in every sample. That is also the team's ensemble with extra coordination.
+A autoconsistência amostra um modelo várias vezes a uma temperatura acima de zero e toma a maioria sobre os caminhos de raciocínio. Em um conjunto de matemática do ensino fundamental, ela trouxe grandes ganhos com 40 amostras sobre uma decodificação greedy. Seu limite é que os erros de um único modelo são correlacionados por construção. Um viés sistemático está em cada amostra. Esse é também o ensemble da equipe com coordenação extra.
 
-### Heterogeneity is the knob
+### Heterogeneidade é o botão de ajuste
 
-Replacing one of the agents with a different base model gives a bigger gain than adding one more copy. Each independent source of error is worth more than another correlated sample. In the limit, three different models beat five copies of one on tasks with a clean ground truth. The literature's name for the design that leans on this is adversarial heterogeneous debate: different models, and one of them argues against.
+Substituir um dos agentes por um modelo base diferente dá um ganho maior do que adicionar mais uma cópia. Cada fonte independente de erro vale mais do que outra amostra correlacionada. No limite, três modelos diferentes vencem cinco cópias de um único modelo em tarefas com gabarito limpo. O nome na literatura para o desenho que se apoia nisso é debate heterogêneo adversarial: modelos diferentes, e um deles argumenta contra.
 
-### Rounds and conformity
+### Rodadas e conformidade
 
-Debate can also degrade accuracy. Agents adjust their stance to match a critic even when the critic is wrong, and debate until agreement rewards whoever pushes hardest. Bound the rounds, two to three is typical, and give the final call to a separate judge that scores the consensus and does not vote. A survey of debate strategies found that variants structurally like self-consistency often underperform it at the same budget, and that debate helps most when agents are heterogeneous and the structure is adversarial.
+O debate também pode degradar a acurácia. Agentes ajustam sua posição para acompanhar um crítico mesmo quando o crítico está errado, e debater até concordar recompensa quem pressiona mais forte. Limite as rodadas, duas a três é o típico, e entregue a decisão final a um juiz separado que pontua o consenso e não vota. Um levantamento de estratégias de debate descobriu que variantes estruturalmente parecidas com autoconsistência frequentemente ficam abaixo dela no mesmo orçamento, e que o debate ajuda mais quando os agentes são heterogêneos e a estrutura é adversarial.
 
-### Topology and the tax
+### Topologia e a taxa de coordenação
 
-| Topology | Best for |
+| Topologia | Melhor para |
 |---|---|
-| Graph, any to any | Research, where agents critique each other |
-| Star, one hub | Fast factual consolidation |
-| Chain | Stepwise refinement |
+| Grafo, todos para todos | Pesquisa, onde agentes criticam uns aos outros |
+| Estrela, um hub | Consolidação factual rápida |
+| Cadeia | Refinamento passo a passo |
 
-On a graph the coordination tax appears past about 4 agents: wall-clock and tokens grow faster than quality, because every window fills with every peer's output. The ceiling is empirical and tied to current context capacity, not fundamental.
+Em um grafo, a taxa de coordenação aparece acima de cerca de 4 agentes: tempo de relógio e tokens crescem mais rápido que a qualidade, porque toda janela se enche com a saída de cada par. O teto é empírico e ligado à capacidade atual de contexto, não fundamental.
 
-### A sequence that measures each step
+### Uma sequência que mede cada passo
 
-1. Self-consistency at five samples on one strong model. This is the cheap baseline.
-2. Heterogeneous voting at three agents if accuracy matters. Measure the delta.
-3. Debate only when the task has structure and bounded rounds are feasible.
-4. Log the minority cluster every time. A minority that is persistently right is a diversity signal.
-5. Report tokens and wall-clock next to accuracy, because better accuracy at ten times the cost is a business decision.
+1. Autoconsistência em cinco amostras em um modelo forte. Esta é a linha de base barata.
+2. Votação heterogênea em três agentes se acurácia importar. Meça o delta.
+3. Debate apenas quando a tarefa tiver estrutura e rodadas limitadas forem viáveis.
+4. Registre o cluster minoritário toda vez. Uma minoria que acerta de forma persistente é um sinal de diversidade.
+5. Reporte tokens e tempo de relógio ao lado da acurácia, porque acurácia melhor a dez vezes o custo é uma decisão de negócio.
 
 ## Follow-ups
 
-- **Level 2:** Why does adding a sixth copy of the same model not help? Expected: it adds one more correlated sample, so the shared bias gets one more vote.
-- **Level 2:** What does the judge do that the voters cannot? Expected: it scores the final consensus without having taken a position, so conformity pressure does not move it.
-- **Level 3:** When is plain self-consistency the right final answer? Expected: a simple task with a clean ground truth, where five samples of one strong model are as accurate as any ensemble and far cheaper.
-- **Level 3:** The task is opinion-shaped. What happens to the vote? Expected: agents converge on the most confident-looking answer rather than the most correct one, so a vote is an opinion poll and should be labeled as one.
+- **Level 2:** Por que adicionar uma sexta cópia do mesmo modelo não ajuda? Expected: ela adiciona mais uma amostra correlacionada, então o viés compartilhado ganha mais um voto.
+- **Level 2:** O que o juiz faz que os votantes não conseguem fazer? Expected: ele pontua o consenso final sem ter tomado uma posição, então a pressão de conformidade não o move.
+- **Level 3:** Quando a autoconsistência simples é a resposta final certa? Expected: uma tarefa simples com um gabarito limpo, onde cinco amostras de um modelo forte são tão acuradas quanto qualquer ensemble e muito mais baratas.
+- **Level 3:** A tarefa tem formato de opinião. O que acontece com o voto? Expected: os agentes convergem para a resposta que parece mais confiante em vez da mais correta, então um voto é uma pesquisa de opinião e deve ser rotulado como tal.
 
 ## Wrong answers
 
-- "Add more agents until the vote stabilizes." A stable wrong vote is still wrong, and past about four agents on a graph the cost grows faster than the quality.
-- "Let them debate until they agree, because agreement means confidence." Unbounded debate rewards conformity, and the agreed answer is the loudest one, not the right one.
-- "Use the same model at different temperatures for diversity." That is self-consistency, and the systematic bias of the model survives every temperature.
+- "Adicione mais agentes até o voto estabilizar." Um voto errado estável continua errado, e acima de cerca de quatro agentes em um grafo o custo cresce mais rápido que a qualidade.
+- "Deixe-os debater até concordar, porque concordância significa confiança." Debate sem limite recompensa conformidade, e a resposta acordada é a mais barulhenta, não a certa.
+- "Use o mesmo modelo em temperaturas diferentes para gerar diversidade." Isso é autoconsistência, e o viés sistemático do modelo sobrevive a qualquer temperatura.
 
 ## Taught in
 
-The [voting and debate topology lesson](../../../phases/16-multi-agent-and-swarms/15-voting-debate-topology/) builds the four topologies and measures the coordination tax.
+A [lição de topologia de votação e debate](../../../phases/16-multi-agent-and-swarms/15-voting-debate-topology/) constrói as quatro topologias e mede a taxa de coordenação.

@@ -1,6 +1,6 @@
 ---
 id: rules-the-workbench-can-check
-title: Turn be careful into a rule a checker can score
+title: Transforme tenha cuidado em regra que um verificador pontua
 card: agents
 kind: design
 level: 2
@@ -16,55 +16,55 @@ related: [agents/router-or-manual]
 updated: 2026-11-03
 ---
 
-An instructions file tells the agent to be careful, to test thoroughly, and to ask if it is unsure. Three days later the agent ships a change with no tests, writes into a directory it should not touch, and never asks a question. Redesign these instructions so that a runtime can enforce them and a reviewer can score them.
+Um arquivo de instruções diz ao agente para ter cuidado, testar bem e perguntar se tiver dúvida. Três dias depois, o agente entrega uma mudança sem testes, escreve em um diretório que não deveria tocar e nunca faz uma pergunta. Redesenhe essas instruções para que um runtime consiga aplicá-las e um revisor consiga pontuá-las.
 
 ## Short answer
 
-Rewrite each wish as a rule with a slug, a category, a one-line description and a named check function. Five categories cover most rules: startup, forbidden, definition of done, uncertainty and approval. Give every rule a severity of block, warn or info, so that the runtime refuses only on block. Keep the rules in one markdown file with one rule per heading, so that review can see every change.
+Reescreva cada desejo como uma regra com um slug, uma categoria, uma descrição de uma linha e uma função de checagem nomeada. Cinco categorias cobrem a maioria das regras: inicialização, proibido, definição de pronto, incerteza e aprovação. Dê a toda regra uma severidade de bloqueio, aviso ou informação, para que o runtime recuse apenas no bloqueio. Mantenha as regras em um arquivo markdown com uma regra por título, para que a revisão veja cada alteração.
 
 ## Full answer
 
-### From wishes to rules
+### De desejos para regras
 
-| Wish | Category | Rule | Check |
+| Desejo | Categoria | Regra | Checagem |
 |---|---|---|---|
-| Be careful | Forbidden | Never edit the release script or production config | A diff check against forbidden globs |
-| Test thoroughly | Definition of done | The acceptance command exits zero, and the feedback log holds the record | A read of the feedback records |
-| Ask if unsure | Uncertainty | Open a question note instead of guessing when an assumption is not backed by a file | A check that a question note exists when the state file lists an assumption with no source |
-| Be careful | Approval | Any new dependency or any production write needs a human sign-off | A check that the approval record exists before the action |
-| Be careful | Startup | The state file exists and is fresh before work begins | A file check at session start |
+| Tenha cuidado | Proibido | Nunca edite o script de release ou configuração de produção | Uma checagem de diff contra globs proibidos |
+| Teste bem | Definição de pronto | O comando de aceitação sai com zero, e o log de feedback guarda o registro | Uma leitura dos registros de feedback |
+| Pergunte se tiver dúvida | Incerteza | Abra uma nota de pergunta em vez de chutar quando uma suposição não tiver respaldo em arquivo | Uma checagem de que existe nota de pergunta quando o arquivo de estado lista suposição sem fonte |
+| Tenha cuidado | Aprovação | Qualquer nova dependência ou escrita em produção precisa de aprovação humana | Uma checagem de que o registro de aprovação existe antes da ação |
+| Tenha cuidado | Inicialização | O arquivo de estado existe e está atualizado antes de o trabalho começar | Uma checagem de arquivo no início da sessão |
 
-A rule that does not fit one of the five categories usually wants to be two rules. Force the split.
+Uma regra que não se encaixa em uma das cinco categorias geralmente quer ser duas regras. Force a divisão.
 
-### Severity at write time
+### Severidade na hora de escrever
 
-Each rule carries `block`, `warn` or `info`. The checker reports all three. The runtime refuses only on block. Tagging at write time forces the calibration up front, because teams that start with every rule as a hard rule later weaken them under deadline pressure without a record. An override of a block rule goes into a signed audit log through the verification gate.
+Cada regra carrega `block`, `warn` ou `info`. O verificador reporta as três. O runtime só recusa em `block`. Marcar na hora de escrever força a calibração desde o início, porque times que começam com toda regra como bloqueio rígido depois as enfraquecem sob pressão de prazo sem deixar registro. Uma sobreposição de regra bloqueante vai para um log de auditoria assinado através do gate de verificação.
 
-### Expiry as a forcing function
+### Expiração como função forçante
 
-Every rule carries an expiry date, 90 days from authoring by default. The checker warns when a rule has had zero violations for 60 days in a row. At the next review the team keeps it with a reason, lowers it to info, or deletes it. One large review deployment in the lesson, with 131,246 review runs across 5,169 repositories in 30 days, found that rule sets with explicit expiry stayed under 30 rules per repository, while sets without expiry grew past 80 rules that mostly never fired.
+Toda regra carrega uma data de expiração, 90 dias a partir da criação por padrão. O verificador avisa quando uma regra teve zero violações por 60 dias seguidos. Na revisão seguinte o time a mantém com uma justificativa, rebaixa para info ou apaga. Uma grande implantação de revisão na lição, com 131,246 execuções de revisão em 5,169 repositórios em 30 dias, descobriu que conjuntos de regras com expiração explícita ficaram abaixo de 30 regras por repositório, enquanto conjuntos sem expiração cresceram além de 80 regras que na maioria nunca disparavam.
 
-### Source and cache
+### Fonte e cache
 
-The markdown file is the authored source. A JSON lock file is the cache that the checker reads on the hot path, regenerated by a pre-commit hook. The markdown diff is reviewable, and the parse stays out of every turn.
+O arquivo markdown é a fonte editada. Um arquivo de lock em JSON é o cache que o verificador lê no caminho crítico, regenerado por um hook de pré-commit. O diff do markdown é revisável, e o parse fica fora de cada turno.
 
-### Rules and runtime guardrails
+### Regras e guardrails de runtime
 
-Framework guardrails enforce rules during a turn. The rule file is the human-readable contract that those guardrails implement, and the checker proves in CI that the runtime did the right thing. You need both.
+Guardrails de framework aplicam regras durante um turno. O arquivo de regras é o contrato legível por humanos que esses guardrails implementam, e o verificador prova no CI que o runtime fez a coisa certa. Você precisa dos dois.
 
 ## Follow-ups
 
-- **Level 2:** Why delete a stale rule instead of commenting it out? Expected: the workbench is the source of truth, and a commented rule is a rule the agent might still read while the checker ignores it.
-- **Level 3:** A rule says to follow a published style guide. Why does it fail the design? Expected: it has no enforcement command, so the agent can invent compliance, and the fix is to pair it with the exact lint command.
-- **Level 3:** Where does the uncertainty check get its signal? Expected: from the state file, which lists assumptions, and from the question notes, so an assumption with no source and no note is a violation.
-- **Level 4:** How does the rule set stay portable across three agent products? Expected: the file is markdown plus function names, so each runtime registers the same checks as its own guardrails or interrupts while the file stays the contract.
+- **Level 2:** Por que apagar uma regra obsoleta em vez de comentá-la? Expected: o workbench é a fonte da verdade, e uma regra comentada é uma regra que o agente ainda pode ler enquanto o verificador a ignora.
+- **Level 3:** Uma regra diz para seguir um guia de estilo publicado. Por que ela falha no design? Expected: ela não tem comando de imposição, então o agente pode inventar conformidade, e a correção é pareá-la com o comando exato de lint.
+- **Level 3:** De onde a checagem de incerteza tira seu sinal? Expected: do arquivo de estado, que lista suposições, e das notas de pergunta, então uma suposição sem fonte e sem nota é uma violação.
+- **Level 4:** Como o conjunto de regras permanece portável entre três produtos de agente? Expected: o arquivo é markdown mais nomes de função, então cada runtime registra as mesmas checagens como seus próprios guardrails ou interrupções enquanto o arquivo continua sendo o contrato.
 
 ## Wrong answers
 
-- "Make every rule a hard block so that the agent takes them seriously." Teams quietly weaken blocks under deadline pressure, and a rule set where everything blocks ends with nothing enforced.
-- "Keep the rules in the prompt, where the model reads them." The model reads them and still cannot check them, while a named check function gives the runtime and the reviewer the same verdict.
-- "Rules are permanent because they came from incidents." A rule that never fires still costs attention, so expiry forces a review that keeps, lowers, or deletes it with a reason.
+- "Torne toda regra um bloqueio rígido para que o agente a leve a sério." Times enfraquecem bloqueios em silêncio sob pressão de prazo, e um conjunto em que tudo bloqueia termina sem nada aplicado.
+- "Mantenha as regras no prompt, onde o modelo as lê." O modelo as lê e mesmo assim não consegue checá-las, enquanto uma função de checagem nomeada dá ao runtime e ao revisor o mesmo veredito.
+- "Regras são permanentes porque vieram de incidentes." Uma regra que nunca dispara ainda custa atenção, então a expiração força uma revisão que mantém, rebaixa ou apaga com justificativa.
 
 ## Taught in
 
-The [executable constraints lesson](../../../phases/14-agent-engineering/33-instructions-as-executable-constraints/) parses the rule file into checks and scores a run against it.
+A [lição de restrições executáveis](../../../phases/14-agent-engineering/33-instructions-as-executable-constraints/) converte o arquivo de regras em checagens e pontua uma execução contra ele.

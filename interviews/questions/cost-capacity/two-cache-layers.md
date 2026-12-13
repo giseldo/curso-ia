@@ -1,6 +1,6 @@
 ---
 id: two-cache-layers
-title: Two caches, and why one did not move the bill
+title: Dois caches, e por que um não mexeu na fatura
 card: cost-capacity
 kind: concept
 level: 1
@@ -16,43 +16,43 @@ related: [cost-capacity/cache-break-even, cost-capacity/parallel-calls-miss-the-
 updated: 2026-11-03
 ---
 
-A teammate says the service already has caching, because the provider's prompt cache is on. The bill barely moved. Which two kinds of cache exist in a model service, what does each one skip, and why does one of them do nothing for a question that users keep asking?
+Um colega diz que o serviço já tem caching, porque o prompt cache do provedor está ligado. A fatura quase não se mexeu. Quais dois tipos de cache existem em um serviço de modelo, o que cada um pula e por que um deles não faz nada por uma pergunta que os usuários vivem repetindo?
 
 ## Short answer
 
-There are two layers. The provider's prefix cache reuses the attention state of a prompt prefix that an earlier request computed, so the repeated opening tokens get cheaper, but the model still runs. An application-level semantic cache embeds the request and returns a stored answer when a similar question was answered before, so the model call is skipped. The prefix cache cannot serve a repeated question, because the user's part of the prompt still differs token by token and the model still generates the answer.
+Existem duas camadas. O prefix cache do provedor reutiliza o estado de atenção de um prefixo de prompt que uma requisição anterior computou, então os tokens iniciais repetidos ficam mais baratos, mas o modelo ainda roda. Um cache semântico no nível da aplicação gera o embedding da requisição e retorna uma resposta armazenada quando uma pergunta parecida já foi respondida antes, então a chamada ao modelo é pulada. O prefix cache não consegue atender uma pergunta repetida, porque a parte do usuário no prompt ainda difere token a token e o modelo ainda gera a resposta.
 
 ## Full answer
 
-### The provider prefix cache
+### O prefix cache do provedor
 
-The provider stores the keys and values of a cacheable prefix. The next request with the same prefix pays a read price instead of a full prefill. The match is prefix only: the first token that differs ends it, so the stable parts of the prompt go first and the user message goes last. The cache lowers the input cost and the time to first token. Output tokens cost the same as before.
+O provedor armazena as chaves e os valores de um prefixo cacheável. A próxima requisição com o mesmo prefixo paga um preço de leitura em vez de um prefill completo. A correspondência é apenas por prefixo: o primeiro token que difere a encerra, então as partes estáveis do prompt vão primeiro e a mensagem do usuário vai por último. O cache reduz o custo de entrada e o tempo até o primeiro token. Tokens de saída custam o mesmo que antes.
 
-### The semantic cache
+### O cache semântico
 
-Before the call, the application embeds the request and searches for a stored request above a similarity threshold, typically 0.95 or higher. On a hit, it returns the stored answer and no model runs. The hit rate depends on the traffic. The lesson's community numbers put open-ended chat near 10 to 15 percent and structured support near 40 to 70 percent. A simpler exact cache hashes the model, the messages and the temperature, and it serves only deterministic calls.
+Antes da chamada, a aplicação gera o embedding da requisição e busca uma requisição armazenada acima de um limiar de similaridade, tipicamente 0.95 ou mais. Em um acerto, retorna a resposta armazenada e nenhum modelo roda. A taxa de acerto depende do tráfego. Os números da comunidade na lição colocam chat aberto perto de 10 a 15 por cento e suporte estruturado perto de 40 a 70 por cento. Um cache exato mais simples faz hash do modelo, das mensagens e da temperatura, e atende apenas chamadas determinísticas.
 
-### Why the bill did not move
+### Por que a fatura não se mexeu
 
-The prefix cache discounts input tokens on a repeated prefix. If the prefix is short, if something in it changes on every request, or if output tokens dominate the bill, there is little for it to save. Repeated questions are a different kind of reuse, and only the semantic cache addresses them.
+O prefix cache dá desconto nos tokens de entrada em um prefixo repetido. Se o prefixo for curto, se algo nele mudar em toda requisição ou se os tokens de saída dominarem a fatura, há pouco para ele economizar. Perguntas repetidas são outro tipo de reuso, e só o cache semântico resolve.
 
-### Stack them
+### Empilhe os dois
 
-Provider caching handles token-identical reuse. Semantic caching handles meaning-identical reuse. The earlier caching lesson combines both, and puts the combined reduction at 50 to 95 percent on a typical application.
+O caching do provedor cuida do reuso idêntico em tokens. O caching semântico cuida do reuso idêntico em significado. A lição anterior de caching combina os dois e coloca a redução combinada entre 50 e 95 por cento em uma aplicação típica.
 
 ## Follow-ups
 
-- **Level 1:** Which cache returns an answer without running the model? Expected: the semantic cache. The prefix cache still runs the model on the uncached tokens and generates the output.
-- **Level 2:** Every user asks a different question under the same system prompt. Which cache helps? Expected: the prefix cache, because the shared prefix is identical and the questions are not.
-- **Level 2:** What decides whether a semantic cache is worth adding? Expected: the hit rate on your own traffic, which ranges from about 10 percent on open chat to about 70 percent on structured support, and the cost of a wrong hit.
-- **Level 3:** Why does the exact cache refuse to serve a call above temperature zero? Expected: the stored answer was one sample. A call that asks for variation would get a replay instead, which changes the behavior the caller asked for.
+- **Level 1:** Qual cache retorna uma resposta sem rodar o modelo? Expected: o cache semântico. O prefix cache ainda roda o modelo nos tokens fora do cache e gera a saída.
+- **Level 2:** Todo usuário faz uma pergunta diferente sob o mesmo system prompt. Qual cache ajuda? Expected: o prefix cache, porque o prefixo compartilhado é idêntico e as perguntas não são.
+- **Level 2:** O que decide se vale a pena adicionar um cache semântico? Expected: a taxa de acerto no seu próprio tráfego, que varia de cerca de 10 por cento em chat aberto a cerca de 70 por cento em suporte estruturado, e o custo de um hit errado.
+- **Level 3:** Por que o cache exato recusa atender uma chamada acima de temperatura zero? Expected: a resposta armazenada foi uma amostra. Uma chamada que pede variação receberia uma repetição no lugar, o que muda o comportamento pedido pelo chamador.
 
 ## Wrong answers
 
-- "The prefix cache returns the same answer for the same question." It reuses the attention state of the prefix. The model still generates every token.
-- "A semantic cache is a prefix cache with fuzzy matching." It sits in your application, keys on embeddings and skips the model. The prefix cache sits at the provider and keys on exact tokens.
-- "One cache is enough." They cover different reuse, identical tokens against identical meaning, and the lesson combines them.
+- "O prefix cache retorna a mesma resposta para a mesma pergunta." Ele reutiliza o estado de atenção do prefixo. O modelo ainda gera todos os tokens.
+- "Um cache semântico é um prefix cache com correspondência aproximada." Ele fica na sua aplicação, usa embeddings como chave e pula o modelo. O prefix cache fica no provedor e usa tokens exatos como chave.
+- "Um cache basta." Eles cobrem reusos diferentes, tokens idênticos contra significado idêntico, e a lição combina os dois.
 
 ## Taught in
 
-The [caching economics lesson](../../../phases/17-infrastructure-and-production/14-prompt-semantic-caching/) separates the two layers, and the [caching and cost lesson](../../../phases/11-llm-engineering/11-caching-cost/) builds the exact and semantic caches.
+A [lição de economia de caching](../../../phases/17-infrastructure-and-production/14-prompt-semantic-caching/) separa as duas camadas, e a [lição de caching e custo](../../../phases/11-llm-engineering/11-caching-cost/) constrói os caches exato e semântico.

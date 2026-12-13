@@ -1,6 +1,6 @@
 ---
 id: block-parameter-count
-title: Count the parameters of a decoder stack by hand
+title: Conte na mão os parâmetros de uma pilha decoder
 card: transformers
 kind: estimate
 level: 3
@@ -16,15 +16,15 @@ related: [transformers/residual-stream-and-dropout]
 updated: 2026-11-03
 ---
 
-Count the parameters of a decoder stack with a model width of 4096, 32 layers and a SwiGLU feed-forward network at an expansion of 2.6. Then add an untied embedding and output head for a vocabulary of 128K. Where does the total land, and why is the published model of that size a little different?
+Conte os parâmetros de uma pilha decoder com largura de modelo 4096, 32 camadas e uma rede feed-forward SwiGLU com expansão de 2.6. Depois adicione um embedding e um head de saída não compartilhados (untied) para um vocabulário de 128K. Onde o total vai parar e por que o modelo publicado desse tamanho é um pouco diferente?
 
 ## Short answer
 
-Per block, attention takes `4 d^2` for the four projections and SwiGLU takes `3 d (r d)`, about `3 r d^2`. At the given width and expansion that is about 67M plus 131M, about 198M per block, and 32 blocks give about 6.3B. The untied embedding and head add about 1B, so the stack lands near the published 8B. The real model uses grouped-query attention, which shrinks the key and value projections, and a wider FFN at an expansion of 3.5, which moves parameters from attention to the FFN while the total stays close.
+Por bloco, a atenção consome `4 d^2` para as quatro projeções e a SwiGLU consome `3 d (r d)`, cerca de `3 r d^2`. Com a largura e a expansão dadas, isso dá cerca de 67M mais 131M, cerca de 198M por bloco, e 32 blocos dão cerca de 6.3B. O embedding e o head não compartilhados somam cerca de 1B, então a pilha fica perto dos 8B publicados. O modelo real usa grouped-query attention, que encolhe as projeções de key e value, e uma FFN mais larga com expansão de 3.5, o que move parâmetros da atenção para a FFN enquanto o total permanece próximo.
 
 ## Full answer
 
-### The per-block arithmetic
+### A aritmética por bloco
 
 ```text
 attention:  Q, K, V, O projections, each d x d        -> 4 d^2
@@ -32,7 +32,7 @@ FFN:        three matrices of d x (r d)               -> 3 r d^2
 norms:      two vectors of length d                   -> negligible
 ```
 
-With `d = 4096` and `r = 2.6`:
+Com `d = 4096` e `r = 2.6`:
 
 ```text
 4 * 4096^2        = about 67M
@@ -41,36 +41,36 @@ per block         = about 198M
 32 blocks         = about 6.3B
 ```
 
-### The embeddings
+### Os embeddings
 
-An untied model has a token embedding of shape `(vocab, d)` and a separate head of the same size. At 128K by 4096 the pair adds about 1B. A tied model shares the matrix and saves half of that.
+Um modelo não compartilhado (untied) tem um embedding de tokens de shape `(vocab, d)` e um head separado do mesmo tamanho. Em 128K por 4096, o par soma cerca de 1B. Um modelo com pesos compartilhados (tied) divide a matriz e economiza metade disso.
 
-### Why the published number differs
+### Por que o número publicado difere
 
-Two architectural choices move the count without changing the total much:
+Duas escolhas de arquitetura deslocam a contagem sem mudar muito o total:
 
-1. **Grouped-query attention.** The key and value projections map `d` to `n_kv_heads * d_head` instead of `d` to `d`, so attention holds fewer than `4 d^2` parameters.
-2. **A wider FFN.** The published model uses an expansion of about 3.5, so the FFN holds more than the `3 * 2.6 * d^2` counted above.
+1. **Grouped-query attention.** As projeções de key e value mapeiam `d` para `n_kv_heads * d_head` em vez de `d` para `d`, então a atenção guarda menos de `4 d^2` parâmetros.
+2. **Uma FFN mais larga.** O modelo publicado usa uma expansão de cerca de 3.5, então a FFN guarda mais do que os `3 * 2.6 * d^2` contados acima.
 
-The total still lands near 8B. The FFN holds about two thirds of the block parameters in either version.
+O total ainda cai perto de 8B. A FFN guarda cerca de dois terços dos parâmetros do bloco em qualquer uma das versões.
 
-### What the count is for
+### Para que serve a contagem
 
-Memory for the weights at a given data type, the bound on the cache budget that remains on the card, and a sanity check when a config file or a model card looks wrong.
+Memória para os pesos em um determinado tipo de dado, o limite no orçamento de cache que sobra na placa e uma checagem de sanidade quando um arquivo de configuração ou um model card parece errado.
 
 ## Follow-ups
 
-- **Level 2:** Why are the norms negligible? Expected: each norm is one or two vectors of length d, thousands of parameters against millions per matrix.
-- **Level 3:** How does grouped-query attention change the per-block count? Expected: the K and V projections shrink to `d` by `n_kv_heads * d_head`, so attention holds less than `4 d^2`.
-- **Level 3:** Why does an expansion of 4 with two matrices equal an expansion of about 2.6 with three? Expected: `2 * 4 d^2 = 8 d^2` and `3 * 2.6 d^2` is about `8 d^2`; the modern block kept the parameter budget and changed the activation.
-- **Level 4:** The team ties the embedding and the head. What changes in the count and what do you check? Expected: about half of the 1B disappears; check that the output logits still use the transpose of the embedding and that quality holds.
+- **Level 2:** Por que as normalizações são desprezíveis? Expected: cada normalização é um ou dois vetores de comprimento d, milhares de parâmetros contra milhões por matriz.
+- **Level 3:** Como grouped-query attention muda a contagem por bloco? Expected: as projeções K e V encolhem para `d` por `n_kv_heads * d_head`, então a atenção guarda menos de `4 d^2`.
+- **Level 3:** Por que um fator 4 com duas matrizes equivale a cerca de 2.6 com três? Expected: `2 * 4 d^2 = 8 d^2` e `3 * 2.6 d^2` dá cerca de `8 d^2`; o bloco moderno manteve o orçamento de parâmetros e mudou a ativação.
+- **Level 4:** A equipe compartilha (ties) o embedding e o head. O que muda na contagem e o que você verifica? Expected: cerca de metade do 1B desaparece; verifique se os logits de saída ainda usam a transposta do embedding e se a qualidade se mantém.
 
 ## Wrong answers
 
-- "The parameter count grows with the sequence length." No weight depends on the sequence; the length changes activation memory and compute, not parameters.
-- "The embedding is a rounding error." At 128K by 4096 it is about 1B, more than a tenth of the model.
-- "Attention is where most of the parameters are." The FFN holds about two thirds of each block.
+- "A contagem de parâmetros cresce com o comprimento da sequência." Nenhum peso depende da sequência; o comprimento muda a memória de ativação e o cômputo, não os parâmetros.
+- "O embedding é um erro de arredondamento." Em 128K por 4096 ele tem cerca de 1B, mais de um décimo do modelo.
+- "A atenção é onde está a maioria dos parâmetros." A FFN guarda cerca de dois terços de cada bloco.
 
 ## Taught in
 
-The [full transformer lesson](../../../phases/07-transformers-deep-dive/05-full-transformer/) does this count and explains the published difference.
+A [lição de transformer completo](../../../phases/07-transformers-deep-dive/05-full-transformer/) faz essa contagem e explica a diferença publicada.

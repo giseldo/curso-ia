@@ -1,6 +1,6 @@
 ---
 id: adamw-decoupled-decay
-title: Weight decay that went into the gradient
+title: Weight decay que foi parar no gradiente
 card: coding
 kind: code-reading
 level: 2
@@ -16,7 +16,7 @@ related: [coding/decay-split-param-groups, coding/lr-peak-sweep]
 updated: 2026-11-03
 ---
 
-A hand-written optimizer step is labeled AdamW. Review it:
+Um passo de otimizador escrito à mão está rotulado como AdamW. Revise-o:
 
 ```python
 def adam_step(params, grad, m, v, t, lr, beta1, beta2, eps, weight_decay):
@@ -28,15 +28,15 @@ def adam_step(params, grad, m, v, t, lr, beta1, beta2, eps, weight_decay):
     return params - lr * m_hat / (np.sqrt(v_hat) + eps), m, v
 ```
 
-Is this AdamW? What changes, and why does it matter for a language model?
+Isso é AdamW? O que muda, e por que isso importa para um modelo de linguagem?
 
 ## Short answer
 
-No, this is Adam with an L2 penalty folded into the gradient. AdamW applies the decay directly to the parameters, scaled by the learning rate, outside the adaptive step. When the penalty goes through the gradient it is divided by the second-moment estimate, so parameters with large gradients get almost no decay and the regularization becomes uneven across the model.
+Não, isso é Adam com uma penalidade L2 dobrada no gradiente. O AdamW aplica o decay diretamente aos parâmetros, escalado pela taxa de aprendizado, fora do passo adaptativo. Quando a penalidade passa pelo gradiente ela é dividida pela estimativa de segundo momento, então parâmetros com gradientes grandes recebem quase nenhum decay e a regularização fica desigual pelo modelo.
 
 ## Full answer
 
-### The corrected step
+### O passo corrigido
 
 ```python
 def adam_step(params, grad, m, v, t, lr, beta1, beta2, eps, weight_decay):
@@ -48,34 +48,34 @@ def adam_step(params, grad, m, v, t, lr, beta1, beta2, eps, weight_decay):
     return new, m, v
 ```
 
-The decay term is added to the update, not to the gradient. It never passes through the moment estimates.
+O termo de decay é somado à atualização, não ao gradiente. Ele nunca passa pelas estimativas de momento.
 
-### What the difference changes
+### O que a diferença muda
 
-Adam normalizes every coordinate by its running gradient magnitude. A penalty that enters as part of the gradient is normalized too, so a weight with a large, noisy gradient is barely decayed while a weight with a tiny gradient is decayed hard. Decoupled decay shrinks every weight by the same fraction per step, which is what the regularizer was meant to do. Language model recipes use the decoupled form, and the loop in the training lesson builds its parameter groups around it.
+O Adam normaliza cada coordenada pela magnitude corrente do seu gradiente. Uma penalidade que entra como parte do gradiente também é normalizada, então um peso com gradiente grande e ruidoso quase não sofre decay enquanto um peso com gradiente minúsculo sofre decay forte. O decay desacoplado encolhe todo peso pela mesma fração por passo, que é o que o regularizador deveria fazer. Receitas de modelos de linguagem usam a forma desacoplada, e o loop na lição de treino constrói seus grupos de parâmetros em torno dela.
 
-### Three more details the practice pins
+### Mais três detalhes que a prática fixa
 
-- The step counter starts at one. With `t = 0` the bias correction divides by zero, and with `t + 1` the first step acts as the second.
-- Epsilon sits outside the square root. Inside it, tiny gradients give a much smaller step than intended.
-- The function returns new state arrays. Updating `m` and `v` in place changes the caller's state and breaks checkpoint resume.
+- O contador de passos começa em um. Com `t = 0` a correção de viés divide por zero, e com `t + 1` o primeiro passo age como o segundo.
+- Epsilon fica fora da raiz quadrada. Dentro dela, gradientes minúsculos dão um passo muito menor que o pretendido.
+- A função retorna novos arrays de estado. Atualizar `m` e `v` in place altera o estado do chamador e quebra a retomada de checkpoints.
 
-### Where the decay should not go
+### Onde o decay não deve ir
 
-Even with the correct form, the decay belongs on matrix-shaped weights only. Normalization scales and biases get no decay, which is the subject of the parameter group split.
+Mesmo com a forma correta, o decay pertence apenas a pesos em formato de matriz. Escalas de normalização e vieses não recebem decay, que é o assunto da divisão de grupos de parâmetros.
 
 ## Follow-ups
 
-- **Level 2:** What does the bias correction fix in the first steps? Expected: the moment estimates start at zero and are biased low early; dividing by `1 - beta**t` rescales them.
-- **Level 2:** Why return new arrays instead of updating in place? Expected: a pure function keeps the caller's state intact, so a step can be retried or compared and a checkpoint stays consistent.
-- **Level 3:** How does the learning rate schedule interact with decoupled decay? Expected: the decay is multiplied by the current learning rate, so warmup and cosine decay also scale the regularization over training.
+- **Level 2:** O que a correção de viés corrige nos primeiros passos? Expected: as estimativas de momento começam em zero e ficam enviesadas para baixo no início; dividir por `1 - beta**t` as reescala.
+- **Level 2:** Por que retornar novos arrays em vez de atualizar in place? Expected: uma função pura mantém o estado do chamador intacto, então um passo pode ser repetido ou comparado e um checkpoint permanece consistente.
+- **Level 3:** Como o schedule da taxa de aprendizado interage com o decay desacoplado? Expected: o decay é multiplicado pela taxa de aprendizado atual, então warmup e decaimento cosseno também escalam a regularização ao longo do treino.
 
 ## Wrong answers
 
-- "L2 and weight decay are the same thing." They coincide for plain gradient descent, not for an adaptive optimizer that normalizes the gradient.
-- "Put epsilon inside the square root for stability." It changes the step size for small gradients; the reference form adds it after the root.
-- "Start the step counter at zero like an index." The bias correction then divides by zero on the first step.
+- "L2 e weight decay são a mesma coisa." Eles coincidem no gradiente descendente simples, não em um otimizador adaptativo que normaliza o gradiente.
+- "Coloque epsilon dentro da raiz quadrada para estabilidade." Isso muda o tamanho do passo para gradientes pequenos; a forma de referência soma depois da raiz.
+- "Comece o contador de passos em zero como um índice." A correção de viés então divide por zero no primeiro passo.
 
 ## Taught in
 
-The [training loop lesson](../../../phases/19-capstone-projects/36-training-loop-eval/) configures AdamW with its decay split, the [cosine schedule lesson](../../../phases/19-capstone-projects/44-cosine-lr-warmup/) pairs it with warmup and decay, and the [Adam practice](../../../practice/adam-step/) checks the decoupled form.
+A [lição de loop de treino](../../../phases/19-capstone-projects/36-training-loop-eval/) configura o AdamW com sua divisão de decay, a [lição de schedule cosseno](../../../phases/19-capstone-projects/44-cosine-lr-warmup/) o combina com warmup e decaimento, e a [prática de Adam](../../../practice/adam-step/) verifica a forma desacoplada.

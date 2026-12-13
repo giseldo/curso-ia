@@ -1,6 +1,6 @@
 ---
 id: harness-or-a-smarter-model
-title: Build the harness now, or wait for a smarter model
+title: Construir o harness agora ou esperar modelo melhor
 card: agents
 kind: tradeoff
 level: 3
@@ -16,52 +16,52 @@ related: [agents/seven-surfaces-one-symptom-each, agents/vendor-patterns-to-prim
 updated: 2026-11-03
 ---
 
-Leadership wants to pause the harness work for two quarters and wait for the next model generation, on the theory that a better model will not need the scaffolding. Make the case with evidence, and say what part of their argument is right.
+A liderança quer pausar o trabalho no harness por dois trimestres e esperar a próxima geração de modelos, na tese de que um modelo melhor não vai precisar do andaime em volta. Defenda a posição contrária com evidências e diga qual parte do argumento deles está certa.
 
 ## Short answer
 
-Today the engineering that carries the load is around the model, not inside it, and the numbers say so. The same model moved a coding agent from outside the top 30 to rank five on a terminal benchmark when only the harness changed, and a team that deleted 80 percent of its agent's tools saw success go from 80 percent to 100 percent. Most enterprise agent projects that fail do so around runtime, not reasoning. Leadership is right that models absorb harness tricks over time, which is why you build the harness from primitives that survive a model swap.
+Hoje a engenharia que carrega o peso está ao redor do modelo, não dentro dele, e os números mostram isso. O mesmo modelo levou um agente de código de fora do top 30 para a quinta posição em um benchmark de terminal quando apenas o harness mudou, e um time que removeu 80 por cento das ferramentas do agente viu o sucesso subir de 80 por cento para 100 por cento. A maioria dos projetos corporativos de agentes que falham falha em torno do runtime, não do raciocínio. A liderança está certa de que modelos absorvem truques de harness ao longo do tempo, e é exatamente por isso que você constrói o harness a partir de primitivas que sobrevivem a uma troca de modelo.
 
 ## Full answer
 
-### The receipts
+### As evidências
 
-| Observation | What changed | Result |
+| Observação | O que mudou | Resultado |
 |---|---|---|
-| Coding agent on a terminal benchmark | Harness only, same model | Outside the top 30 to rank five |
-| One team's agent | Deleted 80 percent of the tools | Success rate from 80 percent to 100 percent |
-| Legal agents | Harness optimization alone | Accuracy more than doubled |
-| Enterprise agent projects | None | 88 percent fail to reach production, with failures around runtime |
-| Three open frameworks on a benchmark | None | About 50 percent task completion |
-| A web agent in long context | Longer context | From 40 to 50 percent down to under 10 percent, mostly infinite loops and goal loss |
+| Agente de código em benchmark de terminal | Apenas o harness, mesmo modelo | De fora do top 30 para a quinta posição |
+| Agente de um time | Removeu 80 por cento das ferramentas | Taxa de sucesso de 80 por cento para 100 por cento |
+| Agentes jurídicos | Apenas otimização de harness | Acurácia mais que dobrou |
+| Projetos corporativos de agentes | Nada | 88 por cento falham em chegar à produção, com falhas em torno do runtime |
+| Três frameworks abertos em benchmark | Nada | Cerca de 50 por cento de conclusão de tarefas |
+| Um agente web em contexto longo | Contexto mais longo | De 40 a 50 por cento caiu para menos de 10 por cento, maioria loops infinitos e perda de objetivo |
 
-The last two rows are the argument against waiting. Infinite loops and goal loss are not reasoning failures. They are a missing turn budget, a missing state file and a missing scope.
+As duas últimas linhas são o argumento contra esperar. Loops infinitos e perda de objetivo não são falhas de raciocínio. São ausência de orçamento de turnos, ausência de arquivo de estado e ausência de escopo.
 
-### What the harness is made of
+### Do que o harness é feito
 
-The seven surfaces are a user-facing layer. Underneath them are the primitives every reliable production system already has: functions, workers, triggers, a runtime, a wire, queues, session persistence and an authorization policy. The agent loop is a worker that consumes events, calls functions, writes records and emits triggers. None of that is specific to this model generation, and none of it goes away when the model improves.
+As sete superfícies são uma camada voltada ao usuário. Por baixo delas estão as primitivas que todo sistema confiável em produção já tem: funções, workers, triggers, um runtime, um barramento, filas, persistência de sessão e uma política de autorização. O loop do agente é um worker que consome eventos, chama funções, grava registros e emite triggers. Nada disso é específico desta geração de modelos, e nada disso desaparece quando o modelo melhora.
 
-### What leadership gets right
+### O que a liderança acerta
 
-Models do absorb harness tricks. A pattern that was a prompt trick two years ago is native now, and the thought-token scheme of the original loop became a reasoning channel. The honest claim is not that the harness wins forever. It is that today the load is around the model, and that the primitives you build to carry it are the ones you would need for any production system, model or not.
+Modelos realmente absorvem truques de harness. Um padrão que era truque de prompt há dois anos hoje é nativo, e o esquema de tokens de pensamento do loop original virou um canal de raciocínio. A afirmação honesta não é que o harness vence para sempre. É que hoje a carga está ao redor do modelo, e que as primitivas que você constrói para carregá-la são as mesmas de que você precisaria em qualquer sistema em produção, com modelo ou sem modelo.
 
-### The proposal to leadership
+### A proposta para a liderança
 
-Build the surfaces as primitives, not as prompt text. Keep the state, the scope, the feedback, the gate and the handoff as files and checks that do not know which model is in the loop. When the next model arrives, swap it and keep the surfaces. The harness work is not a bet against the model. It is the part of the system you keep.
+Construa as superfícies como primitivas, não como texto de prompt. Mantenha o estado, o escopo, o feedback, o gate e o handoff como arquivos e checagens que não sabem qual modelo está no loop. Quando o próximo modelo chegar, troque o modelo e mantenha as superfícies. O trabalho de harness não é uma aposta contra o modelo. É a parte do sistema que você preserva.
 
 ## Follow-ups
 
-- **Level 3:** Which of the receipts is the weakest evidence, and why? Expected: the enterprise failure rate, because it is a survey figure without a controlled comparison, while the benchmark rank change held the model fixed.
-- **Level 3:** A newer model stops needing the repeat detector. What do you remove? Expected: nothing yet, because the detector is a trigger plus a function that costs little, and you remove it only when the trace data shows it never fires.
-- **Level 4:** How do you make the harness investment visible to leadership each quarter? Expected: run the same task set with and without the surfaces on the current model, report completion, scope violations and interventions, and show the gap.
-- **Level 4:** What is the one harness piece most likely to be absorbed by models next? Expected: a reasoned pick, such as self-correction on tool errors, with the argument that the model sees the observation and the surface only formats it.
+- **Level 3:** Qual das evidências é a mais fraca, e por quê? Expected: a taxa de falha corporativa, porque é um dado de pesquisa sem comparação controlada, enquanto a mudança de posição no benchmark manteve o modelo fixo.
+- **Level 3:** Um modelo mais novo deixa de precisar do detector de repetição. O que você remove? Expected: nada ainda, porque o detector é um trigger mais uma função que custa pouco, e você só remove quando os dados de trace mostrarem que ele nunca dispara.
+- **Level 4:** Como tornar o investimento no harness visível para a liderança a cada trimestre? Expected: rode o mesmo conjunto de tarefas com e sem as superfícies no modelo atual, reporte conclusão, violações de escopo e intervenções, e mostre a diferença.
+- **Level 4:** Qual é a peça de harness com maior chance de ser absorvida pelos modelos em seguida? Expected: uma escolha bem justificada, como autocorreção em erros de ferramenta, com o argumento de que o modelo enxerga a observação e a superfície apenas a formata.
 
 ## Wrong answers
 
-- "The model is the product, so the harness is overhead." The harness decided the rank on the benchmark while the model stayed the same.
-- "A longer context window will fix the goal loss." The long-context result in the lesson went the other way, with completion falling under 10 percent as context grew.
-- "Harness work is prompt engineering by another name." Prompting tells the model what you want this turn, and the harness carries the work across turns and sessions in files and checks.
+- "O modelo é o produto, então o harness é sobrecarga." O harness decidiu a posição no benchmark enquanto o modelo permaneceu o mesmo.
+- "Uma janela de contexto maior vai resolver a perda de objetivo." O resultado em contexto longo na lição foi na direção oposta, com a conclusão caindo para menos de 10 por cento conforme o contexto cresceu.
+- "Trabalho de harness é engenharia de prompt com outro nome." Prompting diz ao modelo o que você quer neste turno, e o harness carrega o trabalho entre turnos e sessões em arquivos e checagens.
 
 ## Taught in
 
-The [why capable models still fail lesson](../../../phases/14-agent-engineering/31-agent-workbench-why-models-fail/) collects the receipts and reduces the harness to primitives.
+A [lição por que modelos capazes ainda falham](../../../phases/14-agent-engineering/31-agent-workbench-why-models-fail/) reúne as evidências e reduz o harness a primitivas.

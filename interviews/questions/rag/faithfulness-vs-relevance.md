@@ -1,6 +1,6 @@
 ---
 id: faithfulness-vs-relevance
-title: Faithfulness and answer relevance grade different things
+title: Fidelidade e relevância da resposta medem coisas distintas
 card: rag
 kind: concept
 level: 2
@@ -16,53 +16,53 @@ related: [rag/judge-grades-its-own-work, rag/recall-at-k-first]
 updated: 2026-11-03
 ---
 
-Two answer-grade metrics sit in your RAG eval report: faithfulness and answer relevance. A teammate says they measure the same thing and wants to drop one. Explain what each one grades, and give one answer that scores high on one and low on the other.
+Duas métricas de qualidade de resposta aparecem no seu relatório de avaliação de RAG: fidelidade (faithfulness) e relevância da resposta (answer relevance). Um colega diz que elas medem a mesma coisa e quer descartar uma. Explique o que cada uma avalia e dê um exemplo de resposta que pontua alto em uma e baixo na outra.
 
 ## Short answer
 
-Faithfulness asks whether each claim in the answer is supported by the retrieved context. Answer relevance asks whether the answer addresses the question. A grounded summary of the retrieved chunks that never gets to the question scores high on faithfulness and low on relevance, and a short direct answer from the model's own memory scores high on relevance and low on faithfulness.
+Fidelidade pergunta se cada afirmação na resposta é sustentada pelo contexto recuperado. Relevância da resposta pergunta se a resposta atende à pergunta feita. Um resumo ancorado nos chunks recuperados que nunca chega à pergunta pontua alto em fidelidade e baixo em relevância, e uma resposta curta e direta vinda da própria memória do modelo pontua alto em relevância e baixo em fidelidade.
 
 ## Full answer
 
-### How each one is computed
+### Como cada uma é calculada
 
-| Metric | Input to the judge | Output |
+| Métrica | Entrada para o juiz | Saída |
 |---|---|---|
-| Faithfulness | one claim from the answer, plus the retrieved context | yes or no, aggregated to the fraction of claims that pass |
-| Answer relevance | the question, plus the answer | does the answer address the question |
+| Fidelidade | uma afirmação da resposta, mais o contexto recuperado | sim ou não, agregado na fração de afirmações aprovadas |
+| Relevância da resposta | a pergunta, mais a resposta | a resposta atende à pergunta |
 
-The eval splits the answer into sentence-shaped claims first. Faithfulness is also called groundedness, support or attribution. In its production form, the question answering lesson describes it as entailment between claim and context, and relevance as generating hypothetical questions from the answer and comparing them with the real one.
+A avaliação divide a resposta em afirmações em formato de frase primeiro. Fidelidade também é chamada de groundedness, suporte ou atribuição. Na sua forma de produção, a lição de question answering a descreve como implicação lógica (entailment) entre afirmação e contexto, e relevância como gerar perguntas hipotéticas a partir da resposta e compará-las com a pergunta real.
 
-### Why both stay
+### Por que ambas ficam
 
-Each one catches a failure the other cannot see:
+Cada uma pega uma falha que a outra não consegue enxergar:
 
-- Faithfulness catches an invented fact, because the fact has no support in the context.
-- Relevance catches an answer that wandered, because the judge never sees the context and only asks whether the question was answered.
+- Fidelidade pega um fato inventado, porque o fato não tem suporte no contexto.
+- Relevância pega uma resposta que divagou, porque o juiz nunca vê o contexto e só pergunta se a questão foi respondida.
 
-The diagnosis table in the eval lesson uses the pair. High MRR with low faithfulness points at the generation prompt. High faithfulness with low relevance points at the query rewriter or the prompt.
+A tabela de diagnóstico na lição de avaliação usa o par. MRR alto com fidelidade baixa aponta para o prompt de geração. Fidelidade alta com relevância baixa aponta para o reescritor de query ou o prompt.
 
-### No gold answer needed
+### Sem necessidade de resposta gabarito
 
-Both are judged against the context and the question, not against a reference answer. That lets you score live traffic without labels, next to context precision and context recall for the retrieval side.
+Ambas são julgadas contra o contexto e a pergunta, não contra uma resposta de referência. Isso permite pontuar tráfego ao vivo sem rótulos, ao lado de context precision e context recall para o lado da recuperação.
 
-### The offline stand-in
+### O substituto offline
 
-The lesson ships a deterministic judge based on token overlap above a threshold, so the eval runs with no network call. It cannot read meaning, so production swaps it for a model judge from a different family than the generator.
+A lição traz um juiz determinístico baseado em sobreposição de tokens acima de um limiar, para que a avaliação rode sem chamada de rede. Ele não consegue ler significado, então em produção é trocado por um modelo juiz de uma família diferente da do gerador.
 
 ## Follow-ups
 
-- **Level 2:** Which of the two catches a hallucination? Expected: faithfulness, because an invented fact has no support in the retrieved context.
-- **Level 2:** Low relevance with high faithfulness points at which stage? Expected: the query rewriter or the generation prompt; the context was about something else, or the answer drifted from the question.
-- **Level 3:** Why does neither metric need a reference answer? Expected: both are judged against the context and the question, which is what makes them usable on live traffic.
-- **Level 3:** What is the limit of the lesson's offline judge? Expected: it counts token overlap above a threshold, so it cannot read meaning; production uses a model judge, from a different family than the generator.
+- **Level 2:** Qual das duas pega uma alucinação? Expected: fidelidade, porque um fato inventado não tem suporte no contexto recuperado.
+- **Level 2:** Relevância baixa com fidelidade alta aponta para qual estágio? Expected: o reescritor de query ou o prompt de geração; o contexto era sobre outra coisa, ou a resposta desviou da pergunta.
+- **Level 3:** Por que nenhuma métrica exige resposta gabarito? Expected: ambas são julgadas contra o contexto e a pergunta, que é o que as torna utilizáveis em tráfego ao vivo.
+- **Level 3:** Qual é o limite do juiz offline da lição? Expected: ele conta sobreposição de tokens acima de um limiar, então não consegue ler significado; em produção usa-se um modelo juiz, de uma família diferente da do gerador.
 
 ## Wrong answers
 
-- "They are the same, a faithful answer is relevant." A faithful answer can summarize the context and ignore the question.
-- "Relevance is enough when retrieval is good." Relevance never sees the context, so an answer from the model's own memory can be relevant and ungrounded.
-- "Faithfulness needs a gold answer." It is judged against the retrieved context, which is why it works on live traffic.
+- "Elas são iguais, uma resposta fiel é relevante." Uma resposta fiel pode resumir o contexto e ignorar a pergunta.
+- "Relevância basta quando a recuperação é boa." A relevância nunca vê o contexto, então uma resposta da própria memória do modelo pode ser relevante e sem ancoragem.
+- "Fidelidade precisa de uma resposta gabarito." Ela é julgada contra o contexto recuperado, motivo pelo qual funciona em tráfego ao vivo.
 
 ## Taught in
 
-The lesson [RAG evaluation](../../../phases/19-capstone-projects/68-rag-eval-precision-recall/) defines both metrics and the stand-in judge, and the lesson [question answering](../../../phases/05-nlp-foundations-to-advanced/13-question-answering/) gives the production forms.
+A lição [avaliação de RAG](../../../phases/19-capstone-projects/68-rag-eval-precision-recall/) define ambas as métricas e o juiz substituto, e a lição [question answering](../../../phases/05-nlp-foundations-to-advanced/13-question-answering/) traz as formas de produção.

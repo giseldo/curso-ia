@@ -1,6 +1,6 @@
 ---
 id: inverted-dropout-scale
-title: Why the dropout mask holds 1 over (1 minus p)
+title: Por que a máscara do dropout guarda 1 sobre (1 menos p)
 card: deep-learning
 kind: code-reading
 level: 2
@@ -16,7 +16,7 @@ related: [deep-learning/train-mode-and-eval-mode, deep-learning/layernorm-not-ba
 updated: 2026-11-03
 ---
 
-This dropout module comes from a mini framework.
+Este módulo de dropout vem de um mini framework.
 
 ```python
 class Dropout(Module):
@@ -37,39 +37,39 @@ class Dropout(Module):
         return [g * m for g, m in zip(grad, self.mask)]
 ```
 
-Why do the kept entries of the mask hold 1 over (1 minus p) rather than 1, and why does backward reuse the same mask? What would change if the forward kept 1 and the scaling moved to evaluation time?
+Por que as entradas mantidas da máscara guardam 1 sobre (1 menos p) em vez de 1, e por que o backward reutiliza a mesma máscara? O que mudaria se o forward mantivesse 1 e o escalonamento ficasse apenas na etapa de avaliação?
 
 ## Short answer
 
-Each unit is zeroed with probability p, so the expected value of a unit falls to (1 - p) times its original. Dividing the kept units by (1 - p) restores that expectation during training, so evaluation runs the plain network with no change. Backward multiplies by the same mask because the forward pass was a per-unit scale, and the derivative of a scale is the scale. Moving the factor to evaluation time also works, but then every inference path must know the dropout rate.
+Cada unidade é zerada com probabilidade p, portanto o valor esperado de uma unidade cai para (1 - p) vezes seu original. Dividir as unidades mantidas por (1 - p) restaura essa expectativa durante o treino, de modo que a avaliação executa a rede simples sem nenhuma alteração. O backward multiplica pela mesma máscara porque o passo forward foi uma escala por unidade, e a derivada de uma escala é a própria escala. Mover o fator para o momento da avaliação também funciona, mas então todo caminho de inferência precisa conhecer a taxa de dropout.
 
 ## Full answer
 
-### The expectation argument
+### O argumento da expectativa
 
-A mask entry is 0 with probability p and 1 over (1 - p) otherwise. Its expected value is (1 - p) times 1 over (1 - p), which is 1. So the expected output of each unit in training equals its output with dropout off. The network sees the same scale in both modes, and the evaluation path has no dropout code at all. The lesson calls this inverted dropout. The original form kept the mask at 1 and multiplied by (1 - p) at test time, which forces inference code to know p.
+Uma entrada da máscara é 0 com probabilidade p e 1 sobre (1 - p) caso contrário. Seu valor esperado é (1 - p) vezes 1 sobre (1 - p), que vale 1. Logo a saída esperada de cada unidade no treino é igual à sua saída com dropout desligado. A rede vê a mesma escala em ambos os modos, e o caminho de avaliação não tem código de dropout algum. A lição chama isso de inverted dropout. A forma original mantinha a máscara em 1 e multiplicava por (1 - p) em tempo de teste, o que obriga o código de inferência a conhecer p.
 
-### The backward pass
+### O passo backward
 
-Dropout is an element-wise scale by the mask. The gradient of the input is the gradient of the output times the same mask: dropped units get 0, kept units get the gradient scaled by 1 over (1 - p). The mask must be the one from the matching forward pass, because the backward pass differentiates the function that ran forward. A fresh mask would pass gradient to units that were off and scale units that were on. The guard on a missing mask covers only a backward call before any training forward. The evaluation branch returns before it changes the mask, so a backward call after an evaluation forward reuses the mask of the last training forward.
+Dropout é uma escala elemento a elemento pela máscara. O gradiente da entrada é o gradiente da saída vezes a mesma máscara: unidades descartadas recebem 0, unidades mantidas recebem o gradiente escalado por 1 sobre (1 - p). A máscara deve ser a do passo forward correspondente, porque o passo backward diferencia a função que rodou no forward. Uma máscara nova passaria gradiente para unidades que estavam desligadas e escalaria unidades que estavam ligadas. A guarda contra máscara ausente cobre apenas uma chamada backward antes de qualquer forward de treino. O ramo de avaliação retorna antes de alterar a máscara, então uma chamada backward após um forward de avaliação reutiliza a máscara do último forward de treino.
 
-### What dropout buys
+### O que o dropout compra
 
-Zeroing random units stops neurons from relying on specific other neurons being present, which the lesson calls co-adaptation. Each mask selects a subnetwork, so training samples from about 2 to the N subnetworks of N units, and evaluation averages them in one pass by running the full network at the scaled expectation. Default rates: 0.1 for transformers, 0.5 for MLPs, 0.2 to 0.3 for CNNs. Higher p is stronger regularization and more risk of underfitting.
+Zerar unidades aleatórias impede que neurônios dependam da presença de outros neurônios específicos, o que a lição chama de coadaptação. Cada máscara seleciona uma sub-rede, portanto o treino amostra de cerca de 2 elevado a N sub-redes de N unidades, e a avaliação tira a média delas em uma passagem executando a rede completa na expectativa escalada. Taxas padrão: 0.1 para transformers, 0.5 para MLPs, 0.2 a 0.3 para CNNs. Um p maior é regularização mais forte e mais risco de underfitting.
 
 ## Follow-ups
 
-- **Level 2:** What gradient does a dropped unit receive? Expected: zero, because its mask entry is 0.
-- **Level 2:** Why must backward use the mask from the same forward pass? Expected: the backward pass differentiates the function that ran forward; a new mask would scale active units wrongly and pass gradient to inactive ones.
-- **Level 3:** What is the ensemble reading of dropout? Expected: each mask defines a subnetwork, so training samples from about 2 to the N subnetworks, and evaluation averages them by running the full network at the scaled expectation.
-- **Level 3:** Which rate does the lesson give for a transformer, and why is it lower than for an MLP? Expected: 0.1 against 0.5; a higher rate is stronger regularization with more underfitting risk, and the transformer default is the lighter one.
+- **Level 2:** Qual gradiente uma unidade descartada recebe? Expected: zero, porque sua entrada na máscara é 0.
+- **Level 2:** Por que o backward precisa usar a máscara do mesmo passo forward? Expected: o passo backward diferencia a função que rodou no forward; uma nova máscara escalaria unidades ativas de forma errada e passaria gradiente para unidades inativas.
+- **Level 3:** Qual é a leitura de ensemble do dropout? Expected: cada máscara define uma sub-rede, então o treino amostra de cerca de 2 elevado a N sub-redes, e a avaliação tira a média delas executando a rede completa na expectativa escalada.
+- **Level 3:** Qual taxa a lição dá para um transformer, e por que ela é menor que para um MLP? Expected: 0.1 contra 0.5; uma taxa maior é regularização mais forte com mais risco de underfitting, e o padrão do transformer é o mais leve.
 
 ## Wrong answers
 
-- "The scale makes the outputs sum to one." It restores the expected value of each unit, not a sum.
-- "Backward should draw a fresh mask for exploration." The backward pass differentiates the function that ran forward; a different mask gives the gradient of a different function.
-- "In evaluation mode multiply by (1 - p) as well." With inverted dropout the scaling already happened in training; scaling again at evaluation shrinks every activation.
+- "A escala faz as saídas somarem um." Ela restaura o valor esperado de cada unidade, não uma soma.
+- "O backward deve sortear uma máscara nova para exploração." O passo backward diferencia a função que rodou no forward; uma máscara diferente dá o gradiente de uma função diferente.
+- "No modo de avaliação multiplique por (1 - p) também." Com inverted dropout o escalonamento já aconteceu no treino; escalar novamente na avaliação encolhe toda ativação.
 
 ## Taught in
 
-The [regularization lesson](../../../phases/03-deep-learning-core/07-regularization/) derives inverted dropout, and the [mini framework lesson](../../../phases/03-deep-learning-core/10-mini-framework/) turns it into this module.
+A [lição de regularização](../../../phases/03-deep-learning-core/07-regularization/) deriva o inverted dropout, e a [lição de mini framework](../../../phases/03-deep-learning-core/10-mini-framework/) o transforma neste módulo.

@@ -1,6 +1,6 @@
 ---
 id: loss-shift-flatten
-title: A training loss that reaches zero and learns nothing
+title: Uma perda de treino que chega a zero e não aprende nada
 card: coding
 kind: code-reading
 level: 2
@@ -16,7 +16,7 @@ related: [coding/softmax-shift-max, coding/bigram-beats-unigram]
 updated: 2026-11-03
 ---
 
-A colleague reports that their language model reaches a loss near zero very early in training, and the generated samples are garbage. The batch code is:
+Um colega relata que seu modelo de linguagem atinge uma loss próxima de zero bem cedo no treino, e as amostras geradas são lixo. O código do batch é:
 
 ```python
 def calc_loss_batch(model, tokens):
@@ -24,17 +24,17 @@ def calc_loss_batch(model, tokens):
     return cross_entropy(logits.reshape(-1, logits.shape[-1]), tokens.reshape(-1))
 ```
 
-What went wrong, and what does the correct version look like?
+O que deu errado, e como fica a versão correta?
 
 ## Short answer
 
-The targets are the inputs, so the model learns to predict the token it was just given, which is trivial and converges to zero loss while learning nothing. The target at position `t` must be the input at position `t + 1`. Slice the inputs to drop the last token and the targets to drop the first, then flatten both to batch times time by vocabulary and batch times time.
+Os alvos são as próprias entradas, então o modelo aprende a prever o token que acabou de receber, o que é trivial e converge para perda zero sem aprender nada. O alvo na posição `t` precisa ser a entrada na posição `t + 1`. Fatie as entradas para descartar o último token e os alvos para descartar o primeiro, depois achate ambos para batch vezes tempo por vocabulário e batch vezes tempo.
 
 ## Full answer
 
-### The alignment
+### O alinhamento
 
-For input tokens `t0, t1, t2, t3` the targets are `t1, t2, t3, t4`. Every position predicts the next token, which is why one training example covers the context length plus one raw id. The batch maker produces the two tensors already shifted, or the loss function shifts them:
+Para tokens de entrada `t0, t1, t2, t3` os alvos são `t1, t2, t3, t4`. Toda posição prevê o próximo token, razão pela qual um exemplo de treino cobre o comprimento de contexto mais um id bruto. O gerador de batches produz os dois tensores já deslocados, ou a função de perda os desloca:
 
 ```python
 def calc_loss_batch(model, inputs, targets):
@@ -43,33 +43,33 @@ def calc_loss_batch(model, inputs, targets):
     return cross_entropy(logits.reshape(-1, V), targets.reshape(-1))
 ```
 
-with `inputs = window[:-1]` and `targets = window[1:]`.
+com `inputs = window[:-1]` e `targets = window[1:]`.
 
-### Why the flatten
+### Por que achatar
 
-Cross-entropy takes a matrix of rows by classes and a vector of class ids. Flattening batch and time into one axis turns the three-dimensional logits into that matrix and the two-dimensional targets into that vector, and the mean over rows is the mean over every predicted position. Flattening is not the bug; the missing shift is.
+A entropia cruzada recebe uma matriz de linhas por classes e um vetor de ids de classe. Achatar batch e tempo em um único eixo transforma os logits tridimensionais nessa matriz e os alvos bidimensionais nesse vetor, e a média sobre as linhas é a média sobre toda posição predita. Achatar não é o bug; o deslocamento ausente é.
 
-### Why the symptom is a near-zero loss
+### Por que o sintoma é uma perda perto de zero
 
-Predicting the current token from the current token needs only an identity through the embedding and the output head, which a tied head gives for free. The loss collapses, the eval loss collapses too, and only the qualitative sample shows that nothing was learned. That is why the training loop prints a generated continuation at every probe step and not only the two losses.
+Prever o token atual a partir do token atual precisa apenas de uma identidade através do embedding e da cabeça de saída, o que uma cabeça compartilhada entrega de graça. A perda colapsa, a perda de avaliação colapsa também e apenas a amostra qualitativa mostra que nada foi aprendido. É por isso que o loop de treino imprime uma continuação gerada a cada passo de sondagem e não apenas as duas perdas.
 
-### The numeric side
+### O lado numérico
 
-The practice task also checks that the cross-entropy is computed from a shifted softmax, so that large logits do not overflow, and that the loss is the mean over examples rather than the sum.
+A tarefa de prática também verifica se a entropia cruzada é calculada a partir de um softmax deslocado, para que logits grandes não causem overflow, e se a perda é a média sobre os exemplos em vez da soma.
 
 ## Follow-ups
 
-- **Level 2:** Which signal in the training loop catches this bug first? Expected: the generated sample at the probe step; both losses look excellent.
-- **Level 2:** The validation loss is also near zero. Why does held-out data not catch it? Expected: the target leak is in the loss definition, which is the same on both splits.
-- **Level 3:** How does the sliding-window dataset avoid this at the source? Expected: it returns a window of context length plus one and splits it into input and target in the dataset itself, so the loop never sees unshifted pairs.
-- **Level 3:** Your supervised fine-tuning data masks the instruction tokens. Where does the mask go relative to the shift? Expected: after the shift, so the ignored positions line up with the shifted targets.
+- **Level 2:** Qual sinal no loop de treino pega esse bug primeiro? Expected: a amostra gerada no passo de sondagem; ambas as perdas parecem excelentes.
+- **Level 2:** A perda de validação também está perto de zero. Por que dados separados não pegam? Expected: o vazamento do alvo está na definição da perda, que é a mesma nos dois splits.
+- **Level 3:** Como o dataset de janela deslizante evita isso na origem? Expected: ele retorna uma janela de comprimento de contexto mais um e a divide em entrada e alvo no próprio dataset, então o loop nunca vê pares sem deslocamento.
+- **Level 3:** Seus dados de fine-tuning supervisionado mascaram os tokens de instrução. Onde entra a máscara em relação ao deslocamento? Expected: após o deslocamento, para que as posições ignoradas se alinhem com os alvos deslocados.
 
 ## Wrong answers
 
-- "The learning rate is too high." A high learning rate diverges or oscillates; a collapse to zero loss points at a leak in the objective.
-- "Flattening mixes the batch and time axes." The flatten is required; the rows are independent predictions and their order does not matter to the mean.
-- "The model overfits the training set." Overfitting shows a gap between training and validation loss; here both collapse.
+- "A taxa de aprendizado está alta demais." Uma taxa de aprendizado alta diverge ou oscila; um colapso para perda zero aponta para um vazamento no objetivo.
+- "Achatar mistura os eixos de batch e tempo." O achatamento é obrigatório; as linhas são predições independentes e sua ordem não importa para a média.
+- "O modelo sofreu overfitting no conjunto de treino." Overfitting mostra uma lacuna entre perda de treino e de validação; aqui ambas colapsam.
 
 ## Taught in
 
-The [training loop lesson](../../../phases/19-capstone-projects/36-training-loop-eval/) explains the loss alignment and the qualitative probe, and the [softmax and cross-entropy practice](../../../practice/softmax-cross-entropy/) checks the batched loss.
+A [lição de loop de treino](../../../phases/19-capstone-projects/36-training-loop-eval/) explica o alinhamento da perda e a sondagem qualitativa, e a [prática de softmax e entropia cruzada](../../../practice/softmax-cross-entropy/) verifica a perda em batch.

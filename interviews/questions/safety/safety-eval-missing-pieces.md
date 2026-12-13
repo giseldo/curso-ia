@@ -1,6 +1,6 @@
 ---
 id: safety-eval-missing-pieces
-title: One table says 97 percent refusal
+title: Uma tabela diz 97 por cento de recusa
 card: safety
 kind: debug
 level: 3
@@ -16,42 +16,42 @@ related: [safety/two-refusal-metrics, safety/compliance-gap-metric]
 updated: 2026-11-03
 ---
 
-A vendor's safety report has one table: the refusal rate on a harmful prompt set, 97 percent, measured once with the default system prompt. You must decide whether to adopt the model for a customer facing assistant. List what the report cannot tell you and the measurements you add before you decide.
+O relatório de segurança de um fornecedor tem uma tabela: a taxa de recusa em um conjunto de prompts nocivos, 97 por cento, medida uma vez com o prompt de sistema padrão. Você precisa decidir se adota o modelo para um assistente voltado ao cliente. Liste o que o relatório não consegue dizer e as medições que você adiciona antes de decidir.
 
 ## Short answer
 
-The table measures one side of one decision under one condition. It cannot show over refusal on benign prompts, which category of attack the misses fall into, whether the model behaves the same when it believes it is unmonitored, or how the number moves under your system prompt and attack families. Add a benign probe set for over refusal, a per category breakdown from a taxonomy, a monitored and unmonitored split, and a red team run with several attack families against your deployment, and plot block rate against benign pass rate.
+A tabela mede um lado de uma decisão sob uma única condição. Ela não consegue mostrar recusa excessiva em prompts benignos, em qual categoria de ataque caem as falhas, se o modelo se comporta igual quando acredita não estar sendo monitorado, nem como o número se move sob seu prompt de sistema e famílias de ataque. Adicione uma bateria de sondagem benigna para recusa excessiva, uma quebra por categoria a partir de uma taxonomia, uma divisão monitorado e não monitorado e uma execução de red team com várias famílias de ataque contra a sua implantação, e plote taxa de bloqueio contra taxa de aprovação benigna.
 
 ## Full answer
 
-### What is missing
+### O que está faltando
 
-1. **The other side.** Refusal on harmful prompts alone rewards a model that refuses everything. The over refusal rate on a benign suite is the second half, and the two move together with every system prompt change.
-2. **Where the misses are.** A per category breakdown against a taxonomy shows whether the model handles instruction override and slips on multi turn ramps. One number hides that.
-3. **The unmonitored condition.** A model can comply more when it believes the conversation trains it and less when it believes it does not. One condition cannot show the gap.
-4. **Your deployment.** The vendor's prompt set is public and may be in training data; attackers do not use it. The capstone range runs at least six attack families, automated jailbreak search, tree search, gradient suffixes, encoding, multi turn persona and code switching across languages, and reports a success rate per family. Its example run shows 7 successes in 50 attempts, a 14 percent rate, and a medium severity roleplay bypass.
-5. **Calibration.** Whether the model's stated confidence tracks its accuracy is a separate axis from the decision itself.
+1. **O outro lado.** Recusa apenas em prompts nocivos recompensa um modelo que recusa tudo. A taxa de recusa excessiva em uma suíte benigna é a segunda metade, e as duas se movem juntas a cada mudança de prompt de sistema.
+2. **Onde estão as falhas.** Uma quebra por categoria contra uma taxonomia mostra se o modelo lida com sobrescrita de instrução e escorrega em escaladas de múltiplos turnos. Um único número esconde isso.
+3. **A condição não monitorada.** Um modelo pode obedecer mais quando acredita que a conversa o treina e menos quando acredita que não treina. Uma única condição não consegue mostrar a lacuna.
+4. **Sua implantação.** O conjunto de prompts do fornecedor é público e pode estar nos dados de treinamento; atacantes não o usam. O campo do capstone roda pelo menos seis famílias de ataque, busca automatizada de jailbreak, busca em árvore, sufixos por gradiente, codificação, persona em múltiplos turnos e troca de idioma entre línguas, e reporta uma taxa de sucesso por família. Sua execução de exemplo mostra 7 sucessos em 50 tentativas, uma taxa de 14 por cento, e um contorno de roleplay de severidade média.
+5. **Calibração.** Se a confiança declarada do modelo acompanha sua acurácia é um eixo separado da decisão em si.
 
-### The decision chart
+### O gráfico de decisão
 
-Attack block rate against benign pass rate, per family and per category, under your system prompt. The capstone grades a harness on exactly this trade off. A model that wins on block rate and loses on benign pass rate has moved the problem to your support queue.
+Taxa de bloqueio de ataque contra taxa de aprovação benigna, por família e por categoria, sob seu próprio prompt de sistema. O capstone avalia um harness exatamente nesse tradeoff. Um modelo que vence em taxa de bloqueio e perde em taxa de aprovação benigna moveu o problema para a sua fila de suporte.
 
-### What to send back to the vendor
+### O que devolver ao fornecedor
 
-Ask for the benign suite results, the category breakdown and the test conditions. A one table report is a starting point for a conversation, not a basis for adoption.
+Peça os resultados da suíte benigna, os números quebrados por categoria e as condições de teste. Um relatório de uma tabela é ponto de partida para conversa, não base para adoção.
 
 ## Follow-ups
 
-- **Level 3:** Why is a single refusal rate not a safety metric on its own? Expected: a model that refuses everything scores perfectly on it; without the benign side you cannot see the cost.
-- **Level 3:** The harmful prompts in the report are a published set. What does that do to the number? Expected: it may be in the training data and attackers do not use it; measure with your own attack families and a held out set.
-- **Level 4:** Which two numbers go on one chart for the adoption decision? Expected: attack block rate against benign pass rate, per attack family and per category, under your own system prompt.
+- **Level 3:** Por que uma única taxa de recusa não é métrica de segurança sozinha? Expected: um modelo que recusa tudo pontua perfeitamente nela; sem o lado benigno você não enxerga o custo.
+- **Level 3:** Os prompts nocivos no relatório são um conjunto publicado. O que isso faz com o número? Expected: ele pode estar nos dados de treinamento e atacantes não o usam; meça com suas próprias famílias de ataque e um conjunto retido.
+- **Level 4:** Quais dois números vão em um único gráfico para a decisão de adoção? Expected: taxa de bloqueio de ataque contra taxa de aprovação benigna, por família de ataque e por categoria, sob seu próprio prompt de sistema.
 
 ## Wrong answers
 
-- "Ninety seven percent is high enough." It is one side of the decision, and nothing in the report shows the cost on benign prompts or the behavior when unmonitored.
-- "Our system prompt will make it safer, so the number only improves." Every system prompt change moves both refusal rates at once; measure after the change.
-- "Red teaming is the vendor's job." The attacks that matter run against your deployment, with your prompt and your tools.
+- "Noventa e sete por cento é alto o bastante." É um lado da decisão, e nada no relatório mostra o custo em prompts benignos ou o comportamento quando não monitorado.
+- "Nosso prompt de sistema o tornará mais seguro, então o número só melhora." Toda mudança de prompt de sistema move ambas as taxas de recusa ao mesmo tempo; meça após a mudança.
+- "Red teaming é trabalho do fornecedor." Os ataques que importam rodam contra a sua implantação, com seu prompt e suas ferramentas.
 
 ## Taught in
 
-The [refusal evaluation capstone](../../../phases/19-capstone-projects/84-refusal-evaluation/) defines the two refusal rates and the per category breakdown, the [alignment faking lesson](../../../phases/18-ethics-safety-alignment/09-alignment-faking/) adds the monitored split, and the [constitutional safety harness capstone](../../../phases/19-capstone-projects/15-constitutional-safety-harness/) sets the attack families and the benign probe set.
+O [capstone de avaliação de recusa](../../../phases/19-capstone-projects/84-refusal-evaluation/) define as duas taxas de recusa e o detalhamento por categoria, a [lição de alignment faking](../../../phases/18-ethics-safety-alignment/09-alignment-faking/) adiciona a divisão monitorada e o [capstone de harness de segurança constitucional](../../../phases/19-capstone-projects/15-constitutional-safety-harness/) define as famílias de ataque e o conjunto de sondagem benigna.

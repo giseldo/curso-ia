@@ -1,6 +1,6 @@
 ---
 id: rag-or-fine-tune
-title: Retrieval or fine-tuning for the policy wiki
+title: Recuperação ou fine-tuning para a wiki de políticas
 card: rag
 kind: concept
 level: 1
@@ -16,49 +16,49 @@ related: [rag/recall-at-k-first]
 updated: 2026-11-03
 ---
 
-A product team wants an assistant that answers questions about the internal policy wiki. One engineer proposes to tune the model on the wiki pages. Another proposes to search the pages at question time and paste the matches into the prompt. Which do you pick, and in which case would you still tune the model?
+Uma equipe de produto quer um assistente que responda a perguntas sobre a wiki interna de políticas. Um engenheiro propõe ajustar o modelo (fine-tuning) nas páginas da wiki. Outro propõe buscar as páginas na hora da pergunta e colar os trechos encontrados no prompt. Qual você escolhe, e em qual caso ainda ajustaria o modelo?
 
 ## Short answer
 
-Pick retrieval for knowledge. The model never changes, the document store updates in minutes, and you can show the passages behind each answer. Tuning fits when you need a style, a tone or a reasoning pattern that a prompt cannot reach, not when you need facts.
+Escolha recuperação para conhecimento. O modelo nunca muda, o repositório de documentos atualiza em minutos e você pode mostrar as passagens por trás de cada resposta. O ajuste fino serve quando você precisa de um estilo, um tom ou um padrão de raciocínio que um prompt não alcança, não quando precisa de fatos.
 
 ## Full answer
 
-### Why retrieval wins on facts
+### Por que a recuperação vence em fatos
 
-The lesson lines the two up on five concerns:
+A lição compara os dois em cinco pontos:
 
-| Concern | Tuned model | Retrieval |
+| Ponto | Modelo ajustado | Recuperação |
 |---|---|---|
-| Cost | a training run costs from $1,000 to more than $100,000 | a query costs $0.01 to $0.10 for the embedding and the model call |
-| Freshness | stale until the next training run | re-index the changed page and the next query sees it |
-| Audit | no way to trace a fact to a page | the retrieved passages are visible and can be returned |
-| Grounding | the model still invents facts freely | the prompt tells the model to answer only from the passages |
-| Privacy | the pages are baked into the weights | the pages stay in your own store |
+| Custo | uma rodada de treino custa de $1,000 a mais de $100,000 | uma query custa de $0.01 a $0.10 pelo embedding e pela chamada ao modelo |
+| Atualização | obsoleto até o próximo treino | reindexe a página alterada e a próxima query já a vê |
+| Auditoria | sem como rastrear um fato até uma página | as passagens recuperadas são visíveis e podem ser retornadas |
+| Ancoragem | o modelo ainda inventa fatos livremente | o prompt diz ao modelo para responder apenas a partir das passagens |
+| Privacidade | as páginas ficam gravadas nos pesos | as páginas ficam no seu próprio repositório |
 
-Tuning changes the weights for good. Retrieval changes the context for one request. For facts, a temporary context is what you want.
+O ajuste fino muda os pesos de forma definitiva. A recuperação muda o contexto para uma requisição. Para fatos, um contexto temporário é o que você quer.
 
-### The one case for tuning
+### O único caso para ajuste fino
 
-When the goal is how the model writes or reasons, and prompting does not get there, tuning is the right tool. A fixed voice, a house format or a reasoning habit lives in the weights better than in a long instruction.
+Quando o objetivo é como o modelo escreve ou raciocina, e prompting não chega lá, o ajuste fino é a ferramenta certa. Uma voz fixa, um formato da casa ou um hábito de raciocínio vivem melhor nos pesos do que em uma instrução longa.
 
-### The shape of the system
+### O formato do sistema
 
-Retrieval runs in two phases. The index phase chunks each page, embeds each chunk and stores the vectors with the text. The query phase embeds the question, finds the top k chunks, builds a prompt from them and calls the model. The lesson budgets k at 5 to 10 chunks and 2,500 to 5,000 tokens of retrieved text per query.
+A recuperação roda em duas fases. A fase de indexação divide cada página em chunks, gera o embedding de cada chunk e armazena os vetores com o texto. A fase de consulta gera o embedding da pergunta, encontra os top k chunks, monta um prompt a partir deles e chama o modelo. A lição orça k entre 5 e 10 chunks e de 2,500 a 5,000 tokens de texto recuperado por query.
 
 ## Follow-ups
 
-- **Level 1:** A policy page changes. What happens in each approach? Expected: with retrieval you re-index that page and the next answer uses the new text; with a tuned model the old fact stays until you train again.
-- **Level 2:** A legal reviewer asks which page an answer came from. Which approach can show it? Expected: retrieval, because the passages that went into the prompt are known and can be returned with the answer.
-- **Level 2:** Why is the privacy story different? Expected: with retrieval the pages stay in your store and only the matched chunks go to the model for one call; with tuning the content is inside the weights of the model you deploy.
-- **Level 3:** The answer is wrong even though the right passage is in the store. Which stage do you check first? Expected: retrieval, with recall at k, because the model cannot use a passage that the search did not return.
+- **Level 1:** Uma página de política muda. O que acontece em cada abordagem? Expected: com recuperação você reindexa aquela página e a próxima resposta usa o texto novo; com um modelo ajustado o fato antigo permanece até você treinar de novo.
+- **Level 2:** Um revisor jurídico pergunta de qual página veio uma resposta. Qual abordagem consegue mostrar? Expected: recuperação, porque as passagens que entraram no prompt são conhecidas e podem ser retornadas com a resposta.
+- **Level 2:** Por que a história de privacidade é diferente? Expected: com recuperação as páginas ficam no seu repositório e apenas os chunks correspondentes vão ao modelo para uma chamada; com ajuste fino o conteúdo fica dentro dos pesos do modelo que você implanta.
+- **Level 3:** A resposta está errada mesmo com a passagem certa no repositório. Qual estágio você verifica primeiro? Expected: recuperação, com recall at k, porque o modelo não consegue usar uma passagem que a busca não retornou.
 
 ## Wrong answers
 
-- "Tune the model, because then it knows the documents." The weights hold a copy that goes stale, and nothing in the output says which page a fact came from.
-- "Retrieval is always better." A fixed style, a tone or a reasoning pattern is learned better by tuning than by a prompt.
-- "Skip the search and put the whole wiki in the prompt." The lesson budgets 2,500 to 5,000 tokens of retrieved text per query; a whole wiki does not fit, and unrelated text dilutes the prompt.
+- "Ajuste o modelo, porque assim ele passa a saber os documentos." Os pesos guardam uma cópia que fica obsoleta, e nada na saída diz de qual página um fato veio.
+- "Recuperação é sempre melhor." Um estilo fixo, um tom ou um padrão de raciocínio são aprendidos melhor por ajuste fino do que por um prompt.
+- "Pule a busca e coloque a wiki inteira no prompt." A lição orça de 2,500 a 5,000 tokens de texto recuperado por query; uma wiki inteira não cabe, e texto não relacionado dilui o prompt.
 
 ## Taught in
 
-The lesson [RAG](../../../phases/11-llm-engineering/06-rag/) compares the two approaches and builds the index and query phases.
+A lição [RAG](../../../phases/11-llm-engineering/06-rag/) compara as duas abordagens e constrói as fases de indexação e consulta.

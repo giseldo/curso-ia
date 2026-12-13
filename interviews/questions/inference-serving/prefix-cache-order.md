@@ -1,6 +1,6 @@
 ---
 id: prefix-cache-order
-title: Why one ID at the top of a prompt kills the cache
+title: Por que um ID no topo do prompt mata o cache
 card: inference-serving
 kind: debug
 level: 2
@@ -16,56 +16,56 @@ related: [scenarios/prefix-cache-inflated-benchmark]
 updated: 2026-11-03
 ---
 
-Every request to your service starts with the same long system prompt, and the prefix cache is on. The server reports almost no cached tokens, and the first token is slow. Last week a teammate added a request ID to the start of the system prompt for tracing. What happened, and what do you change?
+Toda requisição para o seu serviço começa com o mesmo system prompt longo, e o prefix cache está ligado. O servidor relata quase nenhum token em cache, e o primeiro token é lento. Na semana passada um colega adicionou um ID de requisição no início do system prompt para rastreamento. O que aconteceu e o que você muda?
 
 ## Short answer
 
-The prefix cache matches a prompt from its first token and stops at the first token that differs. A new ID at the start makes every later token a miss, so the server computes the whole prompt again on each request. Move the parts that never change to the front and put the ID after them. Then prove the fix with the cached-token counters.
+O prefix cache casa um prompt a partir do seu primeiro token e para no primeiro token que difere. Um ID novo no início faz todo token seguinte dar miss, então o servidor recalcula o prompt inteiro em cada requisição. Mova as partes que nunca mudam para a frente e coloque o ID depois delas. Depois comprove a correção com os contadores de tokens em cache.
 
 ## Full answer
 
-### Why the position matters
+### Por que a posição importa
 
-The attention values of each token depend on every token before it. So a cache can reuse a token only when the whole prefix before it is the same. The SGLang radix tree compares tokens from the first one and stops at the first difference. vLLM does the same with blocks of 16 tokens. It caches only full blocks and stops at the first block that differs.
+Os valores de atenção de cada token dependem de todos os tokens anteriores. Portanto um cache só pode reutilizar um token quando todo o prefixo antes dele é igual. A árvore radix do SGLang compara tokens a partir do primeiro e para na primeira diferença. O vLLM faz o mesmo com blocos de 16 tokens. Ele cacheia apenas blocos cheios e para no primeiro bloco que difere.
 
-### What it costs
+### Quanto custa
 
-The SGLang manual measured one system prompt of 2,999 tokens in three layouts:
+O manual do SGLang mediu um system prompt de 2,999 tokens em três layouts:
 
-| Layout | Median TTFT | Median cached tokens |
+| Layout | TTFT mediano | Tokens em cache medianos |
 |---|---|---|
-| The same prompt every time | 45.1 ms | 2998.0 |
-| A random ID at the start | 1255.3 ms | 5 |
-| The same ID at the end | 88.2 ms | 2985 |
+| O mesmo prompt toda vez | 45.1 ms | 2998.0 |
+| Um ID aleatório no início | 1255.3 ms | 5 |
+| O mesmo ID no final | 88.2 ms | 2985 |
 
-With the ID at the start, only the 5 tokens before the random digits matched. The first token took 28 times longer. With the ID at the end, the cost was 43 ms.
+Com o ID no início, apenas os 5 tokens antes dos dígitos aleatórios casaram. O primeiro token levou 28 vezes mais tempo. Com o ID no final, o custo foi 43 ms.
 
-### The fix
+### A correção
 
-1. Put the parts that never change first: the system prompt, the tool definitions and the fixed instructions.
-2. Put the parts that change rarely next, such as the documents of one session.
-3. Put the parts that change on every request last: the user question, the time and the request ID.
-4. Send the trace ID in a header or a request field, not in the prompt text.
+1. Coloque as partes que nunca mudam primeiro: o system prompt, os schemas de tools e as instruções fixas.
+2. Coloque as partes que mudam raramente em seguida, como os documentos de uma sessão.
+3. Coloque as partes que mudam em toda requisição por último: a pergunta do usuário, a hora e o ID da requisição.
+4. Envie o ID de rastreamento em um header ou em um campo da requisição, não no texto do prompt.
 
-Check the chat template too. Some templates put the date into the system prompt.
+Verifique o chat template também. Alguns templates colocam a data dentro do system prompt.
 
-### The proof
+### A prova
 
-On vLLM, read `vllm:prefix_cache_hits` and `vllm:prefix_cache_queries` from `/metrics`. The hits divided by the queries is the hit rate. On SGLang, start the server with `--enable-cache-report` and read `usage.prompt_tokens_details.cached_tokens` in each response. A good layout shows almost every prompt token as cached after the first request.
+No vLLM, leia `vllm:prefix_cache_hits` e `vllm:prefix_cache_queries` em `/metrics`. Os acertos divididos pelas consultas são a taxa de acerto. No SGLang, inicie o servidor com `--enable-cache-report` e leia `usage.prompt_tokens_details.cached_tokens` em cada resposta. Um bom layout mostra quase todo token do prompt em cache após a primeira requisição.
 
 ## Follow-ups
 
-- **Level 2:** The hit rate is still low after the fix. What is the next cause to check? Expected: a full pool, because the cache keeps old blocks only until a running request needs the memory.
-- **Level 2:** Where in a chat request does a change cost the least? Expected: in the newest message, because the template puts it last, so only that message is computed again.
-- **Level 3:** Two tenants send the same system prompt. What is the risk, and what is the control in vLLM? Expected: one tenant can learn from timing what the other sent. Send a different `cache_salt` for each tenant, so that their requests never share blocks.
-- **Level 3:** A team tunes the cache tiers and the eviction policy, and the hit rate does not move. What do you check first? Expected: the prompt text, for a value that changes on each request near the start, such as a random hash or a timestamp.
+- **Level 2:** A taxa de acerto ainda está baixa após a correção. Qual é a próxima causa a verificar? Expected: um pool cheio, porque o cache guarda blocos antigos apenas até que uma requisição em execução precise da memória.
+- **Level 2:** Onde em uma requisição de chat uma mudança custa menos? Expected: na mensagem mais recente, porque o template a coloca por último, então apenas essa mensagem é recalculada.
+- **Level 3:** Dois locatários enviam o mesmo system prompt. Qual é o risco e qual é o controle no vLLM? Expected: um locatário pode inferir pela temporização o que o outro enviou. Envie um `cache_salt` diferente para cada locatário, para que suas requisições nunca compartilhem blocos.
+- **Level 3:** Uma equipe ajusta as camadas de cache e a política de despejo, e a taxa de acerto não se move. O que você verifica primeiro? Expected: o texto do prompt, procurando um valor que muda a cada requisição perto do início, como um hash aleatório ou um timestamp.
 
 ## Wrong answers
 
-- "Give the cache more memory." A bigger pool keeps more blocks, but a prompt that differs at the first tokens has no block to reuse.
-- "The cache matches the longest shared part anywhere in the prompt." The cache matches only from the first token, so a shared part after a difference never hits.
-- "Turn on hierarchical caching." A second tier stores more prefixes. It cannot match a prefix that is different on every request.
+- "Dê mais memória ao cache." Um pool maior guarda mais blocos, mas um prompt que difere nos primeiros tokens não tem bloco para reutilizar.
+- "O cache casa a maior parte compartilhada em qualquer lugar do prompt." O cache casa apenas a partir do primeiro token, então uma parte compartilhada após uma diferença nunca dá acerto.
+- "Ligue o cache hierárquico." Uma segunda camada armazena mais prefixos. Ela não consegue casar um prefixo que é diferente em toda requisição.
 
 ## Taught in
 
-The [prefix-friendly prompts section](../../../manuals/sglang-101/sections/3-4-prefix-friendly-prompts.md) measures the three layouts, the [vLLM prefix cache section](../../../manuals/vllm-101/sections/3-2-make-repeated-prompts-hit-the-prefix-cache.md) gives the counters, and the [RadixAttention lesson](../../../phases/17-infrastructure-and-production/06-sglang-radixattention/) builds the radix tree.
+A [seção de prompts amigáveis a prefixo](../../../manuals/sglang-101/sections/3-4-prefix-friendly-prompts.md) mede os três layouts, a [seção de prefix cache do vLLM](../../../manuals/vllm-101/sections/3-2-make-repeated-prompts-hit-the-prefix-cache.md) traz os contadores, e a [lição de RadixAttention](../../../phases/17-infrastructure-and-production/06-sglang-radixattention/) constrói a árvore radix.

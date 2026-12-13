@@ -1,6 +1,6 @@
 ---
 id: logistic-loss-on-separable-data
-title: A logistic regression whose weights never stop growing
+title: Uma regressão logística cujos pesos nunca param de crescer
 card: math-classical-ml
 kind: concept
 level: 3
@@ -16,43 +16,43 @@ related: [math-classical-ml/threshold-precision-or-recall, math-classical-ml/cro
 updated: 2026-11-03
 ---
 
-You fit a logistic regression with gradient descent on a small dataset where one line separates the two classes with no errors. The loss falls at every epoch, the weights grow at every epoch, and the run never settles. A colleague proposes a squared error loss instead, because it has a clear bottom. What is happening, and what do you do?
+Você ajusta uma regressão logística com gradient descent em um conjunto de dados pequeno onde uma reta separa as duas classes sem erros. A loss cai a cada época, os pesos crescem a cada época e a execução nunca estabiliza. Um colega propõe uma loss de erro quadrático no lugar, porque ela tem um fundo claro. O que está acontecendo e o que você faz?
 
 ## Short answer
 
-On separable data the log loss has no finite minimum: scaling the weights up pushes every probability closer to its label and the loss closer to zero, so descent walks forever. Squared error through a sigmoid is a worse trade, because that cost surface is not convex and has flat regions where the gradient dies. Keep the log loss and add an L2 penalty, which gives one finite, unique minimum.
+Em dados separáveis a log loss não tem mínimo finito: escalar os pesos para cima empurra cada probabilidade para mais perto de seu rótulo e a loss para mais perto de zero, então a descida caminha para sempre. Erro quadrático após uma sigmoide é uma troca pior, porque essa superfície de custo não é convexa e tem regiões planas onde o gradiente morre. Mantenha a log loss e adicione uma penalidade L2, que gera um mínimo finito e único.
 
 ## Full answer
 
-### Why the log loss is the right loss
+### Por que a log loss é a loss certa
 
-The model is a linear score z = w x + b passed through a sigmoid, and the binary cross-entropy is minus the mean of y log p plus (1 - y) log (1 - p). For this model the loss is convex, so every local minimum is the global one and gradient descent cannot stop in a bad valley. The gradient has the same clean form as in linear regression, the mean of (p - y) times x, with p the sigmoid output instead of the raw score.
+O modelo é uma pontuação linear z = w x + b passada por uma sigmoide, e a cross-entropy binária é menos a média de y log p mais (1 - y) log (1 - p). Para esse modelo a loss é convexa, logo todo mínimo local é o global e o gradient descent não pode parar em um vale ruim. O gradiente tem a mesma forma limpa que na regressão linear, a média de (p - y) vezes x, com p sendo a saída da sigmoide em vez da pontuação bruta.
 
-### What separable data does to it
+### O que dados separáveis fazem com ela
 
-When a line classifies every point correctly, multiplying w and b by a constant above 1 leaves the line in place and moves every probability toward 0 or 1. Each such step lowers the loss, so no finite w is the minimizer. In the run you see the loss fall, the weights grow, the probabilities saturate, and the sigmoid clamp in the code start to matter. The decision boundary itself has stopped changing.
+Quando uma reta classifica todo ponto corretamente, multiplicar w e b por uma constante acima de 1 deixa a reta no lugar e move cada probabilidade em direção a 0 ou 1. Cada passo assim reduz a loss, portanto nenhum w finito é o minimizador. Na execução você vê a loss cair, os pesos crescerem, as probabilidades saturarem e o clamp da sigmoide no código passar a importar. A fronteira de decisão em si parou de mudar.
 
-### Why squared error does not help
+### Por que o erro quadrático não ajuda
 
-Squared error on a sigmoid output is not convex. It has local minima, and where the sigmoid saturates its gradient is near zero, so a confident wrong prediction gets almost no correction. The lesson's reason to avoid it for classification is exactly this shape.
+O erro quadrático em uma saída sigmoide não é convexo. Ele tem mínimos locais e, onde a sigmoide satura, seu gradiente fica perto de zero, então uma previsão errada e confiante recebe quase nenhuma correção. A razão da lição para evitá-lo na classificação é exatamente essa forma.
 
-### The fix
+### A correção
 
-Add an L2 penalty, lambda times the sum of squared weights, to the loss. Its gradient, two lambda times w, pulls every weight back toward zero at each step. The pull grows with the weights and the pull of the data loss shrinks as the probabilities saturate, so they balance at a finite point, and the minimum is unique. The library implementation in the lesson applies regularization by default for this reason.
+Adicione uma penalidade L2, lambda vezes a soma dos pesos ao quadrado, à loss. Seu gradiente, dois lambda vezes w, puxa cada peso de volta para zero a cada passo. A tração cresce com os pesos e a tração da loss dos dados encolhe conforme as probabilidades saturam, então elas se equilibram em um ponto finito, e o mínimo é único. A implementação de biblioteca na lição aplica regularização por padrão por esse motivo.
 
 ## Follow-ups
 
-- **Level 3:** Why is the cross-entropy convex for this model while squared error is not? Expected: the log of the sigmoid combines with the linear score into a convex function; squaring the gap between a sigmoid and a label creates flat regions and several local minima.
-- **Level 3:** What does the decision boundary do while the weights grow? Expected: the line w x + b = 0 barely moves; only the steepness of the sigmoid across it grows, so predictions become overconfident.
-- **Level 4:** How does the L2 penalty change each gradient step? Expected: it adds a term proportional to w to the gradient, so each step also shrinks the weights, and the shrinking balances the pull toward larger weights at a finite point.
-- **Level 4:** The data is nearly separable instead. Does the problem go away? Expected: a finite minimum exists, but the weights are large and the probabilities overconfident; the penalty still helps calibration, and a validation loss shows it.
+- **Level 3:** Por que a cross-entropy é convexa para esse modelo enquanto o erro quadrático não é? Expected: o log da sigmoide se combina com a pontuação linear em uma função convexa; elevar ao quadrado a diferença entre uma sigmoide e um rótulo cria regiões planas e vários mínimos locais.
+- **Level 3:** O que a fronteira de decisão faz enquanto os pesos crescem? Expected: a reta w x + b = 0 mal se move; apenas a inclinação da sigmoide através dela cresce, então as previsões ficam superconfiantes.
+- **Level 4:** Como a penalidade L2 altera cada passo de gradiente? Expected: ela adiciona um termo proporcional a w ao gradiente, então cada passo também encolhe os pesos, e o encolhimento equilibra a tração para pesos maiores em um ponto finito.
+- **Level 4:** Em vez disso, os dados são quase separáveis. O problema desaparece? Expected: existe um mínimo finito, mas os pesos ficam grandes e as probabilidades superconfiantes; a penalidade ainda ajuda a calibração, e uma loss de validação mostra isso.
 
 ## Wrong answers
 
-- "The falling loss means the model is still improving, let it run." The boundary stopped improving; only the confidence grows, until the weights overflow or every probability saturates.
-- "Switch to squared error for a well-defined minimum." That surface is not convex with a sigmoid output, so descent can stop in a poor local minimum, and the gradient vanishes where the sigmoid saturates.
-- "Add early stopping and call it solved." Stopping fixes the run time but leaves the weights wherever the clock ran out; a penalty gives a defined answer that does not depend on the epoch count.
+- "A loss caindo significa que o modelo ainda está melhorando, deixe rodar." A fronteira parou de melhorar; apenas a confiança cresce, até os pesos sofrerem overflow ou todas as probabilidades saturarem.
+- "Mude para erro quadrático para ter um mínimo bem definido." Essa superfície não é convexa com uma saída sigmoide, então a descida pode parar em um mínimo local ruim, e o gradiente desaparece onde a sigmoide satura.
+- "Adicione early stopping e dê o assunto por resolvido." Parar fixa o tempo de execução, mas deixa os pesos onde o relógio acabou; uma penalidade dá uma resposta definida que não depende da contagem de épocas.
 
 ## Taught in
 
-The [logistic regression lesson](../../../phases/02-ml-fundamentals/03-logistic-regression/) explains why the log loss is convex and why separable data has no finite minimizer, and the [linear regression lesson](../../../phases/02-ml-fundamentals/02-linear-regression/) introduces the L2 penalty.
+A [lição de regressão logística](../../../phases/02-ml-fundamentals/03-logistic-regression/) explica por que a log loss é convexa e por que dados separáveis não têm minimizador finito, e a [lição de regressão linear](../../../phases/02-ml-fundamentals/02-linear-regression/) introduz a penalidade L2.

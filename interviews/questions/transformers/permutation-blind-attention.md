@@ -1,6 +1,6 @@
 ---
 id: permutation-blind-attention
-title: Shuffle the words and attention does not notice
+title: Embaralhe as palavras e a atenção não percebe
 card: transformers
 kind: concept
 level: 1
@@ -16,21 +16,21 @@ related: []
 updated: 2026-11-03
 ---
 
-Take a sentence and shuffle its words. Feed both versions through a self-attention layer that has no positional signal. How do the two outputs relate, and what are the three families of fixes you would name?
+Pegue uma frase e embaralhe suas palavras. Passe ambas as versões por uma camada de self-attention que não tem sinal posicional. Como as duas saídas se relacionam e quais são as três famílias de soluções que você citaria?
 
 ## Short answer
 
-The output rows come back shuffled in the same way and nothing else changes, because attention only computes pairwise similarities between tokens. Order carries meaning in language and code, so the model needs a second signal. The three fixes are a position vector added to the embedding, a learned table or a fixed sinusoid, a rotation of the queries and keys by an angle that grows with position, and a distance penalty added to the scores.
+As linhas de saída voltam embaralhadas da mesma forma e nada mais muda, porque a atenção calcula apenas similaridades entre pares de tokens. A ordem carrega significado na linguagem e no código, então o modelo precisa de um segundo sinal. As três soluções são um vetor de posição somado ao embedding, uma tabela aprendida ou uma senoide fixa, uma rotação das queries e keys por um ângulo que cresce com a posição, e uma penalidade de distância somada aos scores.
 
 ## Full answer
 
-### Why the layer is blind
+### Por que a camada é cega
 
-The score matrix is `softmax(Q K^T / sqrt(d)) V`, built from dot products between pairs of tokens. Permute the rows of X and every dot product keeps its value; only its position in the matrix moves. The layer is permutation-equivariant by construction.
+A matriz de scores é `softmax(Q K^T / sqrt(d)) V`, construída a partir de produtos escalares entre pares de tokens. Permute as linhas de X e cada produto escalar mantém seu valor; apenas sua posição na matriz se move. A camada é equivariante à permutação por construção.
 
-### Fix one: add a position vector to the input
+### Solução um: somar um vetor de posição à entrada
 
-A learned table has one row per position, so it adds `max_context_length` times D parameters and has no row for a position past the trained length. A fixed sinusoid uses the formula
+Uma tabela aprendida tem uma linha por posição, então adiciona `max_context_length` vezes D parâmetros e não tem linha para uma posição além do comprimento treinado. Uma senoide fixa usa a fórmula
 
 ```text
 angle = p / (10000 ** (2 * k / D))
@@ -38,33 +38,33 @@ emb[p, 2k]     = sin(angle)
 emb[p, 2k + 1] = cos(angle)
 ```
 
-with no parameters. The wavelength changes geometrically across dimensions. Low dimensions have the largest angle per position and the shortest wavelength, so they encode fine position; high dimensions have the longest wavelength and encode coarse position. The vector at position p plus k is a linear function of the vector at p, which gives attention an easy way to learn relative offsets. The position vector is summed with the token vector, not concatenated, so D stays constant and the model decides per feature how much position matters.
+sem parâmetros. O comprimento de onda muda geometricamente entre as dimensões. Dimensões baixas têm o maior ângulo por posição e o menor comprimento de onda, então codificam posição fina; dimensões altas têm o maior comprimento de onda e codificam posição grossa. O vetor na posição p mais k é uma função linear do vetor em p, o que dá à atenção um jeito fácil de aprender deslocamentos relativos. O vetor de posição é somado ao vetor do token, não concatenado, então D permanece constante e o modelo decide por feature quanto a posição importa.
 
-### Fix two: rotate the queries and keys
+### Solução dois: rotacionar as queries e keys
 
-Rotary position embedding rotates each pair of coordinates in Q and K by `pos * theta_i`, with `theta_i = base ** (-2i / d_head)` and a default base of 10000. The dot product of a rotated query and a rotated key then depends only on their distance. This is the dominant choice in 2026.
+Rotary position embedding rotaciona cada par de coordenadas em Q e K por `pos * theta_i`, com `theta_i = base ** (-2i / d_head)` e base padrão de 10000. O produto escalar de uma query rotacionada e uma key rotacionada passa a depender apenas da distância entre elas. Essa é a escolha dominante em 2026.
 
-### Fix three: bias the scores
+### Solução três: aplicar viés nos scores
 
-Linear-bias attention adds `-m_h * |i - j|` to the score of query i and key j, with a slope per head. No table, no rotation, and strong extrapolation to longer inputs.
+A atenção com viés linear (linear-bias) soma `-m_h * |i - j|` ao score da query i e key j, com uma inclinação por cabeça. Sem tabela, sem rotação e forte extrapolação para entradas mais longas.
 
-### Where each one lives
+### Onde cada uma mora
 
-The first family changes the input to the first layer. The other two act inside attention, on the projections or the scores, so they follow the same shape contract as the embedding stage without touching the embedding.
+A primeira família altera a entrada da primeira camada. As outras duas atuam dentro da atenção, nas projeções ou nos scores, então seguem o mesmo contrato de shape do estágio de embedding sem tocar no embedding.
 
 ## Follow-ups
 
-- **Level 1:** Why add the two vectors instead of concatenating them? Expected: the sum keeps D constant through the network and lets the model weigh token and position per feature.
-- **Level 2:** What does a learned position table cost that a sinusoid does not? Expected: `max_context_length` times D parameters, and it cannot be indexed past the trained length.
-- **Level 2:** Why do the high dimensions of the sinusoid encode coarse position? Expected: their wavelength is longest, so they change slowly across positions.
-- **Level 3:** Where in the block does the rotation apply? Expected: to Q and K inside attention, after the projection and before the score matmul, never to V.
+- **Level 1:** Por que somar os dois vetores em vez de concatená-los? Expected: a soma mantém D constante pela rede e permite que o modelo pondere token e posição por feature.
+- **Level 2:** O que uma tabela de posição aprendida custa que uma senoide não custa? Expected: `max_context_length` vezes D parâmetros, e ela não pode ser indexada além do comprimento treinado.
+- **Level 2:** Por que as dimensões mais altas da senoide representam escala posicional ampla? Expected: seu comprimento de onda é mais longo, então mudam devagar entre as posições.
+- **Level 3:** Onde no bloco a rotação se aplica? Expected: em Q e K dentro da atenção, após a projeção e antes do matmul de scores, nunca em V.
 
 ## Wrong answers
 
-- "The softmax makes attention order-aware." The softmax normalizes a row of similarities; it has no idea which column is first.
-- "Add the position as one extra number on the embedding." One scalar cannot give the dot products a usable signal; the schemes spread position across many dimensions or into the scores.
-- "Position only matters for long sequences." A two-word sentence already changes meaning when its words swap.
+- "A softmax torna a atenção ciente da ordem." A softmax normaliza uma linha de similaridades; ela não tem ideia de qual coluna vem primeiro.
+- "Adicione a posição como um número extra no embedding." Um único escalar não dá aos produtos escalares um sinal útil; os esquemas espalham a posição por várias dimensões ou nos scores.
+- "A posição só importa para sequências longas." Uma frase de duas palavras já muda de sentido quando suas palavras trocam de lugar.
 
 ## Taught in
 
-The [positional encoding lesson](../../../phases/07-transformers-deep-dive/04-positional-encoding/) compares the three families and the [embedding capstone](../../../phases/19-capstone-projects/32-token-positional-embeddings/) builds the learned and sinusoidal tables.
+A [lição de codificação posicional](../../../phases/07-transformers-deep-dive/04-positional-encoding/) compara as três famílias e o [capstone de embeddings](../../../phases/19-capstone-projects/32-token-positional-embeddings/) constrói as tabelas aprendida e senoidal.

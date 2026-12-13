@@ -1,6 +1,6 @@
 ---
 id: multi-lora-serving-cost
-title: What many LoRA adapters cost one server
+title: O que muitos adaptadores LoRA custam a um servidor
 card: inference-serving
 kind: design
 level: 2
@@ -16,15 +16,15 @@ related: []
 updated: 2026-11-03
 ---
 
-You have twenty fine-tunes of one base model, each a LoRA adapter, and you want to serve them from one vLLM server. What do you set, what decides the cost, and what else in the server changes when LoRA is on?
+Você tem vinte fine-tunes de um mesmo modelo base, cada um sendo um adaptador LoRA, e quer servi-los em um único servidor vLLM. O que você configura, o que define o custo e o que mais no servidor muda quando LoRA está ligado?
 
 ## Short answer
 
-Turn LoRA on at startup with `--enable-lora`, name the adapters with `--lora-modules`, and let each request pick one in its `model` field. Three limits set the cost: `--max-loras`, which defaults to 1 and caps the adapters that run in one batch, `--max-lora-rank`, which defaults to 16 and reserves memory for the largest rank, and `--max-cpu-loras` for adapters kept in CPU memory ready to load. LoRA also changes the prefix cache, because the adapter is part of every block key, so two adapters never share cached blocks, and it adds CUDA graphs per adapter, so startup takes longer and uses more memory.
+Você ativa o LoRA na inicialização com `--enable-lora`, nomeie os adaptadores com `--lora-modules` e deixe cada requisição escolher um no campo `model`. Três limites definem o custo: `--max-loras`, que tem padrão 1 e limita os adaptadores que rodam em um batch, `--max-lora-rank`, que tem padrão 16 e reserva memória para o maior posto (rank), e `--max-cpu-loras` para adaptadores mantidos na memória de CPU prontos para carregar. LoRA também muda o prefix cache, porque o adaptador faz parte da chave de cada bloco, então dois adaptadores nunca compartilham blocos em cache, e adiciona grafos CUDA por adaptador, então a inicialização demora mais e usa mais memória.
 
 ## Full answer
 
-### Start it
+### Inicie
 
 ```bash
 vllm serve Qwen/Qwen3-8B \
@@ -33,48 +33,48 @@ vllm serve Qwen/Qwen3-8B \
   --max-loras 4 --max-lora-rank 64
 ```
 
-Each path is a folder in the PEFT format that most training libraries write: `adapter_config.json` and the weights in `adapter_model.safetensors`, or `adapter_model.bin`. A request picks an adapter by its name in the `model` field, and `/v1/models` lists the base model and each adapter. Requests for different adapters can run in the same batch. The manual ran this with Qwen3-0.6B and two public adapters of rank 8 and rank 64, and a chat request to each adapter returned HTTP 200.
+Cada caminho é uma pasta no formato PEFT que a maioria das bibliotecas de treinamento escreve: `adapter_config.json` e os pesos em `adapter_model.safetensors`, ou `adapter_model.bin`. Uma requisição escolhe um adaptador pelo nome no campo `model`, e `/v1/models` lista o modelo base e cada adaptador. Requisições para adaptadores diferentes podem rodar no mesmo batch. O manual rodou isso com Qwen3-0.6B e dois adaptadores públicos de rank 8 e rank 64, e uma requisição de chat para cada adaptador retornou HTTP 200.
 
-### Size the three limits
+### Dimensione os três limites
 
-| Flag | Default | What it limits |
+| Flag | Padrão | O que limita |
 |---|---|---|
-| `--max-loras` | 1 | adapters that can run in one batch on the GPU |
-| `--max-lora-rank` | 16 | the largest adapter rank the server accepts |
-| `--max-cpu-loras` | not set | adapters kept in CPU memory, ready to load |
+| `--max-loras` | 1 | adaptadores que podem rodar em um batch na GPU |
+| `--max-lora-rank` | 16 | o maior rank de adaptador que o servidor aceita |
+| `--max-cpu-loras` | não definido | adaptadores mantidos na memória de CPU, prontos para carregar |
 
-The default of one adapter per batch is low for a server with many adapters. Requests for a second adapter wait until the batch of the first adapter is done. Raise `--max-loras` to the number of adapters that are busy at the same time. Set `--max-lora-rank` to the largest rank of your adapters and not higher: the server reserves memory for the largest rank it accepts, and the documentation advises against a large default such as 256. Adapters in CPU memory load fast when a request names them, so size `--max-cpu-loras` for the adapters that are warm.
+O padrão de um adaptador por batch é baixo para um servidor com muitos adaptadores. Requisições para um segundo adaptador esperam até que o batch do primeiro adaptador termine. Aumente `--max-loras` para o número de adaptadores ocupados ao mesmo tempo. Defina `--max-lora-rank` como o maior rank dos seus adaptadores e não maior: o servidor reserva memória para o maior rank que aceita, e a documentação desaconselha um padrão grande como 256. Adaptadores na memória de CPU carregam rápido quando uma requisição os nomeia, então dimensione `--max-cpu-loras` para os adaptadores que ficam aquecidos.
 
-### Load adapters while the server runs
+### Carregue adaptadores com o servidor rodando
 
-With `VLLM_ALLOW_RUNTIME_LORA_UPDATING=True` you can post to `/v1/load_lora_adapter` with a name and a path, and to `/v1/unload_lora_adapter` to remove it. Turn this on only when you trust every caller of the server, because the route loads files from a path that the caller gives.
+Com `VLLM_ALLOW_RUNTIME_LORA_UPDATING=True` você pode enviar um POST para `/v1/load_lora_adapter` com um nome e um caminho, e para `/v1/unload_lora_adapter` para removê-lo. Ligue isso apenas quando confiar em todo chamador do servidor, porque a rota carrega arquivos de um caminho que o chamador informa.
 
-### What changes elsewhere
+### O que muda em outros lugares
 
-- **The prefix cache.** The adapter is part of each block key in vLLM and of the tree key in SGLang. Two adapters never share cached blocks, even for the same prompt. A shared system prompt is cached once per adapter, not once.
-- **CUDA graphs.** vLLM captures separate graphs for batches with an adapter. More adapters and more graph sizes add startup time and memory.
-- **Names.** Since 0.31 an adapter cannot have the name of a served model.
+- **O prefix cache.** O adaptador faz parte de cada chave de bloco no vLLM e da chave da árvore no SGLang. Dois adaptadores nunca compartilham blocos em cache, mesmo para o mesmo prompt. Um system prompt compartilhado é cacheado uma vez por adaptador, não uma vez.
+- **Grafos CUDA.** O vLLM captura grafos separados para batches com um adaptador. Mais adaptadores e mais tamanhos de grafo somam tempo de inicialização e memória.
+- **Nomes.** Desde a 0.31 um adaptador não pode ter o nome de um modelo servido.
 
-The manual did not measure the cost of the adapter count or the rank on its hardware.
+O manual não mediu o custo da contagem de adaptadores ou do rank em seu hardware.
 
-### Pick the base format with LoRA in mind
+### Escolha o formato base pensando em LoRA
 
-The lesson's picking guide says that a 4-bit GPTQ base supports LoRA adapters in vLLM, with the fast Marlin kernels, while the microscaling 4-bit formats did not support LoRA at the start of 2026. For a base model plus many fine-tuned variants, GPTQ is the 4-bit path; AWQ is the pick when there is no LoRA, and FP8 when quality must not move.
+O guia de escolha da lição diz que uma base GPTQ de 4 bits suporta adaptadores LoRA no vLLM, com os kernels rápidos Marlin, enquanto os formatos microscaling de 4 bits não suportavam LoRA no início de 2026. Para um modelo base mais muitas variantes ajustadas, GPTQ é o caminho de 4 bits; AWQ é a escolha quando não há LoRA, e FP8 quando a qualidade não pode se mover.
 
 ## Follow-ups
 
-- **Level 2:** Two tenants send the same long system prompt through two different adapters. Does the second request hit the cache? Expected: no; the adapter is part of the block key in vLLM and of the tree key in SGLang, so two adapters never share blocks even for identical tokens.
-- **Level 3:** Requests for the second adapter wait although the GPU is idle. Why? Expected: the adapter cap defaults to 1, so only one adapter runs in a batch and requests for another adapter wait until that batch is done; raise it to the number of adapters that are busy at the same time.
-- **Level 3:** Why not set the rank limit to 256 to be safe? Expected: the server reserves memory for the largest rank it accepts, so a high limit takes memory from the KV pool for adapters you do not have; set it to your largest rank.
-- **Level 4:** You also want 4-bit weights for the base model. Which format, and what does it rule out? Expected: a GPTQ 4-bit base, because it supports LoRA adapters in vLLM with the Marlin kernels; the microscaling 4-bit formats did not support LoRA at the start of 2026, so they are out until they do.
+- **Level 2:** Dois locatários enviam o mesmo system prompt longo por dois adaptadores diferentes. A segunda requisição acerta o cache? Expected: não; o adaptador faz parte da chave de bloco no vLLM e da chave da árvore no SGLang, então dois adaptadores nunca compartilham blocos mesmo para tokens idênticos.
+- **Level 3:** Chamadas para o outro adaptador ficam na fila mesmo com GPU ociosa. Por quê? Expected: o limite de adaptadores tem padrão 1, então apenas um adaptador roda em um batch e requisições para outro adaptador esperam até esse batch terminar; aumente-o para o número de adaptadores ocupados ao mesmo tempo.
+- **Level 3:** Por que não definir o limite de rank em 256 por segurança? Expected: o servidor reserva memória para o maior rank que aceita, então um limite alto toma memória do pool de KV para adaptadores que você não tem; defina-o para o seu maior rank.
+- **Level 4:** Você também quer pesos de 4 bits para o modelo base. Qual formato e o que ele descarta? Expected: uma base GPTQ de 4 bits, porque ela suporta adaptadores LoRA no vLLM com os kernels Marlin; os formatos microscaling de 4 bits não suportavam LoRA no início de 2026, então ficam fora até suportarem.
 
 ## Wrong answers
 
-- "One server per adapter is simpler." Each server would hold its own copy of the base model and its own pool; one base with adapters per request shares both, and requests for different adapters can run in the same batch.
-- "The default limits are fine." One adapter per batch makes requests for a second adapter wait, and a rank limit of 16 rejects a rank-64 adapter; set both from the adapters you serve.
-- "Enable runtime adapter loading so that operators can add adapters without a restart." The load route reads files from a path that the caller gives, so turn it on only when you trust every caller of the server.
-- "LoRA is free for the prefix cache because the base model is the same." The adapter changes the keys and values, so it is part of the block key, and two adapters never share cached blocks.
+- "Um servidor por adaptador é mais simples." Cada servidor manteria sua própria cópia do modelo base e seu próprio pool; uma base com adaptadores por requisição compartilha ambos, e requisições para adaptadores diferentes podem rodar no mesmo batch.
+- "Os limites padrão estão bons." Um adaptador por batch faz requisições para um segundo adaptador esperarem, e um limite de rank de 16 rejeita um adaptador rank 64; defina ambos a partir dos adaptadores que você serve.
+- "Habilite carregamento de adaptador em runtime para que operadores adicionem adaptadores sem reiniciar." A rota de carga lê arquivos de um caminho que o chamador informa, então ligue-a apenas quando confiar em todo chamador do servidor.
+- "LoRA é de graça para o prefix cache porque o modelo base é o mesmo." O adaptador muda as keys e values, então faz parte da chave de bloco, e dois adaptadores nunca compartilham blocos em cache.
 
 ## Taught in
 
-[Serve many fine-tunes with multi-LoRA](../../../manuals/vllm-101/sections/3-7-serve-many-fine-tunes-with-multi-lora.md) gives the flags and limits, [Prefix-friendly prompts](../../../manuals/sglang-101/sections/3-4-prefix-friendly-prompts.md) notes the tree key, and [the production quantization lesson](../../../phases/17-infrastructure-and-production/09-production-quantization/docs/en.md) pairs a 4-bit base with adapters.
+[Sirva muitos fine-tunes com multi-LoRA](../../../manuals/vllm-101/sections/3-7-serve-many-fine-tunes-with-multi-lora.md) traz as flags e limites, [Prompts amigáveis a prefixo](../../../manuals/sglang-101/sections/3-4-prefix-friendly-prompts.md) nota a chave da árvore, e [a lição de quantização em produção](../../../phases/17-infrastructure-and-production/09-production-quantization/docs/en.md) combina uma base de 4 bits com adaptadores.

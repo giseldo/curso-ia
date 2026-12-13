@@ -1,6 +1,6 @@
 ---
 id: image-tokens-per-image
-title: How much context one image costs
+title: Quanto de contexto uma imagem consome
 card: multimodal
 kind: estimate
 level: 1
@@ -16,57 +16,57 @@ related: [multimodal/vlm-three-parts]
 updated: 2026-11-03
 ---
 
-A product manager asks how much of the context window one image uses in a LLaVA-style model with a 336-pixel encoder. Give the number, say where it comes from, and say how it changes with high-resolution tiling or with a query-based bridge.
+Um gerente de produto pergunta quanto da janela de contexto uma imagem usa em um modelo no estilo LLaVA com um codificador de 336 pixels. Dê o número, diga de onde ele vem e explique como ele muda com recorte em grade de alta resolução ou com um conector de queries aprendidas.
 
 ## Short answer
 
-One image costs 576 tokens: the encoder cuts the 336-pixel image into 14-pixel patches, a 24 by 24 grid, and the projector passes every patch token through. In a 2048-token context that leaves 1472 tokens for text; at 32k or 128k it is a small share. Tiling multiplies it: a 2 by 2 grid of 336-pixel crops plus one global thumbnail gives about 2880 tokens per image, and a 1 by 3 grid plus the thumbnail gives fewer, because it has one crop less. A query-based bridge compresses any image to a fixed 32 tokens, and a resampler to 64.
+Uma imagem custa 576 tokens: o codificador divide a imagem de 336 pixels em patches de 14 pixels, uma grade de 24 por 24, e o projetor repassa todos os tokens de patch. Em um contexto de 2048 tokens isso deixa 1472 tokens para texto; em 32k ou 128k é uma fração pequena. O recorte em grade multiplica isso: uma grade 2 por 2 de recortes de 336 pixels mais uma miniatura global gera cerca de 2880 tokens por imagem, e uma grade 1 por 3 mais a miniatura gera menos, porque tem um recorte a menos. Uma ponte baseada em queries comprime qualquer imagem para 32 tokens fixos, e um resampler para 64.
 
 ## Full answer
 
-### Where the count comes from
+### De onde vem a contagem
 
 ```text
-336 / 14 = 24 patches per side
-24 x 24 = 576 patch tokens
-each token: 1024 wide from the encoder, 4096 wide after the projector
+336 / 14 = 24 patches por lado
+24 x 24 = 576 tokens de patch
+cada token: largura 1024 do codificador, largura 4096 após o projetor
 ```
 
-The earlier 224-pixel encoder gave 256 tokens. The move to 336 pixels raised the count to 576, and the training sequences stayed at 2048 tokens.
+O codificador anterior de 224 pixels gerava 256 tokens. A mudança para 336 pixels elevou a contagem para 576, e as sequências de treino permaneceram em 2048 tokens.
 
-### What it costs in context
+### O que custa no contexto
 
-| Context | One image |
+| Contexto | Uma imagem |
 |---|---|
-| 2048 | 576 tokens, leaving 1472 for text |
-| 32k | a small share |
-| 128k | a rounding error |
+| 2048 | 576 tokens, sobrando 1472 para texto |
+| 32k | uma parcela pequena |
+| 128k | erro de arredondamento |
 
-### Tiling for high resolution
+### Recorte em grade para alta resolução
 
-Documents and charts need more pixels. The tiling scheme splits the image into a 2 by 2 or 1 by 3 grid of 336-pixel crops, adds one low-resolution global view, and concatenates the tokens of every crop: about 2880 visual tokens per image for the 2 by 2 grid, and fewer for the 1 by 3 grid, which has one crop less. Reading and chart scores jumped with it.
+Documentos e gráficos precisam de mais pixels. O esquema de recorte em grade divide a imagem em uma grade 2 por 2 ou 1 por 3 de recortes de 336 pixels, adiciona uma visão global de baixa resolução e concatena os tokens de cada recorte: cerca de 2880 tokens visuais por imagem para a grade 2 por 2, e menos para a grade 1 por 3, que tem um recorte a menos. As notas de leitura e gráficos saltaram com isso.
 
-### The compressing bridges
+### As pontes de compressão
 
-A query-based bridge uses a fixed set of 32 learned query vectors that cross-attend to the patch tokens, so any image becomes 32 tokens. A resampler with 64 latents does the same at 64. The price is a bottleneck: the language model never sees the raw patches.
+Uma ponte baseada em queries usa um conjunto fixo de 32 vetores de query aprendidos que fazem atenção cruzada com os tokens de patch, então qualquer imagem vira 32 tokens. Um resampler com 64 latentes faz o mesmo em 64. O preço é um gargalo: o modelo de linguagem nunca enxerga os patches brutos.
 
-### How many tokens you need
+### De quantos tokens você precisa
 
-The ablations in the recipes lesson put the sweet spot for most tasks at 576 to 1024 visual tokens per image, 64 as too few for reading text, and 2048 or more as useful only for documents and charts. The token count explains more of the variance in benchmark scores than the connector architecture does.
+As ablações na lição de receitas colocam o ponto ideal para a maioria das tarefas entre 576 e 1024 tokens visuais por imagem, 64 como pouco demais para ler texto, e 2048 ou mais como úteis apenas para documentos e gráficos. A contagem de tokens explica mais da variância nas pontuações de benchmarks do que a arquitetura do conector.
 
 ## Follow-ups
 
-- **Level 1:** Why does a higher input resolution raise the token count? Expected: the patch size is fixed, so more pixels per side means more patches per side, and the count grows with the square of the side.
-- **Level 2:** Which tasks justify the tiling cost? Expected: text in images, charts and documents; general scene questions gain little from it.
-- **Level 2:** When does the 32-token bridge win? Expected: when the token budget binds, as with long video or many images per prompt; for one image in a long context the compression buys little.
-- **Level 3:** How do you size the budget for video? Expected: tokens per frame times frames, so a compressing bridge or heavy frame sampling is the only way to fit minutes of video; count the tokens before you pick the bridge.
+- **Level 1:** Por que uma resolução de entrada maior aumenta a contagem de tokens? Expected: o tamanho do patch é fixo, então mais pixels por lado significam mais patches por lado, e a contagem cresce com o quadrado do lado.
+- **Level 2:** Quais tarefas justificam o custo do recorte em grade? Expected: texto em imagens, gráficos e documentos; perguntas gerais sobre cenas ganham pouco com isso.
+- **Level 2:** Quando a ponte de 32 tokens vence? Expected: quando o orçamento de tokens aperta, como em vídeo longo ou muitas imagens por prompt; para uma imagem em um contexto longo a compressão traz pouco ganho.
+- **Level 3:** Como dimensionar o orçamento para vídeo? Expected: tokens por quadro vezes quadros, então uma ponte de compressão ou amostragem pesada de quadros é a única forma de caber minutos de vídeo; conte os tokens antes de escolher a ponte.
 
 ## Wrong answers
 
-- "An image costs one token, the placeholder." The placeholder is replaced by one embedding per patch token before the forward pass; the encoder grid sets the count.
-- "Higher resolution is free because the encoder is fixed." More patches means more visual tokens in the language model's sequence, and the language model's compute grows with them.
-- "The connector decides the quality, so pick the bridge first." At a fixed token count the connector barely matters; the token count and the encoder matter more.
+- "Uma imagem custa um token, o placeholder." O placeholder é substituído por um embedding por token de patch antes da passada forward; a grade do codificador define a contagem.
+- "Resolução maior é gratuita porque o codificador é fixo." Mais patches significam mais tokens visuais na sequência do modelo de linguagem, e a computação do modelo de linguagem cresce junto com eles.
+- "O conector decide a qualidade, então escolha a ponte primeiro." Em uma contagem fixa de tokens o conector quase não faz diferença; a contagem de tokens e o codificador importam mais.
 
 ## Taught in
 
-The [LLaVA lesson](../../../phases/12-multimodal-ai/05-llava-visual-instruction-tuning/) counts the tokens per image and per tiled image, the [BLIP-2 lesson](../../../phases/12-multimodal-ai/03-blip2-qformer-bridge/) explains the fixed-count bridge, and the [recipes lesson](../../../phases/12-multimodal-ai/07-open-weight-vlm-recipes/) gives the token budget ablations.
+A [lição de LLaVA](../../../phases/12-multimodal-ai/05-llava-visual-instruction-tuning/) conta os tokens por imagem e por imagem em grade, a [lição de BLIP-2](../../../phases/12-multimodal-ai/03-blip2-qformer-bridge/) explica a ponte de contagem fixa, e a [lição de receitas](../../../phases/12-multimodal-ai/07-open-weight-vlm-recipes/) traz as ablações de orçamento de tokens.

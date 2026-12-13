@@ -1,6 +1,6 @@
 ---
 id: attention-shape-bug
-title: Attention runs, and the context has the wrong shape
+title: A atenção roda, mas o contexto vem com shape errado
 card: transformers
 kind: debug
 level: 2
@@ -16,38 +16,38 @@ related: [transformers/query-key-value-lookup]
 updated: 2026-11-03
 ---
 
-An attention module between an encoder and a decoder runs without any exception, but the model's accuracy slowly falls behind the reference implementation. When you print the context tensor, its second dimension is the encoder length instead of the decoder length. Walk me through the diagnosis.
+Um módulo de atenção entre um encoder e um decoder roda sem nenhuma exceção, mas a acurácia do modelo fica lentamente atrás da implementação de referência. Quando você imprime o tensor de contexto, a segunda dimensão dele reflete o tamanho do encoder e não o do decoder. Explique o diagnóstico.
 
 ## Short answer
 
-A module that runs and still produces the wrong shape is a broadcast bug, and a silent broadcast is the worst attention bug because it degrades accuracy instead of crashing. Write the expected shapes first: scores and weights are batch by decoder length by encoder length, and the context is batch by decoder length by the encoder state width. Then find the matmul whose operands were swapped or not transposed, fix it with one transpose or reshape, and add asserts on the shapes and on the weights summing to one.
+Um módulo que roda e ainda assim produz o shape errado é um bug de broadcast, e um broadcast silencioso é o pior bug de atenção porque degrada a acurácia em vez de quebrar. Escreva os shapes esperados primeiro: scores e pesos são batch por comprimento do decoder por comprimento do encoder, e o contexto é batch por comprimento do decoder pela largura do estado do encoder. Depois encontre o matmul cujos operandos foram trocados ou não transpostos, corrija com um transpose ou reshape e adicione asserts nos shapes e na soma dos pesos igual a um.
 
 ## Full answer
 
-### The shape table
+### A tabela de shapes
 
 | Tensor | Shape |
 |---|---|
-| Encoder states H | (T_enc, d_h); d_h is twice the hidden size for a bidirectional encoder |
-| Decoder state s | (d_s,) |
-| Score for one encoder position | scalar |
-| Weights after the softmax | (T_enc,) for one decoder step |
-| Context vector | (d_h,), the same shape as one encoder state |
+| Estados do encoder H | (T_enc, d_h); d_h é o dobro do hidden size em um encoder bidirecional |
+| Estado do decoder s | (d_s,) |
+| Score para uma posição do encoder | escalar |
+| Pesos após a softmax | (T_enc,) para um passo do decoder |
+| Vetor de contexto | (d_h,), o mesmo shape de um estado do encoder |
 
-Batched over decoder steps, the weights are `(batch, T_dec, T_enc)` and the context is `(batch, T_dec, d_h)`.
+Em batch ao longo dos passos do decoder, os pesos são `(batch, T_dec, T_enc)` e o contexto é `(batch, T_dec, d_h)`.
 
-### How the wrong shape appears
+### Como o shape errado aparece
 
-The context is `weights @ H`. If the code built the scores as `H @ H.T` because the query tensor was replaced by the encoder states, the shapes still multiply and the result has the encoder length where the decoder length belongs. Nothing raises. Downstream layers broadcast or reshape the tensor and the loss keeps falling, just more slowly.
+O contexto é `weights @ H`. Se o código montou os scores como `H @ H.T` porque o tensor de query foi substituído pelos estados do encoder, os shapes ainda multiplicam e o resultado tem o comprimento do encoder onde deveria estar o comprimento do decoder. Nada levanta exceção. Camadas seguintes fazem broadcast ou reshape do tensor e a loss continua caindo, só que mais devagar.
 
-### The diagnosis steps
+### Os passos do diagnóstico
 
-1. Print the shape of every intermediate tensor and compare with the table.
-2. Check the score formula. For the additive form the projection vector collapses an attention-dimension vector to a scalar; for the dot form the query and the key must have the same width, and a bidirectional encoder doubles the key width, so the dot form fails unless a matrix W sits between them.
-3. Check which decoder state feeds the query. One classic formulation uses the state before the current step and the other uses the state after it. Mixing them gives subtly wrong gradients that are very hard to see.
-4. Fix with one transpose, reshape or projection. Refuse any fix that only silences the mismatch by broadcasting.
+1. Imprima o shape de cada tensor intermediário e compare com a tabela.
+2. Verifique a fórmula do score. Na forma aditiva, o vetor de projeção colapsa um vetor da dimensão de atenção em um escalar; na forma por produto escalar (dot), query e key precisam ter a mesma largura, e um encoder bidirecional dobra a largura da key, então o dot falha a menos que uma matriz W fique entre eles.
+3. Verifique qual estado do decoder alimenta a query. Uma formulação clássica usa o estado antes do passo atual e a outra usa o estado depois dele. Misturá-las gera gradientes sutilmente errados que são muito difíceis de enxergar.
+4. Corrija com um transpose, reshape ou projeção. Recuse qualquer correção que apenas silencie a incompatibilidade com broadcasting.
 
-### The regression test
+### O teste de regressão
 
 ```text
 assert output.shape == (batch, T_dec, d_h)
@@ -55,21 +55,21 @@ assert weights.shape == (batch, T_dec, T_enc)
 assert weights.sum(dim=-1) is close to 1
 ```
 
-The third line catches a softmax taken over the wrong axis, which is the other silent bug in this layer.
+A terceira linha pega uma softmax aplicada no eixo errado, que é o outro bug silencioso dessa camada.
 
 ## Follow-ups
 
-- **Level 2:** Which single test catches most attention bugs? Expected: the weights have shape batch by decoder length by encoder length and sum to one along the last axis.
-- **Level 2:** The score matrix comes out square in the encoder dimension. What happened? Expected: the keys were scored against themselves; the query tensor was replaced by the encoder states.
-- **Level 3:** Why does the plain dot score fail with a bidirectional encoder? Expected: the encoder state is twice the hidden width, so it no longer matches the decoder state; use the general form with a matrix between them.
-- **Level 3:** Why is the state convention a gradient problem and not a shape problem? Expected: both states have the same shape, so nothing fails; the gradient flows to the wrong step and the model learns a slightly wrong alignment.
+- **Level 2:** Qual teste único pega a maioria dos bugs de atenção? Expected: os pesos têm shape batch por comprimento do decoder por comprimento do encoder e somam um ao longo do último eixo.
+- **Level 2:** A matriz de scores sai quadrada na dimensão do encoder. O que aconteceu? Expected: as keys foram pontuadas contra elas mesmas; o tensor de query foi substituído pelos estados do encoder.
+- **Level 3:** Por que o score por produto escalar simples falha com um encoder bidirecional? Expected: o estado do encoder tem o dobro da largura oculta, então não bate mais com o estado do decoder; use a forma geral com uma matriz entre eles.
+- **Level 3:** Por que a convenção de estado é um problema de gradiente e não de shape? Expected: ambos os estados têm o mesmo shape, então nada falha; o gradiente flui para o passo errado e o modelo aprende um alinhamento levemente errado.
 
 ## Wrong answers
 
-- "Reshape the output to the expected shape and continue." The values inside are wrong; a reshape only hides the mismatch.
-- "Lower the learning rate; the model is just unstable." The run is not unstable; it is computing the wrong quantity.
-- "Add a mask to fix the shape." A mask changes which positions get weight, not the layout of the tensor.
+- "Faça reshape da saída para o shape esperado e continue." Os valores lá dentro estão errados; um reshape apenas esconde a incompatibilidade.
+- "Abaixe a learning rate; o modelo só está instável." A execução não está instável; ela está calculando a grandeza errada.
+- "Adicione uma máscara para corrigir o shape." Uma máscara muda quais posições recebem peso, não o layout do tensor.
 
 ## Taught in
 
-The [attention mechanism lesson](../../../phases/05-nlp-foundations-to-advanced/10-attention-mechanism/) gives the shape table and the shape-debugging prompt, and the [self-attention lesson](../../../phases/07-transformers-deep-dive/02-self-attention-from-scratch/) gives the projections.
+A [lição de mecanismo de atenção](../../../phases/05-nlp-foundations-to-advanced/10-attention-mechanism/) traz a tabela de shapes e o roteiro de depuração de shapes, e a [lição de self-attention](../../../phases/07-transformers-deep-dive/02-self-attention-from-scratch/) traz as projeções.

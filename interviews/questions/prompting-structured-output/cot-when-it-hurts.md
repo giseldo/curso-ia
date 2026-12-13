@@ -1,6 +1,6 @@
 ---
 id: cot-when-it-hurts
-title: Where step-by-step prompting helps and where it costs
+title: Onde prompting passo a passo ajuda e onde ele custa
 card: prompting-structured-output
 kind: concept
 level: 1
@@ -16,48 +16,48 @@ related: [prompting-structured-output/self-consistency-at-temperature-zero, prom
 updated: 2026-11-03
 ---
 
-Your team adds "think step by step" to every prompt in the product, including a high-volume classifier and the calls to a reasoning model. Where does that help, where does it hurt, and why?
+Sua equipe adiciona "pense passo a passo" em todos os prompts do produto, incluindo um classificador de alto volume e as chamadas para um modelo de raciocínio. Onde isso ajuda, onde atrapalha e por quê?
 
 ## Short answer
 
-It helps on multi-step problems, where each reasoning token becomes context for the next one and the model computes its way to the answer. It hurts on simple recall and single-step classification, where it adds 50 to 200 tokens of reasoning per query for no gain, and on reasoning models, which already run a chain of thought internally and can get worse with the extra instruction. Pick the technique per task from the accuracy requirement, the latency budget and the cost.
+Ajuda em problemas multi-etapas, onde cada token de raciocínio vira contexto para o próximo e o modelo computa o caminho até a resposta. Atrapalha em recuperação simples e classificação de passo único, onde adiciona de 50 a 200 tokens de raciocínio por query sem ganho, e em modelos de raciocínio, que já rodam uma cadeia de pensamento internamente e podem piorar com a instrução extra. Escolha a técnica por tarefa a partir do requisito de acurácia, do orçamento de latência e do custo.
 
 ## Full answer
 
-### Why it works
+### Por que funciona
 
-A transformer without a visible chain has to compress all the reasoning into the hidden state of one forward pass. With the chain, the intermediate steps are tokens, and every token extends the context for the next. On the grade-school math benchmark the lesson shows one model moving from 78 percent zero-shot to 91 percent with the phrase alone and to 95 percent with worked examples.
+Um transformer sem uma cadeia visível precisa comprimir todo o raciocínio no estado oculto de um único forward pass. Com a cadeia, os passos intermediários são tokens, e cada token estende o contexto para o próximo. No benchmark de matemática escolar, a lição mostra um modelo subindo de 78 por cento zero-shot para 91 por cento só com a frase e para 95 por cento com exemplos resolvidos.
 
-### Where it does not pay
+### Onde não se paga
 
-- **Simple factual recall and single-step classification.** There is nothing to reason through, and the chain is pure overhead.
-- **High-throughput, low-complexity tasks.** The 50 to 200 extra tokens on every call are cost and latency.
-- **Reasoning models.** They run the chain internally before they answer; the instruction is redundant and sometimes counterproductive.
-- **Wide search problems.** On the lesson's arithmetic puzzle, standard prompting solved 7.3 percent of cases, a single chain solved 4.0 percent, and a tree search over branches solved 74 percent.
+- **Recuperação factual simples e classificação de passo único.** Não há nada para raciocinar, e a cadeia é puro overhead.
+- **Tarefas de alto throughput e baixa complexidade.** Os 50 a 200 tokens extras em cada chamada viram custo e latência.
+- **Modelos de raciocínio.** Eles rodam a cadeia internamente antes de responder; a instrução é redundante e às vezes contraproducente.
+- **Problemas de busca ampla.** No quebra-cabeça aritmético da lição, prompting padrão resolveu 7.3 por cento dos casos, uma cadeia única resolveu 4.0 por cento e uma busca em árvore sobre ramificações resolveu 74 por cento.
 
-### Choose per task
+### Escolha por tarefa
 
-| Technique | Calls | Token overhead | Fits |
+| Técnica | Chamadas | Overhead de tokens | Serve para |
 |---|---|---|---|
-| Zero-shot | 1 | none | simple tasks |
-| Few-shot | 1 | 200 to 500 tokens | format matching |
-| Zero-shot chain | 1 | 50 to 200 tokens | a quick reasoning lift |
-| Few-shot chain | 1 | 300 to 600 tokens | the best single call |
-| Self-consistency with 5 samples | 5 | five times the tokens | high-stakes reasoning |
+| Zero-shot | 1 | nenhum | tarefas simples |
+| Few-shot | 1 | 200 a 500 tokens | correspondência de formato |
+| Cadeia zero-shot | 1 | 50 a 200 tokens | um ganho rápido de raciocínio |
+| Cadeia few-shot | 1 | 300 a 600 tokens | a melhor chamada única |
+| Autoconsistência com 5 amostras | 5 | cinco vezes os tokens | raciocínio de alto risco |
 
 ## Follow-ups
 
-- **Level 1:** Why does writing the steps out raise accuracy? Expected: each reasoning token becomes context for the next token, so the model computes the answer in steps instead of in one pass.
-- **Level 2:** What does the classifier pay for the extra phrase? Expected: 50 to 200 tokens of reasoning per query, which at volume is cost and latency for no accuracy gain.
-- **Level 2:** Why leave the phrase out for a reasoning model? Expected: it already runs its chain internally before the answer, so the instruction is redundant and sometimes counterproductive.
-- **Level 3:** Is there a task where a single chain is worse than a plain answer? Expected: yes, the lesson's search puzzle, where the chain solved fewer cases than standard prompting and a tree search solved most.
+- **Level 1:** Por que escrever os passos aumenta a acurácia? Expected: cada token de raciocínio vira contexto para o próximo token, então o modelo computa a resposta em etapas em vez de um único passe.
+- **Level 2:** O que o classificador paga pela frase extra? Expected: de 50 a 200 tokens de raciocínio por query, o que em volume é custo e latência sem ganho de acurácia.
+- **Level 2:** Por que deixar a frase de fora para um modelo de raciocínio? Expected: ele já roda sua cadeia internamente antes da resposta, então a instrução é redundante e às vezes contraproducente.
+- **Level 3:** Existe alguma tarefa em que uma cadeia única é pior do que uma resposta direta? Expected: sim, o quebra-cabeça de busca da lição, em que a cadeia resolveu menos casos do que o prompting padrão e uma busca em árvore resolveu a maioria.
 
 ## Wrong answers
 
-- "It never hurts, worst case it is neutral." It costs tokens on every call, and it lowered accuracy on the wide search puzzle and on reasoning models.
-- "Few-shot and chain of thought are the same thing." Few-shot shows examples; chain of thought shows reasoning; the two combine into few-shot chain of thought.
-- "Always run it at temperature zero." A single chain at zero is fine, but sampling several chains for a vote needs temperature above zero, or every sample is identical.
+- "Nunca atrapalha, no pior caso é neutro." Custa tokens em toda chamada, e reduziu a acurácia no quebra-cabeça de busca ampla e em modelos de raciocínio.
+- "Few-shot e chain of thought são a mesma coisa." Few-shot mostra exemplos; chain of thought mostra raciocínio; os dois se combinam em few-shot chain of thought.
+- "Sempre rode em temperatura zero." Uma cadeia única em zero funciona, mas amostrar várias cadeias para votação precisa de temperatura acima de zero, ou toda amostra sai idêntica.
 
 ## Taught in
 
-The lesson [few-shot and chain-of-thought](../../../phases/11-llm-engineering/02-few-shot-cot/) gives the mechanism, the benchmark table, the cases where the chain hurts and the technique comparison.
+A lição [few-shot e chain-of-thought](../../../phases/11-llm-engineering/02-few-shot-cot/) traz o mecanismo, a tabela de benchmarks, os casos em que a cadeia atrapalha e a comparação de técnicas.

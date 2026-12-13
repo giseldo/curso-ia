@@ -1,6 +1,6 @@
 ---
 id: reranker-magic-in-eval
-title: The reranker is perfect offline and worse in production
+title: O reranker é perfeito offline e piora em produção
 card: rag
 kind: debug
 level: 2
@@ -16,43 +16,43 @@ related: [rag/rerank-pool-size, rag/bi-encoder-vs-cross-encoder]
 updated: 2026-11-03
 ---
 
-A new cross-encoder reranker lifts MRR on the offline fixture to a near-perfect value. In production the same reranker makes the top result worse than the retriever alone. List the causes you check, in order, and say how each one shows up.
+Um novo reranker cross-encoder eleva o MRR no fixture offline para um valor quase perfeito. Em produção o mesmo reranker deixa o primeiro resultado pior do que o retriever sozinho. Liste as causas que você verifica, em ordem, e diga como cada uma se manifesta.
 
 ## Short answer
 
-Check the training data first: if the hand-labeled training pairs include the eval queries, the eval is a memory test and the lift is fake. Then check the pair order in production, because a cross-encoder is not symmetric and a swapped query and document collapses recall. Then check the candidate pool, because production candidates come from the real bi-encoder, and its recall at N caps what the reranker can see.
+Verifique os dados de treino primeiro: se os pares de treino rotulados manualmente incluem as queries de eval, a avaliação é um teste de memória e o ganho é falso. Depois verifique a ordem do par em produção, porque um cross-encoder não é simétrico e uma query e um documento invertidos derrubam o recall. Depois verifique o pool de candidatos, porque os candidatos de produção vêm do bi-encoder real, e o recall dele em N limita o que o reranker consegue ver.
 
 ## Full answer
 
-### Cause 1: the eval leaked into training
+### Causa 1: o conjunto de eval vazou para o treino
 
-The reranker lesson warns that if the hand-labeled training pairs include the eval queries, the rerank looks magical. The end-to-end lesson makes the point concrete: its 14 training triples resemble the eval queries, so the demo keeps the eval queries disjoint on purpose. A leak shows as a near-perfect fixture and a production result that looks like a different model.
+A lição do reranker alerta que se os pares de treino rotulados manualmente incluírem as queries de eval, o rerank parece mágico. A lição ponta a ponta deixa o ponto concreto: suas 14 triplas de treino lembram as queries de eval, então a demo mantém as queries de eval disjuntas de propósito. Um vazamento aparece como um fixture quase perfeito e um resultado em produção que parece de outro modelo.
 
-### Cause 2: the pair is swapped
+### Causa 2: o par está invertido
 
-The score for the query followed by the document is not the score for the document followed by the query. Always feed the query first. A swap shows as a collapse, not a drift, because every score is computed in the wrong direction.
+O score da query seguida do documento não é o score do documento seguido da query. Sempre passe a query primeiro. Uma inversão aparece como um colapso, não um drift, porque todo score é calculado na direção errada.
 
-### Cause 3: the pool is not the production pool
+### Causa 3: o pool não é o pool de produção
 
-An offline fixture can hand the reranker a made-up pool that always contains the gold chunk. In production the pool comes from the bi-encoder, and the reranker cannot raise recall above the bi-encoder recall at N. The lesson's fix is to pin the bi-encoder, the cross-encoder and N together; a change in any of them invalidates the eval.
+Um fixture offline pode entregar ao reranker um pool fabricado que sempre contém o chunk gabarito. Em produção o pool vem do bi-encoder, e o reranker não consegue elevar o recall acima do recall do bi-encoder em N. A correção da lição é fixar o bi-encoder, o cross-encoder e N juntos; uma mudança em qualquer um invalida a avaliação.
 
-### What to log so the next one is cheaper
+### O que registrar para o próximo caso sair mais barato
 
-Log the rank-1 cross-encoder score per query. A top score below a corpus threshold marks an out-of-domain query, and a shift in the score distribution after a release marks a regression before users do.
+Registre o score de rank-1 do cross-encoder por query. Um score máximo abaixo de um limiar do corpus marca uma query fora do domínio, e uma mudança na distribuição de scores após um release marca uma regressão antes dos usuários.
 
 ## Follow-ups
 
-- **Level 2:** How do you make the leak impossible? Expected: hold the eval queries out of the training triples strictly, even on a fixture, as the end-to-end lesson does.
-- **Level 2:** What does a swapped pair look like in the numbers? Expected: a collapse rather than a drift, because every score is computed for the wrong direction.
-- **Level 3:** Why does a synthetic candidate pool inflate the offline result? Expected: it can contain the gold chunk every time, while the real bi-encoder's recall at N caps what the reranker sees in production.
-- **Level 3:** Which one number do you log per query to catch the next regression? Expected: the rank-1 cross-encoder score; a top score below a corpus threshold marks an out-of-domain query.
+- **Level 2:** Como você torna o vazamento impossível? Expected: mantenha as queries de eval estritamente fora das triplas de treino, mesmo em um fixture, como a lição ponta a ponta faz.
+- **Level 2:** Como um par invertido aparece nos números? Expected: um colapso em vez de um drift, porque todo score é calculado para a direção errada.
+- **Level 3:** Por que um pool sintético de candidatos infla o resultado offline? Expected: ele pode conter o chunk gabarito todas as vezes, enquanto o recall do bi-encoder real em N limita o que o reranker vê em produção.
+- **Level 3:** Qual número único você registra por query para pegar a próxima regressão? Expected: o score de rank-1 do cross-encoder; um score máximo abaixo de um limiar do corpus marca uma query fora do domínio.
 
 ## Wrong answers
 
-- "The production model is a different build." Check the data and the inputs before the weights; a leak and a swapped pair both reproduce with the same weights.
-- "The fixture is too small to mean anything." Size does not create a leak; overlap between training and eval queries does.
-- "Lower N in production to match the fixture." A smaller N lowers the recall cap and makes the pipeline worse.
+- "O modelo de produção é outro build." Verifique os dados e as entradas antes dos pesos; um vazamento e um par invertido se reproduzem com os mesmos pesos.
+- "O fixture é pequeno demais para significar algo." O tamanho não cria um vazamento; sobreposição entre queries de treino e de eval sim.
+- "Abaixe N em produção para bater com o fixture." Um N menor abaixa o teto de recall e piora o pipeline.
 
 ## Taught in
 
-The lesson [cross-encoder](../../../phases/19-capstone-projects/66-reranker-cross-encoder/) names the leak, the asymmetry and the pool cap, and the lesson [end-to-end RAG](../../../phases/19-capstone-projects/69-end-to-end-rag-system/) keeps its training triples disjoint from its eval queries.
+A lição [cross-encoder](../../../phases/19-capstone-projects/66-reranker-cross-encoder/) nomeia o vazamento, a assimetria e o teto do pool, e a lição [RAG ponta a ponta](../../../phases/19-capstone-projects/69-end-to-end-rag-system/) mantém suas triplas de treino disjuntas das queries de eval.

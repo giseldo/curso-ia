@@ -1,6 +1,6 @@
 ---
 id: resolved-breakpoint-zero-hits
-title: Every breakpoint resolved and none was hit
+title: Todo breakpoint resolveu e nenhum foi atingido
 card: evidence-reverse-engineering
 kind: debug
 level: 3
@@ -16,43 +16,43 @@ related: [evidence-reverse-engineering/observed-derived-inferred, evidence-rever
 updated: 2026-11-03
 ---
 
-An agent reports "main calls `bump`, `classify` and `sum_balances`". You build the program at `-O2`, set a breakpoint on each name, and run it under the debugger. The program prints its four lines and exits with status 0, and `breakpoint list` shows every breakpoint `resolved` with `hit count = 0`. Grade the agent's claim and the seven other static claims in the plan, and name the harness mistake that would have produced a transcript with no stops on a build where the calls do happen.
+Um agente relata "main chama `bump`, `classify` e `sum_balances`". Você compila o programa em `-O2`, define um breakpoint em cada nome e o executa sob o depurador. O programa imprime suas quatro linhas e sai com status 0, e `breakpoint list` mostra cada breakpoint como `resolved` com `hit count = 0`. Avalie a afirmação do agente e as outras sete afirmações estáticas no plano, e nomeie o erro de harness que teria produzido uma transcrição sem paradas em um build onde as chamadas realmente acontecem.
 
 ## Short answer
 
-Each breakpoint resolved, so the symbol exists and a trap was written at its address; a hit count of zero after a full run with exit status 0 means no instruction fetch reached it, so for this build the call-edge claim is refuted, and only that one, because the compiler inlined all three calls and folded the sum into the constant 315. The output claim is confirmed by the four lines and the exit status, and the argument-register, field-offset, store and stride claims are not-observed, because no stop could test them, with the hit counts as the reason. The harness mistake is `--auto-continue`: such a breakpoint reports no stop and the stop hook never runs, so a first version of the harness recorded nothing even on the unoptimized build where every call happens; plain breakpoints, a stop hook and a fixed budget of `continue` commands fix it.
+Cada breakpoint resolveu, portanto o símbolo existe e uma armadilha foi escrita em seu endereço; uma contagem de acertos zero após uma execução completa com status de saída 0 significa que nenhuma busca de instrução chegou até ele, logo para este build a afirmação de aresta de chamada é refutada, e apenas essa, porque o compilador fez inline de todas as três chamadas e dobrou a soma na constante 315. A afirmação de saída é confirmada pelas quatro linhas e pelo status de saída, e as afirmações de registrador de argumento, offset de campo, armazenamento e stride são not-observed, porque nenhuma parada pôde testá-las, com as contagens de acertos como motivo. O erro de harness é `--auto-continue`: um breakpoint assim não relata parada e o stop hook nunca roda, então uma primeira versão do harness não registrou nada mesmo no build não otimizado onde toda chamada acontece; breakpoints simples, um stop hook e um orçamento fixo de comandos `continue` corrigem isso.
 
 ## Full answer
 
-### Three verdicts and never a fourth
+### Três veredictos e nunca um quarto
 
-A stop that tested a claim and agreed is `confirmed`; a stop that tested it and disagreed is `refuted`; a claim no stop could test is `not-observed`, with the reason. The ledger accepts the first two as observed records with authority `controlled-replay` and keeps the third as an open unknown. A resolved breakpoint never stands in for a run.
+Uma parada que testou uma afirmação e concordou é `confirmed`; uma parada que a testou e discordou é `refuted`; uma afirmação que nenhuma parada pôde testar é `not-observed`, com o motivo. O livro-razão aceita os dois primeiros como entradas observed com autoridade `controlled-replay` e mantém o terceiro como uma incógnita aberta. Um breakpoint resolvido nunca substitui uma execução.
 
-### What the refutation does and does not say
+### O que a refutação diz e o que não diz
 
-The claim was that `main` calls the three functions in this program. For this build and this run it does not, and the harness checked that the run completed, since a hit count of zero before exit would mean only that the run had not reached the call yet. The claim did not say the functions are dead code, and the run does not say that either: `nm` still lists them because they are external and another object could call them, and the debug information for the optimized build has four subprograms and zero inlined-subroutine entries, so even it does not record the inlining. The struct still has `balance` at offset 4 in this build; no stop read memory to show it, and `not-observed` keeps that distinction.
+A afirmação era de que `main` chama as três funções neste programa. Para este build e esta execução não chama, e o harness verificou que a execução terminou, pois uma contagem de acertos zero antes da saída significaria apenas que a execução ainda não havia chegado à chamada. A afirmação não disse que as funções são código morto, e a execução também não diz isso: `nm` ainda as lista porque são externas e outro objeto poderia chamá-las, e a informação de debug para o build otimizado tem quatro subprogramas e zero entradas de sub-rotina inline, portanto nem ela registra o inlining. A struct ainda tem `balance` no offset 4 neste build; nenhuma parada leu memória para mostrar isso, e `not-observed` preserva essa distinção.
 
-### The unoptimized run for contrast
+### A execução não otimizada para contraste
 
-The same plan on the `-O0` build produced eleven stops: hit counts 1, 3, 1 for the three names and 2, 1, 1, 1 for the four edge breakpoints placed at the target and fall-through of two conditional branches. The watchpoint on `a->balance` fired once with old value 250 and new value 255, which is one write of `by` equal to 5, and the first row of memory read at the entry stop decoded word by word against the DWARF offsets. All eight claims ended `confirmed` there.
+O mesmo plano no build `-O0` produziu onze paradas: contagens de acertos 1, 3, 1 para os três nomes e 2, 1, 1, 1 para os quatro breakpoints de aresta colocados no alvo e no fall-through de dois desvios condicionais. O watchpoint em `a->balance` disparou uma vez com valor antigo 250 e valor novo 255, que é uma escrita de `by` igual a 5, e a primeira linha de memória lida na parada de entrada decodificou word por word contra os offsets DWARF. Todas as oito afirmações terminaram `confirmed` ali.
 
-### Two more transcript traps
+### Mais duas armadilhas de transcrição
 
-An address breakpoint set without naming the module stays `unresolved` with `hit count = 0` for the whole run, because a bare number before the process exists has no section behind it; the form that connects a listing address to a load address names the module. And the first `continue` after the process has exited ends the whole command file unless `interpreter.stop-command-source-on-error` is false, so `breakpoint list` never runs and the transcript has no hit counts to read.
+Um breakpoint de endereço definido sem nomear o módulo permanece `unresolved` com `hit count = 0` por toda a execução, porque um número isolado antes de o processo existir não tem seção por trás; a forma que conecta um endereço de listagem a um endereço de carga nomeia o módulo. E o primeiro `continue` após o processo ter saído encerra todo o arquivo de comandos a menos que `interpreter.stop-command-source-on-error` seja false, então `breakpoint list` nunca roda e a transcrição não tem contagens de acertos para ler.
 
 ## Follow-ups
 
-- **Level 3:** Why does the run refute the call edges without making the functions dead code? Expected: the claim was about this program's `main`; the functions are exported and another object could call them.
-- **Level 3:** Where does the watchpoint on `a->balance` go in the optimized run? Expected: nowhere; it is set at the `bump` stop, which never happens, so the store claim is not-observed; a register-resident local would never fire either.
-- **Level 4:** The transcript stops before `breakpoint list`. What happened and what changes? Expected: a `continue` after exit ended the command file; set the interpreter not to stop sourcing on error so the table prints.
-- **Level 4:** Why keep the transcript and not only the verdicts? Expected: the verdicts are derived from it, anyone can re-derive them, and its header records the command line and the debugger version.
+- **Level 3:** Por que a execução refuta as arestas de chamada sem tornar as funções código morto? Expected: a afirmação era sobre a `main` deste programa; as funções são exportadas e outro objeto poderia chamá-las.
+- **Level 3:** Onde vai o watchpoint em `a->balance` na execução otimizada? Expected: a lugar nenhum; ele é definido na parada de `bump`, que nunca acontece, então a afirmação de armazenamento é not-observed; uma variável local em registrador também nunca dispararia.
+- **Level 4:** A transcrição para antes de `breakpoint list`. O que aconteceu e o que muda? Expected: um `continue` após a saída encerrou o arquivo de comandos; configure o interpretador para não parar a leitura em caso de erro para que a tabela seja impressa.
+- **Level 4:** Por que manter a transcrição e não apenas os veredictos? Expected: os veredictos são derivados dela, qualquer pessoa pode rederivá-los, e seu cabeçalho registra a linha de comando e a versão do depurador.
 
 ## Wrong answers
 
-- "Hit count zero means the functions are dead code." It means no fetch reached them in this run of this build; they are exported and other callers are possible.
-- "`nm` lists them, so they are called." The symbol table lists exported functions; the debug information shows four subprograms and no inlined entries.
-- "Use auto-continue so the transcript stays clean." An auto-continue breakpoint reports no stop and the hook never runs; the clean transcript is empty evidence.
+- "Contagem de acertos zero significa que as funções são código morto." Significa que nenhuma busca chegou a elas nesta execução deste build; elas são exportadas e outros chamadores são possíveis.
+- "`nm` as lista, então são chamadas." A tabela de símbolos lista funções exportadas; a informação de debug mostra quatro subprogramas e nenhuma entrada inline.
+- "Use auto-continue para manter a transcrição limpa." Um breakpoint auto-continue não relata parada e o hook nunca roda; a transcrição limpa é evidência vazia.
 
 ## Taught in
 
-The [dynamic analysis lesson](../../../phases/13-tools-and-protocols/42-dynamic-analysis-of-your-own-program/) runs both builds and grades every claim, and the [evidence lesson](../../../phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns/) stores the verdicts as observed records and the rest as unknowns.
+A [lição de análise dinâmica](../../../phases/13-tools-and-protocols/42-dynamic-analysis-of-your-own-program/) executa ambos os builds e avalia cada afirmação, e a [lição de evidência](../../../phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns/) armazena os veredictos como registros observed e o restante como incógnitas.

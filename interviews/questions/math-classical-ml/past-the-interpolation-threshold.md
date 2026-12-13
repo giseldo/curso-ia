@@ -1,6 +1,6 @@
 ---
 id: past-the-interpolation-threshold
-title: Test error that falls, spikes and falls again
+title: Erro de teste que cai, dá pico e cai de novo
 card: math-classical-ml
 kind: concept
 level: 4
@@ -16,51 +16,51 @@ related: [math-classical-ml/bag-or-boost-the-base-model, math-classical-ml/compa
 updated: 2026-11-03
 ---
 
-A team keeps growing a model. Test error falls, then spikes as the parameter count approaches the number of training rows, then falls again as they keep going. The classical U-shaped curve predicts the spike but not the second fall. Explain what the curve shows, and give the team a rule about model size.
+Uma equipe continua aumentando um modelo. O erro de teste cai, depois dá um pico quando a contagem de parâmetros se aproxima do número de linhas de treino, e então cai de novo conforme eles continuam aumentando. A curva clássica em forma de U prevê o pico, mas não a segunda queda. Explique o que a curva mostra e dê à equipe uma regra sobre o tamanho do modelo.
 
 ## Short answer
 
-The spike sits at the interpolation threshold, where the model has just enough capacity to fit every training row and is forced into one specific, noise-sensitive solution, so variance peaks. Past it, many solutions fit the training data and gradient descent's implicit regularization picks a simple one, so error falls again. That is double descent. The rule: stay well below the threshold with explicit regularization, or go well past it; the worst place to sit is on it.
+O pico fica no limiar de interpolação, onde o modelo tem capacidade exatamente suficiente para ajustar cada linha de treino e é forçado a uma solução específica e sensível a ruído, fazendo a variância atingir o máximo. Além dele, muitas soluções ajustam os dados de treino e a regularização implícita do gradient descent escolhe uma simples, então o erro cai de novo. Isso é double descent. A regra: fique bem abaixo do limiar com regularização explícita, ou vá bem além dele; o pior lugar para ficar é sobre ele.
 
 ## Full answer
 
-### The classical picture
+### O quadro clássico
 
-Expected error is squared bias plus variance plus irreducible noise. As capacity grows, bias falls and variance rises, and the sum has one minimum. The classical rule was that more capacity past that point always hurts.
+O erro esperado é viés ao quadrado mais variância mais ruído irredutível. Conforme a capacidade cresce, o viés cai e a variância sobe, e a soma tem um mínimo. A regra clássica era que mais capacidade além desse ponto sempre prejudica.
 
-### The three regimes
+### Os três regimes
 
-| Regime | Parameters against rows | Behavior |
+| Regime | Parâmetros contra linhas | Comportamento |
 |---|---|---|
-| Underparameterized | far fewer | the classical trade-off applies |
-| Interpolation threshold | about equal | variance peaks, test error spikes |
-| Overparameterized | far more | implicit regularization, test error falls |
+| Subparametrizado | muito menos | vale o trade-off clássico |
+| Limiar de interpolação | quase igual | variância atinge o pico, erro de teste dispara |
+| Superparametrizado | muito mais | regularização implícita, erro de teste cai |
 
-At the threshold the model can just barely thread every training point, and a small change in the data moves the fit a lot. Past it, the training data no longer pins down one solution, and the learning algorithm chooses among the many that fit. Gradient descent tends to pick a simple one, and that bias toward simplicity is why heavily overparameterized networks generalize.
+No limiar o modelo mal consegue costurar cada ponto de treino, e uma pequena mudança nos dados desloca muito o ajuste. Além dele, os dados de treino não fixam mais uma única solução, e o algoritmo de aprendizado escolhe entre as muitas que se ajustam. O gradient descent tende a escolher uma simples, e esse viés em direção à simplicidade é o motivo pelo qual redes fortemente superparametrizadas generalizam.
 
-### What the lesson adds
+### O que a lição acrescenta
 
-- The pattern appears in linear models, decision trees and neural networks.
-- More data can hurt near the threshold, because adding rows moves the threshold under a fixed model. That is the sample-wise form. Training longer can produce the same curve over epochs.
-- Regularization smooths and lowers the peak but does not remove it.
+- O padrão aparece em modelos lineares, árvores de decisão e redes neurais.
+- Mais dados podem prejudicar perto do limiar, porque adicionar linhas move o limiar sob um modelo fixo. Essa é a forma por amostras. Treinar por mais tempo pode produzir a mesma curva ao longo das épocas.
+- A regularização suaviza e reduz o pico, mas não o remove.
 
-### The rule for the team
+### A regra para a equipe
 
-Measure where the threshold is: training error reaches zero and test error peaks at about the same size. Then size the model far from it on one side or the other. Below it, use explicit regularization and the classical diagnostics. Above it, keep going and verify with learning curves rather than with the classical intuition.
+Meça onde está o limiar: o erro de treino chega a zero e o erro de teste atinge o pico aproximadamente no mesmo tamanho. Depois dimensione o modelo longe dele, de um lado ou do outro. Abaixo dele, use regularização explícita e os diagnósticos clássicos. Acima dele, continue avançando e verifique com curvas de aprendizado em vez de usar a intuição clássica.
 
 ## Follow-ups
 
-- **Level 3:** How do you recognize the threshold in a training log? Expected: training error reaches zero and test error is at its worst at about the same model size or epoch.
-- **Level 4:** Why can adding data hurt in this regime? Expected: more rows move the threshold; a fixed model that was past it can land on it, which is the sample-wise form.
-- **Level 4:** What does regularization do to the peak? Expected: it smooths and lowers the peak but does not remove it.
-- **Level 4:** Does this make the bias-variance trade-off wrong? Expected: no; it holds below the threshold and is incomplete above it, where the implicit bias of the optimizer takes over.
+- **Level 3:** Como reconhecer o limiar em um log de treino? Expected: o erro de treino chega a zero e o erro de teste está no seu pior ponto aproximadamente no mesmo tamanho de modelo ou época.
+- **Level 4:** Por que adicionar dados pode prejudicar nesse regime? Expected: mais linhas movem o limiar; um modelo fixo que estava além dele pode cair sobre ele, que é a forma por amostras.
+- **Level 4:** O que a regularização faz com o pico? Expected: ela suaviza e reduz o pico, mas não o remove.
+- **Level 4:** Isso torna o trade-off viés-variância errado? Expected: não; ele vale abaixo do limiar e é incompleto acima dele, onde o viés implícito do otimizador assume o controle.
 
 ## Wrong answers
 
-- "The second fall is a measurement error." It appears in linear models, trees and networks, and in both the sample-wise and epoch-wise forms.
-- "Make the model as big as the budget allows and stop thinking about it." Bigger past the threshold works, but sitting on the threshold is the worst outcome; size the model deliberately away from it.
-- "Regularization removes the problem." It smooths and lowers the peak; it does not remove it.
+- "A segunda queda é um erro de medição." Ela aparece em modelos lineares, árvores e redes, e tanto na forma por amostras quanto por épocas.
+- "Faça o modelo tão grande quanto o orçamento permitir e pare de pensar nisso." Maior além do limiar funciona, mas ficar sobre o limiar é o pior resultado; dimensione o modelo deliberadamente longe dele.
+- "A regularização remove o problema." Ela suaviza e reduz o pico; ela não o remove.
 
 ## Taught in
 
-The [bias-variance lesson](../../../phases/02-ml-fundamentals/10-bias-variance/) derives the decomposition and describes double descent and its three regimes.
+A [lição de viés e variância](../../../phases/02-ml-fundamentals/10-bias-variance/) deriva a decomposição e descreve o double descent e seus três regimes.

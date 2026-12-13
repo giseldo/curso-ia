@@ -1,6 +1,6 @@
 ---
 id: weight-matrix-rows-and-columns
-title: Read the shapes of a 2-3-1 network from its Layer class
+title: Ler os shapes de uma rede 2-3-1 pela classe Layer
 card: deep-learning
 kind: code-reading
 level: 2
@@ -16,7 +16,7 @@ related: [deep-learning/xor-needs-a-hidden-layer, deep-learning/missing-zero-gra
 updated: 2026-11-03
 ---
 
-This Layer class comes from a pure Python forward pass.
+Esta classe Layer vem de um passo forward em Python puro.
 
 ```python
 class Layer:
@@ -39,49 +39,49 @@ class Layer:
         return self.last_output
 ```
 
-For a 2-3-1 network, give the shape of each weight matrix and bias. Then say what happens when someone builds the hidden layer as `Layer(n_inputs=3, n_neurons=2)` by mistake.
+Para uma rede 2-3-1, dê o shape de cada matriz de pesos e viés. Depois diga o que acontece quando alguém constrói a camada oculta como `Layer(n_inputs=3, n_neurons=2)` por engano.
 
 ## Short answer
 
-The hidden weights form a 3 by 2 matrix, one row per neuron and one column per input, with a bias of length 3; the output weights form a 1 by 3 matrix with a bias of length 1. The swapped call builds a 2 by 3 matrix: zip pairs each row's three weights with the two inputs and stops at the shorter one, the layer returns two values instead of three, and the output layer's zip truncates again. Nothing raises, and the network computes the wrong function.
+Os pesos ocultos formam uma matriz 3 por 2, uma linha por neurônio e uma coluna por entrada, com viés de comprimento 3; os pesos de saída formam uma matriz 1 por 3 com viés de comprimento 1. A chamada invertida constrói uma matriz 2 por 3: zip pareia os três pesos de cada linha com as duas entradas e para na menor, a camada retorna dois valores em vez de três e o zip da camada de saída trunca de novo. Nada lança erro, e a rede computa a função errada.
 
 ## Full answer
 
-### The rule and the table
+### A regra e a tabela
 
-The weight matrix of a layer has shape (neurons in this layer, neurons in the previous layer). Rows match the current layer, columns match the previous one.
+A matriz de pesos de uma camada tem shape (neurônios nesta camada, neurônios na camada anterior). Linhas correspondem à camada atual, colunas correspondem à anterior.
 
-| Step | Operation | Shapes | Result |
+| Passo | Operação | Shapes | Resultado |
 |---|---|---|---|
-| Input | x | | (2,) |
-| Hidden linear | W1 x + b1 | W1 (3, 2), b1 (3,) | (3,) |
-| Hidden activation | sigmoid | | (3,) |
-| Output linear | W2 h + b2 | W2 (1, 3), b2 (1,) | (1,) |
-| Output activation | sigmoid | | (1,) |
+| Entrada | x | | (2,) |
+| Linear oculta | W1 x + b1 | W1 (3, 2), b1 (3,) | (3,) |
+| Ativação oculta | sigmoide | | (3,) |
+| Linear de saída | W2 h + b2 | W2 (1, 3), b2 (1,) | (1,) |
+| Ativação de saída | sigmoide | | (1,) |
 
-In the class, `len(self.weights)` is the neuron count and each row has `n_inputs` entries. The forward loop computes one dot product per row, adds that row's bias, and applies the sigmoid. The output of one layer is the input list of the next.
+Na classe, `len(self.weights)` é a contagem de neurônios e cada linha tem `n_inputs` entradas. O loop forward calcula um produto escalar por linha, soma o viés daquela linha e aplica a sigmoide. A saída de uma camada é a lista de entrada da próxima.
 
-### What the swapped call does
+### O que a chamada invertida faz
 
-`Layer(n_inputs=3, n_neurons=2)` allocates two rows of three weights. The forward pass receives a two element input. Python's zip stops at the shorter sequence, so each row uses only its first two weights and the third is ignored. The layer returns two values. The output layer was built for three inputs, so its zip drops a weight too. No exception, no warning, and a model whose parameters are partly dead. A matrix library would raise on the inner size mismatch; this loop does not, which is why the lesson calls shape tracking the most important debugging skill in deep learning.
+`Layer(n_inputs=3, n_neurons=2)` aloca duas linhas de três pesos. O passo forward recebe uma entrada de dois elementos. O zip do Python para na sequência mais curta, então cada linha usa apenas seus dois primeiros pesos e o terceiro é ignorado. A camada retorna dois valores. A camada de saída foi construída para três entradas, logo seu zip também descarta um peso. Nenhuma exceção, nenhum aviso, e um modelo cujos parâmetros estão parcialmente mortos. Uma biblioteca matricial lançaria erro na incompatibilidade de tamanho interno; esse loop não lança, razão pela qual a lição chama o rastreamento de shapes da habilidade de depuração mais importante em deep learning.
 
-### Make it fail loudly
+### Faça falhar ruidosamente
 
-Add an assertion in forward that the input length equals the number of columns, or let the Network class check that each layer's input count equals the previous layer's neuron count when it is built.
+Adicione uma asserção no forward de que o comprimento da entrada é igual ao número de colunas, ou deixe a classe Network verificar que a contagem de entradas de cada camada é igual à contagem de neurônios da camada anterior quando ela é construída.
 
 ## Follow-ups
 
-- **Level 2:** How many parameters does the 2-3-1 network have? Expected: nine in the hidden layer, six weights and three biases, and four in the output layer, three weights and one bias.
-- **Level 2:** Why does the loop not raise on the swapped shapes? Expected: zip stops at the shorter sequence, so extra weights are ignored and no error occurs; a matrix library would raise on the mismatch.
-- **Level 3:** Where do you put a check so the bug fails at once? Expected: an assertion in forward that the input length equals the column count, or a shape check between layers when the Network is built.
-- **Level 3:** A text model has a hidden state 768 wide and its input is one token id. Does the rule still hold? Expected: yes; the embedding maps the token to a 768 vector, and each later matrix has rows equal to its own width and columns equal to the previous width.
+- **Level 2:** Quantos parâmetros a rede 2-3-1 tem? Expected: nove na camada oculta, seis pesos e três vieses, e quatro na camada de saída, três pesos e um viés.
+- **Level 2:** Por que o loop não lança erro nos shapes invertidos? Expected: zip para na sequência mais curta, então pesos extras são ignorados e nenhum erro ocorre; uma biblioteca matricial lançaria erro na incompatibilidade.
+- **Level 3:** Onde você coloca uma verificação para que o bug falhe na hora? Expected: uma asserção no forward de que o comprimento da entrada é igual à contagem de colunas, ou uma verificação de shape entre camadas quando a Network é construída.
+- **Level 3:** Um modelo de texto tem estado oculto de largura 768 e sua entrada é um id de token. A regra ainda vale? Expected: sim; o embedding mapeia o token para um vetor de 768, e cada matriz posterior tem linhas iguais à sua própria largura e colunas iguais à largura anterior.
 
 ## Wrong answers
 
-- "The weight matrix is inputs by neurons, so 2 by 3 for the hidden layer." In this class each row holds one neuron's weights across all inputs, so the matrix is neurons by inputs.
-- "A wrong shape always raises an error." A library matmul raises; this loop with zip does not, and a framework can broadcast a wrong shape silently.
-- "There is one bias per input." A bias belongs to a neuron, so there is one per output of the layer.
+- "A matriz de pesos é entradas por neurônios, então 2 por 3 para a camada oculta." Nesta classe cada linha guarda os pesos de um neurônio ao longo de todas as entradas, portanto a matriz é neurônios por entradas.
+- "Um shape errado sempre lança um erro." Um matmul de biblioteca lança; este loop com zip não lança, e um framework pode fazer broadcasting de um shape errado silenciosamente.
+- "Existe um viés por entrada." Um viés pertence a um neurônio, então há um por saída da camada.
 
 ## Taught in
 
-The [multi-layer networks lesson](../../../phases/03-deep-learning-core/02-multi-layer-networks/) builds this Layer class and traces the dimensions of the 2-3-1 network.
+A [lição de redes multicamadas](../../../phases/03-deep-learning-core/02-multi-layer-networks/) constrói essa classe Layer e rastreia as dimensões da rede 2-3-1.

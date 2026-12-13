@@ -1,6 +1,6 @@
 ---
 id: five-minute-detection
-title: Catch a leaking prompt within five minutes
+title: Detecte um prompt vazando em até cinco minutos
 card: production-mlops
 kind: design
 level: 3
@@ -16,51 +16,51 @@ related: [production-mlops/drift-score-on-prompts, production-mlops/keep-every-e
 updated: 2026-11-03
 ---
 
-A regression ships. One of your prompts starts to leak fake customer identifiers in about one answer in a hundred. Design the observability pipeline so that an alert reaches a person within five minutes of the first bad answer, and say what each stage adds to that clock.
+Uma regressão vai para produção. Um dos seus prompts começa a vazar identificadores fictícios de clientes em cerca de uma resposta a cada cem. Projete o pipeline de observabilidade para que um alerta chegue a uma pessoa em até cinco minutos após a primeira resposta ruim e diga quanto cada etapa acrescenta a esse relógio.
 
 ## Short answer
 
-Instrument every model call with GenAI-convention spans and ship them over OTLP to a collector. Run a cheap pattern check on every output at the collector, run a judge over the sampled traces on a short schedule, write the scores back as eval spans, export the aggregates as metrics, and alert when the leak score crosses a threshold. The five minutes are the sum of the scrape interval, the judge batch window and the alert routing, so each stage has to be short, and the sampler must keep enough traffic to see a one-in-a-hundred event. The five-minute target covers only the leaks that the pattern flags or the sampler keeps.
+Instrumente toda chamada ao modelo com spans na convenção GenAI e envie-os via OTLP para um coletor. Execute uma checagem barata por padrão em toda saída no coletor, rode um juiz sobre os traces amostrados em uma agenda curta, grave os scores de volta como spans de eval, exporte os agregados como métricas e alerte quando o score de vazamento cruzar um limiar. Os cinco minutos são a soma do intervalo de scrape, da janela de batch do juiz e do roteamento de alertas, então cada etapa precisa ser curta e o amostrador precisa reter tráfego suficiente para enxergar um evento de um em cem. A meta de cinco minutos cobre apenas os vazamentos que o padrão sinaliza ou que o amostrador retém.
 
 ## Full answer
 
-### The stages and their share of the clock
+### As etapas e sua fatia no relógio
 
-| Stage | What it adds | Time it costs |
+| Etapa | O que acrescenta | Tempo que custa |
 |---|---|---|
-| instrumentation and OTLP export | the span with the output | seconds |
-| collector with tail sampling | the decision to keep the trace | seconds, plus the buffer wait |
-| pattern check on the output | an instant flag for identifier shapes | none worth counting |
-| judge over sampled traces | a score for leaks the pattern misses | the batch window |
-| eval spans and metrics export | the aggregate the alert reads | the scrape interval |
-| alert rule and routing | the page | the evaluation interval plus routing |
+| instrumentação e exportação OTLP | o span com a saída | segundos |
+| coletor com tail sampling | a decisão de manter o trace | segundos, mais a espera do buffer |
+| checagem de padrão na saída | um sinal instantâneo para formatos de identificador | desprezível |
+| juiz sobre traces amostrados | um score para vazamentos que o padrão perde | a janela de batch |
+| spans de eval e exportação de métricas | o agregado que o alerta lê | o intervalo de scrape |
+| regra de alerta e roteamento | o acionamento do pager | o intervalo de avaliação mais roteamento |
 
-The capstone's eval job reads the last fifteen minutes of sampled traces. For a five-minute target, the judge has to run every minute on the newest traces, or the batch window alone eats the budget.
+O job de eval do capstone lê os últimos quinze minutos de traces amostrados. Para uma meta de cinco minutos, o juiz precisa rodar a cada minuto nos traces mais recentes, senão a janela de batch sozinha consome o orçamento.
 
-### Make the rare event visible
+### Torne o evento raro visível
 
-At one leak in a hundred, a sampler that keeps a tenth of the successes sees one leak in a thousand answers. At high volume that is fine, and at low volume it is blind. Run a pattern check for identifier shapes on every output at the collector, as the production application capstone does in its output guardrail, and keep every trace that the check flags. The judge then scores the paraphrased leaks on the sampled share only. A paraphrased leak in an unsampled trace gets no score and fires no alert.
+Com um vazamento em cem, um amostrador que retém um décimo dos sucessos enxerga um vazamento em mil respostas. Em alto volume isso funciona, mas em baixo volume fica cego. Rode uma checagem de padrão para formatos de identificador em toda saída no coletor, como faz o projeto de app em produção em seu guardrail de saída, e retenha todo trace que a checagem sinalizar. O juiz então pontua os vazamentos parafraseados apenas na fatia amostrada. Um vazamento parafraseado em um trace não amostrado não recebe score nem dispara alerta.
 
-### The alert chain
+### A cadeia de alertas
 
-Eval scores land as eval spans linked to the parent trace. A metrics exporter aggregates them, an alert rule fires when the leak score in a window crosses the threshold, and the alert manager routes warnings to chat and critical breaches to the pager.
+Os scores de eval chegam como spans de eval ligados ao trace pai. Um exportador de métricas os agrega, uma regra de alerta dispara quando o score de vazamento em uma janela cruza o limiar e o gerenciador de alertas envia avisos para o chat e violações críticas para o pager.
 
-### Prove it
+### Comprove
 
-The capstone's regression probe injects a bug that leaks fake identifiers in one percent of answers and measures the time from deployment to the alert. Detection is the part of the recovery that the dashboard owns. The fix is the rollback, and that belongs to the release path.
+A sonda de regressão do capstone injeta um bug que vaza IDs simulados em um por cento das respostas e mede o tempo do deploy até o alerta. A detecção é a parte da recuperação que pertence ao painel. A correção é o rollback, e isso pertence ao caminho de release.
 
 ## Follow-ups
 
-- **Level 3:** Which stage usually dominates the five minutes? Expected: the judge batch window. A job that runs every fifteen minutes cannot meet a five-minute target.
-- **Level 3:** The sampler drops nine of every ten successes. What happens to detection when the leak rate is one percent? Expected: it sees one leak in a thousand answers, so at low traffic the detection takes longer. Keep every trace that a cheap pattern check flags.
-- **Level 4:** How do you prove the pipeline meets the target? Expected: inject the regression on purpose, as the capstone does, and measure the time from the deployment to the alert.
+- **Level 3:** Qual etapa costuma dominar os cinco minutos? Expected: a janela de batch do juiz. Um job que roda a cada quinze minutos não consegue cumprir uma meta de cinco minutos.
+- **Level 3:** O amostrador descarta nove de cada dez sucessos. O que acontece com a detecção quando a taxa de vazamento é de um por cento? Expected: ele enxerga um vazamento em mil respostas, então em tráfego baixo a detecção demora mais. Retenha todo trace que uma checagem barata de padrão sinalizar.
+- **Level 4:** Como você prova que o pipeline cumpre a meta? Expected: injete a regressão de propósito, como faz o capstone, e meça o tempo do deploy até o alerta.
 
 ## Wrong answers
 
-- "Run the judge on every trace." At volume that costs more than the model calls. Sample, and filter with a cheap check first.
-- "A daily eval report is enough." A day of leaked identifiers is the incident. The target is minutes.
-- "The pattern check catches everything." Patterns miss paraphrases. The judge catches what the pattern misses, and the pattern keeps the judge affordable.
+- "Rodar o juiz em todo trace." Em volume, isso custa mais que as chamadas ao modelo. Amostre e filtre antes com uma checagem barata.
+- "Um relatório diário de eval basta." Um dia inteiro de identificadores vazados é o incidente. A meta é em minutos.
+- "A checagem de padrão pega tudo." Padrões deixam passar paráfrases. O juiz pega o que o padrão perde, e o padrão mantém o juiz acessível.
 
 ## Taught in
 
-The [observability dashboard capstone](../../../phases/19-capstone-projects/11-llm-observability-dashboard/) builds the ingest, eval and alert chain and measures detection time with an injected regression, and the [production app lesson](../../../phases/11-llm-engineering/13-production-app/) gives the pattern-based output guardrail.
+O [capstone de painel de observabilidade](../../../phases/19-capstone-projects/11-llm-observability-dashboard/) constrói a cadeia de ingestão, eval e alerta e mede o tempo de detecção com uma regressão injetada, e a [lição da aplicação de produção](../../../phases/11-llm-engineering/13-production-app/) traz o guardrail de saída baseado em padrões.

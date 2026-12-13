@@ -1,6 +1,6 @@
 ---
 id: a2a-card-before-the-call
-title: What an A2A client reads before its first message
+title: O que um cliente A2A lê antes da primeira mensagem
 card: protocols
 kind: concept
 level: 1
@@ -16,51 +16,51 @@ related: [protocols/a2a-rejected-task-loop]
 updated: 2026-11-03
 ---
 
-Your planner agent must delegate a test run to a remote agent that it knows only by host and port. Describe what it fetches first, how it decides which endpoint to call, and what it checks before it asks that agent for a stream.
+Seu agente planejador precisa delegar uma execução de teste para um agente remoto que ele conhece apenas por host e porta. Descreva o que ele busca primeiro, como decide qual endpoint chamar e o que verifica antes de pedir um stream a esse agente.
 
 ## Short answer
 
-It fetches the agent card with a plain GET on `/.well-known/agent-card.json`. From `supportedInterfaces` it takes the first entry whose binding and version it speaks, and it calls that entry's URL. Before `SendStreamingMessage` it reads `capabilities.streaming`, because a server must refuse the call with `UnsupportedOperationError` when the flag is absent or false.
+Ele busca o agent card com um GET simples em `/.well-known/agent-card.json`. Em `supportedInterfaces`, pega a primeira entrada cujo binding e versão ele fala, e chama a URL dessa entrada. Antes de `SendStreamingMessage`, lê `capabilities.streaming`, porque um servidor precisa recusar a chamada com `UnsupportedOperationError` quando a flag está ausente ou falsa.
 
 ## Full answer
 
-### One GET, one document
+### Um GET, um documento
 
-The specification names three routes to a card: the well-known URI, a registry or catalog, and direct configuration. It standardizes only the first. A planner with hosts in its configuration fetches each card from the well-known path.
+A especificação cita três rotas para um card: a URI well-known, um registro ou catálogo, e configuração direta. Ela padroniza apenas a primeira. Um planejador com hosts na configuração busca cada card no caminho well-known.
 
-The proto gives `AgentCard` 14 fields, and eight are REQUIRED: `name`, `description`, `supportedInterfaces`, `version`, `capabilities`, `defaultInputModes`, `defaultOutputModes` and `skills`. Four of them are lists, and a required list must hold at least one element. Reject a card that lacks one.
+O proto dá ao `AgentCard` 14 campos, e oito são obrigatórios (REQUIRED): `name`, `description`, `supportedInterfaces`, `version`, `capabilities`, `defaultInputModes`, `defaultOutputModes` e `skills`. Quatro deles são listas, e uma lista obrigatória precisa conter pelo menos um elemento. Rejeite um card que não tenha algum deles.
 
-### The endpoint comes from the interface list
+### O endpoint vem da lista de interfaces
 
-Each `supportedInterfaces` entry has a REQUIRED `url`, `protocolBinding` and `protocolVersion`. The list is ordered, and the client selects the first entry it supports. Supported means a binding and a version that the client implements. The client also copies that entry's `tenant` into every request, and omits the field when the entry has none.
+Cada entrada de `supportedInterfaces` tem `url`, `protocolBinding` e `protocolVersion` obrigatórios. A lista é ordenada, e o cliente seleciona a primeira entrada que suporta. Suportada significa um binding e uma versão que o cliente implementa. O cliente também copia o `tenant` dessa entrada para cada requisição, e omite o campo quando a entrada não tem nenhum.
 
-### Flags decide which operations exist
+### Flags decidem quais operações existem
 
-| Flag in `capabilities` | Operations it allows | Error when absent or `false` |
+| Flag em `capabilities` | Operações que permite | Erro quando ausente ou `false` |
 |---|---|---|
 | `streaming` | `SendStreamingMessage`, `SubscribeToTask` | `UnsupportedOperationError`, `-32004` |
-| `pushNotifications` | the four push configuration operations | `PushNotificationNotSupportedError`, `-32003` |
+| `pushNotifications` | as quatro operações de configuração de push | `PushNotificationNotSupportedError`, `-32003` |
 | `extendedAgentCard` | `GetExtendedAgentCard` | `UnsupportedOperationError`, `-32004` |
 
-An absent flag counts as `false`. In the recorded error run, a push configuration sent to an agent without the flag got `-32003` for a task id that did not even exist. The card had already answered.
+Uma flag ausente conta como `false`. Na execução de erro registrada, uma configuração de push enviada a um agente sem a flag recebeu `-32003` para um id de tarefa que nem existia. O card já tinha respondido.
 
-### Cache it like any document
+### Faça cache como qualquer documento
 
-A card changes rarely. The server should send `Cache-Control` with `max-age` and an `ETag`. The client honors them and revalidates with `If-None-Match`.
+Um card muda raramente. O servidor deve enviar `Cache-Control` com `max-age` e um `ETag`. O cliente os respeita e revalida com `If-None-Match`.
 
 ## Follow-ups
 
-- **Level 1:** Which field tells you what work the agent can do? Expected: `skills`, each with an `id`, a `name`, a `description` and at least one tag; pick the agent by skills and media modes.
-- **Level 2:** The card lists a gRPC entry first and a JSON-RPC entry second, and your client speaks only JSON-RPC. Which URL do you call? Expected: the JSON-RPC one, because the rule is the first entry that you support.
-- **Level 2:** How do media types reach the agent? Expected: the card's `defaultInputModes` and `defaultOutputModes`, a skill's own `inputModes` and `outputModes`, and a `mediaType` on each part the client sends.
-- **Level 3:** You hold a bearer token and the card sets `extendedAgentCard`. What changes? Expected: call `GetExtendedAgentCard` with the declared credential and use the fuller card in place of the cached public one for that session, or until the card's `version` changes.
+- **Level 1:** Qual campo informa qual trabalho o agente sabe fazer? Expected: `skills`, cada uma com `id`, `name`, `description` e pelo menos uma tag; escolha o agente pelas skills e modos de mídia.
+- **Level 2:** O card lista uma entrada gRPC primeiro e uma JSON-RPC em segundo, e seu cliente só fala JSON-RPC. Qual URL você chama? Expected: a de JSON-RPC, porque a regra é a primeira entrada que você suporta.
+- **Level 2:** Como os tipos de mídia chegam ao agente? Expected: `defaultInputModes` e `defaultOutputModes` do card, `inputModes` e `outputModes` da própria skill, e um `mediaType` em cada parte que o cliente envia.
+- **Level 3:** Você tem um token bearer e o card define `extendedAgentCard`. O que muda? Expected: chame `GetExtendedAgentCard` com a credencial declarada e use o card mais completo no lugar do card público em cache para aquela sessão, ou até o `version` do card mudar.
 
 ## Wrong answers
 
-- "Read the top-level `url` field of the card." The current version moved the endpoint into `supportedInterfaces`, and there is no top-level `url`.
-- "Try the stream and fall back when it fails." The flag answers the question in advance. The failed call costs a round trip for nothing.
-- "Put the skill id in the message so the server runs that skill." No field of `SendMessageRequest` or `Message` names a skill. The list describes the agent.
+- "Leia o campo `url` no topo do card." A versão atual moveu o endpoint para `supportedInterfaces`, e não existe `url` no topo.
+- "Tente o stream e faça fallback quando falhar." A flag responde à pergunta com antecedência. A chamada que falha custa uma ida e volta à toa.
+- "Coloque o id da skill na mensagem para o servidor rodar essa skill." Nenhum campo de `SendMessageRequest` ou `Message` nomeia uma skill. A lista descreve o agente.
 
 ## Taught in
 
-The [AgentCard fields section](../../../manuals/a2a-101/sections/2-1-agentcard-fields.md) lists the fields, and the [discovery section](../../../manuals/a2a-101/sections/2-2-discovery-and-supported-interfaces.md) gives the interface rule and the flag table.
+A [seção de campos do AgentCard](../../../manuals/a2a-101/sections/2-1-agentcard-fields.md) lista os campos, e a [seção de descoberta](../../../manuals/a2a-101/sections/2-2-discovery-and-supported-interfaces.md) traz a regra de interface e a tabela de flags.

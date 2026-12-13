@@ -1,6 +1,6 @@
 ---
 id: paged-blocks-and-the-hash-chain
-title: Why the KV cache is a pool of 16-token blocks
+title: Por que o KV cache é um pool de blocos de 16 tokens
 card: inference-serving
 kind: concept
 level: 2
@@ -16,50 +16,50 @@ related: []
 updated: 2026-11-03
 ---
 
-Explain how vLLM keeps the KV cache in GPU memory. Why does it not give each request its own buffer, how does it recognize a prompt it has seen before, and what happens when the memory runs out?
+Explique como o vLLM mantém o KV cache na memória da GPU. Por que ele não dá a cada requisição seu próprio buffer, como ele reconhece um prompt que já viu antes e o que acontece quando a memória acaba?
 
 ## Short answer
 
-The KV cache is one pool of 16-token blocks, and a request takes blocks one at a time as it grows, mapped by a small block table. A buffer per request wastes memory twice: on length that the request never reaches, and on gaps between requests of different sizes. Each full block gets a hash that is chained with the hash of the block before it, so one hash names a whole prefix, and a new request walks its chain and stops at the first miss. When no block is free, the scheduler preempts the newest request and computes it again later.
+O KV cache funciona como um reservatório único de blocos com 16 tokens cada, e uma requisição pega blocos um de cada vez conforme cresce, mapeados por uma pequena tabela de blocos. Um buffer por requisição desperdiça memória duas vezes: no comprimento que a requisição nunca alcança e nas lacunas entre requisições de tamanhos diferentes. Cada bloco cheio recebe um hash encadeado com o hash do bloco anterior, então um único hash nomeia um prefixo inteiro, e uma nova requisição percorre sua cadeia e para no primeiro miss. Quando nenhum bloco está livre, o escalonador preempta a requisição mais nova e a recalcula mais tarde.
 
 ## Full answer
 
-### Blocks, not buffers
+### Blocos, não buffers
 
-At startup vLLM splits the cache into blocks of 16 tokens and keeps all of them in one pool. The blocks of a request do not need to be next to each other. A block table maps the token positions of the request to block numbers. The original paper called this PagedAttention, after the way an operating system pages memory.
+Na inicialização o vLLM divide o cache em blocos de 16 tokens e mantém todos eles em um único pool. Os blocos de uma requisição não precisam estar próximos uns dos outros. Uma tabela de blocos mapeia as posições de tokens da requisição para números de blocos. O artigo original chamou isso de PagedAttention, inspirado na forma como um sistema operacional pagina a memória.
 
-The lesson gives the size of the waste that this removes. A classic allocator that reserves the full length for every request loses 60 to 80 percent of the memory to fragmentation. With blocks the waste stays under 4 percent. For a 70B model at 8192 tokens, one reserved sequence is about 1.25 GB in BF16, and a request that uses 1500 tokens wastes about 82 percent of it.
+A lição dá o tamanho do desperdício que isso remove. Um alocador clássico que reserva o comprimento inteiro para cada requisição perde de 60 a 80 por cento da memória com fragmentação. Com blocos o desperdício fica abaixo de 4 por cento. Para um modelo 70B em 8192 tokens, uma sequência reservada tem cerca de 1.25 GB em BF16, e uma requisição que usa 1500 tokens desperdiça cerca de 82 por cento disso.
 
-### The hash chain
+### A cadeia de hashes
 
-When a block fills, vLLM hashes its tokens together with the hash of the block before it. The chain means that one hash names a whole prefix, not only 16 tokens. The hash also covers the other inputs that change the keys and values: the LoRA adapter, the images in the prompt, and an optional salt for each request. A new request computes the same chain over its prompt and looks each hash up in a map. Every block before the first miss is a hit and needs no compute. Only full blocks are cached, so the tail of a prompt below 16 tokens is always computed.
+Quando um bloco enche, o vLLM calcula o hash de seus tokens junto com o hash do bloco anterior. O encadeamento significa que um hash nomeia um prefixo inteiro, não apenas 16 tokens. O hash também cobre as outras entradas que mudam as keys e values: o adaptador LoRA, as imagens no prompt e um salt opcional para cada requisição. Uma nova requisição calcula a mesma cadeia sobre seu prompt e busca cada hash em um mapa. Todo bloco antes do primeiro miss é um acerto e não precisa de cômputo. Apenas blocos cheios são cacheados, então a cauda de um prompt abaixo de 16 tokens é sempre calculada.
 
-Since version 0.11 the hash is SHA-256 by default. A faster hash exists, and the documentation warns that a collision could return the wrong blocks or leak data between tenants.
+Desde a versão 0.11 o hash é SHA-256 por padrão. Existe um hash mais rápido, e a documentação alerta que uma colisão poderia retornar os blocos errados ou vazar dados entre locatários.
 
-### Eviction
+### Despejo
 
-A block that no request uses goes to a free list and keeps its hash. A later request with the same prefix can still use it. When vLLM needs a new block, it takes the head of the free list, the block unused the longest. Only then does the old content go away. So the cache is the pool: no separate cache memory exists, and a busy server keeps fewer old prefixes than an idle one.
+Um bloco que nenhuma requisição usa vai para uma lista livre e mantém seu hash. Uma requisição posterior com o mesmo prefixo ainda pode usá-lo. Quando o vLLM precisa de um novo bloco, ele pega a cabeça da lista livre, o bloco sem uso há mais tempo. Só então o conteúdo antigo desaparece. Portanto o cache é o pool: não existe memória de cache separada, e um servidor ocupado guarda menos prefixos antigos do que um ocioso.
 
-### When memory runs out
+### Quando a memória acaba
 
-A running request needs a new block every 16 tokens. If none is free, the scheduler preempts a request. Under the default first-come policy it picks the newest running request, frees all of its blocks, and puts it back at the head of the waiting queue. When the request runs again, vLLM computes its tokens again from the start. Older versions could also copy blocks to CPU memory and back; the current engine only recomputes, because the documentation judges that cheaper. The cost shows as a longer time for the preempted request and in the `vllm:num_preemptions` counter.
+Uma requisição em execução precisa de um novo bloco a cada 16 tokens. Se nenhum estiver livre, o escalonador preempta uma requisição. Sob a política padrão de ordem de chegada, ele escolhe a requisição em execução mais nova, libera todos os seus blocos e a coloca de volta no início da fila de espera. Quando a requisição roda de novo, o vLLM recalcula seus tokens desde o início. Versões mais antigas também podiam copiar blocos para a memória de CPU e de volta; o motor atual apenas recalcula, porque a documentação julga isso mais barato. O custo aparece como um tempo maior para a requisição preemptada e no contador `vllm:num_preemptions`.
 
-### Hybrid models
+### Modelos híbridos
 
-A model with sliding-window or state-space layers does not keep one entry per token in every layer. Each kind of layer gets its own group with its own page size and its own rule for a hit. The groups share one pool.
+Um modelo com camadas de janela deslizante (sliding-window) ou state-space não mantém uma entrada por token em toda camada. Cada tipo de camada recebe seu próprio grupo com seu próprio tamanho de página e sua própria regra para acerto. Os grupos compartilham um único pool.
 
 ## Follow-ups
 
-- **Level 2:** Every request starts with the same 25 tokens. How many of them come from the cache? Expected: 16, one full block; the last 9 tokens are computed on every request because only full blocks are cached.
-- **Level 3:** Two tenants send the same system prompt. What can one learn about the other, and what field stops it? Expected: they share blocks, so the timing of one tenant can reveal what the other sent; a cache_salt per tenant goes into the hash, so the two never share a block.
-- **Level 4:** Under the default policy, which request does vLLM preempt when no block is free, and what does it cost? Expected: the newest running request; all of its blocks are freed, it goes to the head of the waiting queue, and its tokens are computed again from the start, which the preemption counter records.
+- **Level 2:** Toda requisição começa com os mesmos 25 tokens. Quantos deles vêm do cache? Expected: 16, um bloco cheio; os últimos 9 tokens são calculados em toda requisição porque apenas blocos cheios são cacheados.
+- **Level 3:** Dois locatários enviam o mesmo system prompt. O que um pode descobrir sobre o outro e qual campo impede isso? Expected: eles compartilham blocos, então a temporização de um locatário pode revelar o que o outro enviou; um cache_salt por locatário entra no hash, para que os dois nunca compartilhem um bloco.
+- **Level 4:** Sob a política padrão, qual requisição o vLLM preempta se faltarem blocos livres e o que isso custa? Expected: a requisição em execução mais nova; todos os seus blocos são liberados, ela vai para o início da fila de espera e seus tokens são recalculados desde o início, o que o contador de preempções registra.
 
 ## Wrong answers
 
-- "vLLM swaps preempted requests to CPU memory." Older versions could; the current engine only recomputes, because the documentation judges the recompute cheaper, and the cost shows in the time of that request and in the preemption counter.
-- "The prefix cache has its own memory budget." The cache is the pool; a freed block keeps its hash on the free list until a new block is needed, so a busy server keeps fewer old prefixes than an idle one.
-- "A block hash covers only its own 16 tokens." It is chained with the hash of the block before it, so one hash names a whole prefix, and it also covers the adapter, the images and the salt.
+- "O vLLM faz swap de requisições preemptadas para a memória de CPU." Versões antigas podiam; o motor atual apenas recalcula, porque a documentação julga o recálculo mais barato, e o custo aparece no tempo daquela requisição e no contador de preempções.
+- "O prefix cache tem seu próprio orçamento de memória." O cache é o pool; um bloco liberado mantém seu hash na lista livre até que um novo bloco seja necessário, então um servidor ocupado guarda menos prefixos antigos que um ocioso.
+- "O hash de um bloco cobre apenas seus próprios 16 tokens." Ele é encadeado com o hash do bloco anterior, então um hash nomeia um prefixo inteiro, e também cobre o adaptador, as imagens e o salt.
 
 ## Taught in
 
-[How the block pool manages KV memory](../../../manuals/vllm-101/sections/8-3-how-the-block-pool-manages-kv-memory.md) explains the pool, [the token budget section](../../../manuals/vllm-101/sections/8-2-why-one-token-budget-replaces-a-prefill-phase.md) covers preemption, and [the serving engine internals lesson](../../../phases/17-infrastructure-and-production/04-vllm-serving-internals/docs/en.md) gives the fragmentation numbers.
+[Como o pool de blocos gerencia a memória de KV](../../../manuals/vllm-101/sections/8-3-how-the-block-pool-manages-kv-memory.md) explica o pool, [a seção do orçamento de tokens](../../../manuals/vllm-101/sections/8-2-why-one-token-budget-replaces-a-prefill-phase.md) cobre a preempção, e [a lição de internos do motor de serving](../../../phases/17-infrastructure-and-production/04-vllm-serving-internals/docs/en.md) traz os números de fragmentação.

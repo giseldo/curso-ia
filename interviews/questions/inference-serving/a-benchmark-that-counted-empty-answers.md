@@ -1,6 +1,6 @@
 ---
 id: a-benchmark-that-counted-empty-answers
-title: A split-server benchmark that counted empty answers
+title: Benchmark dividido que contou respostas vazias
 card: inference-serving
 kind: code-reading
 level: 4
@@ -16,7 +16,7 @@ related: []
 updated: 2026-11-03
 ---
 
-A team split Qwen/Qwen3-8B into a prefill server and a decode server on two L4s over TCP, ran the open-loop benchmark through the router at 8 requests per second, and posted the result as a win: 751.85 tokens of output per second, against 728.61 for the single FP8 server at the same rate. Here are lines from the prefill log, the decode log and the benchmark summary. Read them and tell me what you see.
+Uma equipe dividiu Qwen/Qwen3-8B em um servidor de prefill e um servidor de decode em duas L4 sobre TCP, rodou o benchmark open-loop pelo roteador a 8 requisições por segundo e publicou o resultado como vitória: 751.85 tokens de saída por segundo, contra 728.61 para o servidor único em FP8 na mesma taxa. Aqui estão linhas do log de prefill, do log de decode e do resumo do benchmark. Leia e diga o que você vê.
 
 ```text
 … Decode batch, #running-req: 2, #token: 1206, token usage: 0.41, pre-allocated usage: 0.00, #prealloc-req: 19, #transfer-req: 0, #retracted-req: 0
@@ -30,43 +30,43 @@ Mean TTFT (ms):                          0.00
 
 ## Short answer
 
-The run produced no text. Every request counted as a success through the router, but zero tokens came back when the client retokenized the output, and a mean first-token time of 0.00 ms is not a measurement. The decode log shows why: the decode copy could run only 2 requests while 19 waited for memory, prefill kept producing KV for them, the TCP transfer queue to decode filled and rejected 4096 times, the session failed, and 2902 later transfers failed with it, so the 751.85 figure is the speed at which the router returned empty answers.
+A execução não produziu texto algum. Toda requisição contou como sucesso pelo roteador, mas zero tokens voltaram quando o cliente retokenizou a saída, e um tempo médio até o primeiro token de 0.00 ms não é uma medição real. O log de decode mostra por quê: a cópia de decode só conseguia rodar 2 requisições enquanto 19 esperavam por memória, o prefill continuou produzindo KV para elas, a fila de transferência TCP para o decode encheu e rejeitou 4096 vezes, a sessão falhou e 2902 transferências posteriores falharam com ela, então o número de 751.85 é a velocidade com que o roteador devolveu respostas vazias.
 
 ## Full answer
 
-### Read the lines in order
+### Leia as linhas em ordem
 
-1. `#running-req: 2` with `#prealloc-req: 19` at a token usage of 0.41. The decode side runs two requests and 19 more wait for decode memory. That pool is small: the decode server sat on the shared card with 2,925 tokens, against 24,094 on the prefill card.
-2. `TCP lane queue-full rejection count: 4096`. Prefill kept producing KV caches for requests that decode could not take, and the transfer queue to decode filled.
-3. `Session ... failed.` Three minutes into the sweep the transfer session died, and it did not come back.
-4. `Prefill transfer failed lines: 2902`. Every later request failed its transfer.
-5. `Successful requests: 240` with `Total generated tokens (retokenized): 0` and `Mean TTFT (ms): 0.00`. Each failed request still returned HTTP 200 through the router, with no text.
+1. `#running-req: 2` com `#prealloc-req: 19` em um uso de tokens de 0.41. O lado de decode roda duas requisições e mais 19 esperam por memória de decode. Esse pool é pequeno: o servidor de decode ficou na placa compartilhada com 2,925 tokens, contra 24,094 na placa de prefill.
+2. `TCP lane queue-full rejection count: 4096`. O prefill continuou produzindo KV caches para requisições que o decode não conseguia receber, e a fila de transferência para o decode encheu.
+3. `Session ... failed.` Três minutos após o início da varredura a sessão de transferência morreu e não voltou.
+4. `Prefill transfer failed lines: 2902`. Toda requisição posterior falhou em sua transferência.
+5. `Successful requests: 240` com `Total generated tokens (retokenized): 0` e `Mean TTFT (ms): 0.00`. Cada requisição com falha ainda retornou HTTP 200 pelo roteador, sem texto.
 
-### Why the summary lied
+### Por que o resumo mentiu
 
-The client counts a success on the status code. The throughput line counts the tokens the client asked for, 128 per request with the end token ignored, not the tokens it received. Only two numbers gave the run away: the retokenized output tokens, which count what came back, and a first-token time of zero, which no real request can have. The manual did not publish the throughput figure, and its kit now refuses a run in which every request has a TTFT of 0.
+O cliente conta sucesso pelo código de status. A linha de throughput conta os tokens que o cliente pediu, 128 por requisição ignorando o token de fim, não os tokens que recebeu. Apenas dois números denunciaram a execução: os tokens de saída retokenizados, que contam o que voltou, e um tempo de primeiro token de zero, que nenhuma requisição real pode ter. O manual não publicou o número de throughput, e seu kit agora recusa uma execução em que toda requisição tem TTFT de 0.
 
-### The swapped split
+### A divisão invertida
 
-The team then put decode on the card with the full pool of 24,094 tokens and prefill on the shared card with 2,925. From 1 to 8 users every request came back with text. At 16 users only 2,048 of 8,192 generated tokens came back as text. At 32 users every request came back empty, and the kit stopped the sweep. The original direction failed earlier: at 2 users only 512 of 2,048 generated tokens came back, and at 4 users none did. The manual's conclusion is that it has no measured result for the split under load on this pair of cards, and it does not claim one.
+A equipe então colocou o decode na placa com o pool completo de 24,094 tokens e o prefill na placa compartilhada com 2,925. De 1 a 8 usuários toda requisição voltou com texto. Em 16 usuários apenas 2,048 de 8,192 tokens gerados voltaram como texto. Em 32 usuários toda requisição voltou vazia, e o kit interrompeu a varredura. A direção original falhou mais cedo: em 2 usuários apenas 512 de 2,048 tokens gerados voltaram, e em 4 usuários nenhum voltou. A conclusão do manual é que não há resultado medido para a divisão sob carga nesse par de placas, e ele não reivindica um.
 
-### The rule
+### A regra
 
-Check `Total generated tokens (retokenized)` against `Total generated tokens` in every disaggregated benchmark before you read its throughput, and look at the TTFT distribution for values that cannot be real. In production, watch the bootstrap-failed and transfer-failed counters, the transfer latency and speed, and the decode pre-allocation and transfer queue gauges.
+Confira `Total generated tokens (retokenized)` contra `Total generated tokens` em todo benchmark desagregado antes de ler seu throughput, e olhe a distribuição de TTFT em busca de valores que não podem ser reais. Em produção, monitore os contadores de `bootstrap-failed` e `transfer-failed`, a latência e velocidade de transferência, e os medidores de pré-alocação e fila de transferência do decode.
 
 ## Follow-ups
 
-- **Level 3:** Which two numbers in such a summary must you read before the throughput? Expected: the retokenized output tokens against the generated tokens, and the TTFT distribution; a gap between the two token counts or a first token of zero means requests returned without text.
-- **Level 4:** Why did the decode pool fill while prefill kept working? Expected: the decode copy sat on the shared card with a pool of 2,925 tokens, so it ran 2 requests and 19 waited for memory; prefill had 24,094 tokens and kept producing KV for them, so the transfer queue to decode filled and the session died.
-- **Level 4:** The swapped split served text up to 8 users and lost it at 16 and 32. What does that say about the pair? Expected: the small side limits the pair whichever role it has; with prefill on the small card, 2,048 of 8,192 generated tokens came back at 16 users and none at 32, so there is no measured result for this pair under load, and the honest report says so.
+- **Level 3:** Quais dois números em um resumo desses você precisa ler antes do throughput? Expected: os tokens de saída retokenizados contra os tokens gerados, e a distribuição de TTFT; uma diferença entre as duas contagens de tokens ou um primeiro token de zero significa que requisições voltaram sem texto.
+- **Level 4:** Por que o pool de decode encheu enquanto o prefill continuou trabalhando? Expected: a cópia de decode ficou na placa compartilhada com um pool de 2,925 tokens, então rodou 2 requisições e 19 esperaram por memória; o prefill tinha 24,094 tokens e continuou produzindo KV para elas, então a fila de transferência para o decode encheu e a sessão morreu.
+- **Level 4:** A divisão invertida atendeu texto até 8 usuários e perdeu em 16 e 32. O que isso diz sobre o par? Expected: o lado pequeno limita o par qualquer que seja seu papel; com prefill na placa pequena, 2,048 de 8,192 tokens gerados voltaram em 16 usuários e nenhum em 32, então não há resultado medido para esse par sob carga, e o relatório honesto diz isso.
 
 ## Wrong answers
 
-- "240 of 240 requests succeeded, so the system is healthy." The router returned HTTP 200 with no text for every failed request; zero retokenized tokens and a first token of 0.00 ms show that nothing was generated.
-- "751.85 beats 728.61, so disaggregation won." The figure counts tokens the client asked for, not tokens it received; the manual did not publish it, and its kit now refuses a run in which every request has a TTFT of 0.
-- "The TCP backend is the problem, so use RDMA." The queue filled because decode could not take the KV: it ran 2 requests with 19 waiting for memory on a pool of 2,925 tokens; a faster link does not add memory to the decode side.
-- "Retries would have fixed the failed transfers." The session failed three minutes in and did not come back, so every later transfer failed; the fix is a decode pool that can hold the requests and a check that the output exists.
+- "240 de 240 requisições tiveram sucesso, então o sistema está saudável." O roteador retornou HTTP 200 sem texto para toda requisição com falha; zero tokens retokenizados e um primeiro token de 0.00 ms mostram que nada foi gerado.
+- "751.85 vence 728.61, então a desagregação ganhou." O número conta tokens que o cliente pediu, não tokens que recebeu; o manual não o publicou, e seu kit agora recusa uma execução em que toda requisição tem TTFT de 0.
+- "O backend TCP é o problema, então use RDMA." A fila encheu porque o decode não conseguia receber o KV: ele rodava 2 requisições com 19 esperando por memória em um pool de 2,925 tokens; um link mais rápido não adiciona memória ao lado de decode.
+- "Retentativas teriam corrigido as transferências com falha." A sessão falhou aos três minutos e não voltou, então toda transferência posterior falhou; a correção é um pool de decode que comporte as requisições e uma checagem de que a saída existe.
 
 ## Taught in
 
-[The SGLang disaggregation section](../../../manuals/sglang-101/sections/6-3-prefill-decode-disaggregation.md) has the queue-full listing, the swapped split and the rule to check retokenized tokens.
+A [seção de desagregação do SGLang](../../../manuals/sglang-101/sections/6-3-prefill-decode-disaggregation.md) traz a listagem de fila cheia, a divisão invertida e a regra de conferir tokens retokenizados.

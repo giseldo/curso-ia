@@ -1,6 +1,6 @@
 ---
 id: bag-or-boost-the-base-model
-title: Bag the deep trees or boost the stumps
+title: Fazer bagging nas árvores profundas ou boosting nos stumps
 card: math-classical-ml
 kind: tradeoff
 level: 3
@@ -16,48 +16,48 @@ related: [math-classical-ml/mdi-ranks-noise-feature, math-classical-ml/past-the-
 updated: 2026-11-03
 ---
 
-You have a tabular dataset and two candidate base learners: deep decision trees that fit the training rows almost perfectly, and decision stumps that barely beat a constant. You can afford one ensemble method for each. Which one gets bagging and which one gets boosting, and why?
+Você tem um conjunto de dados tabular e dois aprendizes base candidatos: árvores de decisão profundas que se ajustam às linhas de treino quase perfeitamente, e decision stumps que mal superam uma constante. Você pode pagar por um método de ensemble para cada um. Qual recebe bagging e qual recebe boosting, e por quê?
 
 ## Short answer
 
-Bag the deep trees and boost the stumps. Deep trees have low bias and high variance, and averaging many of them trained on bootstrap samples cancels the variance without adding bias. Stumps have high bias and low variance, and boosting builds them in sequence so each new one corrects the errors of the ensemble so far, which drives the bias down.
+Aplique bagging às árvores fundas e boosting aos stumps. Árvores profundas têm viés baixo e variância alta, e tirar a média de muitas delas treinadas em amostras bootstrap cancela a variância sem adicionar viés. Stumps têm viés alto e variância baixa, e o boosting os constrói em sequência para que cada novo stump corrija os erros do ensemble até ali, o que reduz o viés.
 
 ## Full answer
 
-### Match the method to the error term
+### Case o método com o termo de erro
 
-Expected error splits into squared bias, variance and irreducible noise. The two methods attack different terms.
+O erro esperado se divide em viés ao quadrado, variância e ruído irredutível. Os dois métodos atacam termos diferentes.
 
-| Method | Reduces | Bias | Variance | Watch out for |
+| Método | Reduz | Viés | Variância | Ponto de atenção |
 |---|---|---|---|---|
-| Bagging, random forest | variance | no change | decreases | does nothing for bias |
-| Boosting | bias | decreases | can increase | overfits with too many rounds |
+| Bagging, random forest | variância | sem alteração | diminui | não faz nada pelo viés |
+| Boosting | viés | diminui | pode aumentar | sofre overfitting com rodadas demais |
 
-### Why bagging fits the deep trees
+### Por que o bagging combina com árvores profundas
 
-Each tree is trained on a bootstrap sample, a draw with replacement of the same size as the data, which holds about 63.2 percent of the unique rows. The rest, about 36.8 percent, are out-of-bag and give a free validation set. The average of N independent predictions with variance sigma squared has variance sigma squared over N. The trees are not independent, because they see similar data, so the gain is smaller than that, and a random forest adds a random feature subset at each split, square root of the feature count for classification, to make the trees disagree more. Adding trees lowers variance and never adds bias, so test accuracy plateaus and does not fall.
+Cada árvore é treinada em uma amostra bootstrap, um sorteio com reposição do mesmo tamanho dos dados, que retém cerca de 63.2 por cento das linhas únicas. O restante, cerca de 36.8 por cento, fica out-of-bag e fornece um conjunto de validação gratuito. A média de N previsões independentes com variância sigma ao quadrado tem variância sigma ao quadrado sobre N. As árvores não são independentes, porque veem dados parecidos, então o ganho é menor que isso, e uma random forest adiciona um subconjunto aleatório de features em cada divisão, raiz quadrada da contagem de features para classificação, para fazer as árvores discordarem mais. Adicionar árvores reduz a variância e nunca adiciona viés, então a acurácia de teste estabiliza em um platô e não cai.
 
-### Why boosting fits the stumps
+### Por que o boosting combina com stumps
 
-Boosting trains learners in sequence. AdaBoost raises the weight of rows the ensemble gets wrong, so the next stump works on them. Gradient boosting fits each new tree to the negative gradient of the loss, which for squared error is the residual. Each round removes some of the systematic error, which is the bias. The learning rate scales each tree's contribution; the lesson gives 0.01 to 0.3, and a smaller value needs more trees and generalizes better. Because later rounds chase the hardest rows, boosting can fit noise, so it needs early stopping on a validation loss.
+O boosting treina aprendizes em sequência. O AdaBoost aumenta o peso das linhas que o ensemble erra, para que o próximo stump trabalhe nelas. O gradient boosting ajusta cada nova árvore ao gradiente negativo da loss, que para erro quadrático é o resíduo. Cada rodada remove parte do erro sistemático, que é o viés. A taxa de aprendizado escala a contribuição de cada árvore; a lição dá de 0.01 a 0.3, e um valor menor precisa de mais árvores e generaliza melhor. Como rodadas posteriores perseguem as linhas mais difíceis, o boosting pode ajustar ruído, então precisa de early stopping em uma loss de validação.
 
-### Why not the other way round
+### Por que não o contrário
 
-Boosting the deep trees has little bias left to remove and stacks high variance learners, so it overfits fast. Bagging the stumps averages many models that all miss the same pattern, so the average misses it too. Diversity is the requirement in both cases: the lesson's majority vote of 21 independent classifiers at 60 percent accuracy reaches about 74 percent, and 101 of them reach about 84 percent, only because their errors differ.
+Fazer boosting em árvores profundas deixa pouco viés para remover e empilha aprendizes de variância alta, levando a overfitting rápido. Fazer bagging em stumps tira a média de muitos modelos que erram o mesmo padrão, então a média também erra. A diversidade é o requisito em ambos os casos: o voto majoritário da lição com 21 classificadores independentes com 60 por cento de acurácia alcança cerca de 74 por cento, e 101 deles alcançam cerca de 84 por cento, apenas porque seus erros diferem.
 
 ## Follow-ups
 
-- **Level 3:** Why does bagging the deep trees not fix bias? Expected: the average of many models that miss the same pattern misses it too; averaging only removes their disagreement.
-- **Level 3:** What does the learning rate do in gradient boosting? Expected: it scales each tree's contribution; a smaller rate needs more trees and generalizes better.
-- **Level 4:** Boosting's training error keeps falling while validation error rises. What happened and what do you do? Expected: later rounds fit noisy or mislabeled rows; stop early on the validation loss, or lower the learning rate and the tree depth.
-- **Level 4:** Why does a forest's test accuracy plateau but not fall as trees are added? Expected: each tree lowers variance and none adds bias, so more trees cannot overfit the way more boosting rounds can.
+- **Level 3:** Por que fazer bagging nas árvores fundas não corrige o viés? Expected: a média de muitos modelos que erram o mesmo padrão também erra; tirar a média remove apenas a discordância entre eles.
+- **Level 3:** O que a taxa de aprendizado faz no gradient boosting? Expected: ela escala a contribuição de cada árvore; uma taxa menor precisa de mais árvores e generaliza melhor.
+- **Level 4:** O erro de treino do boosting continua caindo enquanto o erro de validação sobe. O que aconteceu e o que fazer? Expected: rodadas posteriores ajustam linhas ruidosas ou com rótulo errado; pare cedo na loss de validação, ou reduza a taxa de aprendizado e a profundidade da árvore.
+- **Level 4:** Por que a acurácia de teste de uma floresta estabiliza em um platô mas não cai ao adicionar árvores? Expected: cada árvore reduz a variância e nenhuma adiciona viés, então mais árvores não conseguem causar overfitting do jeito que mais rodadas de boosting causam.
 
 ## Wrong answers
 
-- "Boost the deep trees, since boosting is the stronger method." A low bias, high variance learner has little bias to remove, and boosting amplifies its variance.
-- "Bag the stumps to make them strong." Averaging stumps that all underfit still underfits; bagging leaves bias where it is.
-- "Any ensemble of enough models beats a single one." Gains need diverse errors; models that make the same mistakes do not cancel them.
+- "Faça boosting nas árvores profundas, já que boosting é o método mais forte." Um aprendiz de viés baixo e variância alta tem pouco viés a remover, e o boosting amplifica sua variância.
+- "Faça bagging nos stumps para torná-los fortes." Tirar a média de stumps que sofrem underfitting continua sofrendo underfitting; o bagging deixa o viés onde está.
+- "Qualquer ensemble com modelos suficientes vence um único modelo." Ganhos exigem erros diversos; modelos que cometem os mesmos erros não os cancelam.
 
 ## Taught in
 
-The [ensemble methods lesson](../../../phases/02-ml-fundamentals/11-ensemble-methods/) builds both methods, the [bias-variance lesson](../../../phases/02-ml-fundamentals/10-bias-variance/) gives the rule for which to use, and the [decision trees lesson](../../../phases/02-ml-fundamentals/04-decision-trees/) builds the forest.
+A [lição de métodos de ensemble](../../../phases/02-ml-fundamentals/11-ensemble-methods/) constrói ambos os métodos, a [lição de viés e variância](../../../phases/02-ml-fundamentals/10-bias-variance/) dá a regra para qual usar, e a [lição de árvores de decisão](../../../phases/02-ml-fundamentals/04-decision-trees/) constrói a floresta.

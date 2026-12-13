@@ -1,6 +1,6 @@
 ---
 id: attention-for-128k-context
-title: Design the attention stack for 128K context on one card
+title: Projete a atenção para contexto de 128K em uma placa
 card: transformers
 kind: design
 level: 4
@@ -16,19 +16,19 @@ related: [transformers/gqa-mla-cache-tradeoff, transformers/extend-context-past-
 updated: 2026-11-03
 ---
 
-Design the attention stack of a new 70B-class decoder that must serve 128K-token contexts on a single 80 GB accelerator at batch size one. Cover the head layout, the positional scheme, the kernel, and the memory arithmetic that ties them together.
+Projete a pilha de atenção de um novo decoder da classe 70B que precisa atender contextos de 128K tokens em um único acelerador de 80 GB com batch size um. Cubra o layout de cabeças, o esquema posicional, o kernel e a aritmética de memória que conecta tudo.
 
 ## Short answer
 
-Start from the memory, because it decides the rest. With 8 key-value heads, 80 layers and a head size of 128 in a 16-bit type, the stored keys and values cost 4096 bytes per token per layer, about 10 GiB at 32K and 40 GiB at 128K before a single weight is loaded. So the head layout is grouped-query or latent attention, the stored type is reduced to FP8 to halve those bytes, the positional scheme is rotation with base scaling so that the model reaches 128K without a position table, and the kernel is a tiled one so that the N by N scores never touch main memory. Then count again: at 16 bits the weights of a 70B-class model alone are larger than the 80 GB card, so the weights also need a 4-bit type before the cache and the activations can fit beside them.
+Comece pela memória, porque ela decide o resto. Com 8 cabeças de key-value, 80 camadas e tamanho de cabeça de 128 em um tipo de 16 bits, as chaves e os valores armazenados custam 4096 bytes por token por camada, cerca de 10 GiB em 32K e 40 GiB em 128K antes de carregar um único peso. Portanto, o layout de cabeças é grouped-query ou latent attention, o tipo armazenado é reduzido para FP8 para cortar esses bytes pela metade, o esquema posicional é rotação com escalonamento de base para o modelo alcançar 128K sem uma tabela de posições, e o kernel é em blocos (tiled) para que os scores N por N nunca toquem a memória principal. Depois faça a conta de novo: em 16 bits, os pesos de um modelo da classe 70B sozinhos já são maiores que a placa de 80 GB, então os pesos também precisam de um tipo de 4 bits antes que o cache e as ativações caibam ao lado deles.
 
 ## Full answer
 
-### Head layout
+### Layout de cabeças
 
-Plain multi-head attention with 64 key-value heads at this scale would hold about 8 times more, about 80 GiB at 32K, which is the whole card. Grouped-query with 8 key-value heads is the production default and keeps nearly full quality. If the memory still does not close, latent attention compresses the keys and values to a low-rank vector and pays FLOPs at each step to decompress. The query heads stay at 64 with a head size of 128 in either case.
+Atenção multi-head padrão com 64 cabeças de key-value nessa escala ocuparia cerca de 8 vezes mais, cerca de 80 GiB em 32K, o que já é a placa inteira. Grouped-query com 8 cabeças de key-value é o padrão de produção e mantém quase toda a qualidade. Se a memória ainda não fechar, latent attention comprime as chaves e os valores em um vetor de baixo posto (low-rank) e paga FLOPs a cada passo para descomprimir. As cabeças de query permanecem em 64 com tamanho de cabeça de 128 em ambos os casos.
 
-### The memory table
+### A tabela de memória
 
 ```text
 per token per layer = 2 * n_kv_heads * d_head * bytes
@@ -37,35 +37,35 @@ per token per layer = 2 * n_kv_heads * d_head * bytes
 128K context        = about 40 GiB
 ```
 
-Halve the bytes per value with an FP8 cache and the 128K figure halves. Then add the weights. At 16 bits a 70B-class model needs two bytes per parameter, which is more than the whole 80 GB card before any cache is stored. At 8 bits the weights still fill most of the card. Only a 4-bit weight type leaves room for the FP8 cache at 128K and for the activations. Batch size one is the stated requirement; every additional concurrent request adds another cache.
+Corte os bytes por valor pela metade com um cache em FP8 e o número em 128K cai pela metade. Depois some os pesos. Em 16 bits, um modelo da classe 70B precisa de dois bytes por parâmetro, o que é mais do que toda a placa de 80 GB antes de qualquer cache ser armazenado. Em 8 bits, os pesos ainda ocupam a maior parte da placa. Apenas um tipo de peso de 4 bits deixa espaço para o cache em FP8 em 128K e para as ativações. Batch size um é o requisito declarado; cada requisição concorrente adicional soma mais um cache.
 
-### Positional scheme
+### Esquema posicional
 
-Rotation of the queries and keys, with a base scaled for the target length through NTK-aware scaling or YaRN. It adds no parameters, encodes relative distance, and the lesson's reference family reached 128K from 8K this way. A learned table would need 128K rows and would stop there. Linear-bias attention is a valid training-time alternative with strong extrapolation, but rotation gives a cleaner knob and matches the ecosystem.
+Rotação das queries e keys, com uma base escalonada para o comprimento alvo via escalonamento NTK-aware ou YaRN. Isso não adiciona parâmetros, codifica distância relativa, e a família de referência da lição alcançou 128K a partir de 8K dessa forma. Uma tabela aprendida precisaria de 128K linhas e pararia por aí. Linear-bias attention é uma alternativa válida em tempo de treinamento com forte extrapolação, mas a rotação oferece um ajuste mais limpo e acompanha o ecossistema.
 
 ### Kernel
 
-Attention is memory-bound from about 2K tokens, so a tiled kernel is not optional at 128K. Use the current tiled implementation for the hardware, with FP8 where the generation supports it, and keep the training kernel on the version that has a backward pass.
+A atenção fica limitada por memória (memory-bound) a partir de cerca de 2K tokens, então um kernel em blocos (tiled) não é opcional em 128K. Use a implementação em blocos atual para o hardware, com FP8 onde a geração suportar, e mantenha o kernel de treinamento na versão que possui backward pass.
 
-### What to measure before committing
+### O que medir antes de fechar o projeto
 
-1. Perplexity at the target length and at the original short length after the long-context fine-tune.
-2. Peak memory at 128K with the quantized weights, the cache and the activations on the card, and the quality loss from the 4-bit weights.
-3. Time per token at 128K against 8K, to confirm the kernel and the cache behave linearly.
+1. Perplexidade no comprimento alvo e no comprimento curto original após o fine-tune de contexto longo.
+2. Memória de pico em 128K com os pesos quantizados, o cache e as ativações na placa, além da perda de qualidade dos pesos de 4 bits.
+3. Tempo por token em 128K contra 8K, para confirmar que o kernel e o cache se comportam linearmente.
 
 ## Follow-ups
 
-- **Level 3:** Why not pick linear-bias attention for its extrapolation? Expected: it is a fair choice for a new model, but rotation has the long-context tooling and a base to scale, and neither can be swapped after training.
-- **Level 4:** The product later asks for batch size 8 at 128K. What changes? Expected: the cache multiplies by 8, so latent attention, a smaller stored type, a shorter maximum length or more cards; the weights do not change.
-- **Level 4:** Grouped-query from scratch or convert a multi-head checkpoint? Expected: from scratch for a new model; conversion with a fine-tune is for existing checkpoints and needs a quality check.
-- **Level 4:** Where does Flash Attention stop helping? Expected: it removes the N by N traffic; it does not shrink the cache, which still grows linearly with the context, so the cache math dominates at 128K.
+- **Level 3:** Por que não escolher linear-bias attention pela extrapolação? Expected: é uma escolha justa para um modelo novo, mas a rotação tem o ferramental de contexto longo e uma base para escalonar, e nenhuma das duas pode ser trocada após o treinamento.
+- **Level 4:** O produto pede depois batch size 8 em 128K. O que muda? Expected: o cache multiplica por 8, então entra latent attention, um tipo armazenado menor, um comprimento máximo menor ou mais placas; os pesos não mudam.
+- **Level 4:** Grouped-query do zero ou converter um checkpoint multi-head? Expected: do zero para um modelo novo; conversão com fine-tune serve para checkpoints existentes e exige verificação de qualidade.
+- **Level 4:** Onde o Flash Attention deixa de ajudar? Expected: ele remove o tráfego N por N; ele não encolhe o cache, que continua crescendo linearmente com o contexto, então a matemática do cache domina em 128K.
 
 ## Wrong answers
 
-- "Use full multi-head attention for quality; memory is cheap." At 128K the full cache alone exceeds the card.
-- "The sinusoid handles any length, so the position scheme is solved." The formula extends but the model never saw those phases; rotation with base scaling is what reached 128K in practice.
-- "Skip the tiled kernel on a quality model because it changes the output." It is exact up to 16-bit reordering and it is what makes long context affordable.
+- "Use full multi-head attention pela qualidade; memória é barata." Em 128K o cache completo sozinho já excede a placa.
+- "A senoide lida com qualquer comprimento, então o esquema de posição está resolvido." A fórmula se estende, mas o modelo nunca viu aquelas fases; rotação com escalonamento de base foi o que alcançou 128K na prática.
+- "Pule o kernel em blocos em um modelo de qualidade porque ele muda a saída." Ele é exato até a reordenação em 16 bits e é o que torna contexto longo viável.
 
 ## Taught in
 
-The [multi-head attention lesson](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) gives the head variants, the [positional encoding lesson](../../../phases/07-transformers-deep-dive/04-positional-encoding/) gives the scaling tricks, and the [KV cache and Flash Attention lesson](../../../phases/07-transformers-deep-dive/12-kv-cache-flash-attention/) does the memory arithmetic.
+A [lição de multi-head attention](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) traz as variantes de cabeças, a [lição de codificação posicional](../../../phases/07-transformers-deep-dive/04-positional-encoding/) traz os truques de escalonamento, e a [lição de KV cache e Flash Attention](../../../phases/07-transformers-deep-dive/12-kv-cache-flash-attention/) faz a aritmética de memória.

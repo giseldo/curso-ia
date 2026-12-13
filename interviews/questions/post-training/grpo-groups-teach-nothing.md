@@ -1,6 +1,6 @@
 ---
 id: grpo-groups-teach-nothing
-title: A flat GRPO reward and the groups that teach nothing
+title: Recompensa GRPO estagnada e os grupos que não ensinam nada
 card: post-training
 kind: debug
 level: 2
@@ -16,47 +16,47 @@ related: [post-training/rl-custom-reward-take-home, post-training/logprob-gap-at
 updated: 2026-11-03
 ---
 
-A GRPO run trains a small model on grade-school math with a binary reward. The reward per step jumps around, and the trend over many steps looks flat. The team wants to raise the learning rate. What do you read first, and what do you suspect?
+Uma execução de GRPO treina um modelo pequeno em matemática escolar com recompensa binária. A recompensa por passo oscila muito, e a tendência ao longo de muitos passos parece plana. A equipe quer aumentar a taxa de aprendizado. O que você lê primeiro e do que suspeita?
 
 ## Short answer
 
-Read the group statistics before you touch the learning rate. GRPO scores each answer against the mean of its group, so a group where every answer is right or every answer is wrong has a zero advantage for every member and teaches nothing. In the manual's runs, 10 of the 32 groups in the first step had one reward for all 8 answers, and about half of the groups did over 12 steps. If most groups are like that, the signal is thin, and the fix is the prompt mix or the dynamic sampling filter, not a bigger step.
+Leia as estatísticas de grupo antes de mexer na taxa de aprendizado. O GRPO pontua cada resposta contra a média do seu grupo, então um grupo onde toda resposta está certa ou toda resposta está errada tem vantagem zero para todo membro e não ensina nada. Nas execuções do manual, 10 dos 32 grupos no primeiro passo tiveram uma única recompensa para todas as 8 respostas, e cerca de metade dos grupos teve isso ao longo de 12 passos. Se a maioria dos grupos estiver assim, o sinal é fraco, e a correção é o mix de prompts ou o filtro de amostragem dinâmica, não um passo maior.
 
 ## Full answer
 
-### Read five numbers, not the reward
+### Leia cinco números, não a recompensa
 
-The reward of one step moved by up to 0.14 between steps in the first ten steps of the manual's runs, and by up to 0.21 over a long run, so read a mean over five or more steps. Next to it read the answer length, the share of answers cut at the length limit, the log-probability gap between the trainer and the engine, and the KL between them. A flat reward with a flat gap and a normal length points at the signal, not at the kernels.
+A recompensa de um passo variou em até 0.14 entre passos nos dez primeiros passos das execuções do manual, e em até 0.21 ao longo de uma execução longa, então leia uma média de cinco ou mais passos. Ao lado dela leia o comprimento da resposta, a parcela de respostas cortadas no limite de comprimento, a lacuna de log-probabilidade entre o treinador e o motor, e a KL entre eles. Uma recompensa plana com uma lacuna plana e um comprimento normal aponta para o sinal, não para os kernels.
 
-### Count the groups that carry no advantage
+### Conte os grupos que não carregam vantagem
 
-The rollout `perf` line counts groups with a zero standard deviation: `rollout/zero_std/count_1` for all right and `rollout/zero_std/count_0` for all wrong. In the first step of the manual's baseline, 7 groups were all right and 3 were all wrong, 10 of 32. Over 12 steps with one seed, 191 of 384 groups had one reward for every answer, and 142 of those were all right: easy prompts the model already solved.
+A linha `perf` do rollout conta grupos com desvio padrão zero: `rollout/zero_std/count_1` para tudo certo e `rollout/zero_std/count_0` para tudo errado. No primeiro passo da linha de base do manual, 7 grupos estavam todos certos e 3 estavam todos errados, 10 de 32. Ao longo de 12 passos com uma seed, 191 de 384 grupos tiveram uma única recompensa para cada resposta, e 142 desses estavam todos certos: prompts fáceis que o modelo já resolvia.
 
-### The filter and its cost
+### O filtro e seu custo
 
-The dynamic sampling filter drops those groups and asks the engine for more prompts until the step holds enough groups with a spread. With batches of 48 prompts for 32 kept groups, the manual's steps dropped 16 to 48 groups each, median 36, and most dropped groups were all right. The rollout took 1.5 times as long when one extra batch was enough and 2.8 times as long when a second batch was needed. The sum of the twelve step times went from 60 minutes to 113.
+O filtro de amostragem dinâmica descarta esses grupos e pede ao motor mais prompts até o passo conter grupos suficientes com dispersão. Com batches de 48 prompts para 32 grupos mantidos, os passos do manual descartaram de 16 a 48 grupos cada, mediana 36, e a maioria dos grupos descartados estava toda certa. O rollout levou 1.5 vezes mais quando um batch extra bastou e 2.8 vezes mais quando um segundo batch foi necessário. A soma dos doze tempos de passo subiu de 60 minutos para 113.
 
-### Read the reward with the filter on
+### Leia a recompensa com o filtro ligado
 
-`rollout/raw_reward` no longer includes the dropped groups, so compare `rollout/raw_reward_unfiltered` instead. Even that number leaned high in the manual's run, 0.686 against 0.657, because the slowest and longest answers were stopped before they counted, and a cut answer usually scores 0. Treat a gain inside the spread of your baseline seeds as noise.
+`rollout/raw_reward` não inclui mais os grupos descartados, então compare `rollout/raw_reward_unfiltered` em vez disso. Mesmo esse número pendeu para cima na execução do manual, 0.686 contra 0.657, porque as respostas mais lentas e longas foram interrompidas antes de contarem, e uma resposta cortada normalmente pontua 0. Trate um ganho dentro da dispersão das suas seeds de linha de base como ruído.
 
-### What a higher learning rate would do
+### O que uma taxa de aprendizado maior faria
 
-A larger step on a thin signal raises the gradient norm and the variance of the update without adding information. The manual's rule for a gradient norm that grows step after step is the opposite: lower the rate.
+Um passo maior sobre um sinal fraco eleva a norma do gradiente e a variância da atualização sem adicionar informação. A regra do manual para uma norma de gradiente que cresce passo após passo é o oposto: reduza a taxa.
 
 ## Follow-ups
 
-- **Level 2:** Why does a group with one reward give a zero advantage? Expected: GRPO subtracts the group mean and divides by the group standard deviation; equal rewards give a zero numerator for every answer.
-- **Level 2:** What else makes a math reward score 0 besides a wrong answer? Expected: an answer cut at the length limit before its final line; read the cut share next to the reward.
-- **Level 3:** The filter run shows a higher mean reward than the baseline. How do you decide if it learned more? Expected: compare the unfiltered reward, account for the bias from stopped long answers, and run a second seed against the spread of the baseline seeds.
-- **Level 3:** Your reward returns fractions, and a group with identical rewards still shows small nonzero advantages. Why? Expected: float32 rounding of the group mean leaves a remainder that the division by a near-zero standard deviation blows up; round rewards to values a float32 holds exactly.
+- **Level 2:** Por que um grupo com uma única recompensa dá vantagem zero? Expected: o GRPO subtrai a média do grupo e divide pelo desvio padrão do grupo; recompensas iguais dão numerador zero para toda resposta.
+- **Level 2:** O que mais faz uma recompensa de matemática pontuar 0 além de uma resposta errada? Expected: uma resposta cortada no limite de comprimento antes da linha final; leia a parcela cortada ao lado da recompensa.
+- **Level 3:** A execução com filtro mostra recompensa média maior que a linha de base. Como você decide se aprendeu mais? Expected: compare a recompensa não filtrada, considere o viés de respostas longas interrompidas e rode uma segunda seed contra a dispersão das seeds de linha de base.
+- **Level 3:** Sua recompensa retorna frações, e um grupo com recompensas idênticas ainda mostra pequenas vantagens não nulas. Por quê? Expected: o arredondamento em float32 da média do grupo deixa um resto que a divisão por um desvio padrão quase zero explode; arredonde recompensas para valores que um float32 representa exatamente.
 
 ## Wrong answers
 
-- "Raise the learning rate; the reward is flat because the steps are small." The signal is thin because many groups carry no advantage; a larger step amplifies noise and raises the gradient norm.
-- "Sample more answers per prompt to get a spread." In the manual's runs, 4, 8 and 16 answers per prompt gave reward gains inside one seed range, and more answers made each rollout longer.
-- "Read the reward of the last step." One step moves by up to a fifth of the scale; read the mean over five or more steps.
+- "Aumente a taxa de aprendizado; a recompensa está plana porque os passos são pequenos." O sinal é fraco porque muitos grupos não carregam vantagem; um passo maior amplifica ruído e eleva a norma do gradiente.
+- "Amostre mais respostas por prompt para conseguir dispersão." Nas execuções do manual, 4, 8 e 16 respostas por prompt deram ganhos de recompensa dentro da faixa de uma seed, e mais respostas deixaram cada rollout mais longo.
+- "Leia a recompensa do último passo." Um passo varia em até um quinto da escala; leia a média sobre cinco ou mais passos.
 
 ## Taught in
 
-[Section 3.2 of Miles 101](../../../manuals/miles-101/sections/3-2-train-with-the-dapo-filter.md) measures the dropped groups and the cost of the filter, [section 1.3](../../../manuals/miles-101/sections/1-3-read-your-first-ten-steps.md) counts the groups that teach nothing, and [section 3.1](../../../manuals/miles-101/sections/3-1-train-math-on-gsm8k.md) compares group sizes.
+A [seção 3.2 de Miles 101](../../../manuals/miles-101/sections/3-2-train-with-the-dapo-filter.md) mede os grupos descartados e o custo do filtro, a [seção 1.3](../../../manuals/miles-101/sections/1-3-read-your-first-ten-steps.md) conta os grupos que não ensinam nada, e a [seção 3.1](../../../manuals/miles-101/sections/3-1-train-math-on-gsm8k.md) compara tamanhos de grupo.

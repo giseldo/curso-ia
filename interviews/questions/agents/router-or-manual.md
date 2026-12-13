@@ -1,6 +1,6 @@
 ---
 id: router-or-manual
-title: A short router or a long manual for the agent
+title: Um roteador curto ou um manual longo para o agente
 card: agents
 kind: tradeoff
 level: 2
@@ -16,54 +16,54 @@ related: [agents/seven-surfaces-one-symptom-each]
 updated: 2026-11-03
 ---
 
-A repo has a 3000-line instructions file for its coding agent. The agent follows about half of it. One engineer wants to cut it to a page. Another says that every line came from an incident and nothing can go. How do you settle it?
+Um repositório tem um arquivo de instruções de 3000 linhas para o agente de código. O agente segue cerca de metade dele. Um engenheiro quer cortar para uma página. Outro diz que cada linha veio de um incidente e nada pode sair. Como você resolve isso?
 
 ## Short answer
 
-Both are right about something, and the answer is a layered file set, not a shorter file. Keep a root router under about 50 lines that holds only pointers and the few hard rules. Move the rules into a rules file with one screen per category, and move the depth into topic documents that the agent loads only when a task touches them. Every rule stays, and the agent reaches any rule in at most two hops.
+Ambos têm razão em algo, e a resposta é um conjunto de arquivos em camadas, não um arquivo menor. Mantenha um roteador na raiz abaixo de cerca de 50 linhas que guarde apenas ponteiros e as poucas regras rígidas. Mova as regras para um arquivo de regras com uma tela por categoria, e mova a profundidade para documentos de tópico que o agente carrega apenas quando uma tarefa toca neles. Toda regra permanece, e o agente alcança qualquer regra em no máximo dois saltos.
 
 ## Full answer
 
-### Why the long file fails
+### Por que o arquivo longo falha
 
-The model loads the file, reads the first screen, runs out of attention budget, and acts on a fraction of what it was told. A long manual fails for the same reason a forty-page onboarding document fails. The reader skims it once and never returns to the part that mattered. Long manuals get ignored. Short routers get followed.
+O modelo carrega o arquivo, lê a primeira tela, fica sem orçamento de atenção e age sobre uma fração do que lhe foi dito. Um manual longo falha pelo mesmo motivo que um documento de onboarding de quarenta páginas falha. O leitor passa os olhos uma vez e nunca volta à parte que importava. Manuais longos são ignorados. Roteadores curtos são seguidos.
 
-### The three tiers
+### As três camadas
 
-| Tier | Lives in | Read when | Size |
+| Camada | Onde mora | Lido quando | Tamanho |
 |---|---|---|---|
-| Router | the root instructions file | Every session | Under about 50 lines |
-| Rules | `docs/agent-rules.md` | Every session, at startup | One screen per category |
-| Topic docs | `docs/<topic>.md` | Only when the task touches that topic | As deep as needed |
+| Roteador | o arquivo de instruções na raiz | Toda sessão | Abaixo de cerca de 50 linhas |
+| Regras | `docs/agent-rules.md` | Toda sessão, na inicialização | Uma tela por categoria |
+| Docs de tópico | `docs/<topic>.md` | Apenas quando a tarefa toca aquele tópico | Tão profundo quanto necessário |
 
-The router points at the state file, the task board, the rules and the verification command. It links every topic document by path, not by description.
+O roteador aponta para o arquivo de estado, o quadro de tarefas, as regras e o comando de verificação. Ele referencia cada documento de tópico pelo caminho, não por descrição.
 
-### Two tests that keep it honest
+### Dois testes que o mantêm honesto
 
-- **Reachability.** The agent reaches any rule in at most two hops from the router. A pointer that no longer resolves is worse than a missing rule, so a broken link in the router is itself a startup violation.
-- **Freshness.** The router is short enough that a reviewer reads it again on every pull request. That is the only thing that stops it from growing back into the manual.
+- **Alcançabilidade.** O agente alcança qualquer regra em no máximo dois saltos a partir do roteador. Um ponteiro que não resolve mais é pior do que uma regra ausente, então um link quebrado no roteador é por si só uma violação de inicialização.
+- **Atualidade.** O roteador é curto o suficiente para que um revisor o releia em todo pull request. Essa é a única coisa que impede que ele cresça de volta até virar o manual.
 
-### What to refuse while you trim
+### O que recusar enquanto você enxuga
 
-The lesson lists anti-patterns that look like coverage. Conflicting instructions silently drop the agent from asking to guessing; one measurement put the resolve rate at 48.8 percent with clear instructions and 28 percent with conflicting ones. A style rule with no lint command lets the agent invent compliance, so pair every style rule with its command. Lead with commands and end with style. Write for the agent, not for a human reader, because terseness saves context.
+A lição lista antipadrões que parecem cobertura. Instruções conflitantes derrubam silenciosamente o agente de perguntar para chutar; uma medição colocou a taxa de resolução em 48.8 por cento com instruções claras e 28 por cento com conflitantes. Uma regra de estilo sem comando de lint deixa o agente inventar conformidade, então pareie toda regra de estilo com seu comando. Comece pelos comandos e termine com estilo. Escreva para o agente, não para um leitor humano, porque concisão economiza contexto.
 
-### Nested files
+### Arquivos aninhados
 
-Large repos keep one router per subcomponent. Tools walk from the working file to the root and concatenate every router they find, so a subdirectory file extends the root file. One large repository in the lesson carries 88 of them. Measurements in the lesson place the best files at a quality jump equal to a model upgrade, and the worst files below no file at all.
+Repositórios grandes mantêm um roteador por subcomponente. Ferramentas caminham do arquivo de trabalho até a raiz e concatenam todo roteador que encontram, então um arquivo de subdiretório estende o arquivo raiz. Um repositório grande na lição carrega 88 deles. Medições na lição colocam os melhores arquivos em um salto de qualidade equivalente a uma troca de modelo para cima, e os piores arquivos abaixo de não ter arquivo nenhum.
 
 ## Follow-ups
 
-- **Level 2:** The team keeps a rule in the router because it is important. What is the test for whether it belongs there? Expected: the router holds pointers and the few hard rules that apply to every session, and anything that applies to one kind of task goes in a topic document.
-- **Level 2:** How do you keep one source of truth when the team uses several coding agents? Expected: one root file and symlinks with the names each tool expects, so that every tool reads the same text.
-- **Level 3:** What does a lint for the workbench check? Expected: the router is under the line budget, every path it references exists, and no two rules conflict.
-- **Level 3:** Why does the lesson rank a dead link below a rule that was never written? Expected: the agent trusts the router, follows the pointer, finds nothing, and proceeds as if the rule did not exist, while a missing rule at least leaves no false promise.
+- **Level 2:** O time mantém uma regra no roteador porque ela é importante. Qual é o teste para saber se ela pertence lá? Expected: o roteador guarda ponteiros e as poucas regras rígidas que se aplicam a toda sessão, e qualquer coisa que se aplica a um tipo de tarefa vai para um documento de tópico.
+- **Level 2:** Como manter uma única fonte da verdade quando o time usa vários agentes de código? Expected: um arquivo raiz e symlinks com os nomes que cada ferramenta espera, para que toda ferramenta leia o mesmo texto.
+- **Level 3:** O que um lint para o workbench verifica? Expected: que o roteador está abaixo do orçamento de linhas, que todo caminho referenciado existe e que nenhuma regra conflita com outra.
+- **Level 3:** Por que a lição classifica um link morto abaixo de uma regra que nunca foi escrita? Expected: o agente confia no roteador, segue o ponteiro, não encontra nada e prossegue como se a regra não existisse, enquanto uma regra ausente ao menos não deixa falsa promessa.
 
 ## Wrong answers
 
-- "Cut the file to one page and delete the rest." The rules came from incidents, and deleting them repeats the incidents, so move them to tiers instead.
-- "Keep the long file, and tell the agent to read all of it." The model has an attention budget, and an instruction to read everything does not change how much it acts on.
-- "Put the file in the system prompt so that it is always in context." Being in context is not the problem; acting on it is, and a short router with pointers gets followed where a long block does not.
+- "Corte o arquivo para uma página e apague o resto." As regras vieram de incidentes, e apagá-las repete os incidentes, então mova-as para camadas.
+- "Mantenha o arquivo longo e diga ao agente para ler tudo." O modelo tem um orçamento de atenção, e uma instrução para ler tudo não muda o quanto ele de fato segue.
+- "Coloque o arquivo no system prompt para que esteja sempre no contexto." Estar no contexto não é o problema; agir sobre ele é, e um roteador curto com ponteiros é seguido onde um bloco longo não é.
 
 ## Taught in
 
-The [minimal workbench lesson](../../../phases/14-agent-engineering/32-minimal-agent-workbench/) makes the router one of three files, and the [executable constraints lesson](../../../phases/14-agent-engineering/33-instructions-as-executable-constraints/) gives the tiers and the two tests.
+A [lição de workbench mínimo de agente](../../../phases/14-agent-engineering/32-minimal-agent-workbench/) faz do roteador um dos três arquivos, e a [lição de restrições executáveis](../../../phases/14-agent-engineering/33-instructions-as-executable-constraints/) traz as camadas e os dois testes.

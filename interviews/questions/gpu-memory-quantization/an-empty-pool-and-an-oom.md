@@ -1,6 +1,6 @@
 ---
 id: an-empty-pool-and-an-oom
-title: The pool was 95 percent empty and the server died
+title: O pool estava 95 por cento vazio e o servidor morreu
 card: gpu-memory-quantization
 kind: debug
 level: 3
@@ -16,53 +16,53 @@ related: []
 updated: 2026-11-03
 ---
 
-An SGLang server on a shared workstation ran for four minutes, and then a benchmark with 32 requests in flight crashed it with an out-of-memory error. The scheduler log just before the crash shows `token usage: 0.05`. Explain how the pool was 95 percent empty and the server still ran out of memory, and what you set.
+Um servidor SGLang em uma estação de trabalho compartilhada rodou por quatro minutos e então um benchmark com 32 requisições em andamento o derrubou com OOM. O log do scheduler logo antes da queda mostra `token usage: 0.05`. Explique como o pool estava 95 por cento vazio e o servidor ainda assim ficou sem memória, e o que você configura.
 
 ## Short answer
 
-The KV pool is sized once at startup from a snapshot of free memory, and the automatic fraction gave 87.2 percent of what was free to the weights and the pool. Thirty-two requests held 16,095 tokens, 5 percent of a 312,581-token pool, so the pool had reserved 33 GB and used under 2 GB, and the activations of the next forward pass needed memory outside the pool that the operating system no longer had. On a machine that runs anything else, pass `--mem-fraction-static` yourself; with 0.4 the same benchmark finished all 128 requests at concurrency 32.
+O pool KV é dimensionado uma única vez na inicialização a partir de um snapshot da memória livre, e a fração automática entregou 87.2 por cento do que estava livre para os pesos e o pool. Trinta e duas requisições mantinham 16,095 tokens, 5 por cento de um pool de 312,581 tokens, então o pool havia reservado 33 GB e usado menos de 2 GB, e as ativações do próximo forward pass precisaram de memória fora do pool que o sistema operacional não tinha mais. Em uma máquina que executa qualquer outra coisa, passe `--mem-fraction-static` manualmente; com 0.4 o mesmo benchmark concluiu todas as 128 requisições com concorrência 32.
 
 ## Full answer
 
-### Two startups, two pool sizes
+### Duas inicializações, dois tamanhos de pool
 
-The manual started the server twice with the same command and no fraction. The first start saw 27.81 GB of system memory available, took a KV budget of 24.25 GB and sized a pool of 227,022 tokens. The second start saw 38.29 GB available, took 33.39 GB and sized 312,581 tokens. Nothing changed in SGLang between the runs; other programs used less memory at the second start. Both budgets were 87.2 percent of the free memory, because the automatic fraction resolved to 0.872.
+O manual iniciou o servidor duas vezes com o mesmo comando e sem fração. A primeira inicialização viu 27.81 GB de memória de sistema disponível, pegou um orçamento KV de 24.25 GB e dimensionou um pool de 227,022 tokens. A segunda inicialização viu 38.29 GB disponíveis, pegou 33.39 GB e dimensionou 312,581 tokens. Nada mudou no SGLang entre as execuções; outros programas usaram menos memória na segunda inicialização. Ambos os orçamentos foram 87.2 por cento da memória livre, porque a fração automática resolveu para 0.872.
 
-### The crash
+### A queda
 
-The last decode line before the crash showed 32 running requests with 16,095 tokens at a token usage of 0.05. The pool had reserved 33 GB and used under 2 GB of it. The next forward pass needed memory for its activations outside the pool, the operating system had none left, one command buffer failed, the scheduler died, and the server killed its whole process tree. An empty pool and an out-of-memory crash were the same event.
+A última linha de decodificação antes da queda mostrou 32 requisições em execução com 16,095 tokens a um uso de tokens de 0.05. O pool havia reservado 33 GB e usado menos de 2 GB disso. O próximo forward pass precisou de memória para suas ativações fora do pool, o sistema operacional não tinha mais nada livre, um buffer de comando falhou, o scheduler morreu e o servidor encerrou toda a sua árvore de processos. Um pool vazio e uma queda por falta de memória foram o mesmo evento.
 
-### How SGLang decides the split
+### Como o SGLang decide a divisão
 
-The fraction is the share of memory for the weights plus the KV pool. Everything else, activations, graphs and other programs, lives outside it. On a GPU the automatic value comes from a reserve: 512 MB plus 1.5 MB for each token of the prefill chunk, more for tensor and pipeline parallelism and for graphs, and at least 10 GiB on a GPU with more than 60 GB. The fraction is the memory minus the reserve, divided by the memory. When the device capacity cannot be read, it becomes 0.95. After the weights load, SGLang measures free memory again, and the KV budget is that free memory minus the share outside the fraction of what was free before loading. On the laptop backend the rule is simpler: the smaller of the fraction of the device working set and the fraction of system memory available right now, and that second term is the snapshot that moved.
+A fração é a parcela de memória para os pesos mais o pool KV. Todo o resto, ativações, grafos e outros programas, vive fora dela. Em uma GPU, o valor automático vem de uma reserva: 512 MB mais 1.5 MB para cada token do chunk de prefill, mais para tensor e pipeline parallelism e para grafos, e pelo menos 10 GiB em uma GPU com mais de 60 GB. A fração é a memória menos a reserva, dividida pela memória. Quando a capacidade do dispositivo não pode ser lida, ela se torna 0.95. Após os pesos carregarem, o SGLang mede a memória livre novamente, e o orçamento KV é essa memória livre menos a parcela fora da fração do que estava livre antes do carregamento. No backend de laptop a regra é mais simples: o menor valor entre a fração do working set do dispositivo e a fração da memória de sistema disponível naquele instante, e esse segundo termo é o snapshot que mudou.
 
-### Where the default fails
+### Onde o padrão falha
 
-- A shared machine: the snapshot at startup does not hold for the life of the server.
-- Unknown capacity: the fraction becomes 0.95 and leaves 5 percent for activations, which one report hit as an out-of-memory error on the first prefill.
-- Memory the estimate does not know about: draft model copies that stay in memory while the target pool is sized, and a 64K-token prompt that ran out of memory in attention although the log reported room for 274,934 tokens.
+- Uma máquina compartilhada: o snapshot na inicialização não se mantém durante a vida do servidor.
+- Capacidade desconhecida: a fração vira 0.95 e deixa 5 por cento para ativações, o que um relato atingiu como erro de falta de memória logo no primeiro prefill.
+- Memória que a estimativa desconhece: cópias de modelo draft que permanecem na memória enquanto o pool alvo é dimensionado, e um prompt de 64K tokens que ficou sem memória na atenção embora o log reportasse espaço para 274,934 tokens.
 
-### The fix, and the other direction
+### A correção, e a outra direção
 
-With `--mem-fraction-static 0.4` the budget became 19.39 GB, 0.4 of the 48.49 GB snapshot, and the pool held 181,574 tokens, far more than 32 requests of 640 tokens need. A smaller pool cost nothing in this workload, because the workload never filled it. On a dedicated GPU trust the automatic value first. Raise it in steps of 0.02 only when the scheduler log shows a full pool and retractions. Find the upper limit in staging with your longest prompts, run production one or two steps below it, and lower it when long prompts fail with out-of-memory errors in attention.
+Com `--mem-fraction-static 0.4`, o orçamento passou a ser 19.39 GB, 0.4 do snapshot de 48.49 GB, e o pool comportou 181,574 tokens, muito mais do que 32 requisições de 640 tokens precisam. Um pool menor não custou nada nessa carga de trabalho, porque a carga nunca o preencheu. Em uma GPU dedicada, confie primeiro no valor automático. Aumente-o em passos de 0.02 apenas quando o log do scheduler mostrar um pool cheio e retrações. Encontre o limite superior em staging com seus prompts mais longos, rode produção um ou dois passos abaixo dele e reduza-o quando prompts longos falharem com erros de falta de memória na atenção.
 
-### What to measure
+### O que medir
 
-Read the `max_total_num_tokens` line at startup, which is the result of the whole calculation. Watch `token usage` in the decode lines; near 1.0 the pool is full. Read the free memory of the machine during the heaviest prefill from the operating system. On the laptop backend the cache memory metric read 0.0 because that backend allocates its pool outside the metric's accounting; the pool log line, about 19,860 MB, is the number to use.
+Leia a linha `max_total_num_tokens` na inicialização, que é o resultado de todo o cálculo. Observe `token usage` nas linhas de decodificação; perto de 1.0 o pool está cheio. Leia a memória livre da máquina durante o prefill mais pesado pelo sistema operacional. No backend de laptop a métrica de memória de cache marcou 0.0 porque esse backend aloca seu pool fora da contabilidade da métrica; a linha de log do pool, cerca de 19,860 MB, é o número a usar.
 
 ## Follow-ups
 
-- **Level 3:** Why did the second start get a bigger pool than the first when nothing in SGLang changed? Expected: other programs used less memory at the second start, so the snapshot of free memory grew from 27.81 to 38.29 GB and the pool grew with it, from 24.25 to 33.39 GB at the same automatic fraction.
-- **Level 3:** What memory does the fraction cover, and what lives outside it? Expected: the weights plus the KV pool; activations, graphs, autotuning scratch and every other program live outside it, which is why a pool at 87 percent of free memory left nothing for the next forward pass.
-- **Level 4:** On a dedicated GPU, when do you raise the fraction and by how much? Expected: only when the scheduler log shows a full pool and retractions, in steps of 0.02; find the upper limit in staging with your longest prompts, run production one or two steps below it, and lower it when long prompts fail with out-of-memory errors in attention.
+- **Level 3:** Por que a segunda execução obteve um pool maior que a primeira quando nada mudou no SGLang? Expected: outros programas usaram menos memória na segunda inicialização, então o snapshot de memória livre subiu de 27.81 para 38.29 GB e o pool cresceu junto, de 24.25 para 33.39 GB na mesma fração automática.
+- **Level 3:** Que memória a fração cobre e o que vive fora dela? Expected: os pesos mais o pool KV; ativações, grafos, memória temporária de autotuning e todos os outros programas vivem fora dela, razão pela qual um pool em 87 por cento da memória livre não deixou nada para o próximo forward pass.
+- **Level 4:** Em uma GPU dedicada, quando você aumenta a fração e em quanto? Expected: apenas quando o log do scheduler mostrar um pool cheio e retrações, em passos de 0.02; encontre o limite superior em staging com seus prompts mais longos, rode produção um ou dois passos abaixo dele e reduza quando prompts longos falharem com erros de falta de memória na atenção.
 
 ## Wrong answers
 
-- "A token usage of 0.05 means the server was nowhere near full." It means the pool was nearly empty; the pool had taken the memory and the activations outside it ran out, so an empty pool and an out-of-memory crash were the same event.
-- "Raise the fraction so that the pool is bigger and the crash goes away." The crash came from memory outside the pool; a bigger fraction takes more from the activations and the other programs, and 0.4 is what fixed it.
-- "The automatic fraction is tuned, so leave it." It assumes the machine belongs to the engine; on a shared machine the snapshot at startup does not hold for the life of the server, and when the capacity cannot be read it becomes 0.95 and fails on the first prefill.
-- "The pool line tells you the memory the server uses." The pool is the largest part and not the whole; one report measured 25 to 40 GB of short-lived allocations outside the accounting from the autotuner and the graph capture.
+- "Um uso de tokens de 0.05 significa que o servidor estava longe de ficar cheio." Significa que o pool estava quase vazio; o pool havia tomado a memória e as ativações fora dele ficaram sem espaço, então um pool vazio e uma queda por falta de memória foram o mesmo evento.
+- "Aumente a fração para que o pool fique maior e a queda desapareça." A queda veio da memória fora do pool; uma fração maior tira ainda mais das ativações e dos outros programas, e 0.4 foi o que resolveu.
+- "A fração automática é ajustada, então deixe como está." Ela assume que a máquina pertence ao motor; em uma máquina compartilhada o snapshot da inicialização não se mantém durante a vida do servidor, e quando a capacidade não pode ser lida ela vira 0.95 e falha no primeiro prefill.
+- "A linha do pool informa a memória que o servidor usa." O pool é a maior parte e não o todo; um relato mediu de 25 a 40 GB de alocações de curta duração fora da contabilidade vindas do autotuner e da captura de grafos.
 
 ## Taught in
 
-[--mem-fraction-static and startup sizing](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md) has the crash log, the formula and the GB10 starts.
+[--mem-fraction-static and startup sizing](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md) traz o log da queda, a fórmula e as inicializações na GB10.

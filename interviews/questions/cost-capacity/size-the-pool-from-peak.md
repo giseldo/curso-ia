@@ -1,6 +1,6 @@
 ---
 id: size-the-pool-from-peak
-title: A bigger KV pool that bought nothing, until it did
+title: Um pool de KV maior que não trouxe ganho, até que trouxe
 card: cost-capacity
 kind: tradeoff
 level: 3
@@ -16,47 +16,47 @@ related: [inference-serving/goodput-sets-the-cap, inference-serving/kv-pool-user
 updated: 2026-11-03
 ---
 
-A teammate raised the memory fraction of a self-hosted server and grew the KV pool by 63 percent. The closed-loop benchmark at 64 concurrent users did not move. They want to revert the change, because the extra memory bought nothing. What do you tell them, and which measurement settles it?
+Um colega aumentou a fração de memória de um servidor auto-hospedado e ampliou o pool de KV em 63 por cento. O benchmark em malha fechada com 64 usuários simultâneos não se mexeu. Ele quer reverter a mudança, porque a memória extra não comprou nada. O que você diz a ele e qual medição resolve a discussão?
 
 ## Short answer
 
-The benchmark never filled the pool, so the extra memory had nothing to do. At 64 users the running requests held about 11 percent of the pool, and throughput stayed within 2 percent. Under an open-loop overload the same pool mattered: at the smaller fraction the pool was 96 percent full with requests waiting outside it, and the larger pool completed about a third more requests per second. Size the pool from token usage at peak load, bursts included, and read it from the scheduler's decode lines, not from a closed-loop sweep.
+O benchmark nunca encheu o pool, então a memória extra não teve o que fazer. Com 64 usuários, as requisições em execução ocupavam cerca de 11 por cento do pool, e o throughput ficou dentro de 2 por cento. Sob uma sobrecarga em malha aberta, o mesmo pool fez diferença: na fração menor o pool ficou 96 por cento cheio com requisições esperando do lado de fora, e o pool maior concluiu cerca de um terço a mais de requisições por segundo. Dimensione o pool pelo uso de tokens na carga de pico, incluindo rajadas, e leia isso nas linhas de decode do agendador, não em um teste em malha fechada.
 
 ## Full answer
 
-### What the closed loop showed
+### O que a malha fechada mostrou
 
-The manual ran the same load sweep at a fraction of 0.7 and at 0.82 on one machine, three seeds per point. The BF16 pool grew from 234,600 to 383,065 tokens. At every concurrency the two medians were within 2 percent of each other. The decode line with the highest token usage in the whole larger-pool sweep shows why: 64 running requests held 40,751 tokens, 11 percent of the pool. On the smaller pool the highest usage in the sweep was 18 percent. A pool that is never full has nothing to give.
+O manual rodou a mesma varredura de carga com fração de 0.7 e de 0.82 em uma máquina, três seeds por ponto. O pool em BF16 cresceu de 234,600 para 383,065 tokens. Em toda concorrência, as duas medianas ficaram dentro de 2 por cento uma da outra. A linha de decode com maior uso de tokens em toda a varredura do pool maior mostra por quê: 64 requisições em execução ocupavam 40,751 tokens, 11 por cento do pool. No pool menor, o maior uso na varredura foi 18 por cento. Um pool que nunca enche não tem nada a entregar.
 
-### What the open loop showed
+### O que a malha aberta mostrou
 
-The open-loop sweep offered 16 requests per second, more than the machine serves. At 0.7 the decode line read 374 running requests at a token usage of 0.96, with 101 requests waiting in the queue. At 0.82 all 480 requests of the run fit at once at a usage of 0.75, with none waiting. The run completed 5.19 requests per second against 3.88, which is 34 percent more, and 664 against 497 output tokens per second. The two runs were a day apart, so part of the gap can be the machine. The log lines prove the mechanism, and the size of the gain belongs to that run.
+A varredura em malha aberta ofereceu 16 requisições por segundo, mais do que a máquina atende. Em 0.7, a linha de decode marcou 374 requisições em execução com uso de tokens de 0.96, com 101 requisições esperando na fila. Em 0.82, todas as 480 requisições da execução couberam de uma vez com uso de 0.75, sem nenhuma esperando. A execução concluiu 5.19 requisições por segundo contra 3.88, o que dá 34 por cento a mais, e 664 contra 497 tokens de saída por segundo. As duas execuções ocorreram com um dia de diferença, então parte da folga pode ser da máquina. As linhas de log provam o mecanismo, e o tamanho do ganho pertence àquela execução.
 
-### Why the closed loop could not see it
+### Por que a malha fechada não enxergou
 
-In a closed loop each client waits for its answer before it sends the next request. The server never holds more work than it finishes, so the pool never fills. Real users arrive on their own clock. Only an arrival rate above the service rate shows what the pool is worth.
+Em malha fechada, cada cliente espera a resposta antes de enviar a próxima requisição. O servidor nunca segura mais trabalho do que termina, então o pool nunca enche. Usuários reais chegam no próprio relógio deles. Apenas uma taxa de chegada acima da taxa de serviço mostra quanto o pool vale.
 
-### The cost of memory nobody uses
+### O custo da memória que ninguém usa
 
-On a shared machine, memory in the pool is memory that another program cannot use. The manual's machine ran a memory guard that paused the scheduler when the pool allocation grew by tens of gigabytes in seconds. On a dedicated GPU, trust the automatic value first, and raise the fraction in steps of 0.02 only when the scheduler log shows a full pool and retractions.
+Em uma máquina compartilhada, memória no pool é memória que outro programa não pode usar. A máquina do manual rodava um guarda de memória que pausava o agendador quando a alocação do pool crescia dezenas de gigabytes em segundos. Em uma GPU dedicada, confie primeiro no valor automático e aumente a fração em passos de 0.02 apenas quando o log do agendador mostrar pool cheio e retrações.
 
-### The measurement that settles it
+### A medição que resolve
 
-Read the token usage in the decode lines at peak load, the queue length, and the retraction count. Read `max_total_num_tokens` at startup. If usage never approaches one and nothing waits, the pool is not the limit, and the extra memory belongs to something else.
+Leia o uso de tokens nas linhas de decode na carga de pico, o tamanho da fila e a contagem de retrações. Leia `max_total_num_tokens` na inicialização. Se o uso nunca chega perto de um e nada espera, o pool não é o limite, e a memória extra pertence a outra coisa.
 
 ## Follow-ups
 
-- **Level 3:** Why did the closed-loop sweep never fill the pool? Expected: each client waits for its answer before it sends the next request, so the server never holds more work than it finishes.
-- **Level 3:** Which log lines tell you the pool is the limit? Expected: token usage near one in the decode lines, a queue above zero, and retractions.
-- **Level 4:** On a shared machine, what does an oversized pool cost? Expected: memory that other programs cannot use. The manual's machine had a guard that paused the scheduler when the pool allocation grew by tens of gigabytes in seconds.
-- **Level 4:** The two overload runs were a day apart. How much of the gain do you trust? Expected: the mechanism, from the lines that show one pool full with requests waiting and the other with room. The size of the gain needs a same-day repeat.
+- **Level 3:** Por que o teste em malha fechada nunca lotou o pool? Expected: cada cliente espera a resposta antes de enviar a próxima requisição, então o servidor nunca segura mais trabalho do que conclui.
+- **Level 3:** Quais linhas de log dizem que o pool é o limite? Expected: uso de tokens perto de um nas linhas de decode, fila acima de zero e retrações.
+- **Level 4:** Em um host compartilhado, quanto custa um pool superdimensionado? Expected: memória que outros programas não conseguem usar. A máquina do manual tinha um guarda que pausava o agendador quando a alocação do pool crescia dezenas de gigabytes em segundos.
+- **Level 4:** As duas rodadas de sobrecarga aconteceram em dias diferentes. Em quanto do ganho você confia? Expected: no mecanismo, pelas linhas que mostram um pool cheio com requisições esperando e o outro com folga. O tamanho do ganho precisa de repetição no mesmo dia.
 
 ## Wrong answers
 
-- "The pool did not matter, revert it." It did not matter under a load that never filled it. The overload filled it and completed a third more requests per second.
-- "Give the pool as much memory as possible." On a shared machine that memory is taken from other programs, and past the point where the pool fills it buys nothing.
-- "Throughput at 64 users is the capacity number." Capacity shows under an arrival rate above the service rate, which a closed loop cannot produce.
+- "O pool não fez diferença, reverta." Ele não fez diferença sob uma carga que nunca o encheu. A sobrecarga o encheu e concluiu um terço a mais de requisições por segundo.
+- "Dê ao pool o máximo de memória possível." Em uma máquina compartilhada essa memória é tirada de outros programas, e além do ponto em que o pool enche ela não compra nada.
+- "Throughput em 64 usuários é o número de capacidade." A capacidade aparece sob uma taxa de chegada acima da taxa de serviço, o que uma malha fechada não produz.
 
 ## Taught in
 
-The [memory fraction section of SGLang 101](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md) measures the same pool in a closed-loop sweep and in an overload that arrives faster than the server serves.
+A [seção de fração de memória do SGLang 101](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md) mede o mesmo pool em uma varredura em malha fechada e em uma sobrecarga que chega mais rápido do que o servidor atende.

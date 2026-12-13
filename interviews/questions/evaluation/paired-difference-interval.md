@@ -1,6 +1,6 @@
 ---
 id: paired-difference-interval
-title: Three models, fifty tasks, one leaderboard
+title: Três modelos, cinquenta tarefas, um leaderboard
 card: evaluation
 kind: design
 level: 3
@@ -16,50 +16,50 @@ related: [evaluation/wilson-or-bootstrap]
 updated: 2026-11-03
 ---
 
-You run three candidate models on the same fifty tasks and must publish a leaderboard with a winner. The means are 0.78, 0.75 and 0.10. The second team says their model is tied with the first. Design the aggregation and the statistics that settle it.
+Você roda três modelos candidatos nas mesmas cinquenta tarefas e precisa publicar um leaderboard com um vencedor. As médias são 0.78, 0.75 e 0.10. A segunda equipe diz que o modelo dela está empatado com o primeiro. Desenhe a agregação e as estatísticas que resolvem a questão.
 
 ## Short answer
 
-Report a mean with a bootstrap interval, a win rate, and a paired interval on the difference for each pair of models. Resample the tasks with replacement to get the interval on each mean. For the tie claim, bootstrap the per task difference between the first two models; if that interval includes zero, the leaderboard shows them as tied.
+Relate uma média com intervalo de bootstrap, uma taxa de vitória e um intervalo pareado na diferença para cada par de modelos. Reamostre as tarefas com reposição para obter o intervalo de cada média. Para a alegação de empate, faça bootstrap da diferença por tarefa entre os dois primeiros modelos; se esse intervalo incluir zero, o leaderboard os mostra como empatados.
 
 ## Full answer
 
-### The input
+### A entrada
 
-One record per model and task: model id, task id, metric name, a score in the unit range, and a category. The aggregator refuses any score outside the unit range, because a task that reports 0 to 100 would silently dominate the mean. Normalization belongs in the metric, upstream.
+Um registro por modelo e tarefa: id do modelo, id da tarefa, nome da métrica, uma pontuação no intervalo unitário e uma categoria. O agregador recusa qualquer pontuação fora do intervalo unitário, porque uma tarefa que relata de 0 a 100 dominaria silenciosamente a média. A normalização pertence à métrica, a montante.
 
-### Two rankings
+### Dois rankings
 
-- **Mean score** is the headline. It is sensitive to outliers and to task imbalance.
-- **Win rate** counts the tasks where the model has the best score; a tie gives every tied model a full win. It is less sensitive to outliers and to scale, and it loses magnitude information.
+- **Pontuação média** é o número principal. Ela é sensível a outliers e a desbalanceamento de tarefas.
+- **Taxa de vitória** conta as tarefas em que o modelo tem a melhor pontuação; um empate dá a cada modelo empatado uma vitória inteira. Ela é menos sensível a outliers e a escala, mas perde a informação de magnitude.
 
-Report both. Rank by mean by default and keep the win rate column.
+Relate ambos. Ordene pela média por padrão e mantenha a coluna de taxa de vitória.
 
-### The intervals
+### Os intervalos
 
-Bootstrap over task ids: resample the fifty tasks with replacement, compute the mean, repeat, and take the percentile interval at the 0.05 level. The low level helpers default to 1000 resamples and the public aggregators to 500. For a pair of models, bootstrap the per task difference and read whether the interval excludes zero. That is the test for the tie claim, and it is paired because both models ran the same tasks.
+Faça bootstrap sobre os ids das tarefas: reamostre as cinquenta tarefas com reposição, calcule a média, repita e pegue o intervalo percentil no nível 0.05. Os helpers de baixo nível usam 1000 reamostragens por padrão e os agregadores públicos usam 500. Para um par de modelos, faça bootstrap da diferença por tarefa e verifique se o intervalo exclui zero. Esse é o teste para a alegação de empate, e ele é pareado porque ambos os modelos rodaram as mesmas tarefas.
 
-### Categories and rendering
+### Categorias e renderização
 
-If each task carries a category, report a per category mean. A model that is good overall and weak on code shows up there and nowhere else. Render a table sorted by mean with rank, model, mean, interval to two decimals, win rate and task count.
+Se cada tarefa carrega uma categoria, relate uma média por categoria. Um modelo bom no geral e fraco em código aparece ali e em nenhum outro lugar. Renderize uma tabela ordenada pela média com posição, modelo, média, intervalo com duas casas decimais, taxa de vitória e contagem de tarefas.
 
-### What this leaves out
+### O que isso deixa de fora
 
-Task weighting; every task counts the same. And independence: ten arithmetic items that share one error pattern are not fifty independent samples. A hierarchical bootstrap that resamples task families, then tasks, is the follow up.
+Ponderação de tarefas; toda tarefa conta igual. E independência: dez itens de aritmética que compartilham um mesmo padrão de erro não são cinquenta amostras independentes. Um bootstrap hierárquico que reamostra famílias de tarefas e depois tarefas é o próximo passo.
 
 ## Follow-ups
 
-- **Level 3:** Why bootstrap over tasks and not over predictions within a task? Expected: the unit of replication is the task; resampling within a task understates the variance across tasks.
-- **Level 3:** When does win rate rank differently from the mean? Expected: when one model wins many tasks by a little and loses a few by a lot; the mean punishes the big losses, the win rate counts the wins.
-- **Level 4:** Tasks come in families that share error patterns. What breaks? Expected: the tasks are not independent, so the interval is too narrow; resample families first, then tasks.
-- **Level 4:** One task's metric returns 0 to 100 instead of 0 to 1. What should the aggregator do? Expected: refuse the run; a silent rescale would hide the bug, and the metric must return a fraction.
+- **Level 3:** Por que fazer bootstrap sobre tarefas e não sobre predições dentro de uma tarefa? Expected: a unidade de replicação é a tarefa; reamostrar dentro de uma tarefa subestima a variância entre tarefas.
+- **Level 3:** Quando a taxa de vitória ranqueia diferente da média? Expected: quando um modelo vence muitas tarefas por pouco e perde algumas por muito; a média pune as derrotas grandes, a taxa de vitória conta as vitórias.
+- **Level 4:** Tarefas vêm em famílias que compartilham padrões de erro. O que quebra? Expected: as tarefas não são independentes, então o intervalo fica estreito demais; reamostre famílias primeiro e depois tarefas.
+- **Level 4:** A métrica de uma tarefa retorna de 0 a 100 em vez de 0 a 1. O que o agregador deve fazer? Expected: recusar a execução; um reescalonamento silencioso esconderia o bug, e a métrica precisa retornar uma fração.
 
 ## Wrong answers
 
-- "Two means with overlapping intervals are tied." The paired difference is the test; separate intervals can overlap while the difference excludes zero.
-- "Rank by win rate, it is robust." It loses magnitude; a model that wins every task by a hair and loses one badly looks perfect. Report both.
-- "Weight the tasks by importance now." The capstone counts every task the same; add weights only with a documented reason and keep the unweighted table.
+- "Duas médias com intervalos sobrepostos estão empatadas." A diferença pareada é o teste; intervalos separados podem se sobrepor enquanto a diferença exclui zero.
+- "Ordene pela taxa de vitória, ela é robusta." Ela perde magnitude; um modelo que vence quase toda tarefa por um fio e perde uma feio parece perfeito. Relate ambos.
+- "Pondere as tarefas por importância agora." O capstone conta cada tarefa igual; adicione pesos apenas com motivo documentado e mantenha a tabela sem pesos.
 
 ## Taught in
 
-The [leaderboard aggregation capstone](../../../phases/19-capstone-projects/74-leaderboard-aggregation/) builds the mean, the win rate and the bootstrap intervals, and the [evaluation and testing lesson](../../../phases/11-llm-engineering/10-evaluation/) explains why a paired comparison decides.
+O [capstone de agregação de leaderboard](../../../phases/19-capstone-projects/74-leaderboard-aggregation/) constrói a média, a taxa de vitória e os intervalos de bootstrap, e a [lição de avaliação e testes](../../../phases/11-llm-engineering/10-evaluation/) explica por que uma comparação pareada decide.

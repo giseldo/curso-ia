@@ -1,6 +1,6 @@
 ---
 id: pre-tokenization-regex
-title: What the split before the merges is for
+title: Para que serve a divisão antes dos merges
 card: tokenization-decoding
 kind: concept
 level: 2
@@ -16,51 +16,51 @@ related: [tokenization-decoding/bpe-training-loop]
 updated: 2026-11-03
 ---
 
-Before any merge runs, a production tokenizer cuts the text into chunks with a regular expression. Show me what the classic pattern does to `Hello, world! Don't stop.` and explain why the cut exists at all, given that the merges could run on the raw stream.
+Antes de qualquer merge rodar, um tokenizer de produção corta o texto em pedaços com uma expressão regular. Mostre o que o padrão clássico faz com `Hello, world! Don't stop.` e explique por que o corte existe, dado que os merges poderiam rodar no fluxo bruto.
 
 ## Short answer
 
-The pattern cuts the sentence into eight chunks, `Hello`, `,`, ` world`, `!`, ` Don`, `'t`, ` stop` and `.`: each word after the first keeps the space in front of it, contractions split at the apostrophe, and punctuation stands alone. The merges then run inside each chunk and can never join symbols across a chunk boundary. Without the cut, training learns merges that span words, the vocabulary fills with whole phrases, and the pieces generalize worse to new text.
+O padrão corta a frase em oito pedaços, `Hello`, `,`, ` world`, `!`, ` Don`, `'t`, ` stop` e `.`: cada palavra após a primeira mantém o espaço na frente dela, contrações se dividem no apóstrofo e a pontuação fica isolada. Os merges então rodam dentro de cada pedaço e nunca podem unir símbolos através de uma fronteira de pedaço. Sem o corte, o treino aprende merges que cruzam palavras, o vocabulário se enche de frases inteiras e os pedaços generalizam pior para texto novo.
 
 ## Full answer
 
-### The pattern
+### O padrão
 
 ```text
 '(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+
 ```
 
-In order: common contraction endings, a word with an optional leading space, a run of digits with an optional leading space, a run of punctuation, and whitespace. The `\p{L}` and `\p{N}` classes need the third-party `regex` module; the standard library falls back to ASCII classes, which is wrong for multilingual text.
+Em ordem: terminações comuns de contração, uma palavra com espaço inicial opcional, uma sequência de dígitos com espaço inicial opcional, uma sequência de pontuação e espaços em branco. As classes `\p{L}` e `\p{N}` precisam do módulo `regex` de terceiros; a biblioteca padrão recua para classes ASCII, o que é errado para texto multilíngue.
 
-### Why the leading space travels with the word
+### Por que o espaço inicial viaja com a palavra
 
-` hello` and `hello` are different tokens. Keeping the space on the word means a word-initial piece and a word-internal piece stay distinct, and the decoder can rebuild the spacing from the tokens alone. The same reason forces every caller to be explicit about whether a prefix space is added at the start of a prompt.
+` hello` e `hello` são tokens diferentes. Manter o espaço na palavra significa que um pedaço de início de palavra e um pedaço interno de palavra permanecem distintos, e o decoder consegue reconstruir o espaçamento apenas a partir dos tokens. O mesmo motivo força todo chamador a ser explícito sobre adicionar ou não um espaço de prefixo no início de um prompt.
 
-### Why cut at all
+### Por que cortar antes
 
-The merge loop is greedy on frequency. In a raw stream the pair "e" followed by a space followed by "t" is frequent, so the loop would happily learn a piece that ends one word and starts the next. Such pieces do not transfer: the next text has different word pairs. Cutting first keeps every merge inside a word, which is where the regularities that generalize live.
+O loop de merge é guloso por frequência. Em um fluxo bruto o par "e" seguido de espaço seguido de "t" é frequente, então o loop aprenderia feliz um pedaço que termina uma palavra e começa a próxima. Tais pedaços não transferem: o próximo texto tem pares de palavras diferentes. Cortar primeiro mantém todo merge dentro de uma palavra, que é onde vivem as regularidades que generalizam.
 
-### The other design
+### O outro design
 
-A tokenizer that works on raw text treats the space as an ordinary symbol and lets the merge or prune algorithm find the boundaries. It needs no language rules and handles scripts without spaces, and it allows cross-word pieces, which can compress a little better and read a little worse.
+Um tokenizer que opera em texto bruto trata o espaço como um símbolo comum e deixa o algoritmo de merge ou poda encontrar as fronteiras. Ele não precisa de regras de idioma e lida com escritas sem espaços, e permite pedaços entre palavras, o que pode comprimir um pouco melhor e ler um pouco pior.
 
-### The capstone's version
+### A versão do capstone
 
-A small split on whitespace and punctuation. It is enough to keep merges inside words for a small training set, and the rest of the pipeline stays the same.
+Uma divisão simples em espaços em branco e pontuação. É suficiente para manter merges dentro de palavras em um conjunto pequeno de treino, e o resto do pipeline permanece o mesmo.
 
 ## Follow-ups
 
-- **Level 2:** Why does a prompt that starts without a space tokenize differently from one that starts with a space? Expected: the space is part of the word-initial token, so the first word maps to a different id; set the prefix-space behavior explicitly.
-- **Level 3:** Why does the `regex` module matter for this pattern? Expected: the Unicode letter and number classes cover scripts beyond ASCII, which the standard library's engine lacks.
-- **Level 3:** What is the trade in skipping the cut and running on raw text? Expected: no language rules and good behavior for scripts without spaces, against cross-word pieces that compress slightly better and are less interpretable.
-- **Level 3:** A tokenizer file is unchanged but ids differ between two machines. What in this stage can cause it? Expected: one machine fell back to the ASCII pattern because the `regex` module was missing, so the chunks differ.
+- **Level 2:** Por que um prompt que começa sem espaço tokeniza diferente de um que começa com espaço? Expected: o espaço faz parte do token de início de palavra, então a primeira palavra mapeia para um id diferente; defina o comportamento de espaço de prefixo explicitamente.
+- **Level 3:** Por que o módulo `regex` importa para esse padrão? Expected: as classes Unicode de letras e números cobrem escritas além do ASCII, o que falta no motor da biblioteca padrão.
+- **Level 3:** Qual é a troca ao pular o corte e rodar em texto bruto? Expected: sem regras de idioma e bom comportamento para escritas sem espaços, contra pedaços entre palavras que comprimem ligeiramente melhor e são menos interpretáveis.
+- **Level 3:** Um arquivo de tokenizer não mudou, mas os ids diferem entre duas máquinas. O que nessa etapa pode causar isso? Expected: uma máquina recuou para o padrão ASCII porque o módulo `regex` estava faltando, então os pedaços diferem.
 
 ## Wrong answers
 
-- "Pre-tokenization is just splitting on spaces." The pattern also handles contractions, digits, punctuation and runs of whitespace, and it keeps the space attached to the word.
-- "The cut is cosmetic; the merges would find the same pieces." Without the cut the merges cross word boundaries and the vocabulary fills with phrases.
-- "Attach punctuation to the word it follows." Then `world!` and `world` are different pieces, and the vocabulary pays for every punctuation variant.
+- "Pré-tokenização é apenas dividir em espaços." O padrão também trata contrações, dígitos, pontuação e sequências de espaços em branco, e mantém o espaço anexado à palavra.
+- "O corte é cosmético; os merges encontrariam os mesmos pedaços." Sem o corte os merges cruzam fronteiras de palavras e o vocabulário se enche de frases.
+- "Anexe a pontuação à palavra que ela segue." Então `world!` e `world` viram pedaços diferentes, e o vocabulário paga por cada variante de pontuação.
 
 ## Taught in
 
-The [tokenizer build lesson](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) gives the pattern and its output, the [BPE capstone](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) explains why merges stay inside words, and the [subword lesson](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) lists the whitespace pitfall.
+A [lição de construção de tokenizer](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) traz o padrão e sua saída, o [capstone de BPE](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) explica por que os merges ficam dentro de palavras, e a [lição de subpalavras](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) lista a armadilha dos espaços em branco.

@@ -1,6 +1,6 @@
 ---
 id: read-this-span
-title: Review one span from a new instrumentation branch
+title: Revise um span de uma nova branch de instrumentação
 card: production-mlops
 kind: code-reading
 level: 3
@@ -16,7 +16,7 @@ related: [production-mlops/span-kind-client-or-internal, production-mlops/prompt
 updated: 2026-11-03
 ---
 
-A colleague opens a review that adds tracing to the agent. The branch emits this span for every model call. List every problem you find before you approve it.
+Um colega abre uma revisão que adiciona tracing ao agente. A branch emite este span em toda chamada ao modelo. Liste todos os problemas que você encontra antes de aprovar.
 
 ```json
 {
@@ -36,42 +36,42 @@ A colleague opens a review that adds tracing to the agent. The branch emits this
 
 ## Short answer
 
-The span marks a model call as INTERNAL, has no parent, and uses an old attribute name for the input tokens. It omits the provider, the output tokens, the response model and the response id, and it writes the prompt text, with a card number in it, into the trace. Fix the kind and the parent link, use the current attribute names, add the missing attributes, and move the content out of the span.
+O span marca uma chamada ao modelo como INTERNAL, não tem pai e usa um nome de atributo antigo para os tokens de entrada. Ele omite o provedor, os tokens de saída, o modelo de resposta e o id de resposta, e grava o texto do prompt, com um número de cartão nele, dentro do trace. Corrija o kind e o link com o pai, use os nomes atuais dos atributos, adicione os atributos ausentes e tire o conteúdo de dentro do span.
 
 ## Full answer
 
-### The problems, in order of damage
+### Os problemas, em ordem de dano
 
-| Line | Problem | Fix |
+| Linha | Problema | Correção |
 |---|---|---|
-| `parentSpanId: ""` | an orphan span; no backend can show which agent step made the call | pass the parent context from the `invoke_agent` span |
-| `kind: INTERNAL` | a model call crosses a process boundary | `CLIENT` |
-| `gen_ai.content.prompt` | prompt text with customer data in a store that operators read | capture off by default; store content outside and put a reference id on the span |
-| `gen_ai.usage.prompt_tokens` | the attribute was renamed; backends read `gen_ai.usage.input_tokens` | use the current name and add `gen_ai.usage.output_tokens` |
-| no `gen_ai.provider.name` | cost and error dashboards cannot split by provider | set it on every model span |
-| no `gen_ai.response.model` | with routing, the served model can differ from the requested alias | record what the provider returned |
-| no `gen_ai.response.id` | no way to match the span to the provider's own log | record the response id |
+| `parentSpanId: ""` | span órfão; nenhum backend mostra qual etapa do agente fez a chamada | passe o contexto pai a partir do span `invoke_agent` |
+| `kind: INTERNAL` | uma chamada ao modelo atravessa fronteira de processo | `CLIENT` |
+| `gen_ai.content.prompt` | texto do prompt com dados de cliente em um banco que operadores leem | captura desligada por padrão; armazene o conteúdo fora e coloque um id de referência no span |
+| `gen_ai.usage.prompt_tokens` | o atributo foi renomeado; backends leem `gen_ai.usage.input_tokens` | use o nome atual e adicione `gen_ai.usage.output_tokens` |
+| sem `gen_ai.provider.name` | painéis de custo e erro não conseguem separar por provedor | defina em todo span de modelo |
+| sem `gen_ai.response.model` | com roteamento, o modelo servido pode diferir do alias pedido | registre o que o provedor retornou |
+| sem `gen_ai.response.id` | sem como ligar o span ao log do próprio provedor | registre o id de resposta |
 
-### Why the content line is the one to fight over
+### Por que a linha do conteúdo é a briga principal
 
-The conventions say instrumentations should not capture inputs and outputs by default. Capture is opt-in through an environment variable, and the production pattern stores content in your own log store and records a pointer on the span. A prompt with a card number in a trace backend is a data leak with a retention policy you did not choose.
+As convenções dizem que instrumentações não devem capturar entradas e saídas por padrão. A captura é opt-in por variável de ambiente, e o padrão de produção guarda o conteúdo no seu próprio armazenamento de logs e grava um ponteiro no span. Um prompt com número de cartão em um backend de traces é um vazamento de dados com uma política de retenção que você não escolheu.
 
-### Why the renamed attribute will come back
+### Por que o atributo renomeado vai voltar
 
-The GenAI conventions are still marked as in development, and they have renamed attributes before. Pin the conventions version you emit, set the stability opt-in, and test the attribute names of emitted spans, or the next SDK upgrade reopens this review.
+As convenções GenAI ainda estão marcadas como em desenvolvimento e já renomearam atributos antes. Fixe a versão das convenções que você emite, configure o opt-in de estabilidade e teste os nomes dos atributos dos spans emitidos, senão a próxima atualização do SDK reabre esta revisão.
 
 ## Follow-ups
 
-- **Level 3:** Why does the empty parent matter more than the wrong kind? Expected: with no parent the span is an orphan, the trace is no longer a tree, and you cannot see which step made the call.
-- **Level 3:** The team needs the prompt text to debug failures. What do you offer? Expected: store prompts in a separate store with access control and put a reference id on the span, which is the pattern the conventions recommend for production.
-- **Level 4:** How do you keep the old attribute name from returning after an upgrade? Expected: pin the conventions version, set the stability opt-in variable, and add a test that asserts the attribute names on emitted spans.
+- **Level 3:** Por que o pai vazio importa mais do que o kind errado? Expected: sem pai, o span fica órfão, o trace deixa de ser uma árvore e você não vê qual etapa fez a chamada.
+- **Level 3:** A equipe precisa do texto do prompt para depurar falhas. O que você oferece? Expected: armazene prompts em um banco separado com controle de acesso e coloque um id de referência no span, que é o padrão recomendado pelas convenções para produção.
+- **Level 4:** Como evitar que o nome antigo do atributo volte após uma atualização? Expected: fixe a versão das convenções, defina a variável de opt-in de estabilidade e adicione um teste que valide os nomes dos atributos nos spans emitidos.
 
 ## Wrong answers
 
-- "It has a trace id and a model name, so it is fine." A trace id alone does not link the span to its parent, and a model name without a provider cannot be attributed.
-- "Keep the prompt in the span, it is useful." Prompts carry personal data and secrets into a store that operators read. The default is off, and production stores content outside the span.
-- "The two token names are synonyms." Backends read the current name. The old one lands in an unknown attribute, and the token dashboard shows nothing.
+- "Tem um trace id e um nome de modelo, então está bom." Um trace id sozinho não liga o span ao pai, e um nome de modelo sem provedor não pode ser atribuído.
+- "Deixe o prompt no span, é útil." Prompts carregam dados pessoais e segredos para um banco que operadores leem. O padrão é desligado, e a produção armazena conteúdo fora do span.
+- "Os dois nomes de token são sinônimos." Backends leem o nome atual. O antigo cai em um atributo desconhecido e o painel de tokens não mostra nada.
 
 ## Taught in
 
-The [OpenTelemetry GenAI lesson](../../../phases/13-tools-and-protocols/20-opentelemetry-genai/) lists the required attributes, the [conventions lesson](../../../phases/14-agent-engineering/23-otel-genai-conventions/) gives the content-capture rule, and the [capstone traces lesson](../../../phases/19-capstone-projects/28-observability-otel-traces/) notes the renamed token attribute.
+A [lição de OpenTelemetry GenAI](../../../phases/13-tools-and-protocols/20-opentelemetry-genai/) lista os atributos obrigatórios, a [lição de convenções](../../../phases/14-agent-engineering/23-otel-genai-conventions/) define a regra de captura de conteúdo e a [lição de traces do capstone](../../../phases/19-capstone-projects/28-observability-otel-traces/) destaca o atributo de token renomeado.

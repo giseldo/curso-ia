@@ -1,6 +1,6 @@
 ---
 id: pre-norm-vs-post-norm
-title: Why the norm moved in front of the sublayer
+title: Por que a normalização foi para antes da subcamada
 card: transformers
 kind: tradeoff
 level: 2
@@ -16,56 +16,56 @@ related: []
 updated: 2026-11-03
 ---
 
-The 2017 paper placed the layer normalization after the residual add. Almost every model since about 2019 places it before the sublayer. What changed, how would you demonstrate the difference in one afternoon, and what does RMSNorm change on top of that?
+O artigo de 2017 colocou a layer normalization após a soma residual. Quase todo modelo desde cerca de 2019 a coloca antes da subcamada. O que mudou, como você demonstraria a diferença em uma tarde e o que a RMSNorm muda além disso?
 
 ## Short answer
 
-Post-norm sends the gradient of the skip path through a normalization at every layer, so at depth the gradient shrinks and the run needs a warmup schedule to survive. Pre-norm keeps the skip path unnormalized, so the gradient reaches the embeddings cleanly and a deep stack trains without warmup tricks. Demonstrate it by stacking twelve layers of each variant with the same initialization and printing the gradient norm at the embedding after one backward pass. RMSNorm then drops the mean subtraction, one fewer operation, with the same stability in practice.
+O post-norm envia o gradiente do caminho de atalho (skip path) por uma normalização a cada camada, então em profundidade o gradiente encolhe e a execução precisa de um schedule de warmup para sobreviver. O pre-norm mantém o caminho de atalho não normalizado, então o gradiente chega aos embeddings de forma limpa e uma pilha profunda treina sem truques de warmup. Demonstre empilhando doze camadas de cada variante com a mesma inicialização e imprimindo a norma do gradiente no embedding após um backward pass. A RMSNorm então remove a subtração da média, uma operação a menos, com a mesma estabilidade na prática.
 
 ## Full answer
 
-### The two placements
+### Os dois posicionamentos
 
 ```text
 pre-norm:   x + sublayer(LN(x))
 post-norm:  LN(x + sublayer(x))
 ```
 
-Same shapes, different training behavior. In the post-norm block the residual add is followed by the norm, so the signal that flows down the stack is normalized at each layer and the gradient that flows back must pass through every norm. At a depth of twelve and a learning rate of `3e-4` that gradient shrinks fast enough to need warmup. In the pre-norm block the norm sits inside the branch, before attention and before the MLP, and the skip path carries the raw signal.
+Mesmos shapes, comportamento de treinamento diferente. No bloco post-norm a soma residual é seguida pela normalização, então o sinal que desce pela pilha é normalizado a cada camada e o gradiente que volta precisa passar por cada normalização. Com profundidade de doze e learning rate de `3e-4` esse gradiente encolhe rápido o bastante para precisar de warmup. No bloco pre-norm a normalização fica dentro do ramo, antes da atenção e antes do MLP, e o caminho de atalho carrega o sinal bruto.
 
-### The afternoon experiment
+### O experimento de uma tarde
 
-1. Build a six-layer or twelve-layer stack with a `pre_ln` flag.
-2. Feed the same random input to both variants with identical weights.
-3. Run one backward pass and print the gradient norm at the embedding.
+1. Construa uma pilha de seis ou doze camadas com uma flag `pre_ln`.
+2. Passe a mesma entrada aleatória para ambas as variantes com pesos idênticos.
+3. Execute um backward pass e imprima a norma do gradiente no embedding.
 
-The pre-norm stack shows an embedding gradient about an order of magnitude larger than the post-norm stack at the same learning rate.
+A pilha pre-norm mostra um gradiente no embedding cerca de uma ordem de grandeza maior que a pilha post-norm na mesma learning rate.
 
-### What pre-norm needs that post-norm did not
+### O que pre-norm precisa que post-norm não precisava
 
-A final norm before the output head. The residual stream is unnormalized in a pre-norm model, so the head needs one normalization at the end.
+Uma normalização final antes do head de saída. O fluxo residual não é normalizado em um modelo pre-norm, então o head precisa de uma normalização no fim.
 
 ### RMSNorm
 
-LayerNorm subtracts the mean and divides by the standard deviation. RMSNorm divides by the root mean square and skips the mean subtraction. It is one operation cheaper and is empirically at least as stable, which is why the modern block uses it.
+A LayerNorm subtrai a média e divide pelo desvio padrão. A RMSNorm divide pela raiz da média dos quadrados e pula a subtração da média. É uma operação mais barata e empiricamente pelo menos tão estável, razão pela qual o bloco moderno a usa.
 
-### Where dropout goes
+### Onde vai o dropout
 
-After the attention softmax, on the attention output before the residual add, and after the second linear of the MLP. Never on the skip path itself, because that breaks the additive identity that lets the gradient flow at depth.
+Após a softmax da atenção, na saída da atenção antes da soma residual e após a segunda camada linear do MLP. Nunca no próprio caminho de atalho, porque isso quebra a identidade aditiva que deixa o gradiente fluir em profundidade.
 
 ## Follow-ups
 
-- **Level 2:** Where exactly does the norm sit in a pre-norm block? Expected: inside each residual branch, before attention and before the MLP, plus one final norm before the head.
-- **Level 3:** Why does a pre-norm model need a final norm when a post-norm model does not? Expected: the pre-norm skip path is unnormalized, so the head would see an unbounded stream without it.
-- **Level 3:** Your six-layer post-norm model trains fine and the twenty-four-layer version diverges. Why? Expected: the skip-path gradient attenuates at every norm, and the effect compounds with depth; add warmup or switch to pre-norm.
-- **Level 4:** What would convince you to keep LayerNorm instead of RMSNorm? Expected: a measured quality or stability difference on your own run; the lesson's evidence is that RMSNorm matches it while being cheaper.
+- **Level 2:** Onde exatamente fica a normalização em um bloco pre-norm? Expected: dentro de cada ramo residual, antes da atenção e antes do MLP, além de uma normalização final antes do head.
+- **Level 3:** Por que um modelo pre-norm exige normalização no final enquanto um post-norm dispensa? Expected: o caminho de atalho do pre-norm não é normalizado, então o head veria um fluxo sem limite sem ela.
+- **Level 3:** Seu modelo post-norm de seis camadas treina bem e a versão de vinte e quatro camadas diverge. Por quê? Expected: o gradiente do caminho de atalho atenua a cada normalização, e o efeito se acumula com a profundidade; adicione warmup ou mude para pre-norm.
+- **Level 4:** O que convenceria você a manter LayerNorm em vez de RMSNorm? Expected: uma diferença medida de qualidade ou estabilidade na sua própria execução; a evidência da lição é que RMSNorm empata com ela sendo mais barata.
 
 ## Wrong answers
 
-- "The two placements compute the same function in a different order." The composition differs: one normalizes the stream, the other normalizes only the branch input.
-- "Warmup is a learning-rate detail unrelated to the norm." The lesson ties the need for warmup directly to the post-norm gradient path.
-- "RMSNorm needs the mean to be stable." It omits the mean on purpose and matches LayerNorm in practice.
+- "Os dois posicionamentos calculam a mesma função em ordem diferente." A composição difere: um normaliza o fluxo, o outro normaliza apenas a entrada do ramo.
+- "Warmup é um detalhe de learning rate sem relação com a normalização." A lição liga a necessidade de warmup diretamente ao caminho de gradiente do post-norm.
+- "RMSNorm precisa da média para ser estável." Ela omite a média de propósito e iguala a LayerNorm na prática.
 
 ## Taught in
 
-The [full transformer lesson](../../../phases/07-transformers-deep-dive/05-full-transformer/) explains the move to pre-norm and RMSNorm, and the [block capstone](../../../phases/19-capstone-projects/34-transformer-block/) builds both variants and measures the gradient.
+A [lição de transformer completo](../../../phases/07-transformers-deep-dive/05-full-transformer/) explica a mudança para pre-norm e RMSNorm, e o [capstone de bloco](../../../phases/19-capstone-projects/34-transformer-block/) constrói ambas as variantes e mede o gradiente.

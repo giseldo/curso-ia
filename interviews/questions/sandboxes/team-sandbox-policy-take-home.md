@@ -1,6 +1,6 @@
 ---
 id: team-sandbox-policy-take-home
-title: Six engineers, one repository, one reviewable sandbox setup
+title: Seis engenheiros, um repo e um sandbox revisável
 card: sandboxes
 kind: take-home
 level: 4
@@ -16,55 +16,55 @@ related: [sandboxes/deny-wins-and-the-two-scopes, sandboxes/kit-grants-union-and
 updated: 2026-11-03
 ---
 
-Take-home. Six engineers run coding agents against one repository. Requirements: agents reach the package registry and one internal API, and on that API only `GET` and `POST`, never `DELETE`; an agent can never change hooks or scripts in the host repository; one shared provider key exists and never enters a VM; a new contributor gets the same setup from a checked-in file and sees a plan before anything runs; and every host an agent reached must be explainable afterwards. Deliver the policy choice, the kit, the environment file, the secret handling, the tests you ship and the evidence a reviewer should expect.
+Take-home. Seis engenheiros rodam agentes de código contra um único repositório. Requisitos: agentes alcançam o registry de pacotes e uma API interna, e nessa API apenas `GET` e `POST`, nunca `DELETE`; um agente nunca pode alterar hooks ou scripts no repositório do host; existe uma chave de provedor compartilhada que nunca entra em uma VM; um novo colaborador obtém a mesma configuração a partir de um arquivo versionado e vê um plano antes que qualquer coisa rode; e todo host que um agente alcançou deve ser explicável depois. Entregue a escolha de política, o kit, o arquivo de ambiente, o tratamento de segredos, os testes que você entrega e a evidência que um revisor deve esperar.
 
 ## Short answer
 
-Initialize one global preset and record `sbx policy ls --wide --json` before trusting it. Put the shared hosts in a kit's `network-policy@2` as bounded entries with `hosts` and `methods` plus a `DELETE` deny, so the grant travels with the kit reference and arrives as `created_via: provisioned`, not as six laptops' local allows. Use clone mode through the environment file's workspace object so the host repository enters read-only, store the key with `sbx secret set` and let `credential@1` bind it so the VM sees `proxy-managed`, and check in `sbxenv.yaml` with `sbx env plan` as the gate. Test with `check network --json` for an allowed, a denied and an unmatched host, with a real request from inside for the method rule, and hand over the plan, the policy listing, the check results and the `policy log` rows.
+Inicialize um preset global e registre `sbx policy ls --wide --json` antes de confiar nele. Coloque os hosts compartilhados em `network-policy@2` de um kit como entradas limitadas com `hosts` e `methods` mais um deny de `DELETE`, para que a concessão viaje com a referência do kit e chegue como `created_via: provisioned`, não como allows locais de seis notebooks. Use modo clone pelo objeto workspace do arquivo de ambiente para que o repositório do host entre somente leitura, armazene a chave com `sbx secret set` e deixe `credential@1` vinculá-la para que a VM veja `proxy-managed`, e versione `sbxenv.yaml` com `sbx env plan` como portão. Teste com `check network --json` para um host permitido, um negado e um sem correspondência, com uma requisição real de dentro para a regra de método, e entregue o plano, a listagem de política, os resultados de check e as linhas de `policy log`.
 
 ## Full answer
 
-### Policy preset
+### Preset de política
 
-`policy init` sets the first global policy once. `deny-all` makes every unmatched host an approval request; `balanced` ships a long default allowlist that changes between releases without a changelog. Either way, the recorded listing with the version and the date is part of the deliverable. Team rules go in the kit, not in global rules, because a kit rule travels with the reference and is not editable by the sandbox owner. Under organization governance, local and kit allow rules are both inactive, so the registry and API hosts then also need organization allow rules.
+`policy init` define a primeira política global uma vez. `deny-all` torna todo host sem correspondência um pedido de aprovação; `balanced` traz uma allowlist padrão longa que muda entre versões sem changelog. De qualquer forma, a listagem registrada com a versão e a data faz parte da entrega. Regras da equipe vão no kit, não em regras globais, porque uma regra de kit viaja com a referência e não é editável pelo dono do sandbox. Sob governança da organização, regras allow locais e de kit ficam ambas inativas, então os hosts de registry e API então também precisam de regras allow da organização.
 
 ### Kit
 
-One `network-policy@2` capability with a host string for the registry and a bounded object for the API: `hosts`, `methods: [GET, POST]`, and a deny entry for `DELETE`. A bounded entry grants those requests and nothing else on that host, a deny wins on the union, and the runtime answers a refused request with `403`. Add `credential@1` for the provider with `apiKey.proxyManaged`, and remember that every inject domain must appear in the allow list of the same phase. Build with a `docker-container` builder and pin the digest.
+Uma capability `network-policy@2` com uma string de host para o registry e um objeto limitado para a API: `hosts`, `methods: [GET, POST]` e uma entrada deny para `DELETE`. Uma entrada limitada concede apenas aquelas requisições e nada mais naquele host, um deny vence na união e o runtime responde a uma requisição recusada com `403`. Adicione `credential@1` para o provedor com `apiKey.proxyManaged`, e lembre que todo domínio inject precisa aparecer na lista allow da mesma fase. Construa com um builder `docker-container` e fixe o digest.
 
-### Environment file
+### Arquivo de ambiente
 
-`sbxenv.yaml` declares `name`, `agent`, the kit as a `source` or reference, the workspace in its object form for clone mode, `secrets` and `bindings`, and optional `ports`. The file is bound read-only inside the sandbox, because an agent that can edit it decides what the next plan asks about. Avoid `lifecycle` host commands unless you accept the cost: they run on the host with the user's privileges, and an environment that declares any of them asks on every invocation.
+`sbxenv.yaml` declara `name`, `agent`, o kit como `source` ou referência, o workspace em sua forma de objeto para modo clone, `secrets` e `bindings`, e `ports` opcionais. O arquivo é montado somente leitura dentro do sandbox, porque um agente que pode editá-lo decide sobre o que o próximo plano pergunta. Evite comandos de host `lifecycle` a menos que aceite o custo: eles rodam no host com os privilégios do usuário, e um ambiente que declara qualquer um deles pergunta a cada invocação.
 
-### Secrets
+### Segredos
 
-The key goes in with `sbx secret set`, scoped globally or per sandbox, and the agent sees a sentinel. Never `-e`, never `env:` in the file. A plan shows a literal secret value as its SHA-256 digest, which is the hint that it went in the wrong place.
+A chave entra com `sbx secret set`, com escopo global ou por sandbox, e o agente vê um sentinela. Nunca `-e`, nunca `env:` no arquivo. Um plano mostra um valor literal de segredo como seu digest SHA-256, que é a pista de que ele entrou no lugar errado.
 
-### Tests to ship
+### Testes a entregar
 
-1. `sbx policy check network --sandbox NAME <registry>:443 --json` returns `allowed: true`; the API host the same; an unrelated host returns `deny_kind: implicit`, and a host you denied returns `explicit` with its rule id.
-2. A real `DELETE` from inside the sandbox gets `403` with the proxy's body, because neither `check network` nor `policy log` evaluates a method or a path.
-3. `sbx env plan` on a fresh clone prints only `+` rows and the host-command warning only if you kept a `lifecycle` block; a second plan after one argument change prints one `~` row.
-4. `git push` to `origin` from inside fails and `git fetch sandbox-<name>` on the host brings the commit.
-5. `env | grep -c proxy-managed` inside is non-zero and the receiver you control logs the real value only on the bound host.
+1. `sbx policy check network --sandbox NAME <registry>:443 --json` retorna `allowed: true`; o host da API o mesmo; um host sem relação retorna `deny_kind: implicit`, e um host que você negou retorna `explicit` com seu id de regra.
+2. Um `DELETE` real de dentro do sandbox recebe `403` com o corpo do proxy, porque nem `check network` nem `policy log` avaliam método ou caminho.
+3. `sbx env plan` em um clone limpo imprime apenas linhas `+` e o aviso de comando de host apenas se você manteve um bloco `lifecycle`; um segundo plano após uma mudança de argumento imprime uma linha `~`.
+4. `git push` para `origin` de dentro falha e `git fetch sandbox-<name>` no host traz o commit.
+5. `env | grep -c proxy-managed` lá dentro é diferente de zero e o receptor que você controla registra o valor real apenas no host vinculado.
 
-### Evidence
+### Evidência
 
-The plan output, the policy listing with version and date, the kit descriptor and its digest, the three `check network` JSON results, the `403` transcript, and the `policy log --json` rows with `proxy_type` and `rule` for each host reached.
+A saída do plano, a listagem de política com versão e data, o descritor do kit e seu digest, os três resultados JSON de `check network`, a transcrição do `403` e as linhas de `policy log --json` com `proxy_type` e `rule` para cada host alcançado.
 
 ## Follow-ups
 
-- **Level 3:** Why not let each engineer add the two hosts with `sbx policy allow network`? Expected: six copies drift and they are editable; a kit rule travels with the reference and is provisioned. Under governance both stop granting, and only organization allow rules apply.
-- **Level 4:** How do you prove the method rule holds when the check command cannot see methods? Expected: send a real request from inside and expect the proxy's `403`; the log records hosts and counts only.
-- **Level 4:** A contributor's plan shows a `!` row. What does it mean? Expected: a resource the environment applied earlier and no longer declares; review before applying.
-- **Level 4:** The file keeps a `lifecycle` block. What do you tell the team? Expected: it runs on the host with their privileges, it prompts on every invocation, approving it trusts the script, and `--skip-host-commands` exists for a dry pass.
+- **Level 3:** Por que não deixar cada engenheiro adicionar os dois hosts com `sbx policy allow network`? Expected: seis cópias divergem e são editáveis; uma regra de kit viaja com a referência e é provisionada. Sob governança ambas param de conceder, e apenas regras allow da organização valem.
+- **Level 4:** Como você prova que a regra de método vale quando o comando check não enxerga métodos? Expected: envie uma requisição real de dentro e espere o `403` do proxy; o log registra apenas hosts e contagens.
+- **Level 4:** O plano de um colaborador mostra uma linha `!`. O que ela significa? Expected: um recurso que o ambiente aplicou antes e não declara mais; revise antes de aplicar.
+- **Level 4:** O arquivo mantém um bloco `lifecycle`. O que você diz à equipe? Expected: ele roda no host com os privilégios deles, pede confirmação a cada invocação, aprová-lo confia no script e `--skip-host-commands` existe para uma passagem seca.
 
 ## Wrong answers
 
-- "Allow `**` and rely on the clone mount." `**` grants every host; the allowlist stops meaning anything.
-- "Put the key under `env:` so everyone gets it." It is a plain variable inside the VM and in every template saved from it; use `secrets` and the proxy.
-- "Mount the repository `:ro` to protect the hooks." The agent cannot commit either; clone mode gives it a writable clone and keeps the host read-only.
+- "Permita `**` e confie na montagem clone." `**` concede qualquer host; a allowlist deixa de significar qualquer coisa.
+- "Coloque a chave em `env:` para todos receberem." Ela vira uma variável comum dentro da VM e em todo template salvo dela; use `secrets` e o proxy.
+- "Monte o repositório como `:ro` para proteger os hooks." O agente também não consegue fazer commit; o modo clone dá a ele um clone gravável e mantém o host somente leitura.
 
 ## Taught in
 
-The [policy section](../../../manuals/docker-sandboxes-101/sections/3-3-sbx-policy-init-allow-deny-and-check-network.md) and the [proxy section](../../../manuals/docker-sandboxes-101/sections/3-4-sbx-policy-log-and-the-proxy.md) give the rules and the log, the [capabilities section](../../../manuals/docker-sandboxes-101/sections/4-2-com-docker-sandbox-capabilities.md) gives the bounded entries, the [environment file section](../../../manuals/docker-sandboxes-101/sections/4-4-sbxenv-yaml-and-sbx-env-plan.md) gives the plan, and the [clone](../../../manuals/docker-sandboxes-101/sections/3-2-clone-and-run-sandbox-source.md) and [secrets](../../../manuals/docker-sandboxes-101/sections/3-5-sbx-secret-set-import-and-set-custom.md) sections give the other two requirements.
+A [seção de política](../../../manuals/docker-sandboxes-101/sections/3-3-sbx-policy-init-allow-deny-and-check-network.md) e a [seção de proxy](../../../manuals/docker-sandboxes-101/sections/3-4-sbx-policy-log-and-the-proxy.md) trazem as regras e o log, a [seção de capabilities](../../../manuals/docker-sandboxes-101/sections/4-2-com-docker-sandbox-capabilities.md) traz as entradas limitadas, a [seção de arquivo de ambiente](../../../manuals/docker-sandboxes-101/sections/4-4-sbxenv-yaml-and-sbx-env-plan.md) traz o plano, e as seções de [clone](../../../manuals/docker-sandboxes-101/sections/3-2-clone-and-run-sandbox-source.md) e [segredos](../../../manuals/docker-sandboxes-101/sections/3-5-sbx-secret-set-import-and-set-custom.md) trazem os outros dois requisitos.

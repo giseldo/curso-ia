@@ -1,6 +1,6 @@
 ---
 id: clone-mode-and-the-hidden-hook
-title: A clean diff and a new pre-commit hook
+title: Um diff limpo e um novo hook pre-commit
 card: sandboxes
 kind: debug
 level: 2
@@ -16,45 +16,45 @@ related: [sandboxes/hypervisor-is-the-boundary]
 updated: 2026-11-03
 ---
 
-You let an agent work on a repository overnight in a sandbox with the default workspace mount. In the morning `git diff` is clean and a new file sits in `.git/hooks/pre-commit`. Explain how the agent wrote a file that no diff shows, which workspace mode prevents it, and how the agent's commits still reach you under that mode.
+Você deixou um agente trabalhando em um repositório durante a noite em um sandbox com a montagem de workspace padrão. Pela manhã, `git diff` está limpo e um novo arquivo está em `.git/hooks/pre-commit`. Explique como o agente gravou um arquivo que nenhum diff mostra, qual modo de workspace impede isso e como os commits do agente ainda chegam até você nesse modo.
 
 ## Short answer
 
-The default mount is the host path mounted read-write inside the VM at the same absolute path, so the agent can edit anything in the tree, including Git hooks, CI configuration, `package.json` scripts and agent settings, and a hook under `.git/hooks` never appears in `git diff`. `--clone` at creation runs the agent on a private clone while the host repository enters the VM read-only at `/run/sandbox/source`, so a push back is refused. The commits come home through a git daemon in the VM that `sbx` publishes on a loopback port and registers as the remote `sandbox-<name>` in the host repository, so you fetch that remote before you remove the sandbox.
+A montagem padrão é o caminho do host montado com leitura e escrita dentro da VM no mesmo caminho absoluto, então o agente pode editar qualquer coisa na árvore, incluindo hooks do Git, configuração de CI, scripts de `package.json` e configurações do agente, e um hook em `.git/hooks` nunca aparece em `git diff`. `--clone` na criação executa o agente em um clone privado enquanto o repositório do host entra na VM somente leitura em `/run/sandbox/source`, então um push de volta é recusado. Os commits voltam para casa por um daemon git na VM que `sbx` publica em uma porta de loopback e registra como o remoto `sandbox-<name>` no repositório do host, então você faz fetch desse remoto antes de remover o sandbox.
 
 ## Full answer
 
-### Three workspace modes
+### Três modos de workspace
 
-| Mode | What the agent sees | What it can change on the host |
+| Modo | O que o agente vê | O que ele pode alterar no host |
 |---|---|---|
-| direct mount | the host directory at the same path, `virtiofs`, read-write | everything in the tree, hooks included |
-| mountless | the template's working directory, `/home/agent/workspace` | nothing |
-| `--clone` | a private clone at the same path on its own ext4 volume, `origin` at `/run/sandbox/source` | nothing; the source mount is read-only |
+| montagem direta | o diretório do host no mesmo caminho, `virtiofs`, leitura e escrita | tudo na árvore, hooks incluídos |
+| sem montagem | o diretório de trabalho do template, `/home/agent/workspace` | nada |
+| `--clone` | um clone privado no mesmo caminho em seu próprio volume ext4, `origin` em `/run/sandbox/source` | nada; a montagem de origem é somente leitura |
 
-Extra paths follow the first one, and `:ro` makes one read-only, even a single file. `sbx run` with no path mounts the current directory, which is the trap in the question.
+Caminhos extras seguem o primeiro, e `:ro` torna um caminho somente leitura, mesmo um único arquivo. `sbx run` sem caminho monta o diretório atual, que é a armadilha da pergunta.
 
-### What the recorded clone run showed
+### O que a execução gravada com clone mostrou
 
-Inside, `touch /run/sandbox/source/x` failed with `Read-only file system`, and a `git push` to `origin` ended with `remote unpack failed`. The git daemon listens on 9418 inside, and the CLI writes two fetch refspecs into the host's `.git/config`, so one fetch updates `refs/remotes/sandbox-<name>/<branch>` and `refs/sandboxes/<name>/<branch>`. `sbx rm` removes the remote and the daemon and prints the recovery command, and the `refs/sandboxes` copy from the earlier fetch survived the removal. `sbx stop` stops the daemon, and a restart assigns a new port and rewrites the remote URL.
+Lá dentro, `touch /run/sandbox/source/x` falhou com `Read-only file system`, e um `git push` para `origin` terminou com `remote unpack failed`. O daemon git escuta na 9418 lá dentro, e a CLI grava dois refspecs de fetch no `.git/config` do host, então um fetch atualiza `refs/remotes/sandbox-<name>/<branch>` e `refs/sandboxes/<name>/<branch>`. `sbx rm` remove o remoto e o daemon e imprime o comando de recuperação, e a cópia `refs/sandboxes` do fetch anterior sobreviveu à remoção. `sbx stop` para o daemon, e uma reinicialização atribui uma nova porta e reescreve a URL do remoto.
 
-### What clone mode does not do
+### O que o modo clone não faz
 
-It stops writes, not reads. An untracked `.env` under the repository is readable inside the clone, so keep secrets out of a repository you clone into a sandbox. The flag replaced `--branch` in v0.31.0 and is a no-op on re-attach, so the decision is made at `sbx create`.
+Ele bloqueia escritas, não leituras. Um `.env` não rastreado sob o repositório é legível dentro do clone, então mantenha segredos fora de um repositório que você clona para um sandbox. A flag substituiu `--branch` na v0.31.0 e não faz nada ao reconectar, então a decisão é tomada no `sbx create`.
 
 ## Follow-ups
 
-- **Level 2:** Can you switch an existing sandbox to clone mode? Expected: no; the mode is fixed at creation and the flag does nothing on re-attach, so remove and recreate.
-- **Level 3:** The agent committed on `main` inside. Where is that commit on the host after a fetch? Expected: on `refs/remotes/sandbox-<name>/main` and `refs/sandboxes/<name>/main`, not on the host's own `main`.
-- **Level 3:** You fetched once, then removed the sandbox. What can you recover? Expected: the fetched commits; `refs/sandboxes/<name>/<branch>` survives and `git branch <local> refs/sandboxes/<name>/<branch>` recovers it. Commits made after the last fetch go with the clone, so fetch before `sbx rm`.
-- **Level 4:** Which risk does clone mode leave open, and how do you close it? Expected: reading; untracked files such as `.env` are visible through the read-only mount, so keep them outside the repository or mount a narrower path.
+- **Level 2:** Você pode alternar um sandbox existente para o modo clone? Expected: não; o modo é fixado na criação e a flag não faz nada ao reconectar, então remova e recrie.
+- **Level 3:** O agente fez commit na `main` lá dentro. Onde está esse commit no host depois de um fetch? Expected: em `refs/remotes/sandbox-<name>/main` e `refs/sandboxes/<name>/main`, não na própria `main` do host.
+- **Level 3:** Você fez fetch uma vez e depois removeu o sandbox. O que você consegue recuperar? Expected: os commits buscados; `refs/sandboxes/<name>/<branch>` sobrevive e `git branch <local> refs/sandboxes/<name>/<branch>` o recupera. Commits feitos depois do último fetch vão embora com o clone, então faça fetch antes de `sbx rm`.
+- **Level 4:** Qual risco o modo clone deixa aberto e como você o fecha? Expected: leitura; arquivos não rastreados como `.env` ficam visíveis pela montagem somente leitura, então mantenha-os fora do repositório ou monte um caminho mais estreito.
 
 ## Wrong answers
 
-- "`git status` would have shown the hook." Files under `.git/` are not part of the working tree; neither `status` nor `diff` lists them.
-- "Mount the repository `:ro` and let the agent commit." A read-only mount blocks the agent's own commits too; clone mode gives it a writable clone and keeps the host read-only.
-- "Use `--branch` so the agent works on a branch." That flag was removed and now fails with a hint to use `--clone`.
+- "`git status` teria mostrado o hook." Arquivos sob `.git/` não fazem parte da árvore de trabalho; nem `status` nem `diff` os listam.
+- "Monte o repositório como `:ro` e deixe o agente fazer commit." Uma montagem somente leitura bloqueia os commits do próprio agente também; o modo clone dá a ele um clone gravável e mantém o host somente leitura.
+- "Use `--branch` para o agente trabalhar em uma branch." Essa flag foi removida e agora falha com uma dica para usar `--clone`.
 
 ## Taught in
 
-The [clone mode section](../../../manuals/docker-sandboxes-101/sections/3-2-clone-and-run-sandbox-source.md) records the refused push, the two refspecs and the surviving refs.
+A [seção do modo clone](../../../manuals/docker-sandboxes-101/sections/3-2-clone-and-run-sandbox-source.md) registra o push recusado, os dois refspecs e as referências sobreviventes.

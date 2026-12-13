@@ -1,6 +1,6 @@
 ---
 id: pick-a-unified-model
-title: One open model to answer, edit and generate
+title: Um modelo aberto para responder, editar e gerar
 card: multimodal
 kind: design
 level: 4
@@ -16,57 +16,57 @@ related: [multimodal/show-o-parallel-decoding, multimodal/vq-tokenizer-ceiling]
 updated: 2026-11-03
 ---
 
-A design tool wants to ship, with open weights it can host, one model that answers questions about a user's image, edits a region of it on request, and generates a new image from text. The latency per image must stay in seconds, not minutes. Lay out the families you would consider, pick one, and state the test that would make you change the pick.
+Uma ferramenta de design quer lançar, com pesos abertos que ela possa hospedar, um único modelo que responda perguntas sobre a imagem do usuário, edite uma região dela sob demanda e gere uma nova imagem a partir de texto. A latência por imagem precisa ficar em segundos, não minutos. Apresente as famílias que você consideraria, escolha uma e diga o teste que faria você mudar de escolha.
 
 ## Short answer
 
-Three open families cover understanding and generation in one model: next-token prediction over discrete codes, which does everything with one loss but spends one pass per code and minutes per image; continuous patches with a diffusion loss next to the text loss, which gives the best fidelity in about 20 passes but trains two losses; and masked discrete decoding, which keeps one loss, fills an image in about 16 passes, and gets region editing free from its masking objective. For a tool that needs editing and a seconds-level latency with open weights, start with the masked discrete family. Change the pick if a fidelity eval on your own prompts shows the quantizer ceiling hurting, or if the latency budget cannot afford sixteen full passes; the continuous two-loss family then takes over, with editing done through conditioned denoising of the region.
+Três famílias abertas cobrem compreensão e geração em um único modelo: predição de próximo token sobre códigos discretos, que faz tudo com uma loss mas gasta uma passada por código e minutos por imagem; patches contínuos com uma loss de difusão ao lado da loss de texto, que entrega a melhor fidelidade em cerca de 20 passadas mas treina duas losses; e decodificação discreta mascarada, que mantém uma loss, preenche uma imagem em cerca de 16 passadas e ganha edição de região de graça com seu objetivo de mascaramento. Para uma ferramenta que precisa de edição e latência na casa de segundos com pesos abertos, comece com a família discreta mascarada. Mude a escolha se uma eval de fidelidade nos seus próprios prompts mostrar o teto do quantizador prejudicando, ou se o orçamento de latência não comportar dezesseis passadas completas; a família contínua de duas losses assume então, com edição feita por remoção de ruído condicionada na região.
 
 ## Full answer
 
-### The requirements, mapped
+### Os requisitos mapeados
 
-| Requirement | Next-token over codes | Continuous two-loss | Masked discrete |
+| Requisito | Próximo token sobre códigos | Contínuo de duas losses | Discreto mascarado |
 |---|---|---|---|
-| Visual question answering | yes | yes | yes |
-| Region edit | possible, slow: regenerate codes | possible through conditioned denoising | native: mask the region's codes |
-| Text to image | yes, minutes per image | yes, about 20 passes | yes, about 16 passes |
-| Training | one loss | two losses to balance | one cross-entropy on masked positions |
-| Fidelity ceiling | the quantizer, at 30.5 dB in the best reference | no quantizer, about 32 dB and above | the quantizer |
-| Open weights to host | yes | yes | yes |
+| Perguntas e respostas visuais | sim | sim | sim |
+| Edição de região | possível, lento: regerar códigos | possível via denoising condicionado | nativo: mascarar os códigos da região |
+| Texto para imagem | sim, minutos por imagem | sim, cerca de 20 passadas | sim, cerca de 16 passadas |
+| Treino | uma loss | duas losses para equilibrar | uma entropia cruzada em posições mascaradas |
+| Teto de fidelidade | o quantizador, em 30.5 dB na melhor referência | sem quantizador, cerca de 32 dB e acima | o quantizador |
+| Pesos abertos para hospedar | sim | sim | sim |
 
-### Why masked discrete first
+### Por que discreto mascarado primeiro
 
-Editing is the feature that distinguishes the product, and the masked objective is editing: mask a region, keep the rest, add the prompt, predict. A latency in the low tens of passes fits a seconds budget. One loss means one training recipe to operate. The reference open model ships text generation, question answering, text-to-image and inpainting from one checkpoint.
+Edição é o recurso que diferencia o produto, e o objetivo mascarado já é edição: mascare uma região, mantenha o resto, adicione o prompt, preveja. Uma latência na faixa de poucas dezenas de passadas cabe em um orçamento de segundos. Uma loss significa uma receita de treino para operar. O modelo aberto de referência entrega geração de texto, perguntas e respostas, texto para imagem e inpainting a partir de um único checkpoint.
 
-### Why not the other two first
+### Por que não os outros dois primeiro
 
-Next-token over codes spends thousands of passes per image; the reference puts a 512 by 512 image at about 2 minutes at a typical decode rate, and a region edit means regenerating codes in sequence. The continuous design has the best fidelity and no quantizer ceiling, but two losses on different scales need a weight search, and editing needs a conditioned denoising sampler that you build yourself.
+Próximo token sobre códigos gasta milhares de passadas por imagem; a referência coloca uma imagem 512 por 512 em cerca de 2 minutos em uma taxa típica de decodificação, e uma edição de região significa regerar códigos em sequência. O design contínuo tem a melhor fidelidade e nenhum teto de quantizador, mas duas losses em escalas diferentes exigem busca de pesos, e edição exige um amostrador de denoising condicionado que você mesmo escreve.
 
-### The eval that decides
+### A eval que decide
 
-1. Fidelity: your own prompt set, judged against the continuous reference at matched passes; if the quantizer ceiling shows, as lost fine texture or unreadable text in images, the pick changes.
-2. Edit quality: masked region edits judged for seam quality and prompt adherence.
-3. Latency at your resolution and pass count on your hardware; sixteen full passes of a large transformer can still exceed a budget.
-4. Understanding: the question-answering eval you already run, because the unified model must not fall behind the adapter model it replaces.
+1. Fidelidade: seu próprio conjunto de prompts, avaliado contra a referência contínua em passadas equivalentes; se o teto do quantizador aparecer, como textura fina perdida ou texto ilegível em imagens, a escolha muda.
+2. Qualidade de edição: edições de região mascaradas avaliadas por qualidade de emenda e aderência ao prompt.
+3. Latência na sua resolução e contagem de passadas no seu hardware; dezesseis passadas completas de um transformer grande ainda podem exceder o orçamento.
+4. Compreensão: a eval de perguntas e respostas que você já roda, porque o modelo unificado não pode ficar atrás do modelo com adaptador que ele substitui.
 
-### Operational notes
+### Notas operacionais
 
-Keep the tokenizer fixed and version it with the model; a tokenizer change invalidates every stored code. Log the mask schedule and the pass count as deployment parameters, because they trade latency for quality at serve time without retraining.
+Mantenha o tokenizador fixo e versione-o junto com o modelo; uma troca de tokenizador invalida todo código armazenado. Registre o agendamento de máscara e o número de passadas como parâmetros de deploy, porque eles trocam latência por qualidade na hora de servir sem retreinar.
 
 ## Follow-ups
 
-- **Level 3:** Which of the three tasks does the masked objective give for free, and why? Expected: region editing; training predicts masked codes from the rest, which is what an edit asks for.
-- **Level 4:** How do you do a region edit in the continuous design? Expected: keep the patches outside the region fixed across the denoising steps and denoise only the region, conditioned on the text and the context; it works, but it is a sampler you write, not a training objective.
-- **Level 4:** Why does the pass count become a serving parameter in the masked design? Expected: more passes commit fewer codes each and raise quality, fewer passes cut latency; the schedule is set at inference, so the product can trade them per request.
-- **Level 4:** What single measurement tells you that the quantizer is the bottleneck? Expected: the tokenizer's reconstruction of your real images; if the reconstruction already loses the detail your users care about, no generator on those codes can recover it.
+- **Level 3:** Qual das três tarefas o objetivo mascarado entrega de graça, e por quê? Expected: edição de região; o treino prevê códigos mascarados a partir do restante, que é exatamente o que uma edição pede.
+- **Level 4:** Como fazer uma edição de região no design contínuo? Expected: mantenha os patches fora da região fixos ao longo dos passos de denoising e remova ruído apenas da região, condicionada ao texto e ao contexto; funciona, mas é um amostrador que você escreve, não um objetivo de treino.
+- **Level 4:** Por que a contagem de passadas vira parâmetro de serviço no design mascarado? Expected: mais passadas confirmam menos códigos por vez e aumentam a qualidade, menos passadas reduzem a latência; o agendamento é definido na inferência, então o produto pode trocar um pelo outro por requisição.
+- **Level 4:** Qual medição única diz que o quantizador é o gargalo? Expected: a reconstrução do tokenizador nas suas imagens reais; se a reconstrução já perde o detalhe que seus usuários valorizam, nenhum gerador sobre esses códigos consegue recuperá-lo.
 
 ## Wrong answers
 
-- "Ship the next-token model; one loss, one stack, no compromise." Minutes per image at the reference decode rate breaks the latency requirement, and a region edit regenerates codes in sequence.
-- "Fidelity decides, so take the continuous design." Fidelity is one requirement; editing and operational simplicity favor the masked design until an eval shows the ceiling hurting.
-- "Pick the model with the best benchmark score." The product needs three tasks, an edit path and a latency budget; a benchmark covers one of those at best.
+- "Lance o modelo de próximo token; uma loss, uma pilha, sem concessões." Minutos por imagem na taxa de decodificação de referência quebram o requisito de latência, e uma edição de região regera códigos em sequência.
+- "Fidelidade decide, então escolha o design contínuo." Fidelidade é um requisito; edição e simplicidade operacional favorecem o design mascarado até que uma eval mostre o teto prejudicando.
+- "Escolha o modelo com a melhor nota em benchmark." O produto precisa de três tarefas, um caminho de edição e um orçamento de latência; um benchmark cobre no máximo um desses pontos.
 
 ## Taught in
 
-The [Show-o lesson](../../../phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified/) places the three families and names the tasks one checkpoint covers, the [Transfusion lesson](../../../phases/12-multimodal-ai/13-transfusion-autoregressive-diffusion/) gives the continuous design, and the [Emu3 lesson](../../../phases/12-multimodal-ai/12-emu3-next-token-for-generation/) gives the per-code cost of next-token generation.
+A [lição de Show-o](../../../phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified/) posiciona as três famílias e lista as tarefas que um único checkpoint cobre, a [lição de Transfusion](../../../phases/12-multimodal-ai/13-transfusion-autoregressive-diffusion/) apresenta o design contínuo, e a [lição de Emu3](../../../phases/12-multimodal-ai/12-emu3-next-token-for-generation/) dá o custo por código da geração de próximo token.

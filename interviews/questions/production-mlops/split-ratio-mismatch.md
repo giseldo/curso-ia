@@ -1,6 +1,6 @@
 ---
 id: split-ratio-mismatch
-title: An even split that lands at 47 to 53
+title: Uma divisão igual que cai em 47 a 53
 card: production-mlops
 kind: debug
 level: 2
@@ -16,46 +16,46 @@ related: [production-mlops/peeking-at-an-ab-test, production-mlops/hash-bucket-a
 updated: 2026-11-03
 ---
 
-An experiment assigns users evenly to control and variant. After a week the dashboard shows 47 percent of users in control and 53 percent in the variant, and the variant is ahead on the primary metric. What do you conclude, and what do you do next?
+Um experimento atribui usuários igualmente para controle e variante. Após uma semana, o painel mostra 47 por cento dos usuários no controle e 53 por cento na variante, e a variante está à frente na métrica primária. O que você conclui e o que faz em seguida?
 
 ## Short answer
 
-Do not read the result. A configured even split that delivers 47 to 53 over a week of traffic is a sample ratio mismatch, which means the assignment or the logging is broken and the two groups are no longer comparable. Find the cause in the assignment path, fix it, and start the experiment again.
+Não leia o resultado. Uma divisão configurada como igual que entrega 47 a 53 ao longo de uma semana de tráfego é um sample ratio mismatch, o que significa que a atribuição ou o logging está quebrado e os dois grupos não são mais comparáveis. Encontre a causa no caminho de atribuição, corrija e reinicie o experimento.
 
 ## Full answer
 
-### What the check says
+### O que a checagem diz
 
-An assignment hash puts each user into an arm. Over a week, the delivered split should sit very close to the configured one. When it does not, the lesson's answer is blunt: something is broken. Both experiment platform types in the lesson run this check for you, and it belongs in front of every readout.
+Um hash de atribuição coloca cada usuário em um braço. Ao longo de uma semana, a divisão entregue deve ficar muito próxima da configurada. Quando não fica, a resposta da lição é direta: algo está quebrado. Os dois tipos de plataforma de experimentos da lição rodam essa checagem para você, e ela deve vir antes de qualquer leitura.
 
-### Why the win is void
+### Por que a vitória é inválida
 
-Whatever lost users from one arm can be correlated with the outcome. If slow clients fail before they log an exposure in one arm, that arm looks faster and happier. The measured lift is then the dropout, not the variant. No correction after the fact restores the randomization.
+O que quer que tenha perdido usuários de um braço pode estar correlacionado com o desfecho. Se clientes lentos falham antes de registrar exposição em um braço, esse braço parece mais rápido e mais satisfeito. O ganho medido então é o abandono, não a variante. Nenhuma correção posterior restaura a randomização.
 
-### Where to look
+### Onde procurar
 
-1. **The assignment function.** The production application capstone assigns with a deterministic hash of the user id, so that one user stays in one arm. A random draw per request, or a hash on a field that changes, breaks the split.
-2. **Exposure logging.** One arm may drop events, for example when the variant path logs after a call that can fail.
-3. **Client errors.** A variant that crashes before it logs removes its users from the count.
-4. **Bots and retries.** A bot or a retry loop that lands in one arm inflates it.
-5. **Caches.** A cache in front of the assignment can serve one arm's decision to many users.
+1. **A função de atribuição.** O projeto capstone de app em produção atribui com um hash determinístico do id do usuário, para que um usuário fique em um braço. Um sorteio aleatório por requisição, ou um hash em um campo que muda, quebra a divisão.
+2. **Logging de exposição.** Um braço pode perder eventos, por exemplo quando o caminho da variante registra após uma chamada que pode falhar.
+3. **Erros de cliente.** Uma variante que quebra antes de registrar remove seus usuários da contagem.
+4. **Bots e retries.** Um bot ou um loop de retry que cai em um braço o infla.
+5. **Caches.** Um cache na frente da atribuição pode servir a decisão de um braço para muitos usuários.
 
-### Then
+### Depois
 
-Fix the cause, discard the data, and restart. Pre-register the mismatch check so that it blocks the readout automatically, and nobody has to argue about a winning variant.
+Corrija a causa, descarte os dados e reinicie. Pré-registre a checagem de mismatch para que ela bloqueie a leitura automaticamente, e ninguém precise discutir sobre uma variante vencedora.
 
 ## Follow-ups
 
-- **Level 2:** Why hash the user id instead of drawing an arm at random on each request? Expected: the same user lands in the same arm on every request, so the experience is consistent and the exposure count is per user.
-- **Level 3:** Name two causes that put more users in the variant than in control. Expected: a logging failure that drops control exposures, or a variant path that treats bots or retries differently.
-- **Level 3:** Can you correct the mismatch statistically and keep the result? Expected: no. The mismatch shows that the groups are not comparable, and no correction restores the randomization.
+- **Level 2:** Por que calcular o hash do id do usuário em vez de sortear um braço a cada requisição? Expected: o mesmo usuário cai no mesmo braço em todas as requisições, então a experiência é consistente e a contagem de exposições é por usuário.
+- **Level 3:** Cite duas causas que colocam mais usuários na variante do que no controle. Expected: uma falha de logging que descarta exposições do controle, ou um caminho da variante que trata bots ou retries de forma diferente.
+- **Level 3:** Dá para corrigir o mismatch estatisticamente e aproveitar o resultado? Expected: não. O mismatch mostra que os grupos não são comparáveis, e nenhuma correção restaura a randomização.
 
 ## Wrong answers
 
-- "Three percent is within noise." Over a week of traffic, that gap under a fair split is very unlikely, and the mismatch check exists to flag exactly this case.
-- "The variant wins by more than the gap, so ship it." The gap can be correlated with the outcome, so the lift can be the dropout itself.
-- "Drop variant users until the groups match." Removing users after the fact adds a second bias on top of the first.
+- "Três por cento está dentro do ruído." Em uma semana de tráfego, essa diferença sob divisão justa é muito improvável, e a checagem de mismatch existe exatamente para sinalizar esse caso.
+- "A variante vence por mais do que a diferença, então lance." A diferença pode estar correlacionada com o desfecho, então o ganho pode ser o próprio abandono.
+- "Remover usuários da variante até os grupos empatarem." Remover usuários depois do fato adiciona um segundo viés em cima do primeiro.
 
 ## Taught in
 
-The [A/B testing lesson](../../../phases/17-infrastructure-and-production/21-ab-testing-llm-features/) defines the sample ratio mismatch check, and the [production app lesson](../../../phases/11-llm-engineering/13-production-app/) hashes the user id to pick an arm.
+A [lição de testes A/B](../../../phases/17-infrastructure-and-production/21-ab-testing-llm-features/) define a checagem de sample ratio mismatch, e a [lição da aplicação de produção](../../../phases/11-llm-engineering/13-production-app/) calcula o hash do id do usuário para escolher um braço.

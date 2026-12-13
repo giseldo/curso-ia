@@ -1,6 +1,6 @@
 ---
 id: loss-drops-to-zero-no-mask
-title: The loss collapses and the samples are nonsense
+title: A loss colapsa e as amostras são puro ruído
 card: transformers
 kind: debug
 level: 2
@@ -16,50 +16,50 @@ related: [transformers/causal-mask-minus-infinity]
 updated: 2026-11-03
 ---
 
-A new decoder-only language model on a vocabulary of 64 tokens reaches a training loss near zero after only some hundreds of steps, and the sampled text is nonsense. Name the two most likely causes and the check that tells them apart.
+Um novo modelo de linguagem decoder-only em um vocabulário de 64 tokens atinge uma loss de treinamento perto de zero após apenas algumas centenas de passos, e o texto amostrado é puro ruído. Cite as duas causas mais prováveis e a checagem que as diferencia.
 
 ## Short answer
 
-On real text, a loss far below the logarithm of the vocabulary size this early, with nonsense samples, most likely means the model can see its own target. Either the causal mask is missing, so position i reads the token at i plus one through attention, or the targets were never shifted, so the input and the target are the same sequence. Check the attention weights: if any mass sits above the diagonal the mask is gone; if the weights are triangular, print one batch and compare the input and target columns.
+Em texto real, uma loss muito abaixo do logaritmo do tamanho do vocabulário tão cedo, com amostras sem sentido, provavelmente significa que o modelo consegue enxergar o próprio alvo. Ou a máscara causal está faltando, então a posição i lê o token em i mais um pela atenção, ou os alvos nunca foram deslocados, então a entrada e o alvo são a mesma sequência. Verifique os pesos de atenção: se houver qualquer massa acima da diagonal, a máscara sumiu; se os pesos forem triangulares, imprima um batch e compare as colunas de entrada e alvo.
 
 ## Full answer
 
-### What a healthy run looks like
+### Como é uma execução saudável
 
-At the first step the loss should sit near the logarithm of the vocabulary size, about 4.16 for 64 tokens. On the lesson's repeat task it falls to well under 1.0 over three epochs because the next token equals the previous one. A loss that reaches zero on real text is not learning; it is copying.
+No primeiro passo a loss deve ficar perto do logaritmo do tamanho do vocabulário, cerca de 4.16 para 64 tokens. Na tarefa de repetição da lição ela cai bem abaixo de 1.0 ao longo de três épocas porque o próximo token é igual ao anterior. Uma loss que chega a zero em texto real não está aprendendo; está copiando.
 
-### Cause one: the mask
+### Causa um: a máscara
 
-The mask replaces every entry above the diagonal of the score matrix with minus infinity before the softmax. Forget it and every position attends to the whole sequence, including the answer. The lesson's phrase: forget the mask and you train a model that cheats. Common ways to lose it: the mask buffer is built for the maximum context and never sliced to the current length, the mask is applied after the softmax, or the attention call takes a flag that defaults to non-causal.
+A máscara substitui toda entrada acima da diagonal da matriz de scores por menos infinito antes da softmax. Esqueça-a e cada posição atende à sequência inteira, incluindo a resposta. A frase da lição: esqueça a máscara e você treina um modelo que trapaceia. Formas comuns de perdê-la: o buffer da máscara é construído para o contexto máximo e nunca fatiado para o comprimento atual, a máscara é aplicada depois da softmax, ou a chamada de atenção recebe uma flag que tem não causal como padrão.
 
-### Cause two: the shift
+### Causa dois: o deslocamento
 
-Given tokens `[t1, t2, t3, t4]`, the input is `[t1, t2, t3]` and the target is `[t2, t3, t4]`. If the data loader returns the same window twice, the model learns the identity. The loss collapses even with a perfect mask.
+Dados os tokens `[t1, t2, t3, t4]`, a entrada é `[t1, t2, t3]` e o alvo é `[t2, t3, t4]`. Se o data loader retorna a mesma janela duas vezes, o modelo aprende a identidade. A loss colapsa mesmo com uma máscara perfeita.
 
-### The checks
+### As checagens
 
-1. **Causality test.** Perturb a token at position j and assert that the outputs at positions before j do not change. The lesson's test suite pins this property.
-2. **Triangle test.** Return the attention weights for one head and confirm the upper triangle is exactly zero after the softmax.
-3. **Batch inspection.** Print one input and target pair and confirm the target is the input shifted left by one.
-4. **Held-out check.** Compute the loss on held-out text with the same pipeline. A model that memorized a small corpus has a high held-out loss and samples that copy the training text; a leak gives nonsense samples.
+1. **Teste de causalidade.** Perturbe um token na posição j e afirme que as saídas nas posições anteriores a j não mudam. A suíte de testes da lição fixa essa propriedade.
+2. **Teste do triângulo.** Retorne os pesos de atenção de uma cabeça e confirme que o triângulo superior é exatamente zero após a softmax.
+3. **Inspeção de batch.** Imprima um par de entrada e alvo e confirme que o alvo é a entrada deslocada à esquerda em um passo.
+4. **Checagem fora da amostra.** Calcule a loss em texto separado com o mesmo pipeline. Um modelo que memorizou um corpus pequeno tem loss alta fora da amostra e amostras que copiam o texto de treino; um vazamento gera amostras de ruído.
 
-### Why sampling exposes it
+### Por que a amostragem expõe o problema
 
-During training the answer leaks through the input, so the loss is low. At sampling time the model has nothing to copy from, so it emits noise. A model that learned the real task is good at both.
+Durante o treinamento a resposta vaza pela entrada, então a loss é baixa. Na hora de amostrar o modelo não tem de onde copiar, então emite ruído. Um modelo que aprendeu a tarefa real vai bem nos dois.
 
 ## Follow-ups
 
-- **Level 2:** What loss do you expect at step zero, and why? Expected: about the logarithm of the vocabulary size, about 4.16 for 64, because a random model spreads probability evenly.
-- **Level 2:** How do you make the shift mistake impossible in the loader? Expected: slice one window of length T plus 1 and return `window[:-1]` and `window[1:]` from the same slice, with a test on one example.
-- **Level 3:** Write the causality unit test in one sentence. Expected: change the token at position j, run the block again, and assert that every output before j is unchanged.
-- **Level 3:** The mask and the shift are right, and the loss is still suspiciously low. What else leaks? Expected: a validation window that overlaps the training stream, or padding tokens counted as easy targets; check the split and the loss mask.
+- **Level 2:** Qual loss você espera no passo zero e por quê? Expected: cerca do logaritmo do tamanho do vocabulário, cerca de 4.16 para 64, porque um modelo aleatório distribui probabilidade igualmente.
+- **Level 2:** Como tornar o erro de deslocamento impossível no loader? Expected: fatie uma janela de comprimento T mais 1 e retorne `window[:-1]` e `window[1:]` da mesma fatia, com um teste em um exemplo.
+- **Level 3:** Escreva o teste unitário de causalidade em uma frase. Expected: altere o token na posição j, rode o bloco novamente e afirme que toda saída antes de j permanece inalterada.
+- **Level 3:** A máscara e o deslocamento estão certos, e a loss ainda está suspeitamente baixa. O que mais vaza? Expected: uma janela de validação que sobrepõe o fluxo de treinamento, ou tokens de padding contados como alvos fáceis; cheque o split e a máscara da loss.
 
 ## Wrong answers
 
-- "The model is just learning fast." A loss near zero on natural text is not possible without seeing the target.
-- "Add dropout to regularize it." Dropout does not stop a leak; it only makes the copy slightly noisier.
-- "Lower the learning rate." The optimization is fine; the objective is broken.
+- "O modelo só está aprendendo rápido." Uma loss perto de zero em texto natural não é possível sem enxergar o alvo.
+- "Adicione dropout para regularizar." Dropout não impede um vazamento; apenas deixa a cópia um pouco mais ruidosa.
+- "Abaixe a learning rate." A otimização está bem; o objetivo está quebrado.
 
 ## Taught in
 
-The [attention capstone](../../../phases/19-capstone-projects/33-multihead-self-attention/) and the [block capstone](../../../phases/19-capstone-projects/34-transformer-block/) build and test the mask, and the [causal language modeling lesson](../../../phases/07-transformers-deep-dive/07-gpt-causal-language-modeling/) defines the shift-by-one loss.
+O [capstone de atenção](../../../phases/19-capstone-projects/33-multihead-self-attention/) e o [capstone de bloco](../../../phases/19-capstone-projects/34-transformer-block/) constroem e testam a máscara, e a [lição de modelagem de linguagem causal](../../../phases/07-transformers-deep-dive/07-gpt-causal-language-modeling/) define a loss deslocada de um passo.

@@ -1,6 +1,6 @@
 ---
 id: read-the-clock-first
-title: Read the GPU clock before the throughput
+title: Leia o clock da GPU antes do throughput
 card: inference-serving
 kind: debug
 level: 2
@@ -16,48 +16,48 @@ related: []
 updated: 2026-11-03
 ---
 
-Your first sweep on an L4 says that CUDA graphs do nothing: at one user the median per-token time is 103.4 ms with graphs and 103.4 ms without, and the three seeds at that cap spread from 10.0 to 14.9 tokens per second, half the median. What do you check before you report that graphs do nothing?
+Sua primeira varredura em uma L4 diz que grafos CUDA não fazem nada: com um usuário o tempo mediano por token é 103.4 ms com grafos e 103.4 ms sem, e as três seeds nesse limite variam de 10.0 a 14.9 tokens por segundo, metade da mediana. O que você verifica antes de reportar que grafos não fazem nada?
 
 ## Short answer
 
-Check the GPU clock and the temperature during the run before you believe either number. The manual's L4 sat at 87 C with software thermal slowdown active and an SM clock of 360 MHz out of 2040 during that sweep, so the server under test was not the cause. A sweep with a cool-down to 72 C and the clock recorded gave 60.16 ms per token at one user against 103.38 hot, and 270.11 against 194.16 tokens per second at a cap of 32: the hot sweep reported up to 28 percent less throughput, with the same command on the same card.
+Verifique o clock da GPU e a temperatura durante a execução antes de acreditar em qualquer um dos números. A L4 do manual ficou a 87 C com desaceleração térmica por software ativa e clock SM de 360 MHz de 2040 durante aquela varredura, então o servidor em teste não era a causa. Uma varredura com resfriamento até 72 C e o clock registrado deu 60.16 ms por token com um usuário contra 103.38 quente, e 270.11 contra 194.16 tokens por segundo no limite de 32: a varredura quente reportou até 28 por cento menos throughput, com o mesmo comando na mesma placa.
 
 ## Full answer
 
-### What the telemetry showed
+### O que a telemetria mostrou
 
-One driver query during the sweep gave the row: 87 C, 58.36 W of a 72.00 W limit, an SM clock of 360 MHz against a maximum of 2040, the software thermal slowdown bit active, and 100 percent utilization. The L4 is a 72 W card with passive cooling, and the second card in the same chassis ran other work at the same time. The sweep had measured a hot GPU.
+Uma consulta ao driver durante a varredura retornou a linha: 87 C, 58.36 W de um limite de 72.00 W, clock SM de 360 MHz contra um máximo de 2040, o bit de desaceleração térmica por software ativo e 100 por cento de utilização. A L4 é uma placa de 72 W com resfriamento passivo, e a segunda placa no mesmo chassi rodava outro trabalho ao mesmo tempo. A varredura havia medido uma GPU quente.
 
-### The fix in the method
+### A correção no método
 
-The sweep script now samples the driver once a second into a file beside each run. Before each run it waits up to 900 s for the GPU to cool below a limit, 65 C by default and 72 C for this chassis. The summary adds the median SM clock, the highest temperature and the share of samples with a thermal slowdown bit to each point. A run under a clock floor is set aside and repeated, up to three times.
+O script de varredura agora amostra o driver uma vez por segundo em um arquivo ao lado de cada execução. Antes de cada execução ele espera até 900 s para a GPU esfriar abaixo de um limite, 65 C por padrão e 72 C para esse chassi. O resumo adiciona o clock SM mediano, a maior temperatura e a parcela de amostras com bit de desaceleração térmica a cada ponto. Uma execução abaixo de um piso de clock é descartada e repetida, até três vezes.
 
-The cooled runs are not at full speed either. Their median SM clock was 1,080 to 1,515 MHz of 2,040, and at caps of 1 and 64 the worst seed still had the thermal bit in 41 to 49 percent of its samples. The cool-down removes the worst error, and the recorded clock tells you how much is left.
+As execuções resfriadas também não estão na velocidade máxima. Seu clock SM mediano foi de 1,080 a 1,515 MHz de 2,040, e nos limites de 1 e 64 a pior seed ainda teve o bit térmico em 41 a 49 por cento de suas amostras. O resfriamento remove o pior erro, e o clock registrado diz quanto ainda resta.
 
-### Overload heats the card
+### Sobrecarga esquenta a placa
 
-Under a fixed arrival rate the L4 completed fewer requests the more were offered: 2.02 per second at 4 offered, 1.94 at 8 and 1.68 at 16. The median SM clock fell from 1,320 MHz at 4 offered to 540 MHz at 16, and at 16 the thermal bit was set in 70 percent of the samples. On a passively cooled card overload costs throughput as well as latency. The GB10 showed the same at 16 offered per second: 89 C and 7.3 percent of the samples in thermal slowdown, while its clock stayed at 2,496 MHz up to 4 per second.
+Sob uma taxa fixa de chegada a L4 concluiu menos requisições quanto mais eram oferecidas: 2.02 por segundo com 4 oferecidas, 1.94 com 8 e 1.68 com 16. O clock SM mediano caiu de 1,320 MHz em 4 oferecidas para 540 MHz em 16, e em 16 o bit térmico estava ligado em 70 por cento das amostras. Em uma placa com resfriamento passivo sobrecarga custa throughput além de latência. O GB10 mostrou o mesmo em 16 oferecidas por segundo: 89 C e 7.3 por cento das amostras em desaceleração térmica, enquanto seu clock ficou em 2,496 MHz até 4 por segundo.
 
-### Lock or record
+### Trave ou registre
 
-For a comparison of two configs, lock the SM clock with the driver tool, at 900 MHz in the manual's runs, and release the lock after. A lock sets the highest clock and cannot stop the GPU from throttling below it: one run with no speculation fell to 210 MHz under a 900 MHz lock and was set aside. Compare two runs only at the same clock. When the clocks differ by a little, read the ratio between the runs rather than the absolute times, and say the clock in the report.
+Para comparar duas configurações, trave o clock SM com a ferramenta do driver, em 900 MHz nas execuções do manual, e libere a trava depois. Uma trava define o clock máximo e não pode impedir a GPU de sofrer throttling abaixo dele: uma execução sem especulação caiu para 210 MHz sob trava de 900 MHz e foi descartada. Compare duas execuções apenas no mesmo clock. Quando os clocks diferirem por pouco, leia a razão entre as execuções em vez dos tempos absolutos e informe o clock no relatório.
 
-The manual's position: a benchmark without the clock and the temperature of each run is not evidence.
+A posição do manual: um benchmark sem o clock e a temperatura de cada execução não é evidência.
 
 ## Follow-ups
 
-- **Level 2:** Which two columns do you add to every result row? Expected: the median SM clock and the highest temperature or the share of samples with the thermal flag, so that a reader can set aside hot runs.
-- **Level 3:** You locked the clock at 900 MHz and one run still reports 210 MHz. How? Expected: a lock sets the highest clock and cannot stop the GPU from throttling below it; set that run aside, repeat it after a cool-down, and compare only runs at the same clock.
-- **Level 3:** Under an open-loop overload the card finished fewer requests as you offered more. Why? Expected: the queue grew and the card heated, so the clock fell from 1,320 to 540 MHz and 70 percent of the samples showed thermal slowdown at 16 per second; on a passively cooled card overload costs throughput as well as latency.
-- **Level 4:** Your chassis cannot cool the card below 72 C. How do you still compare two configs? Expected: run both in one session and alternate them, record the clock for every run, set aside runs under a floor and repeat them, read ratios between runs at similar clocks rather than absolute times, and print the clock next to every number.
+- **Level 2:** Quais duas colunas você adiciona a toda linha de resultado? Expected: o clock SM mediano e a maior temperatura ou a parcela de amostras com a flag térmica, para que um leitor possa descartar execuções quentes.
+- **Level 3:** Você travou o clock em 900 MHz e uma execução ainda reporta 210 MHz. Como? Expected: uma trava define o clock máximo e não pode impedir a GPU de sofrer throttling abaixo dele; descarte essa execução, repita após um resfriamento e compare apenas execuções no mesmo clock.
+- **Level 3:** Em sobrecarga open-loop a placa entregou menos respostas ao receber mais carga. Por quê? Expected: a fila cresceu e a placa esquentou, então o clock caiu de 1,320 para 540 MHz e 70 por cento das amostras mostraram desaceleração térmica em 16 por segundo; em uma placa com resfriamento passivo sobrecarga custa throughput além de latência.
+- **Level 4:** Seu chassi não consegue resfriar a placa abaixo de 72 C. Como você ainda compara duas configurações? Expected: rode ambas em uma sessão e alterne-as, registre o clock de cada execução, descarte execuções abaixo de um piso e repita-as, leia razões entre execuções em clocks semelhantes em vez de tempos absolutos e imprima o clock ao lado de cada número.
 
 ## Wrong answers
 
-- "The GPU shows 100 percent utilization, so it runs at full speed." Utilization says the GPU was busy, not how fast; the same card read 100 percent at 360 MHz of 2040 with the thermal flag active.
-- "A spread of half the median between seeds is normal noise." On a cool card the bands were inside about 10 percent of their medians; a spread of half the median is a sign of a changing clock, so read the telemetry.
-- "A clock lock makes every run comparable." It caps the clock and cannot stop a throttle; a run under the lock fell to 210 MHz and had to be set aside.
-- "Record the clock once at the start of the sweep." The clock fell from 1,320 to 540 MHz across one open-loop sweep as the queue grew; sample it once a second during every run and report the median per run.
+- "A GPU mostra 100 por cento de utilização, então roda na velocidade máxima." Utilização diz que a GPU estava ocupada, não quão rápida; a mesma placa marcou 100 por cento a 360 MHz de 2040 com a flag térmica ativa.
+- "Uma variação de metade da mediana entre seeds é ruído normal." Em uma placa fria as faixas ficaram dentro de cerca de 10 por cento de suas medianas; uma variação de metade da mediana é sinal de clock mudando, então leia a telemetria.
+- "Uma trava de clock torna toda execução comparável." Ela limita o teto do clock e não pode impedir um throttle; uma execução sob a trava caiu para 210 MHz e precisou ser descartada.
+- "Registre o clock uma vez no início da varredura." O clock caiu de 1,320 para 540 MHz ao longo de uma varredura open-loop conforme a fila cresceu; amostre-o uma vez por segundo durante cada execução e reporte a mediana por execução.
 
 ## Taught in
 
-[The SGLang benchmark section](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md) shows the throttled sweep and the telemetry, and [Speed up decode with EAGLE3](../../../manuals/vllm-101/sections/4-1-speed-up-decode-with-eagle3.md) gives the clock lock rule.
+[A seção de benchmark do SGLang](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md) mostra a varredura com throttling e a telemetria, e [Acelere o decode com EAGLE3](../../../manuals/vllm-101/sections/4-1-speed-up-decode-with-eagle3.md) traz a regra da trava de clock.

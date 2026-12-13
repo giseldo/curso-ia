@@ -1,6 +1,6 @@
 ---
 id: exact-cache-temperature
-title: Read the exact-match cache before it ships
+title: Leia o cache de correspondência exata antes de lançar
 card: cost-capacity
 kind: code-reading
 level: 2
@@ -16,7 +16,7 @@ related: [cost-capacity/two-cache-layers]
 updated: 2026-11-03
 ---
 
-Read this exact-match cache from the caching lesson. Why does it refuse every request with a positive temperature, what goes into the key and why, and what would you change before it runs in production?
+Leia este cache de correspondência exata da lição de caching. Por que ele recusa toda requisição com temperatura positiva, o que entra na chave e por quê, e o que você mudaria antes de rodar em produção?
 
 ```python
 class ExactCache:
@@ -58,43 +58,43 @@ class ExactCache:
 
 ## Short answer
 
-The cache serves deterministic calls only. A positive temperature asks for sampled variation, and a replayed answer would remove that variation without telling the caller, so the cache treats those calls as misses and never stores them. The key is a hash of the model, the full message list and the temperature, serialized with sorted keys so that the same request always produces the same bytes. Before production, the key needs every other field that changes the answer, the eviction needs a least-recently-used policy instead of a full scan for the oldest entry, and the expiry needs a sweep, because an expired entry is only removed when someone reads it.
+O cache atende apenas chamadas determinísticas. Uma temperatura positiva pede variação amostrada, e uma resposta repetida removeria essa variação sem avisar o chamador, então o cache trata essas chamadas como misses e nunca as armazena. A chave é um hash do modelo, da lista completa de mensagens e da temperatura, serializados com chaves ordenadas para que a mesma requisição sempre gere os mesmos bytes. Antes da produção, a chave precisa de todos os outros campos que alteram a resposta, a remoção precisa de uma política LRU em vez de uma varredura completa pelo item mais antigo, e a expiração precisa de uma limpeza periódica, porque uma entrada expirada só é removida quando alguém tenta lê-la.
 
 ## Full answer
 
-### The temperature guard
+### A guarda de temperatura
 
-Both `get` and `put` return early above zero. The lesson's rule is that exact caching works for deterministic calls: the same model, the same prompt, temperature zero. Serving a stored sample to a caller who asked for variation changes the behavior silently, which is worse than a miss.
+Tanto `get` quanto `put` retornam cedo acima de zero. A regra da lição é que o cache exato funciona para chamadas determinísticas: o mesmo modelo, o mesmo prompt, temperatura zero. Servir uma amostra armazenada para um chamador que pediu variação muda o comportamento em silêncio, o que é pior do que um miss.
 
-### What the key holds, and what it misses
+### O que a chave guarda e o que ela deixa de fora
 
-The key covers the model, because the same prompt on another model is another answer, the whole message list, because the system prompt and the context are part of the request, and the temperature. `sort_keys=True` makes the serialization stable, so two callers who build the same dictionary in a different order still hash alike. The key does not cover other fields that change the answer: the sampling parameters beyond temperature, the output limit, the tool definitions and the response format. Add them, or the cache returns an answer produced under different settings.
+A chave cobre o modelo, porque o mesmo prompt em outro modelo gera outra resposta, toda a lista de mensagens, porque o system prompt e o contexto fazem parte da requisição, e a temperatura. `sort_keys=True` torna a serialização estável, para que dois chamadores que montam o mesmo dicionário em ordens diferentes ainda gerem o mesmo hash. A chave não cobre outros campos que alteram a resposta: os parâmetros de amostragem além da temperatura, o limite de saída, os schemas das ferramentas e o formato de resposta. Adicione-os, ou o cache devolve uma resposta gerada sob configurações diferentes.
 
-### Expiry is lazy
+### A expiração é preguiçosa
 
-The lifetime is checked on read. An entry past its lifetime stays in memory until a read finds it or an eviction drops it. A periodic sweep, or an expiry check during `put`, keeps the memory honest.
+O tempo de vida é verificado na leitura. Uma entrada vencida continua em memória até que uma leitura a encontre ou uma remoção a descarte. Uma varredura periódica, ou uma checagem de expiração durante `put`, mantém a memória honesta.
 
-### Eviction is a full scan, oldest first
+### A remoção faz varredura completa, mais antigo primeiro
 
-At capacity, `put` scans every entry to find the oldest timestamp. That is linear work on every insert once the cache is full, and it evicts by insertion time, so a popular entry that was inserted early goes first. The lesson's first exercise asks for least-recently-used eviction on the last access time, which the `access_count` field hints at but does not implement.
+Na capacidade máxima, `put` varre todas as entradas para achar o timestamp mais antigo. Isso é trabalho linear a cada inserção quando o cache enche, e remove por tempo de inserção, então uma entrada popular inserida cedo sai primeiro. O primeiro exercício da lição pede remoção LRU pelo último tempo de acesso, algo que o campo `access_count` sugere, mas não implementa.
 
-### Prove that it pays
+### Prove que se paga
 
-The cache counts hits and misses. The lesson's cost tracker logs a cache status on every call and computes the saved cost from the hits with the pricing table. Wire that in before you argue about the hit rate.
+O cache conta hits e misses. O rastreador de custo da lição registra o status de cache em toda chamada e calcula o custo economizado pelos hits com a tabela de preços. Conecte isso antes de discutir a taxa de acerto.
 
 ## Follow-ups
 
-- **Level 2:** Why serialize with sorted keys? Expected: the order of a dictionary can differ between callers, and a different byte order gives a different hash for the same request.
-- **Level 3:** Which request fields are missing from the key? Expected: anything else that changes the answer, such as the other sampling parameters, the output limit, the tool definitions and the response format.
-- **Level 3:** What does the eviction do at capacity, and what does the exercise ask for instead? Expected: it scans all entries for the oldest timestamp and drops it. The exercise asks for least-recently-used eviction on the last access time.
-- **Level 4:** How would you show that this cache pays for itself? Expected: log the cache status on every call and compute the saved cost from the hits with the pricing table, as the lesson's cost tracker does.
+- **Level 2:** Por que serializar com chaves ordenadas? Expected: a ordem de um dicionário pode variar entre chamadores, e uma ordem diferente de bytes gera um hash diferente para a mesma requisição.
+- **Level 3:** Quais campos da requisição estão faltando na chave? Expected: qualquer outro campo que altere a resposta, como os demais parâmetros de amostragem, o limite de saída, os schemas das ferramentas e o formato de resposta.
+- **Level 3:** O que a remoção faz ao atingir a capacidade e o que o exercício pede no lugar? Expected: ela varre todas as entradas buscando o timestamp mais antigo e o remove. O exercício pede remoção LRU pelo último tempo de acesso.
+- **Level 4:** Como você mostraria que este cache se paga? Expected: registre o status de cache em toda chamada e calcule o custo economizado a partir dos hits com a tabela de preços, como faz o rastreador de custo da lição.
 
 ## Wrong answers
 
-- "The temperature check is pointless, a cached answer is a good answer." A positive temperature means the caller wants variation. A replay removes it without telling anyone.
-- "Hash only the user message." The same question under a different system prompt, model or tool set has a different correct answer.
-- "The lifetime removes expired entries." It only hides them on read. The entry stays in memory until a read or an eviction removes it.
+- "A checagem de temperatura é inútil, resposta em cache é resposta boa." Temperatura positiva significa que o chamador quer variação. Repetir remove essa variação sem avisar ninguém.
+- "Calcular o hash apenas da mensagem do usuário." A mesma pergunta sob outro system prompt, modelo ou conjunto de ferramentas tem outra resposta correta.
+- "O tempo de vida remove as entradas expiradas." Ele apenas as esconde na leitura. A entrada fica na memória até uma leitura ou remoção tirá-la de lá.
 
 ## Taught in
 
-The [caching and cost lesson](../../../phases/11-llm-engineering/11-caching-cost/) builds the exact cache, and its first exercise replaces the eviction policy.
+A [lição de caching e custo](../../../phases/11-llm-engineering/11-caching-cost/) constrói o cache exato, e seu primeiro exercício substitui a política de remoção.

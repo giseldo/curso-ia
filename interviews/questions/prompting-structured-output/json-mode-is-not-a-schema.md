@@ -1,6 +1,6 @@
 ---
 id: json-mode-is-not-a-schema
-title: What JSON mode guarantees and what it does not
+title: O que o modo JSON garante e o que não garante
 card: prompting-structured-output
 kind: concept
 level: 1
@@ -16,46 +16,46 @@ related: [prompting-structured-output/three-failure-modes-structured, prompting-
 updated: 2026-11-03
 ---
 
-A teammate turned on the provider's JSON mode and says the extraction output is now guaranteed. What does JSON mode guarantee, what does it not, and what do you turn on instead?
+Um colega ativou o modo JSON do provedor e diz que a saída da extração agora está garantida. O que o modo JSON garante, o que ele não garante e o que você ativa no lugar?
 
 ## Short answer
 
-JSON mode guarantees that a finished output parses, nothing more; a response cut at the token limit can still fail, so check the finish reason first. It does not guarantee your keys, your types, your enum values or the absence of extra fields. Turn on the schema mode, where the provider takes a JSON Schema and constrains decoding to it, and keep a check on your side for the values that a schema cannot judge.
+O modo JSON garante que uma saída concluída faça parse, nada mais; uma resposta cortada no limite de tokens ainda pode falhar, então verifique o motivo de término primeiro. Ele não garante suas chaves, seus tipos, seus valores de enum nem a ausência de campos extras. Ative o modo de schema, em que o provedor recebe um JSON Schema e restringe a decodificação a ele, e mantenha uma verificação do seu lado para os valores que um schema não consegue julgar.
 
 ## Full answer
 
-### Four levels of control
+### Quatro níveis de controle
 
-| Level | Guarantee | Typical failure |
+| Nível | Garantia | Falha típica |
 |---|---|---|
-| A prompt that says "respond in JSON" | none; about 90 percent valid | code fences, preamble text, truncation, wrong structure |
-| JSON mode | valid syntax | extra keys, wrong types, missing fields |
-| Schema mode | the output conforms to your schema | a wrong value with the right type, or a refusal |
-| Constrained decoding | every token is valid for the schema | the same as schema mode; this is how schema mode is built |
+| Um prompt que diz "responda em JSON" | nenhuma; cerca de 90 por cento válido | blocos de código, texto de preâmbulo, truncamento, estrutura errada |
+| Modo JSON | sintaxe válida | chaves extras, tipos errados, campos ausentes |
+| Modo schema | a saída obedece ao seu schema | um valor errado com o tipo certo, ou uma recusa |
+| Decodificação restrita | todo token é válido para o schema | o mesmo que o modo schema; é assim que o modo schema é construído |
 
-The constrained decoding lesson is blunt about it: pure JSON mode guarantees valid JSON, not JSON that is valid for your use case, so always provide a full schema.
+A lição de decodificação restrita é direta: modo JSON puro garante JSON válido, não JSON que é válido para o seu caso de uso, então sempre forneça um schema completo.
 
-### What strict schema mode asks of you
+### O que o modo estrito de schema pede de você
 
-The structured output lesson lists the strict mode rules: every property appears in `required`, `additionalProperties` is false everywhere, and there is no unresolved reference. A schema that breaks these is rejected at request time with a 400.
+A lição de saída estruturada detalha as exigências do modo estrito: toda propriedade aparece em `required`, `additionalProperties` é false em toda parte, e não há referência não resolvida. Um schema que quebra isso é rejeitado na requisição com um 400.
 
-### What stays with you
+### O que fica com você
 
-Under strict enforcement two failures disappear for a response that finishes, the parse error and the schema violation. A response cut at the token limit can still fail to parse, so check the finish reason before you read it. Two more remain. The model can refuse when the input does not fit the schema, which your code treats as a typed outcome. And the model can fill a field with a value that has the right type and the wrong content; no format layer sees that.
+Sob aplicação estrita duas falhas desaparecem para uma resposta que termina, o erro de parse e a violação de schema. Uma resposta cortada no limite de tokens ainda pode falhar no parse, então verifique o motivo de término antes de ler. Restam duas. O modelo pode recusar quando a entrada não se encaixa no schema, o que seu código trata como um resultado tipado. E o modelo pode preencher um campo com um valor que tem o tipo certo e o conteúdo errado; nenhuma camada de formato enxerga isso.
 
 ## Follow-ups
 
-- **Level 1:** Which failure remains under strict schema mode? Expected: a refusal, when the model decides the input does not fit the schema; handle it as a typed outcome, and route a response cut at the token limit to the error path.
-- **Level 2:** What does strict mode demand of the schema? Expected: every property required, additional properties forbidden, no unresolved references; otherwise the request is rejected with a 400.
-- **Level 2:** The output matches the schema and the price is wrong. Which layer failed? Expected: none of the format layers; the value is invented, and only a semantic check or an eval catches that.
-- **Level 3:** A field is sometimes unknown in the source text. How do you write the schema? Expected: allow null or a sentinel; a grammar that forces a value makes the model invent one, such as a date.
+- **Level 1:** Qual falha permanece com o strict schema ativado? Expected: uma recusa, quando o modelo decide que a entrada não se encaixa no schema; trate-a como um resultado tipado, e envie uma resposta cortada no limite de tokens para o caminho de erro.
+- **Level 2:** O que o modo estrito exige do schema? Expected: toda propriedade obrigatória, propriedades adicionais proibidas, nenhuma referência não resolvida; caso contrário a requisição é rejeitada com um 400.
+- **Level 2:** A saída bate com o schema e o preço está errado. Qual camada falhou? Expected: nenhuma das camadas de formato; o valor foi inventado, e apenas uma checagem semântica ou uma avaliação pega isso.
+- **Level 3:** Um campo às vezes é desconhecido no texto fonte. Como você escreve o schema? Expected: permita null ou um sentinela; uma gramática que força um valor faz o modelo inventar um, como uma data.
 
 ## Wrong answers
 
-- "JSON mode means the keys match my model." It only guarantees syntax; extra keys, wrong types and missing fields still happen.
-- "Adding 'respond in valid JSON' to the prompt is the same thing." A prompt-only approach is about 90 percent reliable and fails with fences, preambles and truncation.
-- "With schema mode I can drop validation." A schema cannot catch a wrong value with the right type; keep a semantic check.
+- "Modo JSON significa que as chaves batem com meu modelo." Ele só garante sintaxe; chaves extras, tipos errados e campos ausentes ainda acontecem.
+- "Adicionar 'responda em JSON válido' ao prompt é a mesma coisa." Uma abordagem só com prompt tem cerca de 90 por cento de confiabilidade e falha com cercas de código, preâmbulos e truncamento.
+- "Com o modo schema posso dispensar validação." Um schema não consegue pegar um valor errado com o tipo certo; mantenha uma checagem semântica.
 
 ## Taught in
 
-The lesson [structured outputs](../../../phases/11-llm-engineering/03-structured-outputs/) lays out the four levels, the lesson [constrained decoding](../../../phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding/) warns against JSON mode without a schema, and the lesson [structured output](../../../phases/13-tools-and-protocols/04-structured-output/) gives the strict mode rules.
+A lição [saídas estruturadas](../../../phases/11-llm-engineering/03-structured-outputs/) apresenta os quatro níveis, a lição [decodificação restrita](../../../phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding/) alerta contra modo JSON sem schema, e a lição [saída estruturada](../../../phases/13-tools-and-protocols/04-structured-output/) traz as regras do modo estrito.

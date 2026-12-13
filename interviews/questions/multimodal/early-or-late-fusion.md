@@ -1,6 +1,6 @@
 ---
 id: early-or-late-fusion
-title: Adapter tokens or one shared vocabulary for images
+title: Tokens de adaptador ou um léxico único
 card: multimodal
 kind: tradeoff
 level: 2
@@ -16,56 +16,56 @@ related: [multimodal/vlm-three-parts]
 updated: 2026-11-03
 ---
 
-A product needs a model that reads screenshots and answers questions today, and might need to draw diagrams later. Two designs are on the table: an adapter model, where a vision encoder feeds projected tokens into a text-only decoder, and a model that turns images into discrete codes in the same vocabulary as text and trains one next-token loss over interleaved sequences. Compare them and pick for this product.
+Um produto precisa de um modelo que leia capturas de tela e responda perguntas hoje, e pode precisar desenhar diagramas depois. Dois designs estão na mesa: um modelo com adaptador, em que um codificador de visão envia tokens projetados para um decodificador só de texto, e um modelo que transforma imagens em códigos discretos no mesmo vocabulário do texto e treina com objetivo único de próximo token sobre sequências intercaladas. Compare os dois e escolha para esse produto.
 
 ## Short answer
 
-The adapter design is late fusion: images enter as projected continuous tokens or through cross-attention, the decoder reuses all its text pretraining, and the output is text only. The shared-vocabulary design is early fusion: a quantizer maps an image to discrete codes, the transformer trains one loss over text and image codes, and it can emit image codes, so it generates pictures. For a product that must read screenshots now, pick the adapter: it reuses more pretrained compute, has no quantizer ceiling for understanding, and is cheaper to serve; add the early-fusion model only when drawing becomes a real requirement, because its image quality is capped by the quantizer and each generated image costs a decoder pass over a thousand or more codes.
+O design com adaptador é late fusion: imagens entram como tokens contínuos projetados ou via atenção cruzada, o decodificador reaproveita todo o seu pré-treino de texto e a saída é apenas texto. O design de vocabulário compartilhado é early fusion: um quantizador mapeia a imagem para códigos discretos, o transformer treina uma única loss sobre texto e códigos de imagem, e ele consegue emitir códigos de imagem, logo gera imagens. Para um produto que precisa ler capturas de tela agora, escolha o adaptador: ele reaproveita mais computação pré-treinada, não tem teto de quantizador para compreensão e é mais barato de servir; adicione o modelo early-fusion apenas quando desenhar virar requisito real, porque a qualidade de imagem dele é limitada pelo quantizador e cada imagem gerada custa uma passada do decodificador por mil ou mais códigos.
 
 ## Full answer
 
-### Two paths into the model
+### Dois caminhos para dentro do modelo
 
-| | Late fusion, adapter | Early fusion, shared vocabulary |
+| | Late fusion, adaptador | Early fusion, vocabulário compartilhado |
 |---|---|---|
-| Image input | encoder features projected into the embedding space, or read through cross-attention | discrete codes from a learned quantizer, looked up like text tokens |
-| Loss | language-modeling loss on text | a single next-token loss on text and image codes together |
-| Output | text only | text and images, interleaved as the model chooses |
-| Reuse of the pretrained LLM | full | the model trains on the mixed stream from the start |
-| Ceiling for understanding | the encoder | the quantizer's reconstruction |
-| Serving cost per answer | one decoder step per generated text token | one decoder step per generated text token, plus 1024 sequential decoding steps per generated image, one per code, then a decoder pass for the pixels |
+| Entrada de imagem | features do codificador projetadas no espaço de embeddings, ou lidas via atenção cruzada | códigos discretos de um quantizador aprendido, consultados como tokens de texto |
+| Loss | loss de modelagem de linguagem no texto | uma única loss de próximo token em texto e códigos de imagem juntos |
+| Saída | apenas texto | texto e imagens, intercalados conforme o modelo escolhe |
+| Reuso do LLM pré-treinado | total | o modelo treina no fluxo misto desde o início |
+| Teto para compreensão | o codificador | a reconstrução do quantizador |
+| Custo de servir por resposta | um passo de decodificador por token de texto gerado | um passo de decodificador por token de texto gerado, mais 1024 passos sequenciais de decodificação por imagem gerada, um por código, e depois uma passada de decodificador para os pixels |
 
-### What early fusion buys
+### O que o early fusion compra
 
-One sequence, one loss, and mixed-modality output. The reference model's quantizer maps a 512 by 512 image to 1024 codes from a codebook of 8192, inside a single vocabulary of 65,536 entries that also holds the text tokens and the separators. When the model emits the image-start separator, the next 1024 codes go to the decoder for pixels.
+Uma sequência, uma loss e saída com modalidades mistas. O quantizador do modelo de referência mapeia uma imagem 512 por 512 para 1024 códigos de um codebook de 8192, dentro de um único vocabulário de 65,536 entradas que também guarda os tokens de texto e os separadores. Quando o modelo emite o separador de início de imagem, os próximos 1024 códigos vão para o decodificador gerar pixels.
 
-### What it costs
+### O que ele custa
 
-- A quality ceiling. The quantizer is lossy; at that codebook and code count the reconstruction peaks around 26 to 28 dB, below the 32 and more of continuous latent diffusion. A better quantizer lifts the ceiling, but the ceiling is the quantizer.
-- Training stability. Early-fusion training at scale diverged without normalization of the attention queries and keys, dropout after every residual, and an extra normalization on the last block.
-- Compute. Every generated image is a decoder pass over its codes.
+- Um teto de qualidade. O quantizador tem perdas; com esse codebook e essa contagem de códigos, a reconstrução chega a cerca de 26 a 28 dB, abaixo dos 32 ou mais da difusão latente contínua. Um quantizador melhor sobe o teto, mas o teto é o quantizador.
+- Estabilidade de treino. O treino early-fusion em escala divergiu sem normalização das queries e keys da atenção, dropout após cada residual e uma normalização extra no último bloco.
+- Computação. Toda imagem gerada é uma passada do decodificador sobre seus códigos.
 
-### What late fusion buys
+### O que o late fusion compra
 
-It bolts onto any pretrained decoder, keeps the text stream clean so that text ability survives, and computes the image once; with cross-attention the image keys and values are cached across decode steps. It cannot emit images.
+Ele se acopla a qualquer decodificador pré-treinado, mantém o fluxo de texto limpo para que a capacidade textual sobreviva, e calcula a imagem uma única vez; com atenção cruzada as keys e values da imagem ficam em cache entre passos de decodificação. Ele não consegue emitir imagens.
 
-### The pick
+### A escolha
 
-Reading screenshots is understanding, and the adapter is the simpler and stronger tool for it today. When drawing arrives, measure whether a separate generation model behind a tool call meets the need before you move the whole stack to early fusion.
+Ler capturas de tela é compreensão, e o adaptador é a ferramenta mais simples e forte para isso hoje. Quando surgir a demanda por desenhar, avalie se um modelo de geração separado atrás de uma chamada de ferramenta atende à necessidade antes de migrar toda a pilha para early fusion.
 
 ## Follow-ups
 
-- **Level 2:** Why can the adapter model not generate an image? Expected: its output head covers the text vocabulary only; images enter as embeddings and never exist as tokens it could predict.
-- **Level 2:** What is the shared vocabulary made of? Expected: text tokens, image codes and modality separators in one id space, so one embedding table and one output projection cover all of them.
-- **Level 3:** Where does the quality ceiling of the early-fusion model come from, and what moves it? Expected: the quantizer's reconstruction; a larger codebook and more codes per image raise it, as the next generation of tokenizers showed.
-- **Level 3:** A hybrid keeps images continuous and trains a diffusion loss on patches next to the text loss. What does it trade? Expected: no quantizer and higher image fidelity, against two losses on different scales to balance and a diffusion sampling loop at generation time.
+- **Level 2:** Por que o modelo com adaptador não consegue gerar uma imagem? Expected: a cabeça de saída dele cobre apenas o vocabulário de texto; imagens entram como embeddings e nunca existem como tokens que ele possa prever.
+- **Level 2:** Do que é feito o léxico único? Expected: tokens de texto, códigos de imagem e separadores de modalidade em um único espaço de ids, de modo que uma tabela de embeddings e uma projeção de saída cobrem todos eles.
+- **Level 3:** De onde vem o teto de qualidade do modelo early-fusion, e o que o eleva? Expected: da reconstrução do quantizador; um codebook maior e mais códigos por imagem o elevam, como mostrou a geração seguinte de tokenizadores.
+- **Level 3:** Um híbrido mantém imagens contínuas e treina uma loss de difusão em patches ao lado da loss de texto. O que ele troca? Expected: sem quantizador e com maior fidelidade de imagem, em troca de duas losses em escalas diferentes para equilibrar e um loop de amostragem de difusão na geração.
 
 ## Wrong answers
 
-- "Early fusion is the future, so start there." For understanding alone it reuses less pretrained compute and caps quality at the quantizer; the adapter is the simpler, stronger choice until generation is required.
-- "The adapter can draw if you add a decoder head." Its images never exist as predictable tokens; drawing needs either image codes in the vocabulary or a separate generation model.
-- "The quantizer is a detail; the transformer does the work." In the early-fusion family the quantizer sets the ceiling on every image the model produces.
+- "Early fusion é o futuro, então comece por ele." Só para compreensão ele reaproveita menos computação pré-treinada e limita a qualidade ao quantizador; o adaptador é a escolha mais simples e forte até que geração seja necessária.
+- "O adaptador consegue desenhar se você adicionar uma cabeça decodificadora." As imagens dele nunca existem como tokens previsíveis; desenhar exige ou códigos de imagem no vocabulário ou um modelo de geração separado.
+- "O quantizador é um detalhe; o transformer faz o trabalho." Na família early-fusion o quantizador define o teto de toda imagem que o modelo produz.
 
 ## Taught in
 
-The [Chameleon lesson](../../../phases/12-multimodal-ai/11-chameleon-early-fusion-tokens/) sets out the early-fusion thesis and its costs, the [cross-attention fusion capstone](../../../phases/19-capstone-projects/61-cross-attention-fusion/) builds the late-fusion path, and the [Emu3 lesson](../../../phases/12-multimodal-ai/12-emu3-next-token-for-generation/) shows what a better quantizer changes.
+A [lição de Chameleon](../../../phases/12-multimodal-ai/11-chameleon-early-fusion-tokens/) apresenta a tese do early fusion e seus custos, o [capstone de fusão por atenção cruzada](../../../phases/19-capstone-projects/61-cross-attention-fusion/) constrói o caminho de late fusion, e a [lição de Emu3](../../../phases/12-multimodal-ai/12-emu3-next-token-for-generation/) mostra o que um quantizador melhor muda.

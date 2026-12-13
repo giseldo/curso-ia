@@ -1,6 +1,6 @@
 ---
 id: semantic-threshold
-title: A lower cache threshold hits more and answers wrong
+title: Um limiar de cache menor acerta mais e erra mais
 card: cost-capacity
 kind: tradeoff
 level: 2
@@ -16,51 +16,51 @@ related: [cost-capacity/two-cache-layers, cost-capacity/cache-break-even]
 updated: 2026-11-03
 ---
 
-Your semantic cache serves 20 percent of requests at a similarity threshold of 0.95. A teammate lowered it to 0.85 in staging. The hit rate rose to 50 percent, and a few cached answers did not fit the question asked. Which threshold do you ship, and how do you decide?
+Seu cache semântico atende 20 por cento das requisições com um limiar de similaridade de 0.95. Um colega baixou para 0.85 em staging. A taxa de acerto subiu para 50 por cento, e algumas respostas em cache não serviam para a pergunta feita. Qual limiar você envia para produção e como decide?
 
 ## Short answer
 
-Ship the threshold whose wrong hits you can afford, and measure that instead of guessing. A wrong cached answer is a correctness failure that a user sees, while a miss costs one model call. Keep the strict threshold on the general path, and lower it only where the answers are interchangeable or where a disclaimer is acceptable. A vendor's accuracy figure describes how often a hit was appropriate, not how often your traffic hits, so label pairs from your own traffic at both thresholds.
+Envie o limiar cujos acertos errados você consegue bancar, e meça isso em vez de chutar. Uma resposta errada do cache é uma falha de corretude que o usuário vê, enquanto um miss custa uma chamada ao modelo. Mantenha o limiar rigoroso no caminho geral e baixe apenas onde as respostas forem intercambiáveis ou onde um aviso for aceitável. O número de acurácia de um fornecedor descreve com que frequência um hit foi apropriado, não com que frequência o seu tráfego acerta o cache, então rotule pares do seu próprio tráfego nos dois limiares.
 
 ## Full answer
 
-### Two numbers that get confused
+### Dois números que se confundem
 
-The hit rate is the share of requests served from the cache. The accuracy of a hit is whether the stored answer fits the new question. The lesson warns that a vendor's accuracy claim describes match correctness, and that production hit rates are community telemetry that runs from about 10 percent on open chat to about 70 percent on structured support.
+A taxa de acerto é a fatia de requisições atendidas pelo cache. A acurácia de um hit é se a resposta armazenada serve para a pergunta nova. A lição alerta que a alegação de acurácia de um fornecedor descreve corretude da correspondência, e que taxas de acerto em produção são telemetria da comunidade que vai de cerca de 10 por cento em chat aberto até cerca de 70 por cento em suporte estruturado.
 
-### The cost of each error
+### O custo de cada erro
 
-A miss costs one model call, which you know to the cent. A wrong hit costs a wrong answer in front of a user, a support ticket and some trust, and only the product can price it. The two thresholds trade one for the other.
+Um miss custa uma chamada ao modelo, que você conhece até o centavo. Um hit errado custa uma resposta errada na frente de um usuário, um ticket de suporte e alguma confiança, e só o produto consegue precificar isso. Os dois limiares trocam um pelo outro.
 
-### Decide with labeled pairs
+### Decida com pares rotulados
 
-Sample pairs of a new question and the cached answer it would receive at each threshold. Label each pair as fitting or not. At 0.85 and at 0.95 you then have a hit rate and a precision of hits. Expected saving is the hit rate times the cost of a call. Expected damage is the wrong-hit rate times the cost of a wrong answer. Ship the threshold where the second number is acceptable to the product owner.
+Amostre pares de uma pergunta nova e da resposta em cache que ela receberia em cada limiar. Rotule cada par como adequado ou não. Em 0.85 e em 0.95 você passa a ter uma taxa de acerto e uma precisão dos acertos. A economia esperada é a taxa de acerto vezes o custo de uma chamada. O dano esperado é a taxa de hits errados vezes o custo de uma resposta errada. Envie o limiar em que o segundo número for aceitável para o product owner.
 
-### A two-tier scheme
+### Um esquema em duas camadas
 
-The earlier caching lesson's exercise uses two thresholds: hits at 0.98 return at once, and hits at 0.90 return with a disclaimer that the answer comes from a similar earlier question. Log the tier that served each hit, and compare satisfaction per tier. This keeps the strict path strict and still takes the cheap wins.
+O exercício da lição anterior de caching usa dois limiares: acertos em 0.98 retornam na hora, e acertos em 0.90 retornam com um aviso de que a resposta vem de uma pergunta anterior parecida. Registre a camada que atendeu cada acerto e compare a satisfação por camada. Isso mantém o caminho rigoroso rigoroso e ainda aproveita os ganhos baratos.
 
-### Why some workloads cannot go low
+### Por que algumas cargas não podem baixar muito
 
-Code questions hit about 20 to 30 percent at best, because a small change in a code question changes the correct answer. Near-duplicate text is not near-duplicate intent there. Voice agents on a fixed prompt set reach 50 to 80 percent, because the questions really repeat.
+Perguntas de código acertam cerca de 20 a 30 por cento no máximo, porque uma pequena mudança em uma pergunta de código muda a resposta correta. Texto quase duplicado não é intenção quase duplicada ali. Agentes de voz em um conjunto fixo de prompts chegam a 50 a 80 por cento, porque as perguntas realmente se repetem.
 
-### The checks around the threshold
+### As checagens em volta do limiar
 
-Run the exact-match cache first, because a byte-identical repeat needs no embedding. Set a lifetime so that stale answers expire. The embedding cost is small, the lesson quotes a per-million-token price of 0.02 dollars for a small embedding model, so the threshold is the lever, not the embedding bill.
+Rode primeiro a camada de cache exato, porque uma repetição idêntica byte a byte não precisa de embedding. Defina um tempo de vida para que respostas antigas expirem. O custo do embedding é pequeno, a lição cita um preço por milhão de tokens de 0.02 dólares para um modelo pequeno de embedding, então o limiar é a alavanca, não a fatura de embeddings.
 
 ## Follow-ups
 
-- **Level 2:** Why is the accuracy number in a vendor's brochure not your hit rate? Expected: accuracy says how often a returned hit was appropriate. The hit rate says how often there was a hit at all, and it depends on your traffic.
-- **Level 2:** What does a miss cost, and what does a wrong hit cost? Expected: a miss costs one model call. A wrong hit costs a wrong answer in front of a user, which the product has to price.
-- **Level 3:** How do you lower the threshold without lowering the correctness of the strict path? Expected: a two-tier scheme, with strict matches served as they are and medium matches served with a disclaimer, and the tier logged so that satisfaction can be compared.
-- **Level 3:** Why do code questions hit so rarely? Expected: a small variant in a code question changes the correct answer, so similar text is not similar intent.
+- **Level 2:** Por que o número de acurácia no folheto de um fornecedor não é a sua taxa de acerto? Expected: acurácia diz com que frequência um hit devolvido foi apropriado. A taxa de acerto diz com que frequência houve hit, e depende do seu tráfego.
+- **Level 2:** Quanto custa um miss e quanto custa um hit errado? Expected: um miss custa uma chamada ao modelo. Um hit errado custa uma resposta errada diante de um usuário, o que o produto precisa precificar.
+- **Level 3:** Como baixar o limiar sem reduzir a corretude do caminho rigoroso? Expected: um esquema de duas camadas, com correspondências rigorosas servidas como estão e correspondências médias servidas com um aviso, e a camada registrada para comparar satisfação.
+- **Level 3:** Por que consultas de programação têm acerto tão baixo? Expected: uma pequena variação em uma pergunta de código muda a resposta correta, então texto parecido não significa intenção parecida.
 
 ## Wrong answers
 
-- "Lower the threshold, the savings are bigger." A wrong hit is a correctness failure that a user sees. Its cost is not one model call.
-- "Raise the threshold until no hit is ever wrong." The hit rate then approaches the exact-match rate, and the cache stops paying for itself.
-- "Use the vendor's accuracy number as the hit rate." The figure describes match correctness, not how often your traffic hits.
+- "Baixe o limiar, a economia é maior." Um hit errado é uma falha de corretude que o usuário vê. O custo dele não é o de uma chamada ao modelo.
+- "Suba o limiar até nenhum hit errar nunca." A taxa de acerto então se aproxima da taxa exata, e o cache para de se pagar.
+- "Use o número de acurácia do fornecedor como taxa de acerto." O número descreve corretude da correspondência, não com que frequência o seu tráfego acerta.
 
 ## Taught in
 
-The [caching economics lesson](../../../phases/17-infrastructure-and-production/14-prompt-semantic-caching/) separates match accuracy from hit rate and poses the threshold decision, and the [caching and cost lesson](../../../phases/11-llm-engineering/11-caching-cost/) builds the two-tier thresholds.
+A [lição de economia de caching](../../../phases/17-infrastructure-and-production/14-prompt-semantic-caching/) separa acurácia de correspondência de taxa de acerto e propõe a decisão do limiar, e a [lição de caching e custo](../../../phases/11-llm-engineering/11-caching-cost/) constrói os limiares em duas camadas.

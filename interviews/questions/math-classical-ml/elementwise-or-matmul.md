@@ -1,6 +1,6 @@
 ---
 id: elementwise-or-matmul
-title: Two products in NumPy that print different numbers
+title: Dois produtos no NumPy que imprimem números diferentes
 card: math-classical-ml
 kind: code-reading
 level: 1
@@ -16,7 +16,7 @@ related: [math-classical-ml/dense-layer-weight-shape]
 updated: 2026-11-03
 ---
 
-Read this code and say what each print shows. Then tell me which of the two operations a dense layer uses, and why.
+Leia este código e diga o que cada print mostra. Depois me diga qual das duas operações uma camada densa usa, e por quê.
 
 ```python
 import numpy as np
@@ -29,49 +29,49 @@ print(A @ B)
 
 ## Short answer
 
-The star multiplies matching positions, so the first print shows 5, 12, 21 and 32. The at sign forms dot products of rows with columns, so the second print shows 19, 22, 43 and 50. A layer uses the at sign, because every output must sum over every input.
+O asterisco multiplica posições correspondentes, então o primeiro print mostra 5, 12, 21 e 32. O arroba forma produtos escalares de linhas por colunas, então o segundo print mostra 19, 22, 43 e 50. Uma camada usa o arroba, porque toda saída precisa somar sobre todas as entradas.
 
 ## Full answer
 
-### Element-wise product
+### Produto elemento a elemento
 
-Both arrays have the same shape, so the star pairs each cell with the cell at the same position:
+Ambos os arrays têm o mesmo shape, logo o asterisco pareia cada célula com a célula na mesma posição:
 
 ```text
 1*5 = 5    2*6 = 12
 3*7 = 21   4*8 = 32
 ```
 
-The order of A and B does not change the result.
+A ordem de A e B não altera o resultado.
 
-### Matrix product
+### Produto matricial
 
-The at sign calls the matmul method. Cell (i, j) of the result is the dot product of row i of A with column j of B:
+O arroba chama o método matmul. A célula (i, j) do resultado é o produto escalar da linha i de A com a coluna j de B:
 
 ```text
 1*5 + 2*7 = 19    1*6 + 2*8 = 22
 3*5 + 4*7 = 43    3*6 + 4*8 = 50
 ```
 
-The order matters. B times A gives other numbers. The inner sizes must agree, and the result has the rows of A and the columns of B.
+A ordem importa. B vezes A dá outros números. Os tamanhos internos devem concordar, e o resultado tem as linhas de A e as colunas de B.
 
-### Which one a layer uses
+### Qual uma camada usa
 
-A dense layer computes an activation of W times x plus b. Each output mixes all inputs with its own row of weights, which is the dot product inside a matrix product. The element-wise product appears in other places in training, for example when the learning rate scales a gradient, or when a mask zeroes some values. NumPy runs the matrix product with tuned BLAS routines written in C and Fortran, which the lesson measures as about 100 times faster than a Python loop over the same numbers.
+Uma camada densa calcula uma ativação de W vezes x mais b. Cada saída mistura todas as entradas com sua própria linha de pesos, o que é o produto escalar dentro de um produto matricial. O produto elemento a elemento aparece em outros lugares do treino, por exemplo quando a taxa de aprendizado escala um gradiente, ou quando uma máscara zera alguns valores. O NumPy executa o produto matricial com rotinas BLAS ajustadas em C e Fortran, o que a lição mede como cerca de 100 vezes mais rápido do que um loop em Python sobre os mesmos números.
 
 ## Follow-ups
 
-- **Level 1:** Does the order of A and B matter in each case? Expected: no for the element-wise product, yes for the matrix product.
-- **Level 2:** Which of the two operations does a learning rate step use? Expected: a scalar times the gradient, which is an element-wise scale.
-- **Level 2:** Why is the at sign so much faster than a loop in Python? Expected: it calls BLAS routines in C and Fortran. The lesson gives about 100 times.
-- **Level 3:** Someone writes the star for the layer and the code runs without an error. How is that possible? Expected: the shapes happened to be equal, so the element-wise product ran and gave wrong values with no error.
+- **Level 1:** A ordem de A e B importa em cada caso? Expected: não para o produto elemento a elemento, sim para o produto matricial.
+- **Level 2:** Qual das duas operações um passo da taxa de aprendizado usa? Expected: um escalar vezes o gradiente, que é uma escala elemento a elemento.
+- **Level 2:** Por que o arroba é muito mais veloz que um laço em Python? Expected: ele chama rotinas BLAS em C e Fortran. A lição dá cerca de 100 vezes.
+- **Level 3:** Alguém escreve o asterisco para a camada e o código roda sem erro. Como isso é possível? Expected: os shapes por acaso eram iguais, então o produto elemento a elemento rodou e deu valores errados sem erro.
 
 ## Wrong answers
 
-- "Both print the same matrix, the star is another spelling of the at sign." The two operations follow different rules and give different numbers.
-- "The at sign is the element-wise product and the star is the matrix product." The at sign calls matmul, which forms dot products of rows and columns. The star works on matching positions.
-- "A dense layer multiplies each weight by its input, so it is element-wise." Each output also sums over all inputs. That sum is the dot product inside a matrix product.
+- "Ambos imprimem a mesma matriz, o asterisco é outra grafia do arroba." As duas operações seguem regras diferentes e dão números diferentes.
+- "O arroba é o produto elemento a elemento e o asterisco é o produto matricial." O arroba chama matmul, que forma produtos escalares de linhas e colunas. O asterisco opera em posições correspondentes.
+- "Uma camada densa multiplica cada peso pela sua entrada, então é elemento a elemento." Cada saída também soma sobre todas as entradas. Essa soma é o produto escalar dentro de um produto matricial.
 
 ## Taught in
 
-The [vectors and matrices lesson](../../../phases/01-math-foundations/02-vectors-matrices-operations/) works both products by hand and then with NumPy.
+A [lição de vetores e matrizes](../../../phases/01-math-foundations/02-vectors-matrices-operations/) trabalha ambos os produtos manualmente e depois com NumPy.

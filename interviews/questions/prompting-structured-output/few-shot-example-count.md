@@ -1,6 +1,6 @@
 ---
 id: few-shot-example-count
-title: How many examples go in the prompt, and which ones
+title: Quantos exemplos vão no prompt e quais escolher
 card: prompting-structured-output
 kind: tradeoff
 level: 2
@@ -16,45 +16,45 @@ related: [prompting-structured-output/cot-when-it-hurts]
 updated: 2026-11-03
 ---
 
-A classification prompt has eight output labels. One engineer wants twenty examples in the prompt to be safe, another wants none and a longer instruction. How many examples do you include, which ones, and what decides it?
+Um prompt de classificação tem oito rótulos de saída. Um engenheiro quer vinte exemplos no prompt por segurança, outro quer nenhum e uma instrução mais longa. Quantos exemplos você inclui, quais deles e o que decide isso?
 
 ## Short answer
 
-Three to five for most tasks, and for a classifier with many labels one example per label, so eight here. Pick examples that are semantically close to the input and that cover every label, because similar examples beat random ones by 5 to 15 percent on classification. Below three the model has too little signal to extract the pattern; above five you pay context tokens on every call for diminishing returns.
+Três a cinco para a maioria das tarefas, e para um classificador com muitos rótulos um exemplo por rótulo, logo oito aqui. Escolha exemplos semanticamente próximos da entrada e que cubram todos os rótulos, porque exemplos similares superam exemplos aleatórios em 5 a 15 por cento na classificação. Abaixo de três o modelo tem sinal insuficiente para extrair o padrão; acima de cinco você paga tokens de contexto em toda chamada para retornos decrescentes.
 
 ## Full answer
 
-### Examples are compressed instructions
+### Exemplos são instruções comprimidas
 
-Instead of describing the format, you show it. Instead of explaining the reasoning, you demonstrate it. The model matches a pattern more reliably than it interprets an abstract rule. On simple sentiment tasks zero-shot and few-shot land within 2 percent of each other; on multi-step arithmetic and symbolic reasoning the examples add 10 to 25 percent.
+Em vez de descrever o formato, você o mostra. Em vez de explicar o raciocínio, você o demonstra. O modelo reproduz um padrão de forma mais confiável do que interpreta uma regra abstrata. Em tarefas simples de sentimento zero-shot e few-shot ficam a menos de 2 por cento um do outro; em aritmética multi-etapas e raciocínio simbólico os exemplos somam de 10 a 25 por cento.
 
-### Which examples
+### Quais exemplos
 
-1. **Semantic similarity.** Pick the examples closest to the input in embedding space. At request time this means a pool of labeled examples and a nearest-neighbor selection per query.
-2. **Label diversity.** Cover every output category, or the model never sees that a label exists.
-3. **Difficulty matching.** Match the complexity of the target problem.
+1. **Similaridade semântica.** Escolha os exemplos mais próximos da entrada no espaço de embeddings. No momento da requisição isso significa um pool de exemplos rotulados e uma seleção de vizinhos mais próximos por query.
+2. **Diversidade de rótulos.** Cubra toda categoria de saída, ou o modelo nunca vê que um rótulo existe.
+3. **Correspondência de dificuldade.** Combine a complexidade do problema alvo.
 
-### The cost side
+### O lado do custo
 
-Few-shot adds 200 to 500 tokens to every call. Two things keep that cheap. Hold the count at the knee, three to five. And if the examples are a fixed set, put them in the stable part of the prompt, after the system message and the tool definitions and before anything that changes per request, so a prefix cache serves them at the discounted rate. Examples picked per query by nearest neighbor change between requests, and a prefix cache stops at the first differing token. Put those below the cache breakpoint: the system message and the tool definitions above them still hit, and the examples pay the full rate.
+Few-shot adiciona de 200 a 500 tokens a toda chamada. Duas coisas mantêm isso barato. Segure a contagem no joelho, de três a cinco. E se os exemplos forem um conjunto fixo, coloque-os na parte estável do prompt, depois da mensagem de sistema e das especificações das ferramentas e antes de qualquer coisa que mude por requisição, para que um cache de prefixo os sirva com desconto. Exemplos escolhidos por query via vizinho mais próximo mudam entre requisições, e um cache de prefixo para no primeiro token diferente. Coloque esses abaixo do breakpoint do cache: a mensagem de sistema e as especificações das ferramentas acima ainda dão hit, e os exemplos pagam a tarifa cheia.
 
-### When zero-shot wins
+### Quando zero-shot vence
 
-Simple factual questions, creative tasks where examples constrain the output, and tasks where finding good examples is harder than writing a good instruction. The prompt engineering lesson still recommends two or three examples for a prompt that has to behave the same across providers, because examples transfer better than instructions alone.
+Perguntas factuais simples, tarefas criativas em que exemplos restringem a saída, e tarefas em que encontrar bons exemplos é mais difícil do que escrever uma boa instrução. A lição de engenharia de prompts ainda recomenda dois ou três exemplos para um prompt que precisa se comportar igual entre provedores, porque exemplos transferem melhor do que instruções sozinhas.
 
 ## Follow-ups
 
-- **Level 2:** When does zero-shot win? Expected: simple factual questions, creative tasks where examples constrain, and tasks where good examples are harder to find than a good instruction.
-- **Level 2:** What do examples do that an instruction cannot? Expected: they show the format and the reasoning instead of describing them, and the model matches a shown pattern more reliably than it interprets a rule.
-- **Level 3:** How do you choose the examples at request time? Expected: embed a labeled pool and select the nearest examples to the input while keeping label coverage; the lesson measured a 5 to 15 percent gain over random selection.
-- **Level 3:** The examples cost 200 to 500 tokens on every call. How do you contain that? Expected: keep the count at three to five; place a fixed set of examples in the stable prefix so the prompt cache serves them at the discounted rate, and place examples picked per query below the breakpoint, because they change on every request.
+- **Level 2:** Quando o zero-shot vence? Expected: perguntas factuais simples, tarefas criativas em que exemplos restringem, e tarefas em que bons exemplos são mais difíceis de achar do que uma boa instrução.
+- **Level 2:** O que os exemplos fazem que uma instrução não consegue? Expected: eles mostram o formato e o raciocínio em vez de descrevê-los, e o modelo reproduz um padrão mostrado de forma mais confiável do que interpreta uma regra.
+- **Level 3:** Como você escolhe os exemplos em tempo de requisição? Expected: gere embeddings de um pool rotulado e selecione os exemplos mais próximos da entrada mantendo cobertura de rótulos; a lição mediu um ganho de 5 a 15 por cento sobre seleção aleatória.
+- **Level 3:** Os exemplos custam de 200 a 500 tokens em toda chamada. Como você contém isso? Expected: mantenha a contagem de três a cinco; coloque um conjunto fixo de exemplos no prefixo estável para que o cache de prompt os sirva com desconto, e coloque exemplos escolhidos por query abaixo do breakpoint, porque mudam a cada requisição.
 
 ## Wrong answers
 
-- "More examples are always safer." Above five the returns diminish and every example costs context on every call.
-- "Random examples are fine, the model generalizes." Similar examples beat random ones by 5 to 15 percent on classification.
-- "Describe the labels in detail and skip the examples." For a format-sensitive task with many labels, examples transfer the pattern better than a description, and across providers too.
+- "Mais exemplos é sempre mais seguro." Acima de cinco os retornos diminuem e cada exemplo custa contexto em toda chamada.
+- "Exemplos aleatórios servem, o modelo generaliza." Exemplos similares superam aleatórios em 5 a 15 por cento na classificação.
+- "Descreva os rótulos em detalhe e pule os exemplos." Para uma tarefa sensível a formato com muitos rótulos, exemplos transferem o padrão melhor que uma descrição, e entre provedores também.
 
 ## Taught in
 
-The lesson [few-shot and chain-of-thought](../../../phases/11-llm-engineering/02-few-shot-cot/) gives the counts and the selection principles, the lesson [prompt engineering](../../../phases/11-llm-engineering/01-prompt-engineering/) recommends examples for cross-provider prompts, and the lesson [prompt caching](../../../phases/11-llm-engineering/15-prompt-caching/) places them in the cacheable prefix.
+A lição [few-shot e chain-of-thought](../../../phases/11-llm-engineering/02-few-shot-cot/) traz as contagens e os princípios de seleção, a lição [engenharia de prompts](../../../phases/11-llm-engineering/01-prompt-engineering/) recomenda exemplos para prompts entre provedores, e a lição [prompt caching](../../../phases/11-llm-engineering/15-prompt-caching/) os posiciona no prefixo cacheável.

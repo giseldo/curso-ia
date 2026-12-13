@@ -1,6 +1,6 @@
 ---
 id: stream-fails-after-200
-title: Half an answer and then silence
+title: Metade de uma resposta e depois silêncio
 card: production-mlops
 kind: debug
 level: 2
@@ -16,55 +16,55 @@ related: [production-mlops/checks-in-order-of-cost]
 updated: 2026-11-03
 ---
 
-Your demo streams tokens to the page over server-sent events. Users report that the page sometimes shows half an answer and then stops, with no message. The server log shows a model exception on exactly those requests. Why does the user see nothing, and how do you fix the protocol?
+Sua demo faz streaming de tokens para a página via server-sent events. Usuários relatam que a página às vezes mostra metade de uma resposta e depois para, sem mensagem. O log do servidor mostra uma exceção do modelo exatamente nessas requisições. Por que o usuário não vê nada e como você corrige o protocolo?
 
 ## Short answer
 
-The server sends the status line with status 200 before the first token. When the model fails after that, the status cannot change, so the client sees a stream that ends early and nothing else. Send an `error` event inside the stream, and make the page show that event as an error. Also stop the generator when the client disconnects, so that a closed tab stops the model.
+O servidor envia a linha de status com código 200 antes do primeiro token. Quando o modelo falha depois disso, o status não pode mais mudar, então o cliente vê um stream que termina cedo e nada além disso. Envie um evento `error` dentro do stream e faça a página exibir esse evento como erro. Também interrompa o gerador quando o cliente desconectar, para que uma aba fechada pare o modelo.
 
 ## Full answer
 
-### The protocol problem
+### O problema de protocolo
 
-A streamed response has one status line, and it goes out first. Every token after it is a body chunk. An exception in the generator after the first token cannot turn a 200 into a 500. The connection closes, and the page has no way to tell a short answer from a failure.
+Uma resposta em stream tem uma única linha de status, e ela sai primeiro. Todo token depois dela é um chunk do corpo. Uma exceção no gerador após o primeiro token não consegue transformar um 200 em um 500. A conexão fecha e a página não tem como distinguir uma resposta curta de uma falha.
 
-### The fix in the lesson
+### A correção na lição
 
-The stream generator catches the exception and yields one more event:
+O gerador do stream captura a exceção e emite mais um evento:
 
 ```text
 event: error
 data: {"code":"model_error","message":"...","hint":"...","request_id":"..."}
 ```
 
-Then it returns. The page reads each frame and handles three event names: `token` appends text, `done` ends the request and shows the totals, and `error` shows the message and the hint. The error carries a request id, so a user report maps to one log record without storing any input.
+Em seguida ele retorna. A página lê cada frame e trata três nomes de evento: `token` anexa texto, `done` encerra a requisição e mostra os totais, e `error` exibe a mensagem e a dica. O erro carrega um request id, para que o relato de um usuário aponte para um registro de log sem armazenar nenhuma entrada.
 
-### Two details that make it hold
+### Dois detalhes que fazem funcionar
 
-- The page buffers the incoming bytes and cuts frames at the blank line, because a network chunk can end in the middle of an event. A parser that treats each chunk as one event breaks on long answers.
-- `json.dumps` escapes a newline inside a string, so each event has one data line. A raw newline inside the data would end the event early.
+- A página faz buffer dos bytes recebidos e corta os frames na linha em branco, porque um chunk de rede pode terminar no meio de um evento. Um parser que trata cada chunk como um evento quebra em respostas longas.
+- `json.dumps` escapa quebras de linha dentro de uma string, então cada evento tem uma linha de dados. Uma quebra de linha bruta dentro de `data` encerraria o evento antes da hora.
 
-### Stop the model when the user leaves
+### Pare o modelo quando o usuário sair
 
-When the user closes the tab, the next write fails with a broken pipe. The handler catches it and closes the generator, so the model stops and the request costs nothing more. The lesson also sets a socket timeout on the handler class, so a client that stops sending does not hold a server thread.
+Quando o usuário fecha a aba, a escrita seguinte falha com broken pipe. O handler captura isso e fecha o gerador, então o modelo para e a requisição não custa mais nada. A lição também define um timeout de socket na classe do handler, para que um cliente que pare de enviar não prenda uma thread do servidor.
 
-### Log the failure
+### Registre a falha
 
-The request handler records one log line for every request in its `finally` block, with the route, the status, the error code, the latency and the input length. A stream that failed with an error event appears there with its code, so the failures are countable.
+O handler de requisição grava uma linha de log para toda requisição no bloco `finally`, com a rota, o status, o código de erro, a latência e o tamanho da entrada. Um stream que falhou com evento de erro aparece ali com seu código, então as falhas são contáveis.
 
 ## Follow-ups
 
-- **Level 2:** Why can the server not send a 500 when the model fails halfway? Expected: the status line went out before the first token, and a response has one status.
-- **Level 2:** A user closes the tab halfway through. What should the server do? Expected: the write fails with a broken pipe, the handler closes the generator, and the model stops.
-- **Level 3:** Why does the page buffer the bytes instead of parsing each chunk as an event? Expected: a chunk can end in the middle of an event, so the reader keeps the partial text until the blank line arrives.
-- **Level 3:** What goes into the error event besides the message? Expected: a stable code that tests can compare, a hint with one action, and the request id that joins the report to a log record.
+- **Level 2:** Por que o servidor não consegue enviar um 500 quando o modelo falha na metade? Expected: a linha de status saiu antes do primeiro token, e uma resposta tem um único status.
+- **Level 2:** Um usuário fecha a aba na metade. O que o servidor deve fazer? Expected: a escrita falha com broken pipe, o handler fecha o gerador e o modelo para.
+- **Level 3:** Por que o cliente acumula os bytes em vez de processar cada pedaço como mensagem inteira? Expected: um chunk pode terminar no meio de um evento, então o leitor guarda o texto parcial até chegar a linha em branco.
+- **Level 3:** O que vai no evento de erro além da mensagem? Expected: um código estável que os testes possam comparar, uma dica com uma ação e o request id que liga o relato a um registro de log.
 
 ## Wrong answers
 
-- "Buffer the whole answer and return JSON instead." That removes streaming, and the user waits for the last token on every request.
-- "Send the error text as another token." The page cannot tell an error from model output, and the done event never arrives.
-- "Retry the request on the server when the model fails." The user already has half an answer. A retry duplicates output and doubles the cost.
+- "Fazer buffer da resposta inteira e retornar JSON." Isso remove o streaming, e o usuário espera até o último token em toda requisição.
+- "Enviar o texto do erro como mais um token." A página não consegue distinguir um erro de saída do modelo, e o evento done nunca chega.
+- "Tentar a requisição de novo no servidor quando o modelo falhar." O usuário já tem metade de uma resposta. Um retry duplica a saída e dobra o custo.
 
 ## Taught in
 
-The [model demo interfaces lesson](../../../phases/17-infrastructure-and-production/29-model-demo-interfaces/) writes the event stream by hand and sends the error event after the status line.
+A [lição de interfaces de demo de modelos](../../../phases/17-infrastructure-and-production/29-model-demo-interfaces/) escreve o stream de eventos na mão e envia o evento de erro após a linha de status.

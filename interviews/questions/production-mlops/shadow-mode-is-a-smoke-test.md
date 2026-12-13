@@ -1,6 +1,6 @@
 ---
 id: shadow-mode-is-a-smoke-test
-title: What a week in shadow mode proves
+title: O que uma semana em shadow mode prova
 card: production-mlops
 kind: concept
 level: 1
@@ -16,48 +16,48 @@ related: [production-mlops/canary-gates-above-noise, production-mlops/rollback-w
 updated: 2026-11-03
 ---
 
-A teammate wants to skip the canary. The new model ran in shadow for a week with no errors and a flat bill, so they call it proven. What does that week show, and what does it leave open?
+Um colega quer pular o canary. O novo modelo rodou em shadow por uma semana sem erros e com a conta estável, então ele o considera validado. O que essa semana prova e o que ela deixa em aberto?
 
 ## Short answer
 
-Shadow mode copies the production requests to the candidate and logs its outputs, and no user sees them. It shows that the candidate does not crash, does not refuse more often, does not cost more and does not write longer answers. It cannot show that users prefer the answers, because no user read one. Shadow is a smoke test, and the canary is the first quality test.
+O shadow mode copia as requisições de produção para o candidato e registra suas saídas, sem que nenhum usuário as veja. Ele mostra que o candidato não trava, não recusa com mais frequência, não custa mais e não escreve respostas mais longas. Ele não consegue mostrar que os usuários preferem as respostas, porque nenhum usuário leu uma sequer. O shadow é um smoke test, e o canary é o primeiro teste de qualidade.
 
 ## Full answer
 
-### What shadow records
+### O que o shadow registra
 
-For each request, the candidate output is logged next to the production output:
+Para cada requisição, a saída do candidato é registrada ao lado da saída de produção:
 
-- the output text, as a diff against production;
-- the token counts, which give the cost delta;
-- the latency;
-- refusals and hard errors.
+- o texto da saída, como diff contra a produção;
+- as contagens de tokens, que dão o delta de custo;
+- a latência;
+- recusas e erros rígidos.
 
-### What it catches
+### O que ele captura
 
-Cost blow-ups, length regressions, a change in the refusal rate and hard errors. These are the failures that make a launch expensive or embarrassing, and shadow finds them with zero user impact.
+Explosões de custo, regressões de tamanho, mudança na taxa de recusa e erros rígidos. Essas são as falhas que tornam um lançamento caro ou constrangedor, e o shadow as encontra com impacto zero para o usuário.
 
-### What it misses
+### O que ele deixa passar
 
-A quality change that a user would notice. The candidate output never reaches a person, so there is no thumbs-down, no ticket and no retention signal. A model that gives shorter, cheaper and wrong answers passes shadow.
+Uma mudança de qualidade que um usuário notaria. A saída do candidato nunca chega a uma pessoa, então não há thumbs-down, nem ticket, nem sinal de retenção. Um modelo que dá respostas mais curtas, mais baratas e erradas passa no shadow.
 
-### What comes next
+### O que vem depois
 
-A canary exposes a growing share of users to the candidate, with a gate at each step. The lesson gates on five metrics: latency percentiles, cost per request, error and refusal rate, the output length distribution, and the user feedback rate. The progression runs from 1 percent to 10, 25, 50, 75 and 100 percent. The first user feedback appears here, not in shadow.
+Um canary expõe uma fatia crescente de usuários ao candidato, com um gate em cada etapa. A lição faz gate em cinco métricas: percentis de latência, custo por requisição, taxa de erro e recusa, distribuição do tamanho de saída e taxa de feedback de usuário. A progressão vai de 1 por cento para 10, 25, 50, 75 e 100 por cento. O primeiro feedback de usuário aparece aqui, não no shadow.
 
 ## Follow-ups
 
-- **Level 1:** Which signal does shadow give that an offline eval does not? Expected: the behavior of the candidate on the real request mix, including cost and output length per request.
-- **Level 2:** Shadow shows the cost per request is 40 percent above production. What do you do? Expected: stop before any canary. A cost more than 20 percent above the baseline is a gate breach, and a model that breaks the unit economics is a rollback case.
-- **Level 2:** Why can shadow not measure user feedback? Expected: no user sees the candidate output, so there is nothing for a user to rate or report.
-- **Level 3:** Shadow doubles the load on your model service. How do you keep it affordable? Expected: send a fixed share of requests to the candidate instead of all of them, and log the same metrics for that share.
+- **Level 1:** Qual sinal o shadow entrega que uma eval offline não entrega? Expected: o comportamento do candidato no mix real de requisições, incluindo custo e tamanho de saída por requisição.
+- **Level 2:** O shadow mostra que o custo por requisição está 40 por cento acima da produção. O que fazer? Expected: pare antes de qualquer canary. Um custo mais de 20 por cento acima do baseline é violação de gate, e um modelo que quebra a economia unitária é caso de rollback.
+- **Level 2:** Por que o shadow não consegue medir feedback do usuário? Expected: nenhum usuário vê a saída do candidato, então não há nada para um usuário avaliar ou reportar.
+- **Level 3:** O shadow dobra a carga no seu serviço de modelo. Como mantê-lo acessível? Expected: envie uma fatia fixa das requisições para o candidato em vez de todas e registre as mesmas métricas para essa fatia.
 
 ## Wrong answers
 
-- "Shadow passed, so the quality is fine." Shadow has no user, so it measures cost, length, errors and refusals only.
-- "Shadow is a canary at zero percent." A canary returns the candidate output to real users and gates on their feedback. Shadow never returns an output to a user.
-- "A week in shadow replaces the offline eval." The eval judges correctness on a labeled set. Shadow records behavior on live traffic. They answer different questions.
+- "O shadow passou, então a qualidade está boa." O shadow não tem usuário, então mede apenas custo, tamanho, erros e recusas.
+- "O shadow é um canary em zero por cento." Um canary devolve a saída do candidato para usuários reais e faz gate no feedback deles. O shadow nunca devolve uma saída a um usuário.
+- "Uma semana em shadow substitui a eval offline." A eval julga corretude em um conjunto rotulado. O shadow registra comportamento em tráfego real. Eles respondem a perguntas diferentes.
 
 ## Taught in
 
-The [progressive delivery lesson](../../../phases/17-infrastructure-and-production/20-shadow-canary-progressive/) defines shadow mode, the five canary gates and the rollback path.
+A [lição de entrega progressiva](../../../phases/17-infrastructure-and-production/20-shadow-canary-progressive/) define o shadow mode, os cinco gates de canary e o caminho de rollback.

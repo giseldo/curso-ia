@@ -1,6 +1,6 @@
 ---
 id: kv-cache-capacity-slide
-title: A KV cache that loses its last slot
+title: Um KV cache que perde seu último slot
 card: coding
 kind: code-reading
 level: 3
@@ -16,7 +16,7 @@ related: [coding/top-k-then-sample]
 updated: 2026-11-03
 ---
 
-A decode loop keeps keys and values in a preallocated cache and attends one query over the stored prefix. Generation always stops one token short of the configured context length, and the first tokens of a long prompt attend to extra zero rows. The cache code is:
+Um loop de decodificação mantém chaves e valores em um cache pré-alocado e atende uma query sobre o prefixo armazenado. A geração sempre para um token antes do limite de contexto configurado, e os primeiros tokens de um prompt longo atendem a linhas extras de zeros. O código do cache é:
 
 ```python
 class KVCache:
@@ -38,27 +38,27 @@ class KVCache:
         return self.k
 ```
 
-Explain the two symptoms from the code and fix them.
+Explique os dois sintomas a partir do código e corrija-os.
 
 ## Short answer
 
-The capacity test rejects an append that ends exactly at the capacity, so the last slot is never used and generation stops one token early. The counter is also updated before the test, so a refused append leaves the length wrong. The accessor returns the whole buffer rather than the filled prefix, so attention sees the empty zero rows. Check that the length plus the new steps does not exceed the capacity before touching the counter, and return views of the first `n` rows.
+O teste de capacidade rejeita uma inserção que termina exatamente na capacidade, então o último slot nunca é usado e a geração para um token antes. O contador também é atualizado antes do teste, então uma inserção recusada deixa o comprimento errado. O acessor retorna o buffer inteiro em vez do prefixo preenchido, então a atenção enxerga as linhas vazias de zeros. Verifique se o comprimento mais os novos passos não excede a capacidade antes de tocar no contador, e retorne views das primeiras `n` linhas.
 
 ## Full answer
 
-### Defect one: the boundary
+### Defeito um: a fronteira
 
-An append that fills the cache to its capacity is valid. The test must refuse only when the new length would exceed the capacity. With the strict comparison the last row is dead, and a generation loop that sizes the cache from the context length stops one token short.
+Uma inserção que preenche o cache até sua capacidade é válida. O teste precisa recusar apenas quando o novo comprimento exceder a capacidade. Com a comparação estrita a última linha fica morta, e um loop de geração que dimensiona o cache pelo limite máximo de tokens para um token antes.
 
-### Defect two: the counter
+### Defeito dois: o contador
 
-Adding to the length before the check means a failed append leaves the cache claiming steps it never stored. The next call then writes past the real data or refuses a valid append. The rule from the practice is that a refused append changes nothing.
+Somar ao comprimento antes da verificação faz com que uma inserção que falhou deixe o cache alegando passos que nunca armazenou. A chamada seguinte então escreve além dos dados reais ou recusa uma inserção válida. A regra da prática é que uma inserção recusada não altera nada.
 
-### Defect three: the view
+### Defeito três: a view
 
-`keys()` returns every row of the buffer, filled or not. The query then attends over zero rows that carry weight after the softmax, which dilutes the output for short prefixes. Return the first `n` rows only.
+`keys()` retorna todas as linhas do buffer, preenchidas ou não. A query então atende sobre linhas nulas que carregam peso após o softmax, o que dilui a saída para prefixos curtos. Retorne apenas as primeiras `n` linhas.
 
-### The corrected class
+### A classe corrigida
 
 ```python
     def append(self, k, v):
@@ -79,24 +79,24 @@ Adding to the length before the check means a failed append leaves the cache cla
         return self.v[:self.n]
 ```
 
-The copy into the buffer also protects the cache from later changes to the caller's arrays.
+A cópia para o buffer também protege o cache de alterações posteriores nos arrays do chamador.
 
-### How this meets the generation loop
+### Como isso se encontra com o loop de geração
 
-The assembly lesson's generator keeps the active window inside the context length by dropping the oldest tokens when the prompt plus the generated tokens would exceed it. A cache with a fixed capacity needs the same rule one level down: either refuse the append and let the loop slide the window, or evict the oldest rows. The practice pins the refusing version so the boundary is explicit.
+O gerador da lição de montagem mantém a janela ativa dentro do limite de tokens descartando os mais antigos quando o prompt mais os tokens gerados excederiam o limite. Um cache com capacidade fixa precisa da mesma regra um nível abaixo: ou recusa a inserção e deixa o loop deslizar a janela, ou despeja as linhas mais antigas. A prática fixa a versão que recusa para que a fronteira fique explícita.
 
 ## Follow-ups
 
-- **Level 3:** What does the decode step do with the stored keys? Expected: it scores one query against every stored key, divides by the square root of the key size, takes a softmax and weights the stored values.
-- **Level 3:** A second bug writes every append at row zero. What is the symptom? Expected: new steps overwrite old ones, so attention only ever sees the latest append and the model loses its context.
-- **Level 4:** Where does a paged cache change this design? Expected: the capacity becomes a pool of fixed-size blocks shared by requests, so an append that needs a new block can wait or preempt instead of failing the request.
+- **Level 3:** O que o passo de decodificação faz com as chaves armazenadas? Expected: pontua uma query contra toda chave armazenada, divide pela raiz quadrada do tamanho da chave, aplica softmax e pondera os valores armazenados.
+- **Level 3:** Um segundo bug grava toda inserção na linha zero. Qual é o sintoma? Expected: novos passos sobrescrevem os antigos, então a atenção só enxerga a última inserção e o modelo perde seu contexto.
+- **Level 4:** Onde um cache paginado muda esse design? Expected: a capacidade vira um pool de blocos de tamanho fixo compartilhado entre requisições, de modo que uma inserção que precisa de um bloco novo pode esperar ou sofrer preempção em vez de falhar a requisição.
 
 ## Wrong answers
 
-- "Use greater-or-equal so the cache never overflows." It also rejects the exact fill and wastes the last slot.
-- "Return the full buffer; the zero rows have no effect." Zero keys still get softmax weight and pull the output toward the zero values.
-- "Update the count first so the slice indices are simpler." A refused append then corrupts the length.
+- "Use maior-ou-igual para o cache nunca transbordar." Isso também rejeita o preenchimento exato e desperdiça o último slot.
+- "Retorne o buffer completo; as linhas nulas não têm efeito." Chaves nulas ainda recebem peso no softmax e puxam a saída na direção dos valores nulos.
+- "Atualize a contagem primeiro para simplificar os índices de fatia." Uma inserção recusada então corrompe o comprimento.
 
 ## Taught in
 
-The [GPT assembly lesson](../../../phases/19-capstone-projects/35-gpt-model-assembly/) bounds generation to the context length with a sliding window, and the [KV cache practice](../../../practice/kv-cache-append/) pins the capacity rule and the filled-prefix views.
+A [lição de montagem do GPT](../../../phases/19-capstone-projects/35-gpt-model-assembly/) limita a geração ao comprimento de contexto com janela deslizante, e a [prática de KV cache](../../../practice/kv-cache-append/) fixa a regra de capacidade e as views do prefixo preenchido.

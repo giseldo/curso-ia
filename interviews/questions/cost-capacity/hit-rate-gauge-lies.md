@@ -1,6 +1,6 @@
 ---
 id: hit-rate-gauge-lies
-title: Two cache hit rates from one scrape
+title: Duas taxas de acerto de cache em um único scrape
 card: cost-capacity
 kind: debug
 level: 2
@@ -16,54 +16,54 @@ related: [cost-capacity/two-cache-layers, inference-serving/prefix-cache-order]
 updated: 2026-11-03
 ---
 
-A dashboard panel shows the prefix cache hit rate of a self-hosted server at 94 percent. Over the same run, the server's counters say that it computed 104,057 prompt tokens and took 182,079 from the cache. Both readings come from one scrape of the same endpoint. Which one do you trust for a cost decision, and why do they differ?
+Um painel do dashboard mostra a taxa de acerto de prefix cache de um servidor auto-hospedado em 94 por cento. Na mesma execução, os contadores do servidor dizem que ele computou 104,057 tokens de prompt e pegou 182,079 do cache. Ambas as leituras vêm de um único scrape do mesmo endpoint. Em qual você confia para uma decisão de custo e por que elas diferem?
 
 ## Short answer
 
-Trust the counters. The gauge holds the hit rate of the last prefill interval that the scheduler logged, and at idle it keeps the value from the last batch, which was a shared-prefix benchmark. The counters add up every prefill token since the server started, and their ratio over the whole run is 0.636, not 0.942. For a cost decision, compute the rate from the counters over a time window.
+Confie nos contadores. O gauge guarda a taxa de acerto do último intervalo de prefill que o agendador registrou, e quando ocioso ele mantém o valor do último batch, que foi um benchmark de prefixo compartilhado. Os contadores somam cada token de prefill desde que o servidor iniciou, e sua razão ao longo de toda a execução é 0.636, não 0.942. Para decidir sobre gastos, calcule a taxa a partir dos contadores ao longo de uma janela de tempo.
 
 ## Full answer
 
-### Three kinds of series
+### Três tipos de série
 
-A gauge is a value the scheduler overwrites on each log interval. A scrape sees the latest value only. A counter is a total that only grows, and you read it as a rate over a window. A histogram is a set of counters, one per bucket, and you read percentiles from it over a window.
+Um gauge é um valor que o agendador sobrescreve a cada intervalo de log. Um scrape enxerga apenas o último valor. Um counter é um total que só cresce, e você o lê como taxa ao longo de uma janela. Um histogram é um conjunto de counters, um por bucket, e você lê percentis dele ao longo de uma janela.
 
-### The two hit rates
+### Comparando os dois índices de acerto
 
-The gauge divides the hit tokens of one log interval by the hit tokens plus the computed tokens of that interval. When nothing runs, it keeps its last value. The counters carry the same two quantities since startup, split by mode: input for computed tokens, and device, host and storage hits for cached tokens. Over the whole run, 182,079 cached tokens against 286,136 prefill tokens in total give 0.636. The gauge at 0.942 describes the shared-prefix benchmark that ran last. Both are correct, and they answer different questions.
+O gauge divide os tokens de hit de um intervalo de log pelos tokens de hit mais os tokens computados daquele intervalo. Quando nada roda, ele mantém seu último valor. Os contadores carregam as mesmas duas quantidades desde a inicialização, divididas por modo: input para tokens computados, e hits de device, host e storage para tokens em cache. Ao longo de toda a execução, 182,079 tokens em cache contra 286,136 tokens de prefill no total dão 0.636. O gauge em 0.942 descreve o benchmark de prefixo compartilhado que rodou por último. Ambos estão corretos e respondem a perguntas diferentes.
 
-### The windowed rate
+### A taxa em janela
 
-The HELP text of the counter gives the formula, and in PromQL it reads:
+O texto HELP do contador traz a fórmula, e em PromQL ela fica:
 
 ```promql
 sum(rate(sglang:prefill_effective_tokens_total{mode=~".*_hit"}[5m]))
   / sum(rate(sglang:prefill_effective_tokens_total[5m]))
 ```
 
-One caveat from the code: the hit modes add raw hit counts, so after a retraction the same tokens can count twice. The input mode excludes the re-count. The manual's run had no retractions, so its numbers are exact.
+Uma ressalva vinda do código: os modos de hit somam contagens brutas de acerto, então após uma retração os mesmos tokens podem contar duas vezes. O modo input exclui a recontagem. A execução do manual não teve retrações, então seus números são exatos.
 
-### Why this is a cost question
+### Por que esta é uma questão de custo
 
-A hit rate decides whether you restructure prompts, add a cache-aware router or buy memory. A gauge from the last benchmark says the prompts are fine. The counters say that more than a third of the prompt tokens over the run were computed. The lesson on caching economics says the same for provider caches: measure your own hit rate from the usage fields on every response, and do not take a published figure as yours.
+A taxa de acerto decide se você reestrutura prompts, adiciona um roteador ciente de cache ou compra memória. Um gauge do último benchmark diz que os prompts estão ótimos. Os contadores dizem que mais de um terço dos tokens de prompt ao longo da execução foram computados. O material sobre economia de caching diz o mesmo para caches de provedores: meça sua própria taxa de acerto pelos campos de uso em toda resposta, e não tome um número publicado como seu.
 
-### What to alert on
+### Em que alertar
 
-Alert on counters and histograms over a window. Alert on a gauge only when the condition lasts for several minutes, such as queued requests above zero or token usage near one. Read the HELP text and the code before you build a panel on a metric. The manual found one utilization gauge that stays at zero at the version it pinned.
+Alerte em contadores e histogramas ao longo de uma janela. Alerte em um gauge apenas quando a condição durar vários minutos, como requisições em fila acima de zero ou uso de tokens perto de um. Leia o texto HELP e o código antes de montar um painel sobre uma métrica. O manual encontrou um gauge de utilização que permanece em zero na versão que fixou.
 
 ## Follow-ups
 
-- **Level 2:** What does a gauge answer, and what does a counter answer? Expected: a gauge answers what happened in the last interval. A counter answers how much happened since the start, and a rate over a window turns it into a trend.
-- **Level 3:** Why can the counter-based rate overstate the hits after retractions? Expected: the hit modes add raw hit counts, so a retracted request that runs again counts its cached tokens twice, while the input mode excludes the re-count.
-- **Level 3:** Which gauges may page you, and under what rule? Expected: queued requests above zero and token usage near one, only when the condition holds for several minutes, never on one scrape.
-- **Level 4:** A panel on this server shows utilization at zero during an outage. Why? Expected: that gauge stays at zero at the pinned version because of a known regression, so the panel shows an idle fleet. Read the HELP text and the code before building on a metric.
+- **Level 2:** O que um gauge responde e o que um counter responde? Expected: um gauge responde o que aconteceu no último intervalo. Um counter responde quanto aconteceu desde o início, e uma taxa ao longo de uma janela transforma isso em tendência.
+- **Level 3:** Por que a taxa baseada em contadores pode superestimar os acertos após retrações? Expected: os modos de hit somam contagens brutas de acerto, então uma requisição retraída que roda de novo conta seus tokens em cache duas vezes, enquanto o modo input exclui a recontagem.
+- **Level 3:** Quais gauges podem acionar pager para você, e sob qual regra? Expected: requisições na fila acima de zero e uso de tokens perto de um, somente quando a condição se sustenta por vários minutos, nunca em um único scrape.
+- **Level 4:** Um painel neste servidor mostra utilização em zero durante uma queda. Por quê? Expected: esse gauge permanece em zero na versão fixada por causa de uma regressão conhecida, então o painel mostra uma frota ociosa. Leia o texto HELP e o código antes de construir sobre uma métrica.
 
 ## Wrong answers
 
-- "The gauge is the newest value, so it is the most accurate." It is a snapshot of one interval, and it keeps its last value at idle.
-- "Average the two numbers." They answer different questions, and the counters already contain the whole run.
-- "The real rate is lower, so turn the cache off." A rate of 0.636 means a third of the prompt tokens were computed. The fix is the prompt layout or the routing, not the cache.
+- "O gauge é o valor mais novo, então é o mais preciso." Ele é um retrato de um intervalo e mantém seu último valor quando ocioso.
+- "Tire a média dos dois números." Eles respondem a perguntas diferentes, e os contadores já contêm a execução inteira.
+- "A taxa real é menor, então desligue o cache." Uma taxa de 0.636 significa que um terço dos tokens de prompt foi computado. A correção está no layout do prompt ou no roteamento, não em desligar o cache.
 
 ## Taught in
 
-The [metrics endpoint section of SGLang 101](../../../manuals/sglang-101/sections/5-2-the-metrics-endpoint.md) measures the two hit rates on one server, and the [caching economics lesson](../../../phases/17-infrastructure-and-production/14-prompt-semantic-caching/) tells you to compute the rate from your own usage fields.
+A [seção do endpoint de métricas do SGLang 101](../../../manuals/sglang-101/sections/5-2-the-metrics-endpoint.md) mede as duas taxas de acerto em um servidor, e a [lição de economia de caching](../../../phases/17-infrastructure-and-production/14-prompt-semantic-caching/) orienta calcular a taxa a partir dos seus próprios campos de uso.

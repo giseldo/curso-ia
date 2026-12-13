@@ -1,6 +1,6 @@
 ---
 id: benchmarks-stop-discriminating
-title: Two points on a saturated benchmark
+title: Dois pontos em um benchmark saturado
 card: evaluation
 kind: concept
 level: 1
@@ -16,45 +16,45 @@ related: [evaluation/benchmark-jump-capability-or-leak]
 updated: 2026-11-03
 ---
 
-A vendor shows you that their new model scores 89 percent on a public multiple choice benchmark and the model you run today scores 87. They say the gap proves the new model is smarter. Why are you not convinced, and what do you ask for instead?
+Um fornecedor mostra que o novo modelo dele pontua 89 por cento em um benchmark público de múltipla escolha e o modelo que você usa hoje pontua 87. Ele afirma que a diferença prova que o modelo novo é mais inteligente. Por que você não está convencido e o que você pede no lugar?
 
 ## Short answer
 
-Public benchmarks stop telling models apart once every frontier model sits in a narrow band near the top. Three mechanisms cause this: training data that contains the test, training mixes tuned to the test format, and saturation, where the questions that remain are ambiguous or mislabeled. A gap of two points in that band is noise or memorization. Ask for a run on your task with your data.
+Benchmarks públicos param de distinguir modelos quando todo modelo de fronteira fica em uma faixa estreita perto do topo. Três mecanismos causam isso: dados de treino que contêm o teste, misturas de treino ajustadas ao formato do teste e saturação, em que as perguntas restantes são ambíguas ou mal rotuladas. Uma diferença de dois pontos nessa faixa é ruído ou memorização. Peça uma execução na sua tarefa com os seus dados.
 
 ## Full answer
 
-### The compression
+### A compressão
 
-The benchmark in the lesson has 15,908 questions across 57 subjects. Within three years the frontier models compressed into a 3-point range at the top. A model that scored 88.7 percent on it could not count the letters in a short word, a task that needs no world knowledge. The score measures the benchmark, not the job.
+O benchmark da lição tem 15,908 perguntas em 57 disciplinas. Em três anos os modelos de fronteira se comprimiam em uma faixa de 3 pontos no topo. Um modelo que pontuou 88.7 por cento nele não conseguia contar as letras de uma palavra curta, uma tarefa que não exige conhecimento de mundo. A pontuação mede o benchmark, não o trabalho.
 
-### Three mechanisms
+### Três mecanismos
 
-1. **Data contamination.** Training corpora scrape the web, and the questions live on the web. Nobody has to cheat for the answers to end up in training.
-2. **Teaching to the test.** Labs tune the training mix toward the format. On a 4-way multiple choice test, a model that learns the answer distribution gains points without knowing the answers.
-3. **Saturation.** When every model scores 85 to 90 percent, the remaining 10 to 15 percent of questions are often ambiguous, mislabeled or obscure. Moving from 87 to 89 can mean two more memorized questions.
+1. **Contaminação de dados.** Corpora de treino raspam a web, e as perguntas vivem na web. Ninguém precisa trapacear para que as respostas acabem no treino.
+2. **Ensinar para a prova.** Laboratórios ajustam a mistura de treino para o formato. Em uma prova de múltipla escolha com 4 alternativas, um modelo que aprende a distribuição das respostas ganha pontos sem saber as respostas.
+3. **Saturação.** Quando todo modelo pontua de 85 a 90 por cento, os 10 a 15 por cento restantes de perguntas costumam ser ambíguos, mal rotulados ou obscuros. Subir de 87 para 89 pode significar mais duas perguntas memorizadas.
 
-### What to ask for
+### O que pedir
 
-- A custom eval on your task: at least 50 cases for a prototype and 200 or more for a production decision, with edge cases and adversarial inputs.
-- Per-category results, not one aggregate.
-- A contamination check: search the training corpus for the eval questions and close paraphrases.
+- Uma eval customizada na sua tarefa: pelo menos 50 casos para um protótipo e 200 ou mais para uma decisão de produção, com casos extremos e entradas adversariais.
+- Resultados por categoria, não um único agregado.
+- Uma verificação de contaminação: buscar no corpus de treino as perguntas da eval e paráfrases próximas.
 
-Benchmarks still help with rough model selection. The final decision needs your eval.
+Benchmarks ainda ajudam na seleção inicial de modelos. A decisão final precisa da sua eval.
 
 ## Follow-ups
 
-- **Level 1:** Name the three categories of evaluation. Expected: public benchmarks, custom evals on your own data, and human evals.
-- **Level 2:** A model does not know an answer. How does the test format still help it? Expected: the test has four options with a near uniform answer distribution, so format knowledge alone raises the score.
-- **Level 2:** What are benchmarks still good for? Expected: rough model selection before you build a custom eval.
-- **Level 3:** How would you test whether a benchmark leaked into training? Expected: search the training corpus for the eval questions and close paraphrases, and report the share that appears.
+- **Level 1:** Cite as três categorias de avaliação. Expected: benchmarks públicos, evals customizadas nos seus próprios dados e avaliações humanas.
+- **Level 2:** Um modelo não sabe uma resposta. Como o formato da prova ainda o ajuda? Expected: a prova tem quatro opções com uma distribuição de respostas quase uniforme, então conhecer o formato por si só aumenta a pontuação.
+- **Level 2:** Para que os benchmarks ainda servem? Expected: seleção inicial aproximada de modelos antes de você construir uma eval customizada.
+- **Level 3:** Como você testaria se um benchmark vazou para o treino? Expected: buscaria no corpus de treino as perguntas da eval e paráfrases próximas, e relataria a parcela que aparece.
 
 ## Wrong answers
 
-- "Two points on a standard benchmark is a real gap." At the top of a saturated benchmark the remaining questions are often ambiguous or obscure, so two points can be two memorized questions.
-- "Labs cheat by training on the test." Web scale scraping pulls the questions in without intent; the effect is the same, and the fix is a contamination audit, not an accusation.
-- "Use the coding benchmark instead." A function completion benchmark with 164 problems covers isolated function generation and says nothing about debugging or refactoring across files.
+- "Dois pontos em um benchmark padrão é uma diferença real." No topo de um benchmark saturado as perguntas restantes costumam ser ambíguas ou obscuras, então dois pontos podem ser duas perguntas memorizadas.
+- "Laboratórios trapaceiam treinando no teste." A raspagem em escala web puxa as perguntas sem intenção; o efeito é o mesmo, e a correção é uma auditoria de contaminação, não uma acusação.
+- "Use o benchmark de código no lugar." Um benchmark de completar funções com 164 problemas cobre geração isolada de funções e não diz nada sobre depuração ou refatoração entre arquivos.
 
 ## Taught in
 
-The [evaluation lesson in the LLMs from scratch phase](../../../phases/10-llms-from-scratch/10-evaluation/) explains contamination, teaching to the test and saturation.
+A [lição de avaliação na fase de LLMs do zero](../../../phases/10-llms-from-scratch/10-evaluation/) explica contaminação, ensinar para a prova e saturação.

@@ -1,6 +1,6 @@
 ---
 id: judge-calibration-before-trust
-title: Before a judge score can gate a release
+title: Antes de uma nota de juiz bloquear um lançamento
 card: evaluation
 kind: concept
 level: 2
@@ -16,46 +16,46 @@ related: [evaluation/pick-the-eval-method]
 updated: 2026-11-03
 ---
 
-You wrote a rubric, and a judge model now scores faithfulness for your retrieval system. The dashboard shows a high mean, and the team wants to use it as the release gate from Monday. What has to happen before this number can block or approve a release?
+Você escreveu uma rubrica, e um modelo juiz agora pontua fidelidade para o seu sistema de recuperação. O painel mostra uma média alta, e a equipe quer usá-la como portão de lançamento a partir de segunda-feira. O que precisa acontecer antes que esse número possa bloquear ou aprovar um lançamento?
 
 ## Short answer
 
-Calibrate the judge against people first. Hand label about 100 cases, score them with the judge, and compute the Spearman correlation between the two rankings. Below 0.7 the rubric needs work and the number is noise. Then freeze the judge model and version, and read the bottom scores as well as the mean.
+Calibre o juiz contra pessoas primeiro. Rotule manualmente cerca de 100 casos, pontue-os com o juiz e calcule a correlação de Spearman entre os dois rankings. Abaixo de 0.7 a rubrica precisa de ajustes e o número é ruído. Depois congele o modelo e a versão do juiz, e leia tanto as notas mais baixas quanto a média.
 
 ## Full answer
 
-### Why a raw judge score lies
+### Por que uma nota bruta de juiz engana
 
-A judge fails in three silent ways. It carries biases: it prefers longer answers, answers from its own model family and answers that match the prompt style. It can return bad JSON, which becomes a missing score that drops out of the aggregate and raises the mean. It drifts: a new judge version changes every metric at once.
+Um juiz falha de três formas silenciosas. Ele carrega vieses: prefere respostas mais longas, respostas da sua própria família de modelos e respostas que combinam com o estilo do prompt. Ele pode retornar JSON inválido, que vira uma nota ausente, sai do agregado e eleva a média. Ele sofre drift: uma nova versão do juiz muda todas as métricas de uma vez.
 
-### The calibration run
+### A execução de calibração
 
-1. Label at least 50 cases by hand; the lesson uses 100. Cover the bottom of the distribution, not only easy cases.
-2. Score the same cases with the judge.
-3. Plot judge against human and compute the Spearman rank correlation.
-4. A correlation below 0.7 means the rubric needs work. A judge at 0.3 is noise.
+1. Rotule pelo menos 50 casos manualmente; a lição usa 100. Cubra a parte inferior da distribuição, não apenas casos fáceis.
+2. Pontue os mesmos casos com o juiz.
+3. Plote juiz contra humano e calcule a correlação de postos de Spearman.
+4. Uma correlação abaixo de 0.7 significa que a rubrica precisa de ajustes. Um juiz em 0.3 é ruído.
 
-Use a judge from a different model family than the generator. A model that grades its own family inflates the score by about 10 to 20 percent.
+Use um juiz de uma família de modelos diferente da do gerador. Um modelo que avalia a própria família inflaciona a pontuação em cerca de 10 a 20 por cento.
 
-### After the run
+### Depois da execução
 
-- Freeze the judge model and version. When you upgrade, run the old and the new judge on the same baseline before you compare anything.
-- Inspect the bottom quantile. A mean of 0.85 can hide a 5 percent slice of catastrophic failures.
-- Version the eval set and tag it with every change, so that a score this month means the same as a score last month.
+- Congele o modelo e a versão do juiz. Quando atualizar, rode o juiz antigo e o novo na mesma baseline antes de comparar qualquer coisa.
+- Inspecione o quantil inferior. Uma média de 0.85 pode esconder uma fatia de 5 por cento de falhas catastróficas.
+- Versione o conjunto de eval e marque cada alteração, para que uma nota este mês signifique a mesma coisa que uma nota no mês passado.
 
 ## Follow-ups
 
-- **Level 2:** Why Spearman and not the mean difference between judge and human scores? Expected: Spearman compares rankings, so a judge that is harsh but orders the cases the same way still passes.
-- **Level 2:** What is the smallest hand labeled set the lesson accepts? Expected: it refuses a judge tested on fewer than 50 human labeled examples.
-- **Level 3:** The judge is the same model that writes the answers. What will the calibration run probably show? Expected: inflated scores by about 10 to 20 percent; switch the judge to another model family.
-- **Level 3:** The correlation passes, but the bottom decile holds confident wrong scores. Do you ship? Expected: no; the mean correlation can hide catastrophic failures, so inspect the lowest 10 percent before the number gates anything.
+- **Level 2:** Por que Spearman e não a diferença média entre notas do juiz e de humanos? Expected: Spearman compara rankings, então um juiz mais rigoroso mas que ordena os casos da mesma forma ainda passa.
+- **Level 2:** Qual é o menor conjunto rotulado manualmente que a lição aceita? Expected: ela recusa um juiz testado em menos de 50 exemplos rotulados por humanos.
+- **Level 3:** O juiz é o mesmo modelo que escreve as respostas. O que a calibração provavelmente vai mostrar? Expected: pontuações inflacionadas em cerca de 10 a 20 por cento; troque o juiz para outra família de modelos.
+- **Level 3:** A correlação passa, mas o decil inferior contém notas altas erradas e confiantes. Você lança? Expected: não; a correlação média pode esconder falhas catastróficas, então inspecione os 10 por cento piores antes que o número bloqueie qualquer coisa.
 
 ## Wrong answers
 
-- "The rubric is clear, so the judge is right." Length and family biases survive a clear rubric; only a correlation against human labels shows their size.
-- "It agrees with our old metric, so it is calibrated." The old metric may share the bias; calibrate against people.
-- "Calibrate once and keep upgrading the judge." Each judge version changes every score; freeze the version or rerun the baseline in parallel.
+- "A rubrica está clara, então o juiz está certo." Vieses de comprimento e de família sobrevivem a uma rubrica clara; apenas a correlação contra rótulos humanos mostra o tamanho deles.
+- "Ele concorda com nossa métrica antiga, então está calibrado." A métrica antiga pode compartilhar o viés; calibre contra pessoas.
+- "Calibre uma vez e continue atualizando o juiz." Cada versão do juiz muda todas as notas; congele a versão ou rode novamente a baseline em paralelo.
 
 ## Taught in
 
-The [LLM evaluation frameworks lesson](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) gives the calibration recipe and the three silent failures of a judge.
+A [lição de frameworks de avaliação de LLMs](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) traz a receita de calibração e as três falhas silenciosas de um juiz.

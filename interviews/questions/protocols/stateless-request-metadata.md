@@ -1,6 +1,6 @@
 ---
 id: stateless-request-metadata
-title: Why every MCP request repeats its metadata
+title: Por que toda requisição MCP repete seus metadados
 card: protocols
 kind: concept
 level: 2
@@ -16,15 +16,15 @@ related: [protocols/two-error-layers, protocols/post-only-streamable-http]
 updated: 2026-11-03
 ---
 
-A colleague ports an MCP server from the 2025 revision. The port keeps the `initialize` handshake and stores the client's declared capabilities on the connection object for later requests. All the old tests pass. What breaks under the current revision, and where does the metadata have to live instead?
+Um colega porta um servidor MCP da revisão de 2025. O porte mantém o handshake `initialize` e armazena as capacidades declaradas do cliente no objeto de conexão para requisições posteriores. Todos os testes antigos passam. O que quebra na revisão atual e onde os metadados precisam morar em vez disso?
 
 ## Short answer
 
-The current revision has no handshake and no protocol session. A server that remembers capabilities from an earlier message can apply the wrong permissions or the wrong wire shape to the next request, which may come from another client on the same process or land on another worker. Every request carries `io.modelcontextprotocol/protocolVersion` and `io.modelcontextprotocol/clientCapabilities` in `params._meta`, and the server validates them on each request and forgets them after it answers.
+A revisão atual não tem handshake nem sessão de protocolo. Um servidor que lembra capacidades de uma mensagem anterior pode aplicar as permissões erradas ou o formato de rede errado à requisição seguinte, que pode vir de outro cliente no mesmo processo ou cair em outro worker. Toda requisição carrega `io.modelcontextprotocol/protocolVersion` e `io.modelcontextprotocol/clientCapabilities` em `params._meta`, e o servidor os valida em cada requisição e os esquece depois de responder.
 
 ## Full answer
 
-### The request is the unit of interpretation
+### A requisição é a unidade de interpretação
 
 ```json
 {
@@ -41,47 +41,47 @@ The current revision has no handshake and no protocol session. A server that rem
 }
 ```
 
-The version and the capabilities are required. `clientInfo` is recommended, self-reported, and never a credential. The server must not infer any of these from an earlier request, a stdio process, an HTTP connection or a transport header alone.
+A versão e as capacidades são obrigatórias. `clientInfo` é recomendado, autodeclarado e nunca uma credencial. O servidor não pode inferir nada disso a partir de uma requisição anterior, um processo stdio, uma conexão HTTP ou um cabeçalho de transporte isolado.
 
-### What the server returns
+### O que o servidor retorna
 
-Every successful result includes `resultType: "complete"` and should carry `io.modelcontextprotocol/serverInfo` in its `_meta`. The list results, `resources/read` and `server/discover` also carry `ttlMs` and `cacheScope`, with deterministic ordering so that equal results give stable cache keys.
+Todo resultado bem-sucedido inclui `resultType: "complete"` e deve carregar `io.modelcontextprotocol/serverInfo` em seu `_meta`. Os resultados de lista, `resources/read` e `server/discover` também carregam `ttlMs` e `cacheScope`, com ordenação determinística para que resultados iguais gerem chaves de cache estáveis.
 
-### Discovery is a method, not a gate
+### Descoberta é um método, não um gate
 
-Every server must implement `server/discover`. It returns `supportedVersions`, capabilities, optional instructions and server identity. A client may call it first, but it may also send `tools/list` at once, because that request already carries its metadata.
+Todo servidor precisa implementar `server/discover`. Ele retorna `supportedVersions`, capacidades, instruções opcionais e identidade do servidor. Um cliente pode chamá-lo primeiro, mas também pode enviar `tools/list` de imediato, porque essa requisição já carrega seus metadados.
 
-### The error codes that replace negotiation
+### Os códigos de erro que substituem negociação
 
-| Case | Code |
+| Caso | Código |
 |---|---|
-| metadata missing or malformed | `-32602` |
-| header disagrees with body at an HTTP boundary | `-32020` |
-| version matched but unsupported | `-32022`, with `requested` and `supported` |
+| metadados ausentes ou malformados | `-32602` |
+| cabeçalho diverge do corpo em uma fronteira HTTP | `-32020` |
+| versão casada porém não suportada | `-32022`, com `requested` e `supported` |
 
-The client picks a mutually supported version from `supported` and retries with a new request id.
+O cliente escolhe uma versão suportada por ambos em `supported` e tenta novamente com um novo id de requisição.
 
-### Keep the eras apart
+### Mantenha as eras separadas
 
-Revisions through `2025-11-25` use `initialize`, `notifications/initialized` and connection-scoped capabilities. A dual-era server may keep that path as an isolated legacy adapter that it selects only when it receives `initialize`. It never routes a current request through the handshake path and never stamps `resultType` onto legacy results.
+Revisões até `2025-11-25` usam `initialize`, `notifications/initialized` e capacidades com escopo de conexão. Um servidor dual-era pode manter esse caminho como um adaptador legado isolado que ele seleciona apenas quando recebe `initialize`. Ele nunca roteia uma requisição atual pelo caminho do handshake e nunca carimba `resultType` em resultados legados.
 
-### Application state is still allowed
+### Estado de aplicação ainda é permitido
 
-A workflow or a draft can live behind an opaque handle in a shared store. The client sends the handle as an ordinary argument, and every replica authenticates and authorizes its use. Protocol context must not leak into that store as a substitute for the removed session.
+Um fluxo de trabalho ou um rascunho pode morar atrás de um handle opaco em um armazenamento compartilhado. O cliente envia o handle como argumento comum, e toda réplica autentica e autoriza seu uso. Contexto de protocolo não pode vazar para esse armazenamento como substituto da sessão removida.
 
 ## Follow-ups
 
-- **Level 2:** Is `clientInfo` required, and can you authorize on it? Expected: it is recommended, not required; it is display and debugging data and never a credential.
-- **Level 2:** A client sends `tools/list` without calling `server/discover`. Does the server reject it? Expected: no; the request carries its version and capabilities, so discovery is not a gate.
-- **Level 3:** What does closing stdin or ending an HTTP response terminate? Expected: transport activity only; there is no protocol session to end, and the next request must still describe itself.
-- **Level 4:** Where does a multi-step workflow keep its state now? Expected: behind a server-minted opaque handle in a shared durable store, returned as a normal result, bound to the authenticated principal, expired, and authorized on every use.
+- **Level 2:** `clientInfo` é obrigatório, e você pode autorizar com base nele? Expected: é recomendado, não obrigatório; é dado de exibição e depuração e nunca uma credencial.
+- **Level 2:** Um cliente envia `tools/list` sem chamar `server/discover`. O servidor rejeita? Expected: não; a requisição carrega sua versão e capacidades, então a descoberta não é um gate.
+- **Level 3:** O que fechar stdin ou encerrar uma resposta HTTP termina? Expected: apenas atividade de transporte; não há sessão de protocolo para encerrar, e a próxima requisição ainda precisa se autodescrever.
+- **Level 4:** Onde um fluxo de múltiplos passos guarda seu estado agora? Expected: atrás de um handle opaco cunhado pelo servidor em um armazenamento durável compartilhado, retornado como resultado normal, vinculado ao principal autenticado, expirado e autorizado em todo uso.
 
 ## Wrong answers
 
-- "Stateless means the server cannot keep any state at all." Durable application state behind an explicit handle is allowed. Only hidden protocol context is removed.
-- "Send `initialize` first to be safe with every server." A current server must not receive `initialize` by default. Legacy is a documented fallback for a pinned peer.
-- "The connection identifies the client, so one capability check per connection is enough." Two clients can share one process or HTTP worker in sequence, and a remote request can land on any replica.
+- "Stateless significa que o servidor não pode guardar nenhum estado." Estado durável de aplicação atrás de um handle explícito é permitido. Apenas contexto oculto de protocolo foi removido.
+- "Envie `initialize` primeiro para ficar seguro com todo servidor." Um servidor atual não deve receber `initialize` por padrão. Legado é um fallback documentado para um par fixado.
+- "A conexão identifica o cliente, então uma checagem de capacidade por conexão basta." Dois clientes podem compartilhar um processo ou worker HTTP em sequência, e uma requisição remota pode cair em qualquer réplica.
 
 ## Taught in
 
-The [fundamentals lesson](../../../phases/13-tools-and-protocols/06-mcp-fundamentals/) traces one request from validation to a complete result, and the [server lesson](../../../phases/13-tools-and-protocols/07-building-an-mcp-server/) builds the dispatch loop.
+A [lição de fundamentos](../../../phases/13-tools-and-protocols/06-mcp-fundamentals/) rastreia uma requisição da validação até um resultado completo, e a [lição de servidor](../../../phases/13-tools-and-protocols/07-building-an-mcp-server/) constrói o loop de despacho.

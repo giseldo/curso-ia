@@ -1,6 +1,6 @@
 ---
 id: answer-before-reasoning
-title: Valid JSON, worse accuracy, and the field order to blame
+title: JSON válido, acurácia pior e a ordem dos campos
 card: prompting-structured-output
 kind: debug
 level: 2
@@ -16,46 +16,46 @@ related: [prompting-structured-output/json-mode-is-not-a-schema, prompting-struc
 updated: 2026-11-03
 ---
 
-A classifier uses constrained decoding with a schema of two fields, `answer` and `reasoning`, in that order. The output is always valid JSON and the accuracy is worse than the free-text version was. What is wrong?
+Um classificador usa decodificação restrita (constrained decoding) com um schema de dois campos, `answer` e `reasoning`, nessa ordem. A saída é sempre JSON válido e a acurácia é pior do que era na versão em texto livre. O que há de errado?
 
 ## Short answer
 
-The field order. The model commits to the answer before it writes any reasoning, so the reasoning tokens never shape the answer, and you lose the gain that step-by-step gives. Put `reasoning` first and `answer` last; the schema stays valid, and no validator will ever flag the difference, because the order is logic and not formatting.
+A ordem dos campos. O modelo se compromete com a resposta antes de escrever qualquer raciocínio, então os tokens de raciocínio nunca moldam a resposta, e você perde o ganho que o passo a passo traz. Coloque `reasoning` primeiro e `answer` por último; o schema continua válido, e nenhum validador jamais apontará a diferença, porque a ordem é lógica e não formatação.
 
 ## Full answer
 
-### The pitfall
+### A armadilha
 
-The constrained decoding lesson calls it the pitfall that costs you. With `answer` first, the model writes the decision token at the first position where the grammar allows it, and the reasoning that follows is a story about a choice already made. With `reasoning` first, the chain comes before the decision, and the decision token is conditioned on it. Both documents validate. Only one is right.
+A lição de decodificação restrita chama isso de armadilha que custa caro. Com `answer` primeiro, o modelo escreve o token de decisão na primeira posição em que a gramática permite, e o raciocínio que vem depois é uma história sobre uma escolha já feita. Com `reasoning` primeiro, a cadeia vem antes da decisão, e o token de decisão é condicionado a ela. Ambos os documentos validam. Apenas um está certo.
 
-The lesson's skill refuses any design that puts an `answer` or `decision` field before the reasoning fields.
+A skill da lição recusa qualquer design que coloque um campo `answer` ou `decision` antes dos campos de raciocínio.
 
-### Neighbors of the same mistake
+### Vizinhos do mesmo erro
 
-| Schema choice | What goes wrong | Fix |
+| Escolha de schema | O que dá errado | Correção |
 |---|---|---|
-| A strict pattern for a value that can be missing, such as a date | the model invents a value to satisfy the grammar | allow null or a sentinel |
-| A field left optional that matters | the model omits it when it is inconvenient | make it required and allow null, so the absence is explicit |
-| Nesting four levels deep or more | each level is one more place to lose the structure | flatten |
-| An enum with thousands of options | the grammar compiles slowly or times out | predict a short list of candidates first, then constrain to it |
+| Um padrão estrito para um valor que pode faltar, como uma data | o modelo inventa um valor para satisfazer a gramática | permita null ou um sentinela |
+| Um campo deixado opcional que importa | o modelo o omite quando é inconveniente | torne-o obrigatório e permita null, para a ausência ficar explícita |
+| Aninhamento de quatro níveis ou mais | cada nível é mais um lugar para perder a estrutura | achate o schema |
+| Um enum com milhares de opções | a gramática compila devagar ou dá timeout | preveja uma lista curta de candidatos primeiro, depois restrinja a ela |
 
-### Why the unconstrained reply did better
+### Por que a resposta sem restrição se saiu melhor
 
-A free-text reply tends to explain before it concludes, so it had the chain by accident. The constrained schema removed it. The fix restores it on purpose.
+Uma resposta em texto livre tende a explicar antes de concluir, então ela tinha a cadeia de raciocínio por acaso. O schema restrito a removeu. A correção a restaura de propósito.
 
 ## Follow-ups
 
-- **Level 2:** Why can no validator catch this? Expected: both orders are valid against the schema; the harm is in what the model has seen when it writes the answer token.
-- **Level 2:** The schema forces a date pattern and the model fills in dates that are not in the text. Which related mistake is that? Expected: a grammar too strict for missing data; allow null or a sentinel so the model does not invent a value.
-- **Level 3:** A field is optional and the model leaves it out when it matters. What do you change? Expected: make it required and allow null, so the model has to state that the value is missing.
-- **Level 3:** The schema nests four levels deep and errors rise. What do you do? Expected: flatten, because each level of nesting is one more place to lose track of the structure.
+- **Level 2:** Por que nenhum validador consegue pegar isso? Expected: ambas as ordens são válidas contra o schema; o dano está no que o modelo viu quando escreve o token da resposta.
+- **Level 2:** O schema força um padrão de data e o modelo preenche datas que não estão no texto. Qual erro relacionado é esse? Expected: uma gramática estrita demais para dados ausentes; permita null ou um sentinela para que o modelo não invente um valor.
+- **Level 3:** Um campo opcional é deixado de fora quando relevante. O que você muda? Expected: torne-o obrigatório e permita null, para que o modelo precise declarar que o valor está ausente.
+- **Level 3:** O schema aninha quatro níveis e os erros sobem. O que você faz? Expected: achate, porque cada nível de aninhamento é mais um lugar para perder o controle da estrutura.
 
 ## Wrong answers
 
-- "Constrained decoding guarantees a correct output." It guarantees the shape; the lesson shows valid JSON with a wrong answer.
-- "Order does not matter in JSON." It does not matter to the parser; it matters to the model, which writes the fields in order.
-- "Add a check that the reasoning supports the answer." That is an eval, not a fix; the fix is to generate the reasoning first.
+- "Decodificação restrita garante uma saída correta." Ela garante o formato; a lição mostra JSON válido com uma resposta errada.
+- "Ordem não importa em JSON." Não importa para o parser; importa para o modelo, que escreve os campos em ordem.
+- "Adicione uma checagem de que o raciocínio sustenta a resposta." Isso é uma avaliação, não uma correção; a correção é gerar o raciocínio primeiro.
 
 ## Taught in
 
-The lesson [constrained decoding](../../../phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding/) names the field order pitfall and the strict grammar pitfall, and the lesson [structured outputs](../../../phases/11-llm-engineering/03-structured-outputs/) covers nesting depth and optional fields.
+A lição [decodificação restrita](../../../phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding/) nomeia a armadilha da ordem dos campos e da gramática estrita, e a lição [saídas estruturadas](../../../phases/11-llm-engineering/03-structured-outputs/) cobre profundidade de aninhamento e campos opcionais.

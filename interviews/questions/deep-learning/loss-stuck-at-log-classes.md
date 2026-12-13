@@ -1,6 +1,6 @@
 ---
 id: loss-stuck-at-log-classes
-title: A loss that sits at 2.3 on a ten class problem
+title: Uma loss travada em 2.3 em um problema de dez classes
 card: deep-learning
 kind: debug
 level: 3
@@ -16,43 +16,43 @@ related: [deep-learning/overfit-one-batch-first, deep-learning/mse-predicts-half
 updated: 2026-11-03
 ---
 
-A ten class classifier trains for many epochs, and the cross-entropy loss sits at about 2.3 the whole time, on training data and on validation data. Nothing crashes. What does that number tell you, and in which order do you debug?
+Um classificador de dez classes treina por muitas épocas, e a loss de cross-entropy fica parada em cerca de 2.3 o tempo todo, nos dados de treino e nos dados de validação. Nada trava. O que esse número diz a você, e em qual ordem você depura?
 
 ## Short answer
 
-Minus the natural log of one tenth is about 2.3, the loss of a model that gives every class the same probability, and the lesson's table reads a loss stuck there as a uniform prediction with no usable signal. The mean alone does not say why. Run the one batch overfit test first: a failure points at the loss, the backward pass, the optimizer hookup or misaligned labels, and a pass sends you to the data path to check that labels line up with inputs. Only then look at the learning rate, the gradients and the architecture.
+Menos o log natural de um décimo é cerca de 2.3, a loss de um modelo que dá a cada classe a mesma probabilidade, e a tabela da lição lê uma loss travada ali como uma previsão uniforme sem sinal utilizável. A média sozinha não diz por quê. Execute primeiro o teste de overfitting em um batch: uma falha aponta para a loss, o passo backward, a conexão do otimizador ou rótulos desalinhados, e uma aprovação leva você ao caminho de dados para verificar se os rótulos correspondem às entradas. Só então olhe para a taxa de aprendizado, os gradientes e a arquitetura.
 
 ## Full answer
 
-### Reading the number
+### Lendo o número
 
-Categorical cross-entropy on a one-hot target is minus the log of the probability of the true class. A random guess among 10 classes gives each class probability 0.1 and a loss of minus log 0.1, about 2.3. The debugging lesson's master table has this row: a loss stuck at minus log of 1 over the class count means the model predicts a uniform distribution, and the first thing to check is the data pipeline and whether labels match inputs. A model with no usable signal settles on equal logits, because that is what minimizes the expected loss over a balanced label set.
+A cross-entropy categórica em um alvo one-hot é menos o log da probabilidade da classe verdadeira. Um palpite aleatório entre 10 classes dá a cada classe probabilidade 0.1 e uma loss de menos log 0.1, cerca de 2.3. A tabela mestra da lição de depuração tem essa linha: uma loss travada em menos log de 1 sobre a contagem de classes significa que o modelo prevê uma distribuição uniforme, e a primeira coisa a verificar é o pipeline de dados e se os rótulos batem com as entradas. Um modelo sem sinal utilizável se acomoda em logits iguais, porque é isso que minimiza a loss esperada sobre um conjunto balanceado de rótulos.
 
-### The order
+### A ordem
 
-1. **Overfit one batch.** Take 8 to 32 samples and train on them for a few hundred steps. The loss must go to near zero and the training accuracy to 100 percent. If it does not, the model or the loop is broken: a wrong loss, a broken backward pass, an optimizer not connected to the parameters, or inputs and labels out of step. The lesson's threshold for a pass is a final loss below 0.1.
-2. **Look at the data.** Print 5 random samples with their labels. Check that the shuffle keeps each input paired with its label, that inputs are normalized to mean 0 and standard deviation 1, and that labels have the integer type the loss expects.
-3. **Learning rate.** Try three values 10 times apart, such as 1e-2, 1e-3 and 1e-4. A rate that is far too low looks flat, but it would not sit exactly on the uniform value for many epochs.
-4. **Gradients.** All zeros points at dead ReLUs or a detached graph.
-5. **Architecture.** Only after the above: a model too small underfits, but it still beats a uniform guess on its own training data.
+1. **Faça overfit em um batch.** Pegue de 8 a 32 amostras e treine nelas por algumas centenas de passos. A loss precisa ir para perto de zero e a acurácia de treino para 100 por cento. Se não for, o modelo ou o loop está quebrado: uma loss errada, um passo backward quebrado, um otimizador não conectado aos parâmetros, ou entradas e rótulos fora de sincronia. O limiar da lição para aprovação é uma loss final abaixo de 0.1.
+2. **Olhe para os dados.** Imprima 5 amostras aleatórias com seus rótulos. Verifique se o embaralhamento mantém cada entrada pareada com seu rótulo, se as entradas estão normalizadas para média 0 e desvio padrão 1, e se os rótulos têm o tipo inteiro que a loss espera.
+3. **Taxa de aprendizado.** Tente três valores espaçados por 10 vezes, como 1e-2, 1e-3 e 1e-4. Uma taxa baixa demais parece plana, mas não ficaria parada exatamente no valor uniforme por muitas épocas.
+4. **Gradientes.** Tudo zero aponta para ReLUs mortas ou um grafo desconectado.
+5. **Arquitetura.** Só depois do acima: um modelo pequeno demais sofre underfitting, mas ainda supera um palpite uniforme nos seus próprios dados de treino.
 
-### How this differs from a slow start
+### Como isso difere de um início lento
 
-A loss that starts near 2.3 and falls slowly is a learning rate or capacity question. A loss that holds at 2.3 for many epochs on the training set means no signal reaches the model at all.
+Uma loss que começa perto de 2.3 e cai devagar é uma questão de taxa de aprendizado ou capacidade. Uma loss que se mantém em 2.3 por muitas épocas no conjunto de treino significa que nenhum sinal chega ao modelo.
 
 ## Follow-ups
 
-- **Level 3:** Why uniform rather than some other wrong answer? Expected: with no usable signal, equal logits minimize the expected cross-entropy over a balanced label set, and that costs the log of the class count.
-- **Level 3:** What does the overfit one batch test tell you here? Expected: whether the model and loop can learn at all; a healthy setup drives a small batch to near zero loss in a few hundred steps, and a failure means a broken loss, backward pass, optimizer hookup or misaligned labels.
-- **Level 4:** The one batch test passes and full training still sits at 2.3. Where next? Expected: the full data path, such as a shuffle that breaks the pairing of inputs and labels, or unnormalized inputs, since the model can learn when given a consistent batch.
-- **Level 4:** What distinguishes this symptom from a loss that starts at 2.3 and falls slowly? Expected: a slow fall is a learning rate or capacity question; a flat 2.3 for many epochs means no signal reaches the model.
+- **Level 3:** Por que uniforme em vez de alguma outra resposta errada? Expected: sem sinal utilizável, logits iguais minimizam a cross-entropy esperada sobre um conjunto balanceado de rótulos, e isso custa o log da contagem de classes.
+- **Level 3:** O que o teste de overfit em um batch diz aqui? Expected: se o modelo e o loop conseguem aprender; uma configuração saudável leva um batch pequeno para perto de zero de loss em poucas centenas de passos, e uma falha significa loss quebrada, passo backward quebrado, conexão do otimizador quebrada ou rótulos desalinhados.
+- **Level 4:** O teste de um batch passa e o treino completo ainda fica em 2.3. Para onde ir agora? Expected: para o caminho completo dos dados, como um embaralhamento que quebra o pareamento de entradas e rótulos, ou entradas não normalizadas, já que o modelo consegue aprender quando recebe um batch consistente.
+- **Level 4:** O que distingue esse sintoma de uma loss que começa em 2.3 e cai devagar? Expected: uma queda lenta é questão de taxa de aprendizado ou capacidade; um 2.3 plano por muitas épocas significa que nenhum sinal chega ao modelo.
 
 ## Wrong answers
 
-- "Train longer, it is a slow start." A flat value at the uniform loss for many epochs means no signal, not a slow one.
-- "Make the model bigger." Capacity is not the issue when the model cannot beat a uniform guess on its own training data.
-- "Lower the learning rate." The rate changes how fast the loss moves, and here it does not move at all; check the data first.
+- "Treine por mais tempo, é um início lento." Um valor plano na loss uniforme por muitas épocas significa ausência de sinal, não sinal lento.
+- "Aumente o modelo." Capacidade não é o problema quando o modelo não consegue superar um palpite uniforme nos seus próprios dados de treino.
+- "Reduza a taxa de aprendizado." A taxa altera quão rápido a loss se move, e aqui ela não se move nada; verifique os dados primeiro.
 
 ## Taught in
 
-The [debugging lesson](../../../phases/03-deep-learning-core/13-debugging-neural-networks/) gives the master table and the overfit one batch test, and the [loss functions lesson](../../../phases/03-deep-learning-core/05-loss-functions/) computes the uniform loss.
+A [lição de depuração](../../../phases/03-deep-learning-core/13-debugging-neural-networks/) traz a tabela mestra e o teste de overfit em um batch, e a [lição de funções de loss](../../../phases/03-deep-learning-core/05-loss-functions/) calcula a loss uniforme.

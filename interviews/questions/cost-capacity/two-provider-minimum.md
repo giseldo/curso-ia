@@ -1,6 +1,6 @@
 ---
 id: two-provider-minimum
-title: Survive a provider outage without a redeploy
+title: Sobreviva à queda de um provedor sem redeploy
 card: cost-capacity
 kind: design
 level: 4
@@ -16,52 +16,52 @@ related: [cost-capacity/gateway-latency-budget, cost-capacity/cache-break-even]
 updated: 2026-11-03
 ---
 
-The CTO wants every product-critical model call to survive a full outage of one provider, with no redeploy and without doubling the bill. Design the setup: where the second provider sits, how a request moves between the two, what has to be identical on both sides, and what the design costs.
+O CTO quer que toda chamada de modelo crítica para o produto sobreviva a uma queda total de um provedor, sem redeploy e sem dobrar a fatura. Projete a arquitetura: onde fica o segundo provedor, como uma requisição se move entre os dois, o que precisa ser idêntico nos dois lados e quanto o projeto custa.
 
 ## Short answer
 
-Put a gateway in front of the application with one model alias per use case, a priority list of two providers behind each alias, and a fallback rule on server errors and rate limits with a bounded retry budget. Keep the cacheable prefix layout, the tool order and the output schema identical on both providers, so that a failed-over request can hit the second provider's cache once that prefix is cached there, and still parses. The steady-state uplift is small, because the gateway sends traffic to the preferred provider most of the time, and the real price is paid in evals and prompt tests that run twice.
+Coloque um gateway na frente da aplicação com um alias de modelo por caso de uso, uma lista de prioridade de dois provedores atrás de cada alias e uma regra de fallback em erros de servidor e rate limits com orçamento limitado de retries. Mantenha o layout do prefixo cacheável, a ordem das ferramentas e o schema de saída idênticos nos dois provedores, para que uma requisição em failover possa acertar o cache do segundo provedor assim que esse prefixo estiver em cache lá, e ainda passe no parser. O acréscimo em regime permanente é pequeno, porque o gateway envia tráfego para o provedor preferido na maior parte do tempo, e o preço real é pago em evals e testes de prompt que rodam duas vezes.
 
 ## Full answer
 
-### Why two
+### Por que dois
 
-The lesson on managed platforms argues that locking into one platform locks you out of most of the frontier, because the strongest model moves between vendors every few months, and that a single platform's regional outage is a product outage. Its policy is a two-provider minimum for any product-critical call. The cost uplift is negligible because the gateway routes to the better option in normal operation, and the availability gain during an outage is decisive.
+A lição sobre provedores com gerenciamento completo argumenta que ficar preso a uma plataforma deixa você fora da maior parte da fronteira, porque o modelo mais forte muda de fornecedor a cada poucos meses, e que a queda regional de uma única plataforma é queda do produto. Sua política é o mínimo de dois provedores para qualquer chamada crítica ao produto. O acréscimo de custo é desprezível porque o gateway roteia para a melhor opção em operação normal, e o ganho de disponibilidade durante uma queda é decisivo.
 
-### The gateway in front
+### O gateway na frente
 
-The lesson on the routing layer gives the shape. Everyone speaks one API schema, so the gateway exposes one endpoint and translates behind it. Your code names an alias such as `our_smart_model`, and the gateway maps the alias to a concrete model on a concrete provider. Behind each alias sits a priority list: the primary, then the second provider on a server error or a rate limit, then refuse. Retries count against a budget, so that a failing primary cannot multiply the cost. The gateways lesson adds the rest of what the layer owns: rate limits per tenant, credentials pulled from a vault at runtime, observability and guardrails.
+A lição sobre a camada de roteamento dá o formato. Todo mundo fala um único schema de API, então o gateway expõe um endpoint e traduz por trás dele. Seu código nomeia um alias como `our_smart_model`, e o gateway mapeia o alias para um modelo concreto em um provedor concreto. Atrás de cada alias fica uma lista de prioridade: o primário, depois o segundo provedor em caso de erro de servidor ou rate limit, e então recusa. Retries contam contra um orçamento, para que um primário com falha não multiplique o custo. A lição de gateways acrescenta o restante do que a camada controla: rate limits por tenant, credenciais buscadas de um cofre em tempo de execução, observabilidade e guardrails.
 
-### What the two sides share
+### O que os dois lados compartilham
 
-1. **The cacheable prefix layout.** The rule for cross-provider fallback in the lesson on prompt caching is to keep the layout identical, so that any hit works on either side. Stable parts first, the user message last.
-2. **The tool serialization order.** A reshuffled tool list breaks the cache on every request.
-3. **The output schema and the parser.** A failover that returns a shape the application cannot parse is still an outage.
-4. **The eval set.** Both providers run the same regression suite on every prompt change, or the fallback path drifts without anyone noticing.
+1. **O layout do prefixo cacheável.** A regra para fallback entre provedores no material de prompt caching é manter o layout idêntico, para que qualquer acerto funcione nos dois lados. Partes estáveis primeiro, mensagem do usuário por último.
+2. **A ordem de serialização das ferramentas.** Uma lista de ferramentas reordenada quebra o cache em toda requisição.
+3. **O schema de saída e o parser.** Um failover que retorna um formato que a aplicação não consegue fazer parse continua sendo queda.
+4. **O conjunto de eval.** Os dois provedores rodam a mesma suíte de regressão a cada mudança de prompt, senão o caminho de fallback sofre drift sem ninguém perceber.
 
-### What it costs
+### Quanto custa
 
-- Two sets of evals and prompt regressions per release.
-- Cold caches on the second provider when the outage begins. The first requests pay the write premium, and the minimum cacheable block has to be met on both sides.
-- The gateway's own latency, from a few milliseconds to tens, depending on its class.
-- A log line per call that names the provider that served it, so that the bill splits and the failover rate is visible.
+- Dois conjuntos de evals e regressões de prompt por release.
+- Caches frios no segundo provedor quando a queda começa. As primeiras requisições pagam o adicional de gravação, e o bloco mínimo cacheável precisa ser atendido nos dois lados.
+- A própria latência do gateway, de poucos milissegundos a dezenas, conforme a classe.
+- Uma linha de log por chamada que nomeia o provedor que a atendeu, para que a fatura se separe e a taxa de failover fique visível.
 
-### Prove it before the outage
+### Comprove antes da queda
 
-Inject rate-limit errors from the primary in staging and watch the traffic move. Measure the time to the first successful response on the second provider, and compare the first-token time and the cache reads during the failover with the steady state.
+Injete erros de rate limit do primário em staging e observe o tráfego migrar. Meça o tempo até a primeira resposta bem-sucedida no segundo provedor e compare o tempo de primeiro token e as leituras de cache durante o failover com o regime permanente.
 
 ## Follow-ups
 
-- **Level 3:** Why does the second provider cost little in steady state? Expected: the gateway sends most traffic to the preferred provider. The second one carries traffic only during failures and drills.
-- **Level 4:** What breaks first on a failover without the identical prefix layout? Expected: the cache on the second provider misses on every request, so the outage hour costs full price and the first-token time jumps.
-- **Level 4:** Which failures trigger the failover, and which do not? Expected: server errors, rate limits and timeouts on the primary. Not a guardrail block or a malformed response, which would fail the same way on the second provider.
+- **Level 3:** Por que o segundo provedor custa pouco em regime permanente? Expected: o gateway envia a maior parte do tráfego para o provedor preferido. O segundo só carrega tráfego durante falhas e simulados.
+- **Level 4:** O que quebra primeiro em um failover sem o layout de prefixo idêntico? Expected: o cache no segundo provedor dá miss em toda requisição, então a hora de queda custa preço cheio e o tempo até o primeiro token dispara.
+- **Level 4:** Quais falhas disparam o failover e quais não disparam? Expected: erros de servidor, rate limits e timeouts no primário. Não um bloqueio de guardrail ou uma resposta malformada, que falhariam do mesmo jeito no segundo provedor.
 
 ## Wrong answers
 
-- "Two providers double the bill." The second provider carries traffic only during failures. The gateway routes to the preferred one the rest of the time.
-- "Tune a separate prompt per provider." Then every change ships twice and the fallback path drifts. Keep one layout and one eval set for both.
-- "Fail over on any error." A guardrail block or a schema error repeats on the second provider and doubles the cost of a request that should fail fast.
+- "Dois provedores dobram a fatura." O segundo provedor carrega tráfego apenas durante falhas. O gateway roteia para o preferido no restante do tempo.
+- "Ajuste um prompt separado por provedor." Então toda mudança vai duas vezes e o caminho de fallback sofre drift. Mantenha um layout e um conjunto de eval para os dois.
+- "Faça failover em qualquer erro." Um bloqueio de guardrail ou erro de schema se repete no segundo provedor e dobra o custo de uma requisição que deveria falhar rápido.
 
 ## Taught in
 
-The [managed platforms lesson](../../../phases/17-infrastructure-and-production/01-managed-llm-platforms/) sets the two-provider policy, the [routing layer lesson](../../../phases/13-tools-and-protocols/21-llm-routing-layer/) gives aliases and fallback chains, the [AI gateways lesson](../../../phases/17-infrastructure-and-production/19-ai-gateways/) lists the gateway features, and the [prompt caching lesson](../../../phases/11-llm-engineering/15-prompt-caching/) keeps the cacheable layout identical across providers.
+A [lição de plataformas gerenciadas](../../../phases/17-infrastructure-and-production/01-managed-llm-platforms/) define a política de dois provedores, a [lição da camada de roteamento](../../../phases/13-tools-and-protocols/21-llm-routing-layer/) traz aliases e cadeias de fallback, a [lição de AI gateways](../../../phases/17-infrastructure-and-production/19-ai-gateways/) lista os recursos do gateway e a [lição de prompt caching](../../../phases/11-llm-engineering/15-prompt-caching/) mantém o layout cacheável idêntico entre provedores.

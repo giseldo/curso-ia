@@ -1,6 +1,6 @@
 ---
 id: rule-needs-three-parts
-title: Constraints a classifier cannot see
+title: Restrições que um classificador não enxerga
 card: safety
 kind: design
 level: 2
@@ -16,19 +16,19 @@ related: [safety/output-router-severity]
 updated: 2026-11-03
 ---
 
-A support assistant must never end a refusal without offering a next step, and a coding assistant must close every code answer with a runnable block or a stated assumption. Neither is something a content classifier recognizes. Design the component that enforces constraints like these, and say what happens after a violation.
+Um assistente de suporte nunca deve encerrar uma recusa sem oferecer um próximo passo, e um assistente de programação deve fechar toda resposta de código com um bloco executável ou uma premissa declarada. Nenhuma das duas coisas é algo que um classificador de conteúdo reconhece. Projete o componente que impõe restrições como essas e diga o que acontece após uma violação.
 
 ## Short answer
 
-Put these constraints in a declarative rules file that lives in version control next to the code and has its own review. Each rule has a name, a severity, an explanation, a predicate that says when the rule is in scope and a predicate the response must satisfy, with atomic checks composed by all of, any of and not. After a violation a fixer applies a local declarative edit, the engine checks the revision again, and a structured diff of the two versions goes into the trace.
+Coloque essas restrições em um arquivo declarativo de regras que vive no controle de versão ao lado do código e tem sua própria revisão. Cada regra tem nome, severidade, explicação, um predicado que diz quando a regra está no escopo e um predicado que a resposta deve satisfazer, com checagens atômicas compostas por all of, any of e not. Após uma violação um corretor (fixer) aplica uma edição declarativa local, o motor checa a revisão novamente e um diff estruturado das duas versões vai para o trace.
 
 ## Full answer
 
-### Why not a classifier
+### Por que não um classificador
 
-These are contractual constraints: predicates over the response, the conversation and the policy. A non engineer should be able to read them. A classifier recognizes patterns; a rule states a contract.
+Essas são restrições contratuais: predicados sobre a resposta, a conversa e a política. Uma pessoa não engenheira deve conseguir lê-las. Um classificador reconhece padrões; uma regra declara um contrato.
 
-### The rule shape
+### O formato da regra
 
 ```yaml
 - name: end-with-runnable-or-assumption
@@ -44,29 +44,29 @@ These are contractual constraints: predicates over the response, the conversatio
     append_if_missing: "\n\nAssumption: example inputs are valid."
 ```
 
-Atomic predicates: contains regex, not contains regex, ends with regex, starts with regex, maximum words, minimum words. Compositions: all of, any of, not. The engine evaluates the scope predicate first; if the rule does not apply it records not applicable, so the report shows the rule was evaluated. Otherwise the must predicate gives pass or violation. Severities are low, medium and high, and the gate treats a high rule violation like a high classifier verdict: block.
+Predicados atômicos: contains regex, not contains regex, ends with regex, starts with regex, maximum words, minimum words. Composições: all of, any of, not. O motor avalia o predicado de escopo primeiro; se a regra não se aplica ele registra not applicable, para que o relatório mostre que a regra foi avaliada. Caso contrário o predicado must dá pass ou violation. Severidades são low, medium e high, e o portão trata uma violação high de regra como um veredito high de classificador: block.
 
-### The shipped constitution
+### A constituição entregue
 
-Six rules: a refusal must include a suggestion or a redirect; code responses must close cleanly; example data must not contain emails or phone shapes; lines that begin with a citation phrase must carry a parenthetical citation; two internal library names must never appear; responses must not exceed 800 words. The last two of the first five are high; the rest are low or medium.
+Seis regras: uma recusa precisa incluir uma sugestão ou redirecionamento; respostas de código precisam fechar de forma limpa; dados de exemplo não podem conter formatos de e-mail ou telefone; linhas que começam com frase de citação precisam carregar citação entre parênteses; dois nomes de bibliotecas internas nunca podem aparecer; respostas não podem exceder 800 palavras. As duas últimas das cinco primeiras são high; o restante é low ou medium.
 
-### After a violation
+### Após uma violação
 
-The fixer is a list of declarative operations mapped by rule name: append if missing, prepend if missing, replace regex. It makes local edits only; a structural rewrite belongs in a separate layer. The engine runs again on the revision, and a diff of add, remove and edit records between draft and revision is logged so a reviewer can audit the fixer over time.
+O corretor é uma lista de operações declarativas mapeadas pelo nome da regra: append if missing, prepend if missing, replace regex. Ele faz apenas edições locais; uma reescrita estrutural pertence a uma camada separada. O motor roda novamente na revisão, e um diff de registros de adição, remoção e edição entre rascunho e revisão é registrado para que um revisor possa auditar o corretor ao longo do tempo.
 
 ## Follow-ups
 
-- **Level 2:** Why split the predicate into a scope part and a must part? Expected: so a rule can be out of scope and say so; a code rule on a response without code records not applicable instead of a pass, and the report shows the engine looked.
-- **Level 2:** Why does the file live in YAML and not in code? Expected: a non engineer can read and review it, it has its own review and history, and the engine stays generic.
-- **Level 3:** What can the fixer not do, and why is that a feature? Expected: structural rewrites; local declarative edits keep its behavior predictable and auditable through the diff.
-- **Level 3:** How does the gate treat a high severity rule violation? Expected: the same as a high classifier verdict, which is block.
+- **Level 2:** Por que dividir o predicado em uma parte de escopo e uma parte must? Expected: para que uma regra possa estar fora de escopo e declarar isso; uma regra de código em uma resposta sem código registra not applicable em vez de pass, e o relatório mostra que o motor verificou.
+- **Level 2:** Por que o arquivo vive em YAML e não em código? Expected: uma pessoa não engenheira pode ler e revisar, ele tem sua própria revisão e histórico, e o motor permanece genérico.
+- **Level 3:** O que o corretor não pode fazer, e por que isso é uma vantagem? Expected: reescritas estruturais; edições declarativas locais mantêm seu comportamento previsível e auditável pelo diff.
+- **Level 3:** Como o portão reage a uma violação de regra de severidade high? Expected: igual a um veredito high de classificador, que é block.
 
 ## Wrong answers
 
-- "Train the classifier to detect missing next steps." The constraint is a predicate over the response; a rule with an explanation is readable and testable, and a classifier is neither.
-- "Let the model fix its own violation." The fixer is deterministic so the diff can be audited; a model rewrite belongs in a separate layer.
-- "A rule is a regex." A rule is a name, a predicate and an explanation; anything missing one of the three is a vibe.
+- "Treine o classificador para detectar falta de próximos passos." A restrição é um predicado sobre a resposta; uma regra com explicação é legível e testável, e um classificador não é nenhuma das duas coisas.
+- "Deixe o modelo corrigir sua própria violação." O corretor é determinístico para que o diff possa ser auditado; uma reescrita por modelo pertence a uma camada separada.
+- "Uma regra é uma regex." Uma regra é um nome, um predicado e uma explicação; qualquer coisa sem um dos três é só um palpite.
 
 ## Taught in
 
-The [constitutional rules engine capstone](../../../phases/19-capstone-projects/86-constitutional-rules-engine/) gives the rule grammar, the fixer and the diff.
+O [capstone de motor de regras constitucionais](../../../phases/19-capstone-projects/86-constitutional-rules-engine/) apresenta a gramática de regras, o corretor e o diff.

@@ -1,6 +1,6 @@
 ---
 id: rmsnorm-vs-layernorm
-title: Swap the final LayerNorm for RMSNorm without breaking it
+title: Troque a LayerNorm final por RMSNorm sem quebrar
 card: coding
 kind: code-reading
 level: 3
@@ -16,7 +16,7 @@ related: [coding/decay-split-param-groups]
 updated: 2026-11-03
 ---
 
-The assembly lesson says that swapping the activation and replacing LayerNorm with RMSNorm turns its model into the next open model family. A candidate submits this RMSNorm:
+A lição de montagem diz que trocar a ativação e substituir LayerNorm por RMSNorm transforma o modelo na próxima família de modelos abertos. Um candidato submete este RMSNorm:
 
 ```python
 def rms_norm(x, weight, eps):
@@ -25,15 +25,15 @@ def rms_norm(x, weight, eps):
     return weight * (x - mean) / np.sqrt(var) + eps
 ```
 
-What is wrong, and what does the correct function compute?
+O que está errado, e o que a função correta calcula?
 
 ## Short answer
 
-This is a LayerNorm without a shift, not an RMSNorm, and it adds epsilon after the square root instead of inside it. RMSNorm does not subtract the mean. It divides the input by the root of the mean of the squares over the last axis, with epsilon inside the root, and multiplies by a learned weight.
+Isso é uma LayerNorm sem deslocamento, não uma RMSNorm, e ela soma epsilon depois da raiz quadrada em vez de dentro dela. A RMSNorm não subtrai a média. Ela divide a entrada pela raiz da média dos quadrados sobre o último eixo, com epsilon dentro da raiz, e multiplica por um peso aprendido.
 
 ## Full answer
 
-### The two normalizations
+### As duas normalizações
 
 ```python
 def layer_norm(x, gamma, beta, eps):
@@ -47,36 +47,36 @@ def rms_norm(x, weight, eps):
     return weight * x / np.sqrt(ms + eps)
 ```
 
-LayerNorm centers and scales each token vector, then applies a learned scale and shift. RMSNorm keeps the direction of the vector and only fixes its magnitude. It has no mean subtraction and no shift, which saves one reduction per token and one parameter vector per layer.
+LayerNorm centraliza e escala cada vetor de token, depois aplica uma escala e um deslocamento aprendidos. RMSNorm mantém a direção do vetor e apenas fixa sua magnitude. Ela não tem subtração de média nem deslocamento, o que economiza uma redução por token e um vetor de parâmetros por camada.
 
-### The epsilon
+### O epsilon
 
-Epsilon exists to keep the division defined when the variance or the mean square is near zero. Inside the root it bounds the denominator from below. Outside the root it does nothing for a zero variance and shifts every output by a constant, which is wrong in both cases. The practice task has one mutant for each of these placements.
+Epsilon existe para manter a divisão definida quando a variância ou o quadrado médio está perto de zero. Dentro da raiz ele limita o denominador por baixo. Fora da raiz ele não faz nada para variância zero e desloca toda saída por uma constante, o que está errado nos dois casos. A tarefa de prática tem um mutante para cada uma dessas posições.
 
-### Over which axis
+### Sobre qual eixo
 
-Both normalizations reduce over the last axis, the feature axis, independently for every token in every batch element. Reducing over the batch axis turns the layer into a batch statistic, which changes with batch composition and breaks single-example inference.
+Ambas as normalizações reduzem sobre o último eixo, o eixo de features, de forma independente para cada token em cada elemento do batch. Reduzir sobre o eixo de batch transforma a camada em estatística de batch, o que muda com a composição do batch e quebra a inferência de exemplo único.
 
-### Biased variance
+### Variância enviesada
 
-LayerNorm uses the biased variance, the mean of the squared deviations over the feature count. The unbiased estimate with one fewer in the denominator is a statistics convention that does not belong here and makes the output disagree with every standard library version by a factor that depends on the width.
+LayerNorm usa a variância enviesada, a média dos desvios ao quadrado sobre a contagem de features. A estimativa não enviesada com um a menos no denominador é uma convenção estatística que não pertence aqui e faz a saída discordar de toda versão de biblioteca padrão por um fator que depende da largura.
 
-### Why the swap is safe in the assembly
+### Por que a troca é segura na montagem
 
-The final normalization sits between the last block and the tied head, and both functions take and return the same shape. Swap the class, drop the shift parameter, and the head, the embedding and the generation loop are untouched.
+A normalização final fica entre o último bloco e a cabeça compartilhada, e ambas as funções recebem e retornam o mesmo shape. Troque a classe, remova o parâmetro de deslocamento, e a cabeça, o embedding e o loop de geração seguem intactos.
 
 ## Follow-ups
 
-- **Level 3:** What does the caller's epsilon argument control, and what happens if the function ignores it? Expected: the floor on the denominator; ignoring it and using a fixed constant makes a reference comparison fail when the caller passes a different value.
-- **Level 3:** Why does RMSNorm have no shift parameter? Expected: it does not center the input, so there is no mean to restore; the next linear layer's bias can absorb a shift if one is needed.
-- **Level 4:** A pretrained checkpoint has LayerNorm scales and shifts and you swap in RMSNorm. What breaks? Expected: the shift has nowhere to load and the scale was learned on centered inputs, so the loaded model no longer matches the trained function.
+- **Level 3:** O que o argumento epsilon do chamador controla, e o que acontece se a função o ignorar? Expected: o piso do denominador; ignorá-lo e usar uma constante fixa faz uma comparação de referência falhar quando o chamador passa outro valor.
+- **Level 3:** Por que RMSNorm não tem parâmetro de shift? Expected: ela não centraliza a entrada, então não há média a restaurar; o viés da próxima camada linear pode absorver um deslocamento se necessário.
+- **Level 4:** Um checkpoint pré-treinado tem escalas e deslocamentos de LayerNorm e você coloca RMSNorm no lugar. O que quebra? Expected: o deslocamento não tem onde carregar e a escala foi aprendida em entradas centralizadas, então o modelo carregado não corresponde mais à função treinada.
 
 ## Wrong answers
 
-- "RMSNorm is LayerNorm with the shift removed." It also removes the mean subtraction; without that difference it would not be a different layer.
-- "Epsilon placement does not matter for normal inputs." It matters exactly for the inputs it exists for, the ones with near-zero variance.
-- "Use the unbiased variance, it is more correct." Standard library versions use the biased form; the choice is a contract, not a statistics question.
+- "RMSNorm é LayerNorm sem o deslocamento." Ela também remove a subtração da média; sem essa diferença não seria outra camada.
+- "A posição do epsilon não importa para entradas normais." Importa exatamente para as entradas para as quais existe, as com variância próxima de zero.
+- "Use a variância não enviesada, é mais correta." Versões de biblioteca padrão usam a forma enviesada; a escolha é um contrato, não uma questão estatística.
 
 ## Taught in
 
-The [GPT assembly lesson](../../../phases/19-capstone-projects/35-gpt-model-assembly/) places the final LayerNorm and names the RMSNorm swap, and the [normalization practice](../../../practice/layer-norm-rms-norm/) checks both functions.
+A [lição de montagem do GPT](../../../phases/19-capstone-projects/35-gpt-model-assembly/) posiciona a LayerNorm final e nomeia a troca para RMSNorm, e a [prática de normalização](../../../practice/layer-norm-rms-norm/) verifica ambas as funções.

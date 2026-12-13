@@ -1,6 +1,6 @@
 ---
 id: pick-a-4-bit-format
-title: Pick a 4-bit format for a 14B model on 24 GB
+title: Escolha um formato 4-bit para um modelo 14B em 24 GB
 card: gpu-memory-quantization
 kind: tradeoff
 level: 2
@@ -16,15 +16,15 @@ related: []
 updated: 2026-11-03
 ---
 
-A 14B model must run on a 24 GB card and does not fit in FP8 with a usable pool. You can choose AWQ, GPTQ, a checkpoint in the compressed-tensors format, bitsandbytes at load time, or a GGUF file. How do you pick, and what did the manual measure for each?
+Um modelo 14B precisa rodar em uma placa de 24 GB e não cabe em FP8 com um pool utilizável. Você pode escolher AWQ, GPTQ, um checkpoint no formato compressed-tensors, bitsandbytes no momento do carregamento ou um arquivo GGUF. Como você escolhe, e o que o manual mediu para cada um?
 
 ## Short answer
 
-Pick a published 4-bit checkpoint over quantization at load time, and pick the format from the engine and the workload. For a GPU server AWQ with the Marlin kernels is the default, GPTQ when you also serve LoRA adapters on the base, and GGUF only for CPU or edge serving, because its kernels are not built for GPUs. The manual started an AWQ Qwen3-14B on an L4 with 9.44 GiB of weights and a pool of 36,272 tokens, loaded Qwen3-1.7B with bitsandbytes in 1.33 GiB against 3.22 GiB in BF16, which is 41 percent, and loaded a GGUF file of 0.55 GiB through a plugin that the documentation calls experimental.
+Escolha um checkpoint 4-bit publicado em vez de quantização no carregamento, e escolha o formato a partir do motor e da carga de trabalho. Para um servidor GPU, AWQ com kernels Marlin é o padrão, GPTQ quando você também serve adaptadores LoRA na base, e GGUF apenas para CPU ou edge serving, porque seus kernels não são construídos para GPUs. O manual iniciou um Qwen3-14B AWQ em uma L4 com 9.44 GiB de pesos e um pool de 36,272 tokens, carregou Qwen3-1.7B com bitsandbytes em 1.33 GiB contra 3.22 GiB em BF16, o que dá 41 por cento, e carregou um arquivo GGUF de 0.55 GiB por meio de um plugin que a documentação chama de experimental.
 
 ## Full answer
 
-### The formats vLLM reads
+### Os formatos que o vLLM lê
 
 | Format | What it stores | Notes at 0.31.0 |
 |---|---|---|
@@ -33,45 +33,45 @@ Pick a published 4-bit checkpoint over quantization at load time, and pick the f
 | bitsandbytes | 4-bit weights, made when the server loads the model | needs the separate `vllm-bnb-plugin` package, then `--quantization bitsandbytes` for a model that is not quantized |
 | GGUF | the llama.cpp file format | needs the separate `vllm-gguf-plugin` package, and the documentation calls it experimental |
 
-For a published checkpoint you set no flag; vLLM reads the method from the checkpoint config.
+Para um checkpoint publicado você não define nenhuma flag; o vLLM lê o método na configuração do checkpoint.
 
-### What the manual started
+### O que o manual iniciou
 
-- **AWQ.** `vllm serve Qwen/Qwen3-14B-AWQ --max-model-len 8192` on an L4 with no quantization flag. The log showed `quantization=auto_awq` and the Marlin kernel. The weights took 9.44 GiB and the pool held 36,272 tokens. Speed and accuracy were not measured.
-- **bitsandbytes.** Without the plugin, the server stopped with `Unknown quantization method: bitsandbytes`. With it, Qwen3-1.7B loaded in 1.33 GiB against 3.22 GiB in BF16, which is 41 percent, and the pool grew from 92,960 to 108,512 tokens. The 41 percent includes the embeddings and the output layer, which stay in 16-bit, so the share differs on a larger model.
-- **GGUF.** With the plugin, a 4-bit file of Qwen3-0.6B loaded 0.55 GiB of weights and a chat request returned HTTP 200.
+- **AWQ.** `vllm serve Qwen/Qwen3-14B-AWQ --max-model-len 8192` em uma L4 sem flag de quantização. O log mostrou `quantization=auto_awq` e o kernel Marlin. Os pesos ocuparam 9.44 GiB e o pool comportou 36,272 tokens. Velocidade e acurácia não foram medidas.
+- **bitsandbytes.** Sem o plugin, o servidor parou com `Unknown quantization method: bitsandbytes`. Com ele, Qwen3-1.7B carregou em 1.33 GiB contra 3.22 GiB em BF16, o que é 41 por cento, e o pool cresceu de 92,960 para 108,512 tokens. Os 41 por cento incluem os embeddings e a camada de saída, que permanecem em 16-bit, então a parcela difere em um modelo maior.
+- **GGUF.** Com o plugin, um arquivo 4-bit de Qwen3-0.6B carregou 0.55 GiB de pesos e uma requisição de chat retornou HTTP 200.
 
-The second GPU of the node was throttled during these starts, so the manual gives no speeds, and it measured no accuracy for either small format.
+A segunda GPU do nó estava com throttling durante essas inicializações, então o manual não fornece velocidades, e não mediu acurácia para nenhum formato pequeno.
 
-### The lesson's picking guide
+### O guia de escolha da lição
 
-- CPU or edge serving: GGUF, with the medium 4-bit variant as the production default. GGUF is a file format that bundles several quantization variants, keeps the first and last layers at higher precision, and runs best in llama.cpp, the fastest CPU engine. In vLLM it is slow, about 93 tokens per second on a 7B model in the lesson's numbers, because the format is not built for GPU kernels.
-- GPU serving with routine chat and no adapters: AWQ. It protects the most salient weights during quantization; with the Marlin kernels it gave about 741 tokens per second on a 7B model, the best code accuracy among the 4-bit formats, and a 10.9 times speedup over a naive kernel.
-- GPU serving with many LoRA adapters on one base: GPTQ with Marlin, about 712 tokens per second on a 7B model and 2.6 times faster than without Marlin, because it supports LoRA in vLLM and the microscaling 4-bit formats did not at the start of 2026.
-- Reasoning-heavy work: FP8, and accept the memory cost; the lesson puts the AWQ loss on math at several points.
+- Serving em CPU ou edge: GGUF, com a variante 4-bit média como padrão de produção. GGUF é um formato de arquivo que empacota várias variantes de quantização, mantém a primeira e a última camadas em precisão mais alta e roda melhor no llama.cpp, o motor de CPU mais rápido. No vLLM ele é lento, cerca de 93 tokens por segundo em um modelo 7B nos números da lição, porque o formato não é construído para kernels de GPU.
+- Serving em GPU com chat rotineiro e sem adaptadores: AWQ. Ele protege os pesos mais salientes durante a quantização; com os kernels Marlin entregou cerca de 741 tokens por segundo em um modelo 7B, a melhor acurácia em código entre os formatos 4-bit e um speedup de 10.9 vezes sobre um kernel ingênuo.
+- Serving em GPU com vários adaptadores LoRA em uma base: GPTQ com Marlin, cerca de 712 tokens por segundo em um modelo 7B e 2.6 vezes mais rápido que sem Marlin, porque suporta LoRA no vLLM e os formatos 4-bit de microescala não suportavam no início de 2026.
+- Trabalho pesado em raciocínio: FP8, aceitando o custo de memória; a lição coloca a perda do AWQ em matemática em vários pontos percentuais.
 
-### Two traps
+### Duas armadilhas
 
-The calibration set must match the domain: AWQ and GPTQ pick the weights to protect from a calibration pass, and generic web text makes them protect the wrong weights for code, medical or legal traffic. Calibrate on hundreds of in-domain samples and test on the eval set. And the KV cache is separate from the weights: a 70B model at 4-bit is about 35 GB of weights, and at 128 concurrent requests with a 2k context its cache is near 20 GB on top.
+O conjunto de calibração deve corresponder ao domínio: AWQ e GPTQ escolhem os pesos a proteger a partir de uma passada de calibração, e texto genérico da web os faz proteger os pesos errados para tráfego de código, médico ou jurídico. Calibre em centenas de amostras do domínio e teste no conjunto de avaliação. E o KV cache é separado dos pesos: um modelo 70B em 4-bit tem cerca de 35 GB de pesos, e com 128 requisições concorrentes com contexto de 2k seu cache fica perto de 20 GB adicionais.
 
-### The accuracy caveat
+### A ressalva de acurácia
 
-A 4-bit model can lose more accuracy than an FP8 model, and the loss depends on the model and the method. The manual ran its GSM8K check on FP8 and not on the 4-bit formats. Test the candidate formats on your own prompts, and when it is ambiguous run a 1,000-sample eval on each.
+Um modelo 4-bit pode perder mais acurácia do que um modelo FP8, e a perda depende do modelo e do método. O manual executou sua verificação GSM8K em FP8 e não nos formatos 4-bit. Teste os formatos candidatos nos seus próprios prompts e, quando for ambíguo, execute uma avaliação de 1,000 amostras em cada um.
 
 ## Follow-ups
 
-- **Level 2:** Why pick a published checkpoint over bitsandbytes at load time? Expected: load-time quantization adds load time and gives a checkpoint that nobody evaluated; a published checkpoint has a known method and often a published accuracy, and vLLM reads the method from its config with no flag.
-- **Level 3:** The bitsandbytes load saved 41 percent on a 1.7B model. Will a 14B model save the same share? Expected: not the same; the 41 percent includes the embeddings and the output layer, which stay in 16-bit, and they are a smaller share of a larger model, so the saving changes.
-- **Level 3:** You need LoRA adapters on the 4-bit base. Which format? Expected: GPTQ with the Marlin kernels, because it supports LoRA adapters in vLLM; the microscaling 4-bit formats did not support LoRA at the start of 2026.
-- **Level 4:** A domain model quantized with AWQ on generic web text loses several points on its own eval. Why, and what do you do? Expected: AWQ picks the weights to protect from a calibration set, and generic text makes it protect the wrong ones for the domain; calibrate on hundreds of in-domain samples and test on the eval set before you ship.
+- **Level 2:** Por que preferir pesos já quantizados em vez de usar bitsandbytes no momento do carregamento? Expected: quantização no carregamento adiciona tempo de carga e gera um checkpoint que ninguém avaliou; um checkpoint publicado tem método conhecido e frequentemente acurácia publicada, e o vLLM lê o método da sua configuração sem flag.
+- **Level 3:** O carregamento bitsandbytes economizou 41 por cento em um modelo 1.7B. Um modelo 14B economizará a mesma parcela? Expected: não a mesma; os 41 por cento incluem os embeddings e a camada de saída, que permanecem em 16-bit, e eles representam uma parcela menor de um modelo maior, portanto a economia muda.
+- **Level 3:** Você precisa rodar adaptadores LoRA sobre a base 4-bit. Qual formato? Expected: GPTQ com os kernels Marlin, porque suporta adaptadores LoRA no vLLM; os formatos 4-bit de microescala não suportavam LoRA no início de 2026.
+- **Level 4:** Um modelo de domínio quantizado com AWQ em texto genérico da web perde vários pontos na sua própria avaliação. Por quê, e o que você faz? Expected: o AWQ escolhe os pesos a proteger a partir de um conjunto de calibração, e texto genérico o faz proteger os pesos errados para o domínio; calibre em centenas de amostras do domínio e teste no conjunto de avaliação antes de publicar.
 
 ## Wrong answers
 
-- "GGUF is the most popular format, so use it on the GPU server." It is the CPU and edge default; in vLLM it needs an experimental plugin, and its kernels are not built for GPUs, about 93 tokens per second on a 7B model in the lesson's numbers.
-- "Quantize at load time with bitsandbytes, it is one flag." Without the plugin the server stops with an unknown method error, and the result is a checkpoint that nobody evaluated; use a published AWQ or GPTQ checkpoint and test it.
-- "4-bit loses as little as FP8." A 4-bit model can lose more, and the loss depends on the model and the method; AWQ loses several points on math in the lesson, so run your own check.
-- "The memory saving is 41 percent for any model." The measured 41 percent is one small model with its embeddings and output layer in 16-bit; the share differs on a larger model, and the KV cache is separate from the weights.
+- "GGUF é o formato mais popular, então use-o no servidor GPU." Ele é o padrão de CPU e edge; no vLLM precisa de um plugin experimental, e seus kernels não são feitos para GPUs, cerca de 93 tokens por segundo em um modelo 7B nos números da lição.
+- "Quantize no carregamento com bitsandbytes, é uma única flag." Sem o plugin o servidor para com erro de método desconhecido, e o resultado é um checkpoint que ninguém avaliou; use um checkpoint AWQ ou GPTQ publicado e teste-o.
+- "4-bit perde tão pouco quanto FP8." Um modelo 4-bit pode perder mais, e a perda depende do modelo e do método; o AWQ perde vários pontos em matemática na lição, então execute sua própria verificação.
+- "A economia de memória é de 41 por cento para qualquer modelo." Os 41 por cento medidos são de um modelo pequeno com seus embeddings e camada de saída em 16-bit; a parcela difere em um modelo maior, e o KV cache é separado dos pesos.
 
 ## Taught in
 
-[Fit a bigger model with FP8 weights](../../../manuals/vllm-101/sections/2-5-fit-a-bigger-model-with-fp8-weights.md) lists the formats and the three starts, and [the production quantization lesson](../../../phases/17-infrastructure-and-production/09-production-quantization/docs/en.md) and [the quantization lesson](../../../phases/10-llms-from-scratch/11-quantization/docs/en.md) give the picking guide.
+[Fit a bigger model with FP8 weights](../../../manuals/vllm-101/sections/2-5-fit-a-bigger-model-with-fp8-weights.md) lista os formatos e as três inicializações, e [a lição de quantização em produção](../../../phases/17-infrastructure-and-production/09-production-quantization/docs/en.md) e [a lição de quantização](../../../phases/10-llms-from-scratch/11-quantization/docs/en.md) trazem o guia de escolha.

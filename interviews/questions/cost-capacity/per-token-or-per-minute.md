@@ -1,6 +1,6 @@
 ---
 id: per-token-or-per-minute
-title: Per-token or per-minute billing for a daytime load
+title: Cobrança por token ou por minuto para carga diurna
 card: cost-capacity
 kind: tradeoff
 level: 2
@@ -16,52 +16,52 @@ related: [cost-capacity/warm-pool-or-cold-start, cost-capacity/batch-lane-triage
 updated: 2026-11-03
 ---
 
-Two inference platforms quote you for the same open model. One bills per million tokens. The other rents a dedicated GPU by the minute. Your traffic is steady through the working day and near zero at night. Which pricing wins, and what number decides it?
+Duas plataformas de inferência fazem cotação para o mesmo modelo aberto. Uma cobra por milhão de tokens. A outra aluga uma GPU dedicada por minuto. Seu tráfego é estável ao longo do dia útil e quase zero à noite. Qual precificação vence e qual número decide isso?
 
 ## Short answer
 
-Sustained utilization decides it. Per-token billing charges only for what you use, so it wins when traffic is bursty or low and a dedicated GPU would sit idle. Per-minute billing charges for wall-clock time, so it wins once you keep the GPU busy, and the lesson's rule of thumb puts the crossover near 30 percent sustained utilization. A load that runs only in the daytime sits near that line, so measure your utilization over a full week before you sign.
+A utilização sustentada decide. A cobrança por token cobra apenas pelo que você usa, então vence quando o tráfego é em rajadas ou baixo e uma GPU dedicada ficaria ociosa. A cobrança por minuto cobra pelo tempo de relógio, então vence assim que você mantém a GPU ocupada, e a regra prática da lição coloca o cruzamento perto de 30 por cento de utilização sustentada. Uma carga que roda apenas durante o dia fica perto dessa linha, então meça sua utilização ao longo de uma semana completa antes de assinar.
 
 ## Full answer
 
-### Two cost functions for one output
+### Duas funções de custo para uma mesma saída
 
-Per-token pricing reflects the platform's own utilization curve across all of its customers, and you pay for no idle time. Per-minute or per-second pricing reflects exclusivity: the GPU is yours, and the bill runs whether or not a request arrives. The output, a model response, is the same.
+A precificação por token reflete a curva de utilização da própria plataforma entre todos os seus clientes, e você não paga por tempo ocioso. A precificação por minuto ou por segundo reflete exclusividade: a GPU é sua e a conta corre chegue ou não uma requisição. A saída, uma resposta de modelo, é a mesma.
 
-### The crossover
+### O cruzamento
 
-The economics lesson states the rule: above about 30 percent sustained utilization of a dedicated GPU, per-minute starts to beat per-token. Below it, per-token wins because you are not paying for idle. The lesson on managed platforms shows the same shape for reserved capacity on a hyperscaler: the break-even sits around 40 to 60 percent sustained utilization, savings reach up to 70 percent at high utilization, and the reservation is billed when idle.
+A lição de economia formula a regra: acima de cerca de 30 por cento de utilização sustentada de uma GPU dedicada, por minuto começa a vencer por token. Abaixo disso, por token vence porque você não paga pela ociosidade. A lição sobre plataformas com gerenciamento completo mostra o mesmo formato para reserva de capacidade em um hyperscaler: o ponto de equilíbrio fica por volta de 40 a 60 por cento de utilização sustentada, a economia chega a até 70 por cento em alta utilização e a reserva é cobrada quando ociosa.
 
-### Compute it for your own traffic
+### Calcule para o seu próprio tráfego
 
-1. Take the request count per hour of the day for a week, and the tokens per request.
-2. The per-token bill is the token total times the rate.
-3. The per-minute bill is the rented hours times the rate. That is every hour unless you scale to zero at night, which brings a cold start every morning.
-4. Utilization is the busy time divided by the rented time. Compare it with the crossover.
+1. Pegue a contagem de requisições por hora do dia durante uma semana e os tokens por requisição.
+2. A fatura por token é o total de tokens vezes a tarifa.
+3. A fatura por minuto é o total de horas alugadas vezes a tarifa. Isso significa todas as horas, a menos que você escale para zero à noite, o que traz um cold start toda manhã.
+4. A utilização é o tempo ocupado dividido pelo tempo alugado. Compare com o ponto de cruzamento.
 
-### What the price does not show
+### O que o preço não mostra
 
-- Dedicated capacity avoids queueing behind other tenants. The lesson on managed platforms measures a lower first-token median on reserved capacity than on shared on-demand for the same model class.
-- A fine-tuned model can change the per-token price. One platform in the lesson serves a fine-tune at the base model's rate, which is a differentiator. A dedicated GPU serves it at the same hourly price either way.
-- Non-interactive work has a third option: a batch tier at about half the serverless rate.
+- Capacidade dedicada evita fila atrás de outros tenants. A lição sobre plataformas com gerenciamento completo mede uma mediana de primeiro token menor em instâncias reservadas do que em on-demand compartilhado para a mesma classe de modelo.
+- Um modelo com fine-tuning pode mudar o preço por token. Uma plataforma na lição serve um fine-tune na tarifa do modelo base, o que é um diferencial. Uma GPU dedicada serve pelo mesmo preço por hora de qualquer maneira.
+- Trabalho não interativo tem uma terceira opção: uma camada batch a cerca de metade da tarifa serverless.
 
-### A mixed answer
+### Uma resposta mista
 
-Rent dedicated capacity for the daytime floor, and send the overflow and the overnight batch to per-token or batch pricing. The utilization of the dedicated part then stays high, and the bursts never pay for an idle GPU.
+Alugue capacidade dedicada para o piso diurno e envie o excedente e o batch noturno para cobrança por token ou batch. A utilização da parte dedicada permanece alta, e os picos nunca pagam por uma GPU ociosa.
 
 ## Follow-ups
 
-- **Level 2:** Why does per-token pricing cost more per token than your own GPU time at high utilization? Expected: the platform's margin and its idle time are built into the per-token rate. At high utilization you pay for idle that you do not have.
-- **Level 2:** What changes when you scale the dedicated GPU to zero at night? Expected: you stop paying for the night and buy a cold start every morning, so the first requests of the day pay in latency.
-- **Level 3:** Why is the dedicated option faster at the tail? Expected: shared on-demand capacity competes with every other customer's traffic, and dedicated capacity does not. That is the gap the lesson on managed platforms measures between reserved and on-demand first-token latency.
-- **Level 3:** How does a fine-tuned model change the comparison? Expected: a per-token platform may serve the fine-tune at the base rate or charge a premium for it. A dedicated GPU serves it at the same hourly price either way.
+- **Level 2:** Por que a cobrança por token custa mais por token do que o tempo da sua própria GPU em alta utilização? Expected: a margem da plataforma e o tempo ocioso dela estão embutidos na tarifa por token. Em alta utilização você paga por ociosidade que não tem.
+- **Level 2:** O que muda quando você escala a GPU dedicada para zero à noite? Expected: você para de pagar pela noite e compra um cold start toda manhã, então as primeiras requisições do dia pagam em latência.
+- **Level 3:** Por que a opção dedicada é mais rápida na cauda? Expected: capacidade on-demand compartilhada compete com o tráfego de todos os outros clientes, e capacidade dedicada não. Essa é a diferença que a lição sobre plataformas com gerenciamento completo mede entre latência de primeiro token reservada e on-demand.
+- **Level 3:** Como um modelo ajustado por fine-tuning altera a comparação? Expected: uma plataforma por token pode servir o fine-tune na tarifa base ou cobrar um adicional por ele. Uma GPU dedicada serve pelo mesmo preço por hora de qualquer jeito.
 
 ## Wrong answers
 
-- "Per-token is always cheaper because you never pay for idle." Above the utilization crossover, the per-token rate carries the platform's idle and margin, and your own GPU is cheaper.
-- "Dedicated is always cheaper at scale." Only when you keep it busy. A daytime-only load leaves it idle half the time.
-- "Compare the headline prices." The two prices have different units. Only your traffic profile turns them into a bill.
+- "Por token é sempre mais barato porque você nunca paga por ociosidade." Acima do cruzamento de utilização, a tarifa por token carrega a ociosidade e a margem da plataforma, e sua própria GPU sai mais barata.
+- "Dedicado é sempre mais barato em escala." Só quando você o mantém ocupado. Uma carga apenas diurna o deixa ocioso metade do tempo.
+- "Compare os preços de tabela." Os dois preços têm unidades diferentes. Só o seu perfil de tráfego os transforma em fatura.
 
 ## Taught in
 
-The [inference platform economics lesson](../../../phases/17-infrastructure-and-production/02-inference-platform-economics/) gives the per-token against per-minute crossover, and the [managed platforms lesson](../../../phases/17-infrastructure-and-production/01-managed-llm-platforms/) gives the break-even for reserved capacity.
+A [lição de economia de plataformas de inferência](../../../phases/17-infrastructure-and-production/02-inference-platform-economics/) traz o cruzamento de por token contra por minuto, e a [lição de plataformas gerenciadas](../../../phases/17-infrastructure-and-production/01-managed-llm-platforms/) traz o ponto de equilíbrio para capacidade reservada.

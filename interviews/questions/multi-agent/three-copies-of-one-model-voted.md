@@ -1,6 +1,6 @@
 ---
 id: three-copies-of-one-model-voted
-title: Three copies of one model voted, and the majority was wrong
+title: Três cópias do mesmo modelo votaram e a maioria errou
 card: multi-agent
 kind: concept
 level: 4
@@ -16,61 +16,61 @@ related: [multi-agent/two-workers-return-different-facts]
 updated: 2026-11-03
 ---
 
-Five agents answer the same factual question and vote. Three of them run the same base model and agree on a wrong answer, and the two others are right. Majority vote picks the wrong answer. A colleague says that classical fault-tolerant consensus solves this. Explain why it does not, which assumptions break, and what the recent agent-specific protocols change.
+Cinco agentes respondem à mesma pergunta factual e votam. Três deles rodam o mesmo modelo base e concordam em uma resposta errada, e os outros dois estão certos. O voto por maioria escolhe a resposta errada. Um colega diz que consenso bizantino clássico resolve isso. Explique por que não resolve, quais premissas quebram e o que os protocolos recentes específicos para agentes mudam.
 
 ## Short answer
 
-Classical consensus tolerates fewer than a third of nodes behaving arbitrarily, and it assumes that faults are independent, that honest nodes are correct, and that a ground truth exists. Three agents on a shared base model share their faults, an honest model still hallucinates, and on some questions the agents define the truth. The agent-specific variants weigh each vote by a confidence probe, aggregate leaderless proposals by a geometric median, or split agents into a core and an edge with learned trust weights. None of them makes agreement equal correctness, so the consensus output still goes to an independent verifier.
+O consenso clássico tolera menos de um terço dos nós se comportando arbitrariamente e assume que as falhas são independentes, que nós honestos estão corretos e que existe um gabarito. Três agentes em um modelo base compartilhado compartilham suas falhas, um modelo honesto ainda alucina e, em algumas perguntas, os agentes definem a verdade. As variantes específicas para agentes ponderam cada voto por uma sonda de confiança, agregam propostas sem líder por mediana geométrica ou dividem agentes em núcleo e borda com pesos de confiança aprendidos. Nenhuma delas faz concordância ser igual a corretude, então a saída do consenso ainda vai para um verificador independente.
 
 ## Full answer
 
-### What the classical protocol gives and assumes
+### O que o protocolo clássico oferece e assume
 
-The standard protocol reaches agreement on one value among n nodes when fewer than n divided by three are faulty, which needs n at least three f plus one. It runs three phases over signed messages and quorum certificates. Its three assumptions:
+O protocolo padrão alcança acordo sobre um valor entre n nós quando menos de n dividido por três estão com falha, o que exige n pelo menos três f mais um. Ele executa três fases sobre mensagens assinadas e certificados de quórum. Suas três premissas:
 
-1. Faults are independent, so faulty nodes do not coordinate.
-2. Honest nodes are correct, so the protocol only aligns disagreement.
-3. The question has a ground truth, so agreement on a wrong value is still agreement.
+1. Falhas são independentes, então nós com falha não coordenam entre si.
+2. Nós honestos estão corretos, então o protocolo apenas alinha discordâncias.
+3. A pergunta tem um gabarito, então acordo em um valor errado ainda é acordo.
 
-Model agents break all three. Agents on one base model share faults. An honest agent hallucinates. And on an ambiguous question the agents decide what is true.
+Agentes de modelo quebram todas as três. Agentes em um único modelo base compartilham falhas. Um agente honesto alucina. E em uma pergunta ambígua os agentes decidem o que é verdade.
 
-### Three attacks that pass the signature check
+### Três ataques que passam na checagem de assinatura
 
-| Attack | What happens | Does the classical protocol handle it |
+| Ataque | O que acontece | O protocolo clássico lida com ele |
 |---|---|---|
-| A deliberate lie | One agent outputs a wrong answer with high confidence | Yes, while the liars are under a third |
-| Sycophantic conformity | One agent reads the others and aligns with whoever spoke last | No, because the agent passes every check |
-| Correlated monoculture | Three agents on one model hallucinate the same answer | No, because all three honestly agree |
+| Mentira deliberada | Um agente emite uma resposta errada com alta confiança | Sim, enquanto os mentirosos forem menos de um terço |
+| Conformidade bajuladora | Um agente lê os outros e se alinha com quem falou por último | Não, porque o agente passa em todas as checagens |
+| Monocultura correlacionada | Três agentes em um modelo alucinam a mesma resposta | Não, porque todos os três concordam honestamente |
 
-The prompt's case is the third.
+O caso do enunciado é o terceiro.
 
-### The agent-specific responses
+### As respostas específicas para agentes
 
-- **Confidence-weighted voting.** Each voter attaches a confidence probe, self-reported or from a calibration model, and the vote weight scales with it. The lesson reports a large improvement on fully connected graphs. It helps most against conformity, because an agent that adopted a position it did not derive tends to report low confidence.
-- **Leaderless aggregation by geometric median.** Workers propose in parallel, evaluators score the proposals, and the answer is the geometric median of the scored positions. It is robust while the faulty fraction is under a half, and it resists outliers and pulls toward the dense cluster rather than the model-biased mean.
-- **Weighted voting with a core and an edge.** Weights come from response quality and a trust score learned from history. A small core reaches agreement first and the edge follows, which bounds latency and lets the core be chosen for diversity.
+- **Votação ponderada por confiança.** Cada votante anexa uma sonda de confiança, autorreportada ou de um modelo de calibração, e o peso do voto escala com ela. A lição reporta uma grande melhoria em grafos totalmente conectados. Ajuda mais contra conformidade, porque um agente que adotou uma posição que não derivou tende a reportar baixa confiança.
+- **Agregação sem líder por mediana geométrica.** Workers propõem em paralelo, avaliadores pontuam as propostas e a resposta é a mediana geométrica das posições pontuadas. É robusta enquanto a fração com falha está abaixo da metade, resiste a outliers e puxa na direção do cluster denso em vez da média enviesada pelo modelo.
+- **Votação ponderada com núcleo e borda.** Pesos vêm da qualidade da resposta e de uma pontuação de confiança aprendida do histórico. Um núcleo pequeno chega a um acordo primeiro e a borda segue, o que limita a latência e permite escolher o núcleo pela diversidade.
 
-### The stripped-down round
+### A rodada simplificada
 
-Each agent produces an answer and a confidence. The aggregator groups answers into semantic clusters, so that two phrasings of one value count together, sums the confidence per cluster, and accepts the top cluster only when its share passes a threshold. Below the threshold it retries or escalates. The lesson's working range for the threshold is 0.5 to 0.67 with five to seven agents. Minority clusters are logged with provenance, because they are the early warning for correlated errors.
+Cada agente produz uma resposta e uma confiança. O agregador agrupa respostas em clusters semânticos, para que duas formulações de um mesmo valor contem juntas, soma a confiança por cluster e aceita o cluster vencedor apenas quando sua participação passa de um limiar. Abaixo do limiar ele tenta novamente ou escala. A faixa de trabalho da lição para o limiar é de 0.5 a 0.67 com cinco a sete agentes. Clusters minoritários são registrados com proveniência, porque são o aviso precoce para erros correlacionados.
 
-### The uncomfortable measurement
+### A medição desconfortável
 
-The lesson cites a study of scalar agreement across frontier models: even with no adversary, agents disagreed on scalar questions at rates above 30 percent on many benchmarks, and a single agent with a deceptive persona pulled the mixture's consensus more than 40 percentage points off the honest baseline. Consensus machinery aligns outputs. It does not tell you whether the aligned output is right.
+A lição cita um estudo de concordância escalar entre modelos de fronteira: mesmo sem adversário, agentes discordaram em perguntas escalares em taxas acima de 30 por cento em muitos benchmarks, e um único agente com uma persona enganosa puxou o consenso da mistura mais de 40 pontos percentuais para fora da linha de base honesta. A maquinaria de consenso alinha saídas. Ela não diz se a saída alinhada está certa.
 
 ## Follow-ups
 
-- **Level 3:** Does the geometric median rescue this case? Expected: no. The median discounts outliers and moves toward the dense cluster, which helps only while the wrong cluster is under half. Here three of five votes are wrong, so the dense cluster is the wrong one and the median selects it.
-- **Level 3:** The three wrong agents are also the most confident. What now? Expected: no aggregator fixes a wrong cluster that is both larger and more confident, so the system needs diversity of base models or an independent verifier.
-- **Level 4:** Why bound the rounds at two or three? Expected: agents that observe earlier rounds start to mimic each other regardless of truth, so more rounds reward conformity.
-- **Level 4:** What do you monitor in production? Expected: the agreement rate, where a sharp rise means conformity and a sharp fall means model drift, and the minority clusters with their provenance.
+- **Level 3:** A mediana geométrica salva este caso? Expected: não. A mediana descarta outliers e se move para o cluster denso, o que ajuda apenas enquanto o cluster errado está abaixo da metade. Aqui três de cinco votos estão errados, então o cluster denso é o errado e a mediana o seleciona.
+- **Level 3:** Os três agentes errados também são os mais confiantes. E agora? Expected: nenhum agregador conserta um cluster errado que é ao mesmo tempo maior e mais confiante, então o sistema precisa de diversidade de modelos base ou de um verificador independente.
+- **Level 4:** Por que limitar as rodadas a duas ou três? Expected: agentes que observam rodadas anteriores começam a imitar uns aos outros independentemente da verdade, então mais rodadas recompensam conformidade.
+- **Level 4:** O que você monitora em produção? Expected: a taxa de concordância, onde uma subida brusca significa conformidade e uma queda brusca significa deriva do modelo, e os clusters minoritários com sua proveniência.
 
 ## Wrong answers
 
-- "Use the classical protocol with a two-thirds quorum." Three honest agents that share a hallucination form the quorum, and the protocol agrees on the wrong value.
-- "Add more copies of the same model until the majority is right." More copies of one model add more correlated votes, and the wrong cluster grows with them.
-- "Consensus means the answer is correct." Agreement and correctness are different measurements, and the consensus output needs a verifier that is independent of the ensemble.
+- "Use o protocolo clássico com quórum de dois terços." Três agentes honestos que compartilham uma alucinação formam o quórum, e o protocolo concorda no valor errado.
+- "Adicione mais cópias do mesmo modelo até a maioria acertar." Mais cópias de um modelo adicionam mais votos correlacionados, e o cluster errado cresce com elas.
+- "Consenso significa que a resposta está correta." Concordância e corretude são medições diferentes, e a saída do consenso precisa de um verificador independente do ensemble.
 
 ## Taught in
 
-The [consensus and fault tolerance lesson](../../../phases/16-multi-agent-and-swarms/14-consensus-and-bft/) builds the minimal protocol and runs the three attacks against three aggregators.
+A [lição de consenso e tolerância a falhas](../../../phases/16-multi-agent-and-swarms/14-consensus-and-bft/) constrói o protocolo mínimo e executa os três ataques contra três agregadores.

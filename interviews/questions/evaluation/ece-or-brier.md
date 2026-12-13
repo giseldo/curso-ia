@@ -1,6 +1,6 @@
 ---
 id: ece-or-brier
-title: An ECE of 0.02 on too few predictions
+title: Um ECE de 0.02 em poucas predições
 card: evaluation
 kind: concept
 level: 3
@@ -16,47 +16,47 @@ related: [evaluation/perplexity-health-check]
 updated: 2026-11-03
 ---
 
-Your multiple choice eval reports an expected calibration error of 0.02 on a hundred predictions with ten bins, and the team calls the model well calibrated. What does that number measure, what does it miss, and which second number do you add?
+Sua eval de múltipla escolha relata um erro de calibração esperado (ECE) de 0.02 em cem predições com dez faixas, e a equipe diz que o modelo está bem calibrado. O que esse número mede, o que ele deixa passar e qual segundo número você adiciona?
 
 ## Short answer
 
-ECE bins predictions by confidence and averages the gap between confidence and accuracy, weighted by bin size. With ten bins and a hundred predictions you cannot tell 0.02 from noise, and inside one bin overconfident and underconfident predictions can offset each other in the bin average. Add the Brier score, the mean squared error between confidence and outcome per prediction, and report how many bins were populated.
+O ECE agrupa predições por confiança em faixas e tira a média da diferença entre confiança e acurácia, ponderada pelo tamanho da faixa. Com dez faixas e cem predições não dá para distinguir 0.02 de ruído, e dentro de uma mesma faixa predições superconfiantes e subconfiantes podem se anular na média da faixa. Adicione o Brier score, o erro quadrático médio entre confiança e desfecho por predição, e relate quantas faixas ficaram populadas.
 
 ## Full answer
 
-### What ECE computes
+### O que o ECE calcula
 
-Sort the predictions into equal width confidence bins, ten by the publishing convention or 15 by the comparison convention. In each bin take the mean confidence and the mean accuracy. ECE is the sum over bins of the absolute gap, weighted by the bin's share of the predictions. The capstone returns the count of populated bins with the value, so the runner can refuse to report a single number on too few samples.
+Ordene as predições em faixas de confiança de largura igual, dez pela convenção de publicação ou 15 pela convenção de comparação. Em cada faixa calcule a confiança média e a acurácia média. O ECE é a soma sobre as faixas da diferença absoluta, ponderada pela parcela de predições da faixa. O capstone retorna a contagem de faixas populadas junto com o valor, para que o executor possa recusar relatar um número único com poucas amostras.
 
-### What it misses
+### O que ele deixa passar
 
-ECE is biased by bin count and sample size. The absolute gap per bin stops gaps in different bins from cancelling, but the bin means can hide spread: overconfident and underconfident predictions in the same bin offset each other, so a low ECE can hide poor calibration at the level of single predictions.
+O ECE sofre viés pela quantidade de faixas e pelo tamanho da amostra. A diferença absoluta por faixa impede que diferenças em faixas distintas se anulem, mas as médias das faixas podem esconder dispersão: predições superconfiantes e subconfiantes na mesma faixa se compensam, então um ECE baixo pode esconder calibração ruim no nível das predições individuais.
 
-### What Brier adds
+### O que o Brier adiciona
 
-Brier is the mean of the squared difference between confidence and the outcome, per prediction. It penalizes every miss directly, so cancellation is impossible. It decomposes into reliability, resolution and uncertainty. A predictor that says one half on everything has a Brier score of exactly 0.25, and an ECE equal to the gap between one half and the accuracy.
+O Brier é a média do quadrado da diferença entre a confiança e o desfecho, por predição. Ele penaliza todo erro diretamente, tornando a compensação impossível. Ele se decompõe em confiabilidade, resolução e incerteza. Um preditor que diz metade para tudo tem Brier score exatamente igual a 0.25, e um ECE igual à diferença entre metade e a acurácia.
 
-### The diagram
+### O diagrama
 
-Keep the per bin mean confidence, mean accuracy and count. Plotted, the diagonal is perfect calibration. That data also lets a reader compute adaptive variants of ECE later.
+Guarde a confiança média, a acurácia média e a contagem por faixa. Plotado, a diagonal representa calibração perfeita. Esses dados também permitem que um leitor calcule variantes adaptativas do ECE depois.
 
-### Where confidence comes from
+### De onde vem a confiança
 
-For multiple choice, a softmax over the option log likelihoods. For free text, the model's stated probability or the exponential of its mean log likelihood. The harness accepts any number in the unit range per prediction; where it comes from is the adapter's job. A model that states high confidence and is right far less often shows the gap in that bin.
+Para múltipla escolha, um softmax sobre as log-verossimilhanças das opções. Para texto livre, a probabilidade declarada pelo modelo ou a exponencial da sua log-verossimilhança média. O harness aceita qualquer número no intervalo unitário por predição; de onde ele vem é responsabilidade do adaptador. Um modelo que declara alta confiança e acerta bem menos mostra a lacuna naquela faixa.
 
 ## Follow-ups
 
-- **Level 3:** A predictor says one half on every item. What is its Brier score, and why? Expected: exactly 0.25, because the squared error is 0.25 whether the outcome is zero or one.
-- **Level 3:** Why can ECE be low while calibration is bad? Expected: inside one bin, overconfident and underconfident predictions offset each other in the bin means; the absolute gap stops cancelling only across bins, and Brier penalizes each prediction's error.
-- **Level 4:** Why is calibration a per model report and not a per task metric? Expected: the runner accumulates confidence and correctness pairs across the whole eval and computes it once; per task bins would be nearly empty.
-- **Level 4:** One model has higher accuracy and a worse Brier score than a rival. Which do you deploy? Expected: the capstone argues for the better calibrated one, because it reports its uncertainty reliably; confirm with the reliability diagram.
+- **Level 3:** Um preditor diz metade em todo item. Qual é o Brier score dele, e por quê? Expected: exatamente 0.25, porque o erro quadrático é 0.25 seja o desfecho zero ou um.
+- **Level 3:** Por que o ECE pode ser baixo enquanto a calibração é ruim? Expected: dentro de uma faixa, predições superconfiantes e subconfiantes se anulam nas médias da faixa; a diferença absoluta só impede o cancelamento entre faixas, e o Brier penaliza o erro de cada predição.
+- **Level 4:** Por que calibração é um relatório por modelo e não uma métrica por tarefa? Expected: o executor acumula pares de confiança e acerto ao longo de toda a eval e calcula uma única vez; faixas por tarefa ficariam quase vazias.
+- **Level 4:** Um modelo tem acurácia maior e Brier score pior que um concorrente. Qual você coloca em produção? Expected: o capstone defende o mais bem calibrado, porque ele relata sua incerteza de forma confiável; confirme com o gráfico de calibração.
 
 ## Wrong answers
 
-- "An ECE of 0.02 means calibrated." On a hundred predictions with ten bins the value is inside the noise; report populated bins and collect a larger sample.
-- "Accuracy is enough." Two models with equal accuracy can differ in whether their confidence means anything; the capstone calls calibration the most ignored axis.
-- "Brier replaces ECE." They answer different questions; ECE shows the shape per bin and Brier the per prediction error. Report both with the diagram data.
+- "Um ECE de 0.02 significa calibrado." Em cem predições com dez faixas o valor está dentro do ruído; relate as faixas populadas e colete uma amostra maior.
+- "Acurácia basta." Dois modelos com acurácia igual podem diferir em se sua confiança significa alguma coisa; o capstone chama a calibração de eixo mais ignorado.
+- "O Brier substitui o ECE." Eles respondem a perguntas diferentes; o ECE mostra o formato por faixa e o Brier o erro por predição. Relate ambos com os dados do diagrama.
 
 ## Taught in
 
-The [perplexity and calibration capstone](../../../phases/19-capstone-projects/73-perplexity-calibration/) defines ECE, Brier and the reliability diagram and explains the sample size caveat.
+O [capstone de perplexidade e calibração](../../../phases/19-capstone-projects/73-perplexity-calibration/) define o ECE, o Brier e o diagrama de confiabilidade e explica a ressalva sobre o tamanho da amostra.

@@ -1,6 +1,6 @@
 ---
 id: dropout-off-at-eval
-title: Dropout that still acts during evaluation
+title: Dropout que continua agindo durante a avaliação
 card: coding
 kind: code-reading
 level: 2
@@ -16,7 +16,7 @@ related: [coding/loss-shift-flatten]
 updated: 2026-11-03
 ---
 
-Two evaluation runs on the same checkpoint and the same fixed validation batches report different losses. The dropout layer is:
+Duas execuções de avaliação no mesmo checkpoint e nos mesmos batches fixos de validação reportam perdas diferentes. A camada de dropout é:
 
 ```python
 def dropout_forward(x, p, rng, training):
@@ -26,20 +26,20 @@ def dropout_forward(x, p, rng, training):
     return x * (1 - p), mask
 ```
 
-Find every problem with the inference path and explain what the evaluation function expects.
+Encontre todos os problemas no caminho de inferência e explique o que a função de avaliação espera.
 
 ## Short answer
 
-Inverted dropout scales the kept units during training so that inference is the identity, but this inference path multiplies the input by one minus p, which belongs to the non-inverted form and shrinks every activation. It also draws from the generator in inference mode, which changes every later random number in the run, such as the next training mask and the next probe sample. Inference must return the input unchanged and must not touch the generator.
+O inverted dropout escala as unidades mantidas durante o treino para que a inferência seja a identidade, mas esse caminho de inferência multiplica a entrada por um menos p, o que pertence à forma não invertida e encolhe toda ativação. Ele também sorteia do gerador em modo de inferência, o que altera todo número aleatório posterior na execução, como a próxima máscara de treino e a próxima amostra de sondagem. A inferência precisa retornar a entrada inalterada e não pode tocar no gerador.
 
 ## Full answer
 
-### The two bugs
+### Os dois bugs
 
-1. Scaling at inference. With inverted dropout the division by one minus p happens in training, so the expected activation already matches the no-dropout value. Scaling again at inference halves the signal at a rate of one half and damages every layer that follows.
-2. Drawing at inference. The mask is sampled before the branch. Evaluation consumes random numbers, so the generation sample after the probe, and any later training step, sees a different stream than a run without the probe.
+1. Escalonamento na inferência. No inverted dropout a divisão por um menos p acontece no treino, então a ativação esperada já bate com o valor sem dropout. Escalar de novo na inferência corta o sinal pela metade a uma taxa de meio e prejudica todas as camadas seguintes.
+2. Sorteio na inferência. A máscara é amostrada antes do desvio. A avaliação consome números aleatórios, então a amostra de geração após a sondagem, e qualquer passo de treino posterior, enxerga uma sequência diferente da de uma execução sem a sondagem.
 
-### The fix
+### A correção
 
 ```python
 def dropout_forward(x, p, rng, training):
@@ -49,24 +49,24 @@ def dropout_forward(x, p, rng, training):
     return x * mask / (1 - p), mask
 ```
 
-At inference the layer returns a copy of the input and a mask that is true everywhere, and it does not draw. Keep an entry when the random number is at or above p, so the complement rule is right, and divide the kept entries by one minus p. The backward pass multiplies the incoming gradient by the same mask and divides by the same factor.
+Na inferência a camada retorna uma cópia da entrada e uma máscara verdadeira em toda parte, e não sorteia. Mantenha uma entrada quando o número aleatório for maior ou igual a p, para que a regra do complemento fique certa, e divida as entradas mantidas por um menos p. O backward multiplica o gradiente que chega pela mesma máscara e divide pelo mesmo fator.
 
-### What evaluation expects
+### O que a avaliação espera
 
-The training loop's evaluation function runs a fixed number of validation batches with no gradient and no dropout, and the number must be reproducible across runs given the same seed and split. Any randomness inside the model during that pass breaks the comparison between two runs, because the difference measures the random stream rather than the model. The assembly lesson's model has an embedding dropout of 0.1, so this layer sits in the path of every evaluation.
+A função de avaliação do loop de treino roda um número fixo de batches de validação sem gradiente e sem dropout, e o número precisa ser reproduzível entre execuções dadas a mesma seed e o mesmo split. Qualquer aleatoriedade dentro do modelo durante essa passada quebra a comparação entre duas execuções, porque a diferença mede o fluxo aleatório em vez do modelo. O modelo da lição de montagem tem dropout de embedding de 0.1, então essa camada fica no caminho de toda avaliação.
 
 ## Follow-ups
 
-- **Level 2:** Why divide by one minus p during training at all? Expected: so the expected value of each activation is the same with and without the mask, which makes inference the identity.
-- **Level 2:** Why must the backward pass use the same mask? Expected: the gradient must flow only through the units that were kept, with the same scale, otherwise the gradient does not match the forward computation.
-- **Level 3:** The evaluation is reproducible but still differs from a run that skipped the probe. What else draws? Expected: the sampled generation at the probe step consumes draws from the shared generator; give the probe its own generator.
+- **Level 2:** Por que dividir por um menos p durante o treino? Expected: para que o valor esperado de cada ativação seja o mesmo com e sem a máscara, o que torna a inferência a identidade.
+- **Level 2:** Por que o backward precisa usar a mesma máscara? Expected: o gradiente precisa fluir apenas pelas unidades mantidas, com a mesma escala; caso contrário, o gradiente não corresponde ao cálculo do forward.
+- **Level 3:** A avaliação é reproduzível, mas ainda difere de uma execução que pulou a sondagem. O que mais sorteia? Expected: a geração amostrada no passo de sondagem consome sorteios do gerador compartilhado; dê à sondagem seu próprio gerador.
 
 ## Wrong answers
 
-- "Scale down at inference as the original dropout paper did." That form skips the scaling in training; mixing the two forms shrinks the activations.
-- "Re-seed the generator before every evaluation." It hides the extra draws but still changes the training stream afterwards; the inference path should not draw at all.
-- "Keep an entry when the random number is below p." That keeps a fraction p and drops the rest, the complement of the intended mask.
+- "Reduza a escala na inferência como no artigo original de dropout." Essa forma pula o escalonamento no treino; misturar as duas formas encolhe as ativações.
+- "Reinicie a seed do gerador antes de cada avaliação." Isso esconde os sorteios extras, mas ainda altera o fluxo de treino depois; o caminho de inferência não deve sortear nada.
+- "Mantenha uma entrada quando o número aleatório for menor que p." Isso mantém uma fração p e descarta o resto, o complemento da máscara pretendida.
 
 ## Taught in
 
-The [training loop lesson](../../../phases/19-capstone-projects/36-training-loop-eval/) requires that evaluation skip gradients and dropout, the [GPT assembly lesson](../../../phases/19-capstone-projects/35-gpt-model-assembly/) places the embedding dropout, and the [inverted dropout practice](../../../practice/inverted-dropout/) checks the identity at inference.
+A [lição de loop de treino](../../../phases/19-capstone-projects/36-training-loop-eval/) exige que a avaliação pule gradientes e dropout, a [lição de montagem do GPT](../../../phases/19-capstone-projects/35-gpt-model-assembly/) posiciona o dropout de embedding, e a [prática de inverted dropout](../../../practice/inverted-dropout/) verifica a identidade na inferência.

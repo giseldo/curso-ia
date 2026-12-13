@@ -1,6 +1,6 @@
 ---
 id: cold-start-anatomy
-title: Break an eight-minute start into its parts
+title: Divida uma inicialização de oito minutos em partes
 card: cost-capacity
 kind: estimate
 level: 3
@@ -16,56 +16,56 @@ related: [cost-capacity/warm-pool-or-cold-start, cost-capacity/autoscale-on-the-
 updated: 2026-11-03
 ---
 
-A pod serving an MoE model on a unified-memory machine took about eight minutes from start to ready. Break that time into its parts, say which parts a restart can skip, and estimate what a warm restart looks like on the same machine.
+Um pod servindo um modelo MoE em uma máquina de memória unificada levou cerca de oito minutos do início até ficar pronto. Divida esse tempo em suas partes, diga quais partes um reinício pode pular e estime como fica um reinício aquecido na mesma máquina.
 
 ## Short answer
 
-Most of the time was the weight load. The manual's log shows about 330 seconds to copy 57 GiB of weights into memory on that machine, one tensor at a time from a file-backed page. The engine init took 127.54 seconds, and it holds the two CUDA graph captures of 39 and 38 seconds and a compile share of 18.67 seconds. A restart reuses the compile cache and nothing else, so a warm restart on that machine is only a little shorter than the cold one, unless the weights are staged in host memory or a process snapshot exists, which a field report took from a cold start of 695 seconds to 9.6 seconds.
+A maior parte do tempo foi o carregamento dos pesos. O log do manual mostra cerca de 330 segundos para copiar 57 GiB de pesos para a memória nessa máquina, um tensor por vez a partir de uma página apoiada em arquivo. A inicialização do motor levou 127.54 segundos e inclui as duas capturas de grafos CUDA de 39 e 38 segundos e uma fatia de compilação de 18.67 segundos. Um reinício reaproveita o cache de compilação e nada mais, então um reinício aquecido nessa máquina é apenas um pouco menor que o frio, a menos que os pesos estejam preparados em memória do host ou exista um snapshot de processo, que um relato de campo levou de um cold start de 695 segundos para 9.6 segundos.
 
 ## Full answer
 
-### The parts, from the startup log
+### As partes, a partir do log de inicialização
 
-| Phase | Measured | Where it is logged |
+| Fase | Medido | Onde aparece no log |
 |---|---|---|
-| weight load | 56.93 GiB in about 330 seconds | the model loading line |
-| engine init, profile, KV cache, warmup, with both graph captures | 127.54 seconds, of which compilation 18.67 | the init engine line |
-| first graph capture, inside engine init | 39 seconds, 1.17 GiB | the first graph capturing line |
-| second graph capture, inside engine init | 38 seconds, 0.31 GiB | the second graph capturing line |
+| carregamento de pesos | 56.93 GiB em cerca de 330 segundos | linha de model loading |
+| init do motor, perfil, KV cache, warmup, com ambas as capturas | 127.54 segundos, dos quais compilação 18.67 | linha de init engine |
+| primeira captura de grafo, dentro do init do motor | 39 segundos, 1.17 GiB | primeira linha de graph capturing |
+| segunda captura de grafo, dentro do init do motor | 38 segundos, 0.31 GiB | segunda linha de graph capturing |
 
-The two captures finish before the init line, so they are part of its 127.54 seconds. Do not add them to it.
+As duas capturas terminam antes da linha de init, então fazem parte dos 127.54 segundos. Não as some por fora.
 
-The server reported ready about eight minutes after it read its arguments. The load alone is more than two thirds of it.
+O servidor reportou pronto cerca de oito minutos depois de ler seus argumentos. Só o carregamento representa mais de dois terços disso.
 
-### Why the load is slow on this machine
+### Por que o carregamento é lento nesta máquina
 
-Each tensor is copied from the memory-mapped weights file into the GPU allocation. On this platform an open issue measured about 1.7 ms per tensor copied from the file view, against about 0.2 ms for a copy that starts in host memory. The release that the manual pins saved about 25 seconds with an indexed lookup of expert names, and the per-tensor copy cost stays. The manual's advice: keep the weights on local NVMe, not on a network mount, and start the server once and keep it running.
+Cada tensor é copiado do arquivo de pesos mapeado em memória para a alocação da GPU. Nesta plataforma, uma issue aberta mediu cerca de 1.7 ms por tensor copiado da visão de arquivo, contra cerca de 0.2 ms para uma cópia que começa na memória do host. A release que o manual fixa economizou cerca de 25 segundos com uma busca indexada dos nomes de experts, e o custo de cópia por tensor permanece. O conselho do manual: mantenha os pesos em NVMe local, não em montagem de rede, e inicie o servidor uma vez e mantenha-o rodando.
 
-### What a restart skips
+### O que um reinício pula
 
-The compile cache lives under the engine's cache directory. Keep it on a persistent volume, and a later start reads it, so the compile share shrinks. SGLang points all of its kernel caches into one directory for the same reason, and the manual mounts it on a volume that survives the pod. The graph captures and the weight load repeat on every start. So the honest estimate for a warm restart on this machine is the cold start minus the compile share, which is still several minutes.
+O cache de compilação fica sob o diretório de cache do motor. Mantenha-o em um volume persistente e uma inicialização posterior o lê, reduzindo a fatia de compilação. O SGLang aponta todos os seus caches de kernel para um único diretório pelo mesmo motivo, e o manual o monta em um volume que sobrevive ao pod. As capturas de grafos e o carregamento de pesos se repetem em todo início. Portanto, a estimativa honesta para um reinício aquecido nesta máquina é o cold start menos a fatia de compilação, o que ainda dá vários minutos.
 
-### Getting under a minute
+### Chegando abaixo de um minuto
 
-The lesson on cold starts maps each phase to a layer: a pre-seeded image removes the image pull, model streaming roughly halves the weight load, and a GPU memory snapshot restores the loaded state about ten times faster than a reload. The SGLang manual quotes a field report with the same shape on a different engine and eight GPUs: a cold start of 695 seconds with 531 of them in weight loading, 88 seconds with kernel caches kept, and 9.6 seconds with a process checkpoint and the weights staged in host memory. Below a minute means a snapshot or staged weights, not a faster disk.
+A lição sobre cold starts associa cada etapa a uma camada: uma imagem pré-carregada elimina o pull da imagem, streaming de modelo reduz o carregamento de pesos pela metade aproximadamente, e um snapshot de memória de GPU restaura o estado carregado cerca de dez vezes mais rápido que um recarregamento. O manual do SGLang cita um relato de campo com o mesmo formato em outro motor e oito GPUs: um cold start de 695 segundos com 531 deles carregando pesos, 88 segundos mantendo caches de kernel e 9.6 segundos com checkpoint de processo e pesos preparados em memória do host. Abaixo de um minuto exige snapshot ou pesos preparados em memória, não um disco mais rápido.
 
-### What the number sets
+### O que esse número define
 
-The Kubernetes example in the vLLM manual gives the startup probe checks at 10 second intervals across a 15 minute window, and tells you to set the window from your own measured cold start. An autoscaler needs a stabilization window at least as long, and the interactive path needs a warm replica, because no scale-out helps inside an eight-minute window.
+O exemplo de Kubernetes no manual do vLLM dá à startup probe checagens em intervalos de 10 segundos ao longo de uma janela de 15 minutos e orienta definir a janela a partir do seu próprio cold start medido. Um autoscaler precisa de uma janela de estabilização pelo menos tão longa quanto isso, e o caminho interativo precisa de uma réplica aquecida, porque nenhum scale-out ajuda dentro de uma janela de oito minutos.
 
 ## Follow-ups
 
-- **Level 3:** Which phase dominates on this machine, and why? Expected: the weight load at about 330 seconds, because each tensor is copied from a file-backed page, which is slow on this platform.
-- **Level 3:** What does a persistent compile cache save on a restart? Expected: the compile share of the engine init, 18.67 seconds here. The weight load and the graph captures remain.
-- **Level 4:** How do you get the restart under a minute? Expected: a process checkpoint or GPU memory snapshot with the weights staged in host memory, which the field report took to 9.6 seconds. A faster disk alone does not get there.
-- **Level 4:** What does an eight-minute start imply for the probes and the autoscaler? Expected: a startup probe window longer than eight minutes, a stabilization window at least as long, and a warm replica for the interactive path.
+- **Level 3:** Qual fase domina nesta máquina e por quê? Expected: o carregamento de pesos em cerca de 330 segundos, porque cada tensor é copiado de uma página apoiada em arquivo, o que é lento nesta plataforma.
+- **Level 3:** O que um cache de compilação persistente economiza em um reinício? Expected: a fatia de compilação do init do motor, 18.67 segundos aqui. O carregamento de pesos e as capturas de grafos permanecem.
+- **Level 4:** Como levar o reinício para menos de um minuto? Expected: um checkpoint de processo ou snapshot de memória de GPU com os pesos preparados em memória do host, que no relato de campo caiu para 9.6 segundos. Só um disco mais rápido não chega lá.
+- **Level 4:** O que uma inicialização de oito minutos implica para as probes e para o autoscaler? Expected: uma janela de startup probe maior que oito minutos, uma janela de estabilização pelo menos tão longa quanto e uma réplica aquecida para o caminho interativo.
 
 ## Wrong answers
 
-- "The compile is the slow part, use eager mode." The compile share was 18.67 seconds of an eight-minute start, and eager mode costs decode speed on every request afterwards.
-- "A faster GPU loads faster." The load was bound by the copy path from the file view, not by the GPU.
-- "Restart often to pick up configuration changes." Each restart pays the full load. The manual's advice is to start once and keep the server running.
+- "A compilação é a parte lenta, use modo eager." A fatia de compilação foi 18.67 segundos de uma inicialização de oito minutos, e o modo eager custa velocidade de decode em toda requisição depois.
+- "Uma GPU mais rápida carrega mais rápido." O carregamento estava limitado pelo caminho de cópia a partir da visão de arquivo, não pela GPU.
+- "Reiniciar com frequência para pegar mudanças de configuração." Cada reinício paga o carregamento completo. O conselho do manual é iniciar uma vez e manter o servidor rodando.
 
 ## Taught in
 
-The [unified memory section of vLLM 101](../../../manuals/vllm-101/sections/2-3-size-memory-on-a-dgx-spark.md) explains the slow weight load, the [compile section](../../../manuals/vllm-101/sections/4-3-keep-cuda-graphs-and-compile-on.md) reads the capture and compile times, the [production section](../../../manuals/vllm-101/sections/7-2-run-vllm-in-production.md) keeps the compile cache, the [operating section of SGLang 101](../../../manuals/sglang-101/sections/7-1-operating-sglang.md) reports the warm and checkpointed starts, and the [cold start lesson](../../../phases/17-infrastructure-and-production/10-cold-start-mitigation/) maps each phase to a mitigation.
+A [seção de memória unificada do vLLM 101](../../../manuals/vllm-101/sections/2-3-size-memory-on-a-dgx-spark.md) explica o carregamento lento de pesos, a [seção de compilação](../../../manuals/vllm-101/sections/4-3-keep-cuda-graphs-and-compile-on.md) lê os tempos de captura e compilação, a [seção de produção](../../../manuals/vllm-101/sections/7-2-run-vllm-in-production.md) preserva o cache de compilação, a [seção de operação do SGLang 101](../../../manuals/sglang-101/sections/7-1-operating-sglang.md) relata as inicializações aquecidas e com checkpoint, e a [lição de mitigação de cold start](../../../phases/17-infrastructure-and-production/10-cold-start-mitigation/) mapeia cada fase para uma mitigação.

@@ -1,6 +1,6 @@
 ---
 id: a-worker-died-mid-run
-title: A worker died mid-run, and the user paid for the run
+title: Um worker morreu no meio da execução e o usuário pagou
 card: multi-agent
 kind: design
 level: 3
@@ -16,15 +16,15 @@ related: []
 updated: 2026-11-03
 ---
 
-Your multi-agent prototype runs in one process with an in-memory event loop. In production, runs last hours while they wait for human input, worker processes crash and lose everything, peak load is ten times the average, and users are charged per run so a retried side effect is a double charge. Design the layer that goes under the agents, and say what you would build first.
+Seu protótipo multiagente roda em um único processo com um event loop em memória. Em produção, execuções duram horas enquanto aguardam entrada humana, processos worker travam e perdem tudo, o pico de carga é dez vezes a média e os usuários são cobrados por execução, então um efeito colateral reexecutado gera cobrança dupla. Projete a camada que fica abaixo dos agentes e diga o que você construiria primeiro.
 
 ## Short answer
 
-Put a durable execution layer under the agents: persist the full run state after each step under a run id, so that when a worker crashes its lease expires and any other worker resumes from the last checkpoint. That needs serializable state, a deterministic resume, and idempotent side effects. For the charge, use a deduplication key per run and an outbox so that side effects are written as intent first and executed once, use asynchronous I/O for the model calls, and deploy new versions beside old ones so that in-flight runs are never killed. Build the simplest version first, a web service with a relational database, and adopt a workflow engine when a measured problem demands it.
+Coloque uma camada de execução durável abaixo dos agentes: persista o estado completo da execução após cada passo sob um id de execução, para que quando um worker travar seu lease expire e qualquer outro worker retome a partir do último checkpoint. Isso exige estado serializável, retomada determinística e efeitos colaterais idempotentes. Para a cobrança, use uma chave de deduplicação por execução e um outbox para que efeitos colaterais sejam gravados primeiro como intenção e executados uma vez, use I/O assíncrono para as chamadas de modelo e implante novas versões ao lado das antigas para que execuções em andamento nunca sejam mortas. Construa primeiro a versão mais simples, um serviço web com um banco de dados relacional, e adote um motor de workflow quando um problema medido exigir.
 
 ## Full answer
 
-### The resume path
+### O caminho de retomada
 
 ```text
 worker crashes mid-step
@@ -34,55 +34,55 @@ worker crashes mid-step
   -> no duplicate side effect
 ```
 
-Three requirements make this work:
+Três requisitos fazem isso funcionar:
 
-1. **Serializable state.** Everything the agent holds must be persistable. A closure with a live database connection does not survive a crash.
-2. **Deterministic resume.** Given the same state and the same inputs, the agent takes the same actions, or defers to a recorded result for the model calls.
-3. **Idempotent side effects.** Every external call carries a key, or writes to a table first and is executed by a separate process.
+1. **Estado serializável.** Tudo o que o agente mantém deve poder ser persistido. Uma closure com uma conexão ativa de banco de dados não sobrevive a um crash.
+2. **Retomada determinística.** Dados o mesmo estado e as mesmas entradas, o agente toma as mesmas ações, ou recorre a um resultado gravado para as chamadas de modelo.
+3. **Efeitos colaterais idempotentes.** Toda chamada externa carrega uma chave, ou grava primeiro em uma tabela e é executada por um processo separado.
 
-Graph runtimes write a checkpoint after each step under a thread id. Workflow engines write after each activity. Event-sourced runtimes keep a journal. The pattern is the same.
+Runtimes baseados em grafo gravam um checkpoint após cada passo sob um thread id. Motores de workflow gravam após cada atividade. Runtimes orientados a eventos mantêm um journal. O padrão é o mesmo.
 
-### The waiting run
+### A execução em espera
 
-A run that waits hours for a human must not hold a worker. The runtime persists the run, releases the worker, and any worker resumes when the input arrives. That is what makes the checkpoint the unit of the system rather than the process.
+Uma execução que aguarda horas por um humano não deve prender um worker. O runtime persiste a execução, libera o worker e qualquer worker retoma quando a entrada chega. É isso que torna o checkpoint a unidade do sistema, e não o processo.
 
-### Exactly once, effectively
+### Exatamente uma vez, efetivamente
 
-At-least-once delivery plus an idempotent consumer is the only kind of exactly-once you get.
+Entrega pelo menos uma vez (at-least-once) mais um consumidor idempotente é o único tipo de exatamente-uma-vez que você consegue.
 
-| Move | What it does |
+| Movimento | O que faz |
 |---|---|
-| Deduplication key per run | Included in every side-effect call so a retry is recognized |
-| Outbox | Intent is written to a table, and a separate executor performs it and marks it done |
-| Compensating transaction | When the effect succeeded and the tracking write failed, schedule the reverse |
+| Chave de deduplicação por execução | Incluída em toda chamada de efeito colateral para que uma retentativa seja reconhecida |
+| Outbox | A intenção é gravada em uma tabela e um executor separado a executa e marca como concluída |
+| Transação compensatória | Quando o efeito teve sucesso e a gravação de rastreamento falhou, agende a operação reversa |
 
-These are database patterns. The only agent-specific tax is that model calls are slow.
+Esses são padrões de banco de dados. A única taxa específica de agentes é que chamadas de modelo são lentas.
 
-### Concurrency
+### Concorrência
 
-Model calls are I/O bound, and a thread waiting for the next token is idle 99 percent of the time. At 10,000 concurrent calls, threads of about 1 MB each need about 10 GB for stacks alone, while cooperative fibers fit in one process. Use asynchronous I/O for the model layer and threads or processes only for CPU-bound work such as embedding.
+Chamadas de modelo são limitadas por I/O (I/O bound), e uma thread esperando pelo próximo token fica ociosa 99 por cento do tempo. A 10,000 chamadas concorrentes, threads de cerca de 1 MB cada precisam de cerca de 10 GB apenas para stacks, enquanto fibras cooperativas cabem em um processo. Use I/O assíncrono para a camada de modelo e threads ou processos apenas para trabalho limitado por CPU, como embeddings.
 
 ### Deploys
 
-Long-running stateful agents cannot be hot-swapped. Run several versions of the runtime at once, send a slice of new runs to the new version, and retire the old version when its runs finish.
+Agentes com estado de longa duração não podem sofrer hot-swap. Execute várias versões do runtime ao mesmo tempo, envie uma fatia das novas execuções para a nova versão e aposente a versão antiga quando suas execuções terminarem.
 
-### What to build first
+### O que construir primeiro
 
-The lesson's counterpoint is that most teams over-engineer before they measure. A web service and a relational database, with each run as a row, optimistic concurrency on the state, a simple background worker and application-level retries, carries loads under about 100 concurrent runs on manageable tasks. Adopt a durable-execution engine when you hit a concrete problem the simple design cannot solve: hour-long waits at scale, cross-region coordination, or complex compensation policies.
+O contraponto da lição é que a maioria das equipes faz over-engineering antes de medir. Um serviço web e um banco de dados relacional, com cada execução como uma linha, concorrência otimista no estado, um worker simples em segundo plano e retentativas em nível de aplicação, sustenta cargas abaixo de cerca de 100 execuções concorrentes em tarefas gerenciáveis. Adote um motor de execução durável quando encontrar um problema concreto que o desenho simples não resolva: esperas de horas em escala, coordenação entre regiões ou políticas complexas de compensação.
 
 ## Follow-ups
 
-- **Level 3:** Why is the model call the hard part of deterministic resume? Expected: it is not deterministic, so the resume must replay the recorded result of the call rather than make it again.
-- **Level 3:** What does the lease do? Expected: it marks a run as owned by one worker for a bounded time, so a crash frees the run for another worker without two workers running it at once.
-- **Level 4:** How do you test the outbox? Expected: run the same side effect twice through the executor and assert one external call, then crash the executor between the effect and the mark and assert that the compensation or the idempotent redo leaves one effect.
-- **Level 4:** Which feature of a workflow engine is hardest to replicate by hand, and is that a reason to adopt it? Expected: a reasoned pick such as durable timers for hour-long waits or compensation policies, with the rule that adoption follows a measured failure of the simple design.
+- **Level 3:** Por que a chamada de modelo é a parte difícil da retomada determinística? Expected: ela não é determinística, então a retomada precisa reproduzir o resultado gravado da chamada em vez de fazê-la novamente.
+- **Level 3:** O que o lease faz? Expected: ele marca uma execução como pertencente a um worker por um tempo limitado, para que um crash libere a execução para outro worker sem que dois workers a executem ao mesmo tempo.
+- **Level 4:** Como você testa o outbox? Expected: execute o mesmo efeito colateral duas vezes pelo executor e verifique uma única chamada externa, depois derrube o executor entre o efeito e a marcação e verifique que a compensação ou a reexecução idempotente deixa um único efeito.
+- **Level 4:** Qual recurso de um motor de workflow é mais difícil de replicar manualmente, e isso é motivo para adotá-lo? Expected: uma escolha fundamentada como timers duráveis para esperas de horas ou políticas de compensação, com a regra de que a adoção segue uma falha medida do desenho simples.
 
 ## Wrong answers
 
-- "Retry the whole run from the start when a worker dies." That repeats every side effect that already happened, which is the double charge in the prompt.
-- "Use a thread per run; it is simpler." Threads idle while they wait for tokens, and at ten thousand concurrent calls the stacks alone exhaust memory.
-- "Adopt a workflow engine on day one to be safe." The simple design carries about a hundred concurrent runs, and the engine's ceremony costs time until a measured problem pays for it.
+- "Reexecute tudo desde o início quando um worker morrer." Isso repete todo efeito colateral que já aconteceu, que é a cobrança dupla do enunciado.
+- "Use uma thread por execução; é mais simples." Threads ficam ociosas enquanto esperam tokens, e a dez mil chamadas concorrentes apenas as stacks esgotam a memória.
+- "Adote um motor de workflow no primeiro dia para garantir." O desenho simples sustenta cerca de cem execuções concorrentes, e a cerimônia do motor custa tempo até que um problema medido justifique o custo.
 
 ## Taught in
 
-The [production scaling lesson](../../../phases/16-multi-agent-and-swarms/22-production-scaling-queues-checkpoints/) builds the checkpoint store, the per-agent queue and the asynchronous demo, and lands the start-simple rule.
+A [lição de escala em produção](../../../phases/16-multi-agent-and-swarms/22-production-scaling-queues-checkpoints/) constrói o armazenamento de checkpoints, a fila por agente e a demonstração assíncrona, e estabelece a regra de começar simples.

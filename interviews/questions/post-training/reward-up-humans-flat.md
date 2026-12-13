@@ -1,6 +1,6 @@
 ---
 id: reward-up-humans-flat
-title: The reward climbs and the human ratings do not
+title: A recompensa sobe e as avaliações humanas não
 card: post-training
 kind: debug
 level: 3
@@ -16,17 +16,17 @@ related: [post-training/kl-penalty-purpose]
 updated: 2026-11-03
 ---
 
-Four days into a PPO run, the mean score from the reward model keeps climbing. A blind human rating of samples from each checkpoint is flat, and the last two checkpoints read slightly worse. The team wants to keep training because the curve looks great. What do you say?
+Quatro dias após iniciar uma execução de PPO, a pontuação média da rede de recompensa continua subindo. Uma revisão cega feita por pessoas em amostras de cada checkpoint está estagnada, e os dois últimos checkpoints parecem um pouco piores. A equipe quer continuar treinando porque a curva está ótima. O que você diz?
 
 ## Short answer
 
-Stop, and treat it as reward hacking. The policy has found outputs that the reward model scores high but people do not prefer, because the reward model is a finite proxy with blind spots. Read the KL to the reference and the length and format of recent samples; a KL that climbs with the reward and answers that grow longer or more formulaic confirm it. Roll back to the checkpoint where the human rating peaked, raise the KL coefficient or stop earlier, and widen the reward model's training data to cover what the policy exploited.
+Pare e trate como reward hacking. A política encontrou saídas que a rede de recompensa pontua alto mas que pessoas não preferem, porque essa rede funciona como um proxy finito com pontos cegos. Leia a KL até a referência e o comprimento e formato das amostras recentes; uma KL que sobe junto com a recompensa e respostas que ficam mais longas ou mais formuláicas confirmam isso. Reverta para o checkpoint onde a avaliação humana atingiu o pico, aumente o coeficiente KL ou pare mais cedo, e amplie os dados de treino da rede de pontuação para cobrir o que a política explorou.
 
 ## Full answer
 
-### The signature
+### A assinatura
 
-Reward up, human eval flat or down. The reward model was trained on in-distribution answers; the policy under optimization leaves that distribution and the reward model extrapolates. The RLHF lesson's table of what real pipelines saw:
+Recompensa subindo, avaliação humana estagnada ou caindo. O modelo de recompensa foi treinado em respostas dentro da distribuição; a política sob otimização sai dessa distribuição e a rede de pontuação extrapola. A tabela da lição de RLHF sobre o que pipelines reais viram:
 
 | Failure | What the samples show | Why the reward model liked it |
 |---|---|---|
@@ -35,38 +35,38 @@ Reward up, human eval flat or down. The reward model was trained on in-distribut
 | Hedging | no commitment to an answer | hedged answers are rarely marked wrong |
 | Format gaming | headers and bullets everywhere | formatted answers looked polished |
 
-### The checks
+### As verificações
 
-1. The mean KL to the reference per answer. The warning line in the lesson on reward modeling is 5 to 10 nats summed over tokens; past it, the policy has drifted far from SFT.
-2. The response length by checkpoint. Length hacking is the most common form.
-3. Fifty samples read side by side across checkpoints. The failure modes above are visible to the eye.
-4. The blind human eval you already have. Keep it blind and held out; it is the one measure the policy cannot game.
+1. A KL média até a referência por resposta. A linha de alerta na lição de reward modeling é de 5 a 10 nats somados sobre tokens; além disso, a política se afastou muito do SFT.
+2. O comprimento da resposta por checkpoint. Hacking de comprimento é a forma mais comum.
+3. Cinquenta amostras lidas lado a lado entre checkpoints. Os modos de falha acima são visíveis a olho nu.
+4. A avaliação humana cega que você já tem. Mantenha-a cega e reservada; é a única medida que a política não consegue burlar.
 
-### The fixes
+### As correções
 
-- Roll back to the best checkpoint by human rating; the reward curve is not the objective.
-- Raise beta, or use an adaptive beta with a target KL, so that the policy pays more to leave the reference.
-- Normalize the reward for length, or add a length-aware term.
-- Add the exploited answers, rated by people, to the reward model's data, retrain it, and continue from the rollback.
-- Train more than one reward model on different data; one exploit rarely fits all of them.
+- Reverta para o melhor checkpoint pela avaliação humana; a curva de recompensa não é o objetivo.
+- Aumente beta, ou use um beta adaptativo com uma KL alvo, para que a política pague mais caro para sair da referência.
+- Normalize a recompensa pelo comprimento, ou adicione um termo sensível ao comprimento.
+- Adicione as respostas exploradas, avaliadas por pessoas, aos dados do modelo de recompensa, retreine-o e continue a partir do rollback.
+- Treine mais de um modelo de recompensa em dados diferentes; uma brecha raramente engana todos eles.
 
-### Why the curve is not the goal
+### Por que a curva não é a meta
 
-The reward model is a statistical proxy for a sample of human rankings, not for human values. Optimizing a proxy hard enough finds its errors. Every alignment pipeline since has carried a blind human eval for that reason.
+A rede de recompensa funciona como um proxy estatístico para um subconjunto de preferências humanas, não para valores humanos. Otimizar um proxy com força suficiente encontra seus erros. Todo pipeline de alinhamento desde então carrega uma avaliação humana cega por esse motivo.
 
 ## Follow-ups
 
-- **Level 3:** How do you tell reward hacking from a reward model that is right and raters who are wrong? Expected: read the samples; if people consistently dislike what scores high, the proxy is wrong, because the raters define the objective.
-- **Level 3:** The reward model is small to save compute. Does that matter here? Expected: yes; a reward model that cannot represent the policy's outputs has more blind spots, and the lessons warn against one smaller than the policy.
-- **Level 4:** You switch to DPO to get rid of the reward model. Does the problem go away? Expected: no; the implicit reward can be over-optimized the same way, with the same peak-and-collapse curve, so the blind eval and early stopping stay.
-- **Level 4:** Design a guard that stops a run on its own. Expected: a held-out human or trusted-judge eval on a fixed prompt set at each checkpoint, a KL budget, and a stop rule for an eval that falls while the reward rises.
+- **Level 3:** Como distinguir reward hacking de uma rede de recompensa que está certa e avaliadores que estão errados? Expected: leia as amostras; se pessoas consistentemente desgostam do que pontua alto, o proxy está errado, porque os avaliadores definem o objetivo.
+- **Level 3:** A rede de recompensa é pequena para economizar computação. Isso importa aqui? Expected: sim; um modelo de recompensa que não consegue representar as saídas da política tem mais pontos cegos, e as lições alertam contra um menor que a política.
+- **Level 4:** Você muda para DPO para se livrar do modelo de recompensa. O problema desaparece? Expected: não; a recompensa implícita pode ser super-otimizada da mesma forma, com a mesma curva de pico e colapso, então a avaliação cega e a parada antecipada permanecem.
+- **Level 4:** Projete uma proteção que interrompa uma execução por conta própria. Expected: uma avaliação humana ou com juiz confiável reservada em um conjunto fixo de prompts a cada checkpoint, um orçamento de KL e uma regra de parada para uma avaliação que cai enquanto a recompensa sobe.
 
 ## Wrong answers
 
-- "The human raters are noisy; trust the reward model." The reward model was fit to those raters; when they disagree with it on new samples, the model is extrapolating wrong.
-- "Lower beta so the policy can find even better answers." A lower beta lets the policy move further from the distribution the reward model knows, which is the cause of the problem.
-- "Keep training; the human eval will catch up." The lessons describe a plateau or a decline in human ratings while the reward climbs; more steps make the exploit stronger.
+- "Os avaliadores humanos são ruidosos; confie no modelo de recompensa." O modelo de recompensa foi ajustado àqueles avaliadores; quando eles discordam dele em amostras novas, o modelo está extrapolando errado.
+- "Abaixe beta para que a política possa encontrar respostas ainda melhores." Um beta menor deixa a política se afastar mais da distribuição que o modelo de recompensa conhece, que é a causa do problema.
+- "Continue treinando; a avaliação humana vai alcançar." As lições descrevem um platô ou queda nas avaliações humanas enquanto a recompensa sobe; mais passos tornam a exploração mais forte.
 
 ## Taught in
 
-The [reward modeling lesson](../../../phases/09-reinforcement-learning/09-reward-modeling-rlhf/) names reward hacking and length hacking as the top pitfalls, the [RLHF lesson](../../../phases/10-llms-from-scratch/07-rlhf/) tabulates the failure modes, and the [alignment signal lesson](../../../phases/18-ethics-safety-alignment/01-instruction-following-alignment-signal/) explains why the reward model is a proxy for a sample of rankings.
+A [lição de modelagem de recompensa](../../../phases/09-reinforcement-learning/09-reward-modeling-rlhf/) nomeia reward hacking e hacking de comprimento como as principais armadilhas, a [lição de RLHF](../../../phases/10-llms-from-scratch/07-rlhf/) tabela os modos de falha, e a [lição de sinal de alinhamento](../../../phases/18-ethics-safety-alignment/01-instruction-following-alignment-signal/) explica por que o modelo de recompensa é um proxy para uma amostra de rankings.

@@ -1,6 +1,6 @@
 ---
 id: a-login-fix-touched-five-files
-title: A login fix touched five files
+title: Uma correção de login mexeu em cinco arquivos
 card: agents
 kind: debug
 level: 2
@@ -16,57 +16,57 @@ related: [agents/tests-passed-but-nothing-ran]
 updated: 2026-11-03
 ---
 
-The task given to the agent was to fix one login bug. The diff changes the login route, an email helper, the database driver, the README and the release script. The transcript gives a plausible reason for each change. The reviewer rejects the pull request and asks you what went wrong and how to stop it. What do you say?
+A tarefa dada ao agente era corrigir um bug de login. O diff altera a rota de login, um helper de e-mail, o driver de banco de dados, o README e o script de release. A transcrição apresenta um motivo plausível para cada alteração. O revisor rejeita o pull request e pergunta a você o que deu errado e como evitar que aconteça de novo. O que você responde?
 
 ## Short answer
 
-This is scope creep, and it is hard to see because the agent explains each step in good faith. The fix is not a stricter prompt. It is a contract on disk that lists the files the task may change and the files it must never change, plus a check that compares the final diff with that contract. The check runs before the gate, and a write to a forbidden path blocks the task.
+Isso é aumento de escopo, e é difícil de perceber porque o agente explica cada passo de boa-fé. A solução não é um prompt mais rígido. É um contrato em disco que lista os arquivos que a tarefa pode alterar e os arquivos que ela nunca deve alterar, mais uma checagem que compara o diff final com esse contrato. A checagem roda antes do gate, e uma escrita em um caminho proibido bloqueia a tarefa.
 
 ## Full answer
 
-### Why the prompt did not hold
+### Por que o prompt não segurou
 
-Each change had a local reason. The model does not know where the task ends, so it extends the task every time it finds something related. "Stay in scope" in a prompt is a wish. A file that says what in scope means is a check.
+Cada alteração tinha um motivo local. O modelo não sabe onde a tarefa termina, então ele estende a tarefa toda vez que encontra algo relacionado. "Fique no escopo" dentro de um prompt é um desejo. Um arquivo que diz o que significa estar no escopo é uma verificação.
 
-### The scope contract
+### O contrato de escopo
 
-| Field | Purpose |
+| Campo | Finalidade |
 |---|---|
-| `task_id` | Points at the task on the board |
-| `goal` | One sentence that a reviewer can verify |
-| `allowed_files` | Globs the agent may write |
-| `forbidden_files` | Globs the agent must not touch, even by accident |
-| `acceptance_criteria` | Commands or assertion lines that prove done |
-| `rollback_plan` | One paragraph an operator can run if the task must be halted |
-| `approvals_required` | Actions outside scope that need a human sign-off |
+| `task_id` | Aponta para a tarefa no quadro |
+| `goal` | Uma frase que um revisor consiga verificar |
+| `allowed_files` | Globs que o agente pode gravar |
+| `forbidden_files` | Globs que o agente não deve tocar, nem por acidente |
+| `acceptance_criteria` | Comandos ou linhas de asserção que provam que terminou |
+| `rollback_plan` | Um parágrafo que um operador possa executar se a tarefa precisar ser interrompida |
+| `approvals_required` | Ações fora do escopo que exigem aprovação humana |
 
-Two rules about the fields. First, a contract without `forbidden_files` is incomplete, because the negative space is half the contract. Second, use globs and not raw paths, so that a file move between sessions does not void the contract.
+Duas regras sobre os campos. Primeiro, um contrato sem `forbidden_files` é incompleto, porque o espaço negativo é metade do contrato. Segundo, use globs e não caminhos fixos, para que mover um arquivo entre sessões não invalide o contrato.
 
-### The check
+### A verificação
 
-The checker reads the diff, the allowed globs and the forbidden globs, and returns the violations, the in-scope files and the off-scope files. For this pull request it reports the release script as a forbidden write and the README, the email helper and the driver as off-scope writes. Severity differs by path family: an off-scope write under `docs/**` is a warning, and a write under `scripts/**`, `migrations/**` or production config is always a block. That asymmetry lives in the contract, because it changes per project and per task.
+O verificador lê o diff, os globs permitidos e os globs proibidos, e devolve as violações, os arquivos dentro do escopo e os arquivos fora do escopo. Para este pull request ele reporta o script de release como escrita proibida e o README, o helper de e-mail e o driver como escritas fora do escopo. A severidade varia por família de caminho: uma escrita fora do escopo em `docs/**` é um aviso, enquanto uma escrita em `scripts/**`, `migrations/**` ou configuração de produção é sempre um bloqueio. Essa assimetria mora no contrato, porque muda por projeto e por tarefa.
 
-### Make it survive the team
+### Faça o processo sobreviver no time
 
-A gate that fails on every small slip gets switched off. Give each task a violation budget so that minor slips surface as warnings, and only a budget overrun blocks the merge. One practitioner who wrote scope contracts before each run reported that the rabbit-hole rate fell from 52 percent to 21 percent in three weeks, with the same agent.
+Um gate que falha em qualquer deslize pequeno acaba sendo desligado. Dê a cada tarefa um orçamento de violações para que deslizes menores apareçam como avisos, e apenas estourar o orçamento bloqueie o merge. Um engenheiro que escreveu contratos de escopo antes de cada execução relatou que a taxa de desvio de foco caiu de 52 por cento para 21 por cento em três semanas, com o mesmo agente.
 
-### The second altitude
+### A segunda altitude
 
-A contract bounds one task, not the project. An agent can respect the login contract and then start a settings page on the next turn. A `feature_list.json` with at most one feature `in_progress` closes that gap. The task contract's allowed files must sit inside what the active feature touches.
+Um contrato delimita uma tarefa, não o projeto. Um agente pode respeitar o contrato do login e começar uma página de configurações no turno seguinte. Um `feature_list.json` com no máximo uma funcionalidade `in_progress` fecha essa brecha. Os arquivos permitidos do contrato da tarefa precisam estar contidos no que a funcionalidade ativa toca.
 
 ## Follow-ups
 
-- **Level 2:** The agent needed a one-line change in the email helper to fix the bug. What should have happened? Expected: the checker flags the off-scope write, the agent opens a question, and a human either grows the contract or asks the agent to back off.
-- **Level 3:** How do you keep the contract valid when a refactor moves the login code? Expected: write the globs by pattern such as `app/**/login*.py`, not by exact path, and archive the contract when the task closes.
-- **Level 3:** Two contracts apply to one diff, one for the project and one for the task. What is the merge rule? Expected: least privilege, so intersect the allowed globs, union the forbidden globs, and take the most restrictive time budget.
-- **Level 4:** File globs are not the only scope dimension. What else belongs in the contract? Expected: a wall-clock budget and a network egress allowlist, because an agent can stay inside its files and still call a service that was not part of the task.
+- **Level 2:** O agente precisava de uma alteração de uma linha no helper de e-mail para corrigir o bug. O que deveria ter acontecido? Expected: o verificador sinaliza a escrita fora do escopo, o agente abre uma pergunta e um humano amplia o contrato ou pede para o agente recuar.
+- **Level 3:** Como manter o contrato válido quando uma refatoração move o código de login? Expected: escreva os globs por padrão como `app/**/login*.py`, não por caminho exato, e arquive o contrato quando a tarefa encerrar.
+- **Level 3:** Dois contratos se aplicam a um mesmo diff, um do projeto e outro da tarefa. Qual é a regra de junção? Expected: menor privilégio, então faça a interseção dos globs permitidos, a união dos globs proibidos e adote o orçamento de tempo mais restritivo.
+- **Level 4:** Globs de arquivo não são a única dimensão de escopo. O que mais pertence ao contrato? Expected: um orçamento de tempo de relógio e uma allowlist de saída de rede, porque um agente pode ficar dentro dos seus arquivos e ainda assim chamar um serviço que não fazia parte da tarefa.
 
 ## Wrong answers
 
-- "Add a sentence to the prompt that says stay in scope." The agent already believed it was in scope at every step, so the sentence changes nothing without a check.
-- "Review the diff by hand more carefully." Human review caught it this time, after the agent spent the budget, and the point is to catch it before the pull request exists.
-- "Block every write outside the task files." A hard block on a README edit trains the team to disable the gate, so use warnings for low-risk paths and blocks for scripts and migrations.
+- "Adicione uma frase no prompt dizendo para ficar no escopo." O agente já acreditava estar no escopo em cada passo, então a frase não muda nada sem uma checagem.
+- "Revise o diff manualmente com mais cuidado." A revisão humana pegou desta vez, depois que o agente já gastou o orçamento, e o objetivo é pegar antes de o pull request existir.
+- "Bloqueie toda escrita fora dos arquivos da tarefa." Um bloqueio rígido em uma edição de README treina o time a desativar o gate, então use avisos para caminhos de baixo risco e bloqueios para scripts e migrações.
 
 ## Taught in
 
-The [scope contracts lesson](../../../phases/14-agent-engineering/36-scope-contracts/) builds the contract, the diff checker and the feature list.
+A [lição de contratos de escopo](../../../phases/14-agent-engineering/36-scope-contracts/) constrói o contrato, o verificador de diff e a lista de funcionalidades.

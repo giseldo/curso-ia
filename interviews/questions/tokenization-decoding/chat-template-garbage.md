@@ -1,6 +1,6 @@
 ---
 id: chat-template-garbage
-title: The notebook works and the service never stops talking
+title: O notebook funciona e o serviço não para de falar
 card: tokenization-decoding
 kind: debug
 level: 2
@@ -16,25 +16,25 @@ related: [tokenization-decoding/pre-tokenization-regex]
 updated: 2026-11-03
 ---
 
-A fine-tuned chat model answers well in the training notebook. The deployed service, with identical weights, returns rambling text that runs until the token limit. Where do you look first, and what do you expect to find?
+Um modelo de chat com fine-tuning responde bem no notebook de treino. O serviço implantado, com pesos idênticos, retorna texto desconexo que continua até o limite de tokens. Onde você olha primeiro e o que espera encontrar?
 
 ## Short answer
 
-At the flat token sequence the model actually receives, not at the list of messages. A chat model was trained on one exact layout of role markers, special tokens and newlines; a missing newline, a swapped marker or an extra space puts the input outside the training distribution, and the end-of-turn token stops being predicted. Print the token ids of the same request from both paths and diff them, and check that the special tokens arrived as their reserved ids and not as the bytes that spell them.
+Na sequência plana de tokens que o modelo realmente recebe, não na lista de mensagens. Um modelo de chat foi treinado em um layout exato de marcadores de papel, tokens especiais e quebras de linha; uma quebra de linha faltando, um marcador trocado ou um espaço extra coloca a entrada fora da distribuição de treino, e o token de fim de turno deixa de ser previsto. Imprima os ids de token da mesma requisição nos dois caminhos e faça o diff entre eles, e verifique se os tokens especiais chegaram como seus ids reservados e não como os bytes que os soletram.
 
 ## Full answer
 
-### The model never sees the JSON
+### O modelo nunca vê o JSON
 
-The service holds a list of role and content pairs. The model sees one flat sequence built by the chat template, which inserts markers such as a begin-of-text token, a header for each role and an end-of-turn token after each message, with specific newlines between them. Every model family lays this out differently. The template is part of the model, in the same way the vocabulary is.
+O serviço mantém uma lista de pares de papel e conteúdo. O modelo vê uma sequência plana construída pelo chat template, que insere marcadores como um token de início de texto, um cabeçalho para cada papel e um token de fim de turno após cada mensagem, com quebras de linha específicas entre eles. Cada família de modelos organiza isso de forma diferente. O template faz parte do modelo, da mesma forma que o vocabulário.
 
-### The three ways it breaks
+### As três formas como isso quebra
 
-1. **A different template.** The service used a generic layout or an older version. Each message now sits in a frame the model never saw, and the end-of-turn marker it learned is absent or misplaced, so it never predicts the stop token.
-2. **Special tokens spelled out.** Special tokens must be matched exactly before the merge loop and mapped to fixed ids. If the service built the prompt as plain text and encoded it with the allow flag off, the marker string became ordinary bytes and pieces. The model sees text that looks like a marker and is not one.
-3. **Stop token mismatch.** The service stops on the generic end-of-sequence id while the model emits its end-of-turn id. Generation continues past the real end.
+1. **Um template diferente.** O serviço usou um layout genérico ou uma versão mais antiga. Cada mensagem agora fica em uma moldura que o modelo nunca viu, e o marcador de fim de turno que ele aprendeu está ausente ou fora do lugar, então ele nunca prevê o token de parada.
+2. **Tokens especiais soletrados.** Tokens especiais devem ser casados exatamente antes do loop de merge e mapeados para ids fixos. Se o serviço montou o prompt como texto puro e o codificou com a flag de permissão desligada, a string do marcador virou bytes e pedaços comuns. O modelo vê texto que parece um marcador e não é um.
+3. **Incompatibilidade de token de parada.** O serviço para no id genérico de fim de sequência enquanto o modelo emite seu id de fim de turno. A geração continua além do fim real.
 
-### The check that settles it
+### A verificação que resolve
 
 ```text
 ids_notebook = tokenizer(chat_template(messages))
@@ -42,25 +42,25 @@ ids_service  = ids the service sent to the engine
 diff the two lists; the first difference is the bug
 ```
 
-Then decode each id back to its string and look for a marker that decoded as several pieces instead of one reserved id. If the two lists match, the input is fine and the stop token is next: compare the stop ids in the service config with the end-of-turn id that the template puts after each message.
+Depois decodifique cada id de volta para sua string e procure um marcador que decodificou como vários pedaços em vez de um único id reservado. Se as duas listas coincidirem, a entrada está correta e o token de parada é o próximo: compare os ids de parada na configuração do serviço com o id de fim de turno que o template coloca após cada mensagem.
 
-### The fix
+### A correção
 
-Use the model's own template function, pass special tokens through the reserved-id path, and configure the stop token to the id the template ends a turn with. Freeze the tokenizer file and the template together with the weights.
+Use a função de template do próprio modelo, passe tokens especiais pelo caminho de id reservado e configure o token de parada para o id com que o template encerra um turno. Congele o arquivo do tokenizer e o template junto com os pesos.
 
 ## Follow-ups
 
-- **Level 2:** What does the end-of-turn token do at inference? Expected: it is the model's signal that the answer is complete; the server must stop on that id, or generation runs to the limit.
-- **Level 3:** A user types the literal string of a special token into the chat box. What should happen? Expected: with the allow flag off it becomes ordinary bytes, which is the safe default for user text; with it on, the user could inject a control marker.
-- **Level 3:** How do you test a template implementation? Expected: build the sequence for a fixed message list and compare it id by id with the output of the model's own template code.
-- **Level 4:** The template is correct and the ids still differ between notebook and service. What else? Expected: a different tokenizer file version, a different normalization step, or a different setting for adding special tokens at the start; hash the tokenizer file and compare the flags.
+- **Level 2:** Para que serve o delimitador de encerramento de turno na inferência? Expected: é o sinal do modelo de que a resposta terminou; o servidor deve parar nesse id, ou a geração segue até o limite.
+- **Level 3:** Um usuário digita a string literal de um token especial na caixa de chat. O que deve acontecer? Expected: com a flag de permissão desligada ela vira bytes comuns, o que é o padrão seguro para texto de usuário; com ela ligada, o usuário poderia injetar um marcador de controle.
+- **Level 3:** Como você testa uma implementação de template? Expected: monte a sequência para uma lista fixa de mensagens e compare id por id com a saída do código de template do próprio modelo.
+- **Level 4:** O template está correto e os ids ainda diferem entre notebook e serviço. O que mais pode ser? Expected: uma versão diferente do arquivo do tokenizer, uma etapa de normalização diferente ou uma configuração diferente para adicionar tokens especiais no início; faça o hash do arquivo do tokenizer e compare as flags.
 
 ## Wrong answers
 
-- "The sampling temperature is too high in the service." Temperature changes which token is picked, not whether the stop token is ever predicted; the ids differ before sampling.
-- "The fine-tune overfit." The same weights behave in the notebook; the difference is in the input layout.
-- "Trim the output on the client." That hides the symptom and the model still wastes compute on text it should not generate.
+- "A temperatura de amostragem está alta demais no serviço." A temperatura muda qual token é escolhido, não se o token de parada chega a ser previsto; os ids já diferem antes da amostragem.
+- "O fine-tuning sofreu overfitting." Os mesmos pesos se comportam bem no notebook; a diferença está no layout da entrada.
+- "Corte a saída no cliente." Isso esconde o sintoma e o modelo continua desperdiçando computação em texto que não deveria gerar.
 
 ## Taught in
 
-The [tokenizer build lesson](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) shows the templates and the special-token path, the [BPE capstone](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) explains the allow flag, and the [subword lesson](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) lists the drift and whitespace pitfalls.
+A [lição de construção de tokenizer](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) mostra os templates e o caminho de tokens especiais, o [capstone de BPE](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) explica a flag de permissão, e a [lição de subpalavras](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) lista as armadilhas de drift e espaços em branco.

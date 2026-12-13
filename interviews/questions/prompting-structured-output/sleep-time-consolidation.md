@@ -1,6 +1,6 @@
 ---
 id: sleep-time-consolidation
-title: Move memory consolidation off the critical path
+title: Tire a consolidação de memória do caminho crítico
 card: prompting-structured-output
 kind: tradeoff
 level: 3
@@ -16,47 +16,47 @@ related: [prompting-structured-output/take-home-two-tier-memory, prompting-struc
 updated: 2026-11-03
 ---
 
-An assistant's tail latency climbs because every turn also prunes, summarizes and reconciles its memory before it replies. A proposal moves that work to a second agent that runs while the user is idle. What does the split buy, what does it cost, and what new failure does it create?
+A latência de cauda de um assistente sobe porque cada turno também poda, resume e reconcilia sua memória antes de responder. Uma proposta move esse trabalho para um segundo agente que executa nos momentos de ociosidade do usuário. O que a divisão ganha, o que ela custa e qual nova falha ela cria?
 
 ## Short answer
 
-The split takes the memory work off the critical path, so a reply never waits on consolidation, and the background agent can be a slower and stronger model because nobody is waiting on it. It costs a second agent, a shared block store and the coordination around them. The new failure is silent drift: the background agent rewrites a block and the primary agent never notices, so version the blocks, surface diffs in the trace, and treat the background writer as untrusted when it touches the persona or the safety block.
+A divisão retira as tarefas de memória da rota crítica, então uma resposta nunca espera pela consolidação, e o trabalhador assíncrono pode usar um modelo mais lento e mais forte porque ninguém está esperando por ele. Ela custa um segundo agente, um repositório compartilhado de blocos e a coordenação ao redor deles. A nova falha é o drift silencioso: o processo assíncrono reescreve um bloco e o agente principal nunca percebe, então versione os blocos, exponha diffs no trace e trate esse escritor assíncrono como não confiável quando ele toca no bloco de persona ou no de segurança.
 
 ## Full answer
 
-### What the primary agent keeps
+### O que o agente principal mantém
 
-Three tiers. Core memory is always in the prompt and is made of typed blocks, each with an id, a label, a value, a character limit and a description that tells the model when to edit it: a human block, a persona block, and user-defined blocks such as a task or a safety block. Recall is the conversation history. Archival is the external store. The primary agent serves turns and makes raw writes through `block_append`, `block_replace`, `block_read` and `block_summarize`.
+Três camadas. A memória principal (core memory) está sempre no prompt e é feita de blocos tipados, cada um com um id, um rótulo, um valor, um limite de caracteres e uma descrição que diz ao modelo quando editá-lo: um bloco humano, um bloco de persona e blocos definidos pelo usuário como um bloco de tarefa ou um bloco de segurança. Recall é o histórico da conversa. Archival é o repositório externo. O agente principal atende aos turnos e faz escritas brutas por meio de `block_append`, `block_replace`, `block_read` e `block_summarize`.
 
-### What the background agent does
+### O papel do trabalhador assíncrono
 
-It reads transcripts and context while the user is idle, writes learned context into shared blocks, deduplicates and summarizes, and invalidates contradicted facts. Three properties follow: no latency cost on the reply, a stronger model becomes affordable, and consolidation gets a natural window when nobody is waiting.
+Ele lê transcrições e contexto enquanto o usuário está ocioso, escreve contexto aprendido em blocos compartilhados, remove duplicatas e resume, e invalida fatos contraditos. Três propriedades decorrem disso: nenhum custo de latência na resposta, um modelo mais forte se torna acessível, e a consolidação ganha uma janela natural quando ninguém está esperando.
 
-### The three failures and their guards
+### As três falhas e suas travas
 
-| Failure | Guard |
+| Falha | Trava |
 |---|---|
-| Block bloat: appends hit the character limit | run the summarizer before the write that would pass the cap |
-| Silent drift: a block changes and the primary agent never notices | version blocks, record old value and diff on every write, expose a history per block |
-| Poisoned consolidation: content an attacker can reach lands in core | treat the background agent as an untrusted writer; a change to the persona or the safety block needs a second-agent review before it commits |
+| Inchaço de bloco: acréscimos batem no limite de caracteres | rode o sumarizador antes da escrita que passaria do limite |
+| Drift silencioso: um bloco muda e o agente principal nunca percebe | versione blocos, registre o valor antigo e o diff em toda escrita, exponha um histórico por bloco |
+| Consolidação envenenada: conteúdo que um atacante alcança cai na memória principal | trate o trabalhador assíncrono como escritor não confiável; uma mudança no bloco de persona ou de segurança precisa de revisão de um segundo agente antes de ser confirmada |
 
-### Keep the heavy work in the sleep pass
+### Mantenha o trabalho pesado na passagem ociosa
 
-Deduplication of records whose text overlaps by more than 90 percent belongs in the background pass and never on the critical path; the lesson's exercise is explicit about that.
+Deduplicação de registros cujo texto se sobrepõe em mais de 90 por cento pertence à passagem em segundo plano e nunca ao caminho crítico; o exercício da lição é explícito sobre isso.
 
 ## Follow-ups
 
-- **Level 3:** Why can the background agent use a more expensive model? Expected: it is not latency constrained, so a slower and stronger model is affordable.
-- **Level 3:** A block keeps growing toward its limit. What runs, and when? Expected: the block summarizer, before the write that would push the block over the cap; the trigger threshold trades summarization calls against overflow.
-- **Level 4:** How do you make a background rewrite visible? Expected: version every block, record the old value and a diff on each write, and expose a per-block history so an operator can see why the agent forgot something.
-- **Level 4:** The background agent reads attacker-reachable content. What is the control? Expected: treat it as an untrusted writer; a change to the persona or the safety block needs a second-agent review before it commits.
+- **Level 3:** Por que o processo em background comporta um modelo mais caro? Expected: ele não é restrito por latência, então um modelo mais lento e mais forte é acessível.
+- **Level 3:** Um bloco continua crescendo em direção ao limite. O que roda, e quando? Expected: o sumarizador de bloco, antes da escrita que empurraria o bloco além do limite; o limiar de disparo troca chamadas de sumarização por prevenção de estouro.
+- **Level 4:** Como você torna uma reescrita em segundo plano visível? Expected: versione cada bloco, registre o valor antigo e um diff em cada escrita, e exponha um histórico por bloco para que um operador veja por que o agente esqueceu algo.
+- **Level 4:** O processo em background lê conteúdo alcançável por um atacante. Qual é o controle? Expected: trate-o como um escritor não confiável; uma mudança no bloco de persona ou de segurança precisa de revisão de um segundo agente antes de ser confirmada.
 
 ## Wrong answers
 
-- "Run the consolidation at the end of every turn, it is quick." It sits on the critical path and tail latency is the complaint; the point of the split is that the reply never waits.
-- "Use the cheapest model for the background agent to save money." It is the one place a stronger model is affordable, and its rewrites shape every later turn.
-- "Deduplicate on the critical path too, it is the same code." The lesson runs deduplication only in the sleep pass, never while the user waits.
+- "Rode a consolidação ao final de cada turno, é rápido." Ela fica no caminho crítico e a latência de cauda é a reclamação; o ponto da divisão é que a resposta nunca espere.
+- "Use o modelo mais barato para o agente em segundo plano para economizar dinheiro." É o único lugar em que um modelo mais forte é acessível, e as reescritas dele moldam todos os turnos seguintes.
+- "Faça deduplicação no caminho crítico também, é o mesmo código." A lição roda deduplicação apenas na passagem ociosa, nunca enquanto o usuário espera.
 
 ## Taught in
 
-The lesson [memory blocks](../../../phases/14-agent-engineering/08-memory-blocks-sleep-time-compute/) gives the three tiers, the block pattern, the background agent and its failure modes, and the lesson [virtual context](../../../phases/14-agent-engineering/07-memory-virtual-context-memgpt/) sets the two-tier pattern it extends.
+A lição [blocos de memória](../../../phases/14-agent-engineering/08-memory-blocks-sleep-time-compute/) traz as três camadas, o padrão de blocos, o agente em segundo plano e seus modos de falha, e a lição [contexto virtual](../../../phases/14-agent-engineering/07-memory-virtual-context-memgpt/) define o padrão de duas camadas que ela estende.

@@ -1,6 +1,6 @@
 ---
 id: pairwise-position-bias
-title: The winner changed when you swapped the order
+title: O vencedor mudou quando você inverteu a ordem
 card: evaluation
 kind: debug
 level: 2
@@ -16,44 +16,44 @@ related: [evaluation/judge-calibration-before-trust]
 updated: 2026-11-03
 ---
 
-You compare two prompt versions by showing a judge model both outputs and asking which one is better. Version B wins 70 percent of the pairs. You then swap the two outputs and version A wins most of them. What went wrong, and how do you run the comparison?
+Você compara duas versões de prompt mostrando a um modelo juiz ambas as saídas e perguntando qual é melhor. A versão B vence 70 por cento dos pares. Você então inverte as duas saídas e a versão A vence a maioria deles. O que deu errado e como rodar a comparação?
 
 ## Short answer
 
-The judge has position bias: it prefers the option it reads first. Your first run measured the order, not the prompt. Score every pair in both orders, count a win only when the same version wins twice, and treat split decisions as ties. Then report the win rate with a confidence interval.
+O juiz tem viés de posição: ele prefere a opção que lê primeiro. Sua primeira execução mediu a ordem, não o prompt. Pontue cada par nas duas ordens, conte vitória apenas quando a mesma versão vencer nas duas, e trate decisões divididas como empates. Depois relate a taxa de vitória com um intervalo de confiança.
 
 ## Full answer
 
-### Why pairwise at all
+### Por que usar comparação pareada
 
-A pairwise judge never has to decide whether an output is a 3 or a 4 on a scale. It only picks a winner, so it avoids the scale calibration problem of a single grader. That makes it the right tool for a head to head test of two prompt versions.
+Um juiz pareado nunca precisa decidir se uma saída é um 3 ou um 4 em uma escala. Ele apenas escolhe um vencedor, evitando o problema de calibração de escala de um avaliador único. Isso faz dele a ferramenta certa para um teste frente a frente entre duas versões de prompt.
 
-### The bias
+### O viés
 
-Judges prefer the first option presented. The lesson's rule is short: always randomize the order and run both. One order gives you a number about the layout of the prompt.
+Juízes preferem a primeira opção apresentada. A regra da lição é curta: sempre randomizar a ordem e rodar as duas. Uma única ordem entrega um número sobre o layout do prompt.
 
-### The protocol
+### O protocolo
 
-1. For each input, score the pair in both orders.
-2. A version wins the pair only when it wins in both orders.
-3. A pair that flips with the order is a tie.
-4. Report the win rate and its confidence interval. A win rate near one half means the judge cannot separate the versions.
+1. Para cada entrada, pontue o par nas duas ordens.
+2. Uma versão vence o par apenas quando vence nas duas ordens.
+3. Um par que inverte com a ordem é um empate.
+4. Relate a taxa de vitória e seu intervalo de confiança. Uma taxa de vitória perto da metade significa que o juiz não consegue distinguir as versões.
 
-Also check length. If version B is longer, the judge may reward verbosity. Normalize for length or state in the rubric that length does not count, and see if the preference survives.
+Verifique também o comprimento. Se a versão B for mais longa, o juiz pode recompensar verbosidade. Normalize pelo comprimento ou declare na rubrica que comprimento não conta, e veja se a preferência sobrevive.
 
 ## Follow-ups
 
-- **Level 2:** Why does a pairwise comparison avoid rubric calibration problems? Expected: the judge only picks a winner and never places an output on a numeric scale.
-- **Level 2:** Version B is also longer. What else do you control? Expected: verbosity bias; normalize for length or exclude it in the rubric, then check whether the preference remains.
-- **Level 3:** After both orders, 40 percent of the pairs flip with the order. What does that tell you? Expected: the judge cannot tell the versions apart on those pairs; count them as ties and expect a win rate close to one half.
-- **Level 3:** How many pairs make a 55 percent win rate real? Expected: enough that the interval excludes one half; use a Wilson or bootstrap interval, and expect to need hundreds of pairs.
+- **Level 2:** Por que uma comparação pareada evita problemas de calibração de rubrica? Expected: o juiz apenas escolhe um vencedor e nunca posiciona uma saída em uma escala numérica.
+- **Level 2:** A versão B também é mais longa. O que mais você controla? Expected: viés de verbosidade; normalize pelo comprimento ou exclua-o na rubrica, depois verifique se a preferência permanece.
+- **Level 3:** Após rodar as duas ordens, 40 por cento dos pares invertem com a ordem. O que isso indica? Expected: o juiz não consegue distinguir as versões nesses pares; conte-os como empates e espere uma taxa de vitória próxima da metade.
+- **Level 3:** Quantos pares tornam real uma taxa de vitória de 55 por cento? Expected: o suficiente para que o intervalo exclua a metade; use um intervalo de Wilson ou bootstrap, e espere precisar de centenas de pares.
 
 ## Wrong answers
 
-- "The judge is random, so use a different judge." Position bias is systematic, not random; another judge has it too, and the protocol is the fix.
-- "Always put the baseline first." That fixes the bias in one direction and hides it; run both orders.
-- "Pairwise comparison is only for human raters." Judges run pairwise well once the order is randomized and both orders are scored.
+- "O juiz é aleatório, então use outro juiz." Viés de posição é sistemático, não aleatório; outro juiz também tem, e o protocolo é a correção.
+- "Coloque sempre a baseline primeiro." Isso fixa o viés em uma direção e o esconde; rode as duas ordens.
+- "Comparação pareada é só para avaliadores humanos." Juízes fazem comparação pareada bem assim que a ordem é randomizada e ambas as ordens são pontuadas.
 
 ## Taught in
 
-The [LLM evaluation frameworks lesson](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) names position bias and the both orders rule, and the [evaluation and testing lesson](../../../phases/11-llm-engineering/10-evaluation/) explains why pairwise comparison avoids scale calibration.
+A [lição de frameworks de avaliação de LLMs](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) nomeia o viés de posição e a regra das duas ordens, e a [lição de avaliação e testes](../../../phases/11-llm-engineering/10-evaluation/) explica por que a comparação pareada evita calibração de escala.

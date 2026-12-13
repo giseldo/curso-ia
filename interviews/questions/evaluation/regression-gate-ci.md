@@ -1,6 +1,6 @@
 ---
 id: regression-gate-ci
-title: An eval gate on every pull request
+title: Um portão de eval em cada pull request
 card: evaluation
 kind: design
 level: 3
@@ -16,52 +16,52 @@ related: [evaluation/fifty-cases-is-not-enough, evaluation/judge-upgrade-moved-e
 updated: 2026-11-03
 ---
 
-Design the evaluation gate that runs on every pull request that touches prompts or model code for a support assistant. Say what runs, what blocks the merge, what it costs per month, and how you stop the gate from blocking on noise.
+Desenhe o portão de avaliação que roda em todo pull request que altera instruções de prompt ou código de inferência para um assistente de suporte. Diga o que roda, o que bloqueia o merge, quanto custa por mês e como impedir que o portão bloqueie por ruído.
 
 ## Short answer
 
-Trigger on changes to the prompt and model paths, run a fixed versioned suite of about 200 cases through the proposed prompt, score four anchored criteria with a frozen calibrated judge, and compare with the stored scores of the last known good baseline. Block when any criterion drops beyond the threshold and the interval on the difference excludes zero, and store the results as artifacts. With a small judge tier a 200 case run costs about 4 dollars, so ten merges a week cost about 160 dollars a month.
+Dispare em mudanças nos caminhos de prompt e modelo, rode uma suíte fixa versionada de cerca de 200 casos no prompt proposto, pontue quatro critérios ancorados com um juiz congelado e calibrado, e compare com as pontuações armazenadas da última baseline aprovada. Bloqueie quando qualquer critério cair além do limiar e o intervalo na diferença excluir zero, e salve os resultados como artefatos. Com um juiz de nível pequeno, uma execução de 200 casos custa cerca de 4 dólares, então dez merges por semana custam cerca de 160 dólares por mês.
 
 ## Full answer
 
-### What runs
+### O que roda
 
-- **Trigger.** A path filter on the prompt directory and the model code, so documentation commits do not pay for a run.
-- **Suite.** A golden core of 50 to 100 curated cases, 20 to 50 adversarial cases such as injections, out of domain questions and harmful requests, and 100 to 200 samples of real traffic. Version the suite and tag every change.
-- **Scoring.** Deterministic assertions first, such as a contains check or a regex, because they are free. Then the judge on relevance, correctness, helpfulness and safety, each on an anchored 1 to 5 scale, with the judge model and version frozen and calibrated against hand labels.
+- **Gatilho.** Um filtro de caminho no diretório de prompts e no código do modelo, para que commits de documentação não paguem por uma execução.
+- **Suíte.** Um núcleo ouro de 50 a 100 casos curados, 20 a 50 casos adversariais como injeções, perguntas fora de domínio e pedidos prejudiciais, e 100 a 200 amostras de tráfego real. Versione a suíte e marque toda alteração.
+- **Pontuação.** Asserções determinísticas primeiro, como verificação de conteúdo ou regex, porque são gratuitas. Depois o juiz em relevância, correção, utilidade e segurança, cada um em uma escala ancorada de 1 a 5, com o modelo e a versão do juiz congelados e calibrados contra rótulos manuais.
 
-### What blocks
+### O que bloqueia
 
-Score the baseline once, when it becomes the last known good version, and store its scores. Each pull request scores only the new prompt on the same suite version. For each criterion compute the mean difference and the pass rate at 4 or more with a Wilson interval. The lesson's code blocks on any mean drop of more than 0.3. It computes a bootstrap interval for each run separately, not an interval on the difference, so a noisy drop can block. Its written workflow asks for a statistical test, a paired t test or a bootstrap. Add a paired bootstrap on the per case differences to the code, and block only when both hold: a drop of more than 0.3 and an interval on the difference that excludes zero. The report lists the cases that degraded so the author can read them.
+Pontue a baseline uma vez, quando ela se tornar a última versão boa conhecida, e armazene suas notas. Cada pull request pontua apenas o novo prompt na mesma versão da suíte. Para cada critério calcule a diferença média e a taxa de aprovação em 4 ou mais com intervalo de Wilson. O código da lição bloqueia em qualquer queda média maior que 0.3. Ele calcula um intervalo de bootstrap para cada execução separadamente, não um intervalo na diferença, então uma queda ruidosa pode bloquear. O fluxo escrito pede um teste estatístico, um teste t pareado ou um bootstrap. Adicione um bootstrap pareado nas diferenças por caso ao código, e bloqueie apenas quando ambos valerem: uma queda maior que 0.3 e um intervalo na diferença que exclui zero. O relatório lista os casos que degradaram para que o autor possa lê-los.
 
-### What it costs
+### Quanto custa
 
-| Suite | Small judge tier | Time |
+| Suíte | Juiz nível pequeno | Tempo |
 |---|---|---|
-| 100 cases, 4 criteria | about 2 dollars | about 2 minutes |
-| 200 cases, 4 criteria | about 4 dollars | about 4 minutes |
-| 500 cases, 4 criteria | about 10 dollars | about 10 minutes |
-| 1000 cases, 4 criteria | about 20 dollars | about 20 minutes |
+| 100 casos, 4 critérios | cerca de 2 dólares | cerca de 2 minutos |
+| 200 casos, 4 critérios | cerca de 4 dólares | cerca de 4 minutos |
+| 500 casos, 4 critérios | cerca de 10 dólares | cerca de 10 minutos |
+| 1000 casos, 4 critérios | cerca de 20 dólares | cerca de 20 minutos |
 
-Ten pull requests a week at 200 cases is about 160 dollars a month, because each pull request pays for one run and reuses the stored baseline scores. If you score the baseline again on every pull request, the cost doubles. The lesson's counter example is a prompt change that cut answer completeness by 34 percent and went unnoticed for 11 days.
+Dez pull requests por semana a 200 casos dão cerca de 160 dólares por mês, porque cada pull request paga por uma execução e reutiliza as notas armazenadas da baseline. Se você pontuar a baseline novamente a cada pull request, o custo dobra. O contraexemplo da lição é uma mudança de prompt que reduziu a completude da resposta em 34 por cento e passou despercebida por 11 dias.
 
-### How to keep noise out
+### Como manter o ruído fora
 
-At 50 cases the interval is 19 points wide and a 5 percent regression is invisible, so the suite needs about 200 cases. Freeze the judge, because a judge upgrade moves every score. Keep the suite versioned and never edit it inside the pull request that fails it. Add a bottom quantile alert and a per category breakdown, because a prompt can improve overall and regress on safety.
+Em 50 casos o intervalo tem 19 pontos de largura e uma regressão de 5 por cento é invisível, então a suíte precisa de cerca de 200 casos. Congele o juiz, porque uma atualização de juiz move todas as pontuações. Mantenha a suíte versionada e nunca a edite dentro do pull request que falhou nela. Adicione um alerta no quantil inferior e uma quebra por categoria, porque um prompt pode melhorar no geral e regredir em segurança.
 
 ## Follow-ups
 
-- **Level 3:** Why a path filter on the trigger? Expected: the eval costs money and minutes; run it when prompts or model code change, not on every commit.
-- **Level 3:** A criterion moved by 0.1 and the author calls it a regression. Expected: the threshold is 0.3 on the mean with intervals; 0.1 is inside noise at 200 cases, so report it and do not block.
-- **Level 4:** The gate blocks the merge and the author says the suite is stale. What is the process? Expected: suite changes are their own reviewed and versioned change; rerun the baseline when the suite version changes, and never edit the suite inside the failing pull request.
-- **Level 4:** How do you catch an aggregate improvement that regresses one category? Expected: a stratified per category report with intervals and a block rule on any category.
+- **Level 3:** Por que restringir o gatilho por caminho? Expected: a eval custa dinheiro e minutos; rode-a quando prompts ou código de modelo mudarem, não em todo commit.
+- **Level 3:** Um critério moveu 0.1 e o autor chama de regressão. Expected: o limiar é 0.3 na média com intervalos; 0.1 está dentro do ruído em 200 casos, então relate e não bloqueie.
+- **Level 4:** O portão bloqueia o merge e o autor diz que a suíte está desatualizada. Qual é o processo? Expected: mudanças na suíte são uma alteração própria revisada e versionada; rode a baseline novamente quando a versão da suíte mudar, e nunca edite a suíte dentro do pull request que está falhando.
+- **Level 4:** Como detectar uma melhoria agregada que regride uma categoria? Expected: um relatório estratificado por categoria com intervalos e uma regra de bloqueio em qualquer categoria.
 
 ## Wrong answers
 
-- "Run the eval nightly instead." Nightly finds the regression after the merge; the lesson's story is 11 days of a shipped drop. Run before merge.
-- "Fifty golden cases are enough for a gate." At 50 cases the interval is 19 points wide, and a 5 percent regression cannot be detected.
-- "Use the newest judge model on each run." Judge changes move every score; freeze the judge and change it only with a parallel baseline.
+- "Rode a eval de madrugada no lugar." Rodar de madrugada encontra a regressão depois do merge; a história da lição é de 11 dias com uma queda em produção. Rode antes do merge.
+- "Cinquenta casos ouro bastam para um portão." Em 50 casos o intervalo tem 19 pontos de largura, e uma regressão de 5 por cento não pode ser detectada.
+- "Use o modelo de juiz mais novo em cada execução." Mudanças de juiz movem todas as notas; congele o juiz e troque-o apenas com uma baseline em paralelo.
 
 ## Taught in
 
-The [evaluation and testing lesson](../../../phases/11-llm-engineering/10-evaluation/) gives the pipeline, the thresholds and the cost table, and the [LLM evaluation frameworks lesson](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) gives the test gate pattern and the calibration rules.
+A [lição de avaliação e testes](../../../phases/11-llm-engineering/10-evaluation/) apresenta o pipeline, os limiares e a tabela de custos, e a [lição de frameworks de avaliação de LLMs](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) traz o padrão de portão de teste e as regras de calibração.

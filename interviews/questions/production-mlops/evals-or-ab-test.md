@@ -1,6 +1,6 @@
 ---
 id: evals-or-ab-test
-title: Why a higher eval score still needs an experiment
+title: Por que um score maior na eval ainda exige experimento
 card: production-mlops
 kind: concept
 level: 1
@@ -16,49 +16,49 @@ related: [production-mlops/peeking-at-an-ab-test, production-mlops/shadow-mode-i
 updated: 2026-11-03
 ---
 
-Your new prompt scores higher than the old one on your labeled set. A product manager asks why you still want a randomized online test before the full launch. Give the two-minute version.
+Seu novo prompt pontua mais alto que o antigo no conjunto rotulado. Um product manager pergunta por que você ainda quer um teste online randomizado antes do lançamento completo. Dê a versão de dois minutos.
 
 ## Short answer
 
-An eval tells you whether the model can do the task on a fixed, labeled distribution. A randomized test with live users tells you whether users notice and care. A prompt can win on the labeled set and move no product metric, or move it the wrong way. You need both: the eval blocks a regression before any user sees it, and the experiment confirms the product effect after.
+Uma eval diz se o modelo consegue executar a tarefa em uma distribuição fixa e rotulada. Um teste randomizado com usuários reais diz se os usuários percebem e se importam. Um prompt pode vencer no conjunto rotulado e não mover nenhuma métrica de produto, ou movê-la na direção errada. Você precisa dos dois: a eval bloqueia uma regressão antes que qualquer usuário a veja, e o experimento confirma o efeito no produto depois.
 
 ## Full answer
 
-### Two different questions
+### Duas perguntas diferentes
 
-An eval runs offline on a labeled set with a judge, which can be a rubric, a model or a person. It answers: is the output correct, helpful and safe on this distribution?
+Uma eval roda offline em um conjunto rotulado com um juiz, que pode ser uma rubrica, um modelo ou uma pessoa. Ela responde: a saída é correta, útil e segura nesta distribuição?
 
-An A/B test runs online with live users assigned at random. It answers: does the variant move the user-level metric that matters, such as retention or task completion?
+Um teste A/B roda online com usuários reais alocados ao acaso. Ele responde: a variante move a métrica no nível do usuário que importa, como retenção ou conclusão de tarefa?
 
-### Why one is not enough
+### Por que um só não basta
 
-Every senior engineer can name a feature that shipped because it felt better, with no experiment. Many of them regressed a product metric that nobody watched for months. The eval cannot see user preference. The experiment cannot catch a regression before exposure. Each one covers the blind spot of the other.
+Todo engenheiro sênior conhece uma feature que foi para produção porque parecia melhor, sem experimento. Muitas delas regrediram uma métrica de produto que ninguém acompanhou por meses. A eval não enxerga a preferência do usuário. O experimento não pega uma regressão antes da exposição. Cada um cobre o ponto cego do outro.
 
-### What to test online
+### O que testar online
 
-The lesson names three testable axes:
+A lição aponta três eixos testáveis:
 
-1. Prompt wording and structure. Metrics: task success, retention, cost per request.
-2. Model choice. Metrics: task accuracy, cost per request and latency P99 together.
-3. Generation parameters such as temperature and top-p. Metric: task-specific.
+1. Redação e estrutura do prompt. Métricas: sucesso da tarefa, retenção, custo por requisição.
+2. Escolha de modelo. Métricas: acurácia na tarefa, custo por requisição e latência P99 juntos.
+3. Parâmetros de geração como temperatura e top-p. Métrica: específica da tarefa.
 
-### The order
+### A ordem
 
-Eval first. Then shadow and a canary to prove the variant is stable. Then an A/B test at a 50 percent split when the variant is a distinct alternative. When it is only an improved version of the same behavior, the canary can go to 100 percent without the A/B step. Improved means that the eval showed the gain. The canary gates do not measure task completion, so the skip trusts the eval for it.
+Eval primeiro. Depois shadow e canary para provar que a variante é estável. Em seguida, um teste A/B com divisão de 50 por cento quando a variante for uma alternativa distinta. Quando for apenas uma versão aprimorada do mesmo comportamento, o canary pode ir a 100 por cento sem a etapa de A/B. Aprimorada significa que a eval mostrou o ganho. Os gates do canary não medem conclusão de tarefa, então pular o A/B confia na eval para isso.
 
 ## Follow-ups
 
-- **Level 1:** Name one metric an experiment produces that an eval cannot. Expected: a user-level metric such as retention, conversion or the thumbs-down rate.
-- **Level 2:** The canary passed, and the experiment shows a small drop in conversion. Ship? Expected: not by default. Write the escalation criterion before the test starts, and treat a negative primary metric as a stop.
-- **Level 2:** When do you skip the experiment after a canary? Expected: when the new version is an improvement of the same behavior, not an alternative with a different cost curve or tone.
-- **Level 3:** Why does model non-determinism change the sample size? Expected: identical inputs give different outputs, so the effective sample is smaller than the nominal one. The lesson multiplies the required sample by about 1.3 to 1.5.
+- **Level 1:** Cite uma métrica que um experimento produz e uma eval não consegue. Expected: uma métrica no nível do usuário como retenção, conversão ou taxa de thumbs-down.
+- **Level 2:** O canary passou e o experimento mostra uma pequena queda na conversão. Lançar? Expected: não por padrão. Defina o critério de escalonamento antes do início do teste e trate uma métrica primária negativa como parada.
+- **Level 2:** Quando você pula o experimento após um canary? Expected: quando a nova versão é uma melhoria do mesmo comportamento, e não uma alternativa com curva de custo ou tom diferentes.
+- **Level 3:** Por que o não determinismo do modelo muda o tamanho da amostra? Expected: entradas idênticas geram saídas diferentes, então a amostra efetiva é menor que a nominal. A lição multiplica a amostra necessária por cerca de 1.3 a 1.5.
 
 ## Wrong answers
 
-- "The eval set is larger, so it is more reliable." The eval set is fixed and labeled, and it measures correctness, not what users prefer.
-- "Run the experiment and skip the eval to save a week." Without the eval, a regression reaches users before anyone can see it.
-- "If the eval and the experiment disagree, the experiment is wrong." They measure different things. A correct answer that users dislike is a real result.
+- "O conjunto de eval é maior, então é mais confiável." O conjunto de eval é fixo e rotulado, e mede corretude, não o que os usuários preferem.
+- "Rodar o experimento e pular a eval para ganhar uma semana." Sem a eval, uma regressão chega aos usuários antes que alguém consiga vê-la.
+- "Se a eval e o experimento discordarem, o experimento está errado." Eles medem coisas diferentes. Uma resposta correta de que os usuários não gostam é um resultado real.
 
 ## Taught in
 
-The [A/B testing lesson](../../../phases/17-infrastructure-and-production/21-ab-testing-llm-features/) separates evals from experiments, and the [progressive delivery lesson](../../../phases/17-infrastructure-and-production/20-shadow-canary-progressive/) places the experiment after the canary.
+A [lição de testes A/B](../../../phases/17-infrastructure-and-production/21-ab-testing-llm-features/) separa evals de experimentos, e a [lição de entrega progressiva](../../../phases/17-infrastructure-and-production/20-shadow-canary-progressive/) posiciona o experimento após o canary.

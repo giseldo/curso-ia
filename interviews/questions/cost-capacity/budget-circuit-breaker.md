@@ -1,6 +1,6 @@
 ---
 id: budget-circuit-breaker
-title: Controls that stop a bug from spending the month
+title: Controles que impedem um bug de gastar o orçamento do mês
 card: cost-capacity
 kind: design
 level: 2
@@ -16,59 +16,59 @@ related: [cost-capacity/cost-per-outcome]
 updated: 2026-11-03
 ---
 
-Last month a bug in a retry loop spent the whole monthly model budget in two days, and nobody saw it until the invoice. Design the controls that stop the next one, with the thresholds and what each threshold does.
+No mês passado, um bug em um loop de retry gastou todo o orçamento mensal de modelos em dois dias, e ninguém viu até chegar a fatura. Projete os controles que impedem o próximo, com os limiares e o que cada limiar faz.
 
 ## Short answer
 
-Put a cost tracker on every call and a ladder of thresholds on top of it. At 70 percent of the budget alert, at 85 percent throttle so that every request goes to the cheapest model, and at 95 percent stop so that only cached answers are served and new calls are refused. In front of the ladder, add a rate limit and a daily spend cap per tenant, and a kill switch that pauses a tenant whose spend jumps far above its own history.
+Coloque um rastreador de custo em toda chamada e uma escada de limiares por cima dele. Em 70 por cento do orçamento alerte, em 85 por cento faça throttle para que toda requisição vá para o modelo mais barato e em 95 por cento pare para que apenas respostas em cache sejam servidas e novas chamadas sejam recusadas. Na frente da escada, adicione um rate limit e um teto diário de gasto por tenant, além de um kill switch que pausa um tenant cujo gasto salte muito acima do próprio histórico.
 
 ## Full answer
 
-### The tracker
+### O rastreador
 
-Every call logs the timestamp, the model, the input and output tokens, the latency, the computed cost, the user, the cache status and the request category. The running total against the monthly budget is the input of every control below. A check that runs nightly is too slow, because a retry loop spends a day's budget in minutes.
+Toda chamada registra timestamp, modelo, tokens de entrada e saída, latência, custo calculado, usuário, status de cache e categoria da requisição. O total acumulado contra o orçamento mensal é a entrada de cada controle abaixo. Uma checagem que roda à noite é lenta demais, porque um loop de retry gasta o orçamento de um dia em minutos.
 
-### The budget ladder
+### A escada de orçamento
 
-| Share spent | Action |
+| Fatia gasta | Ação |
 |---|---|
-| 70 percent | send an alert |
-| 85 percent | throttle: route every request to the cheapest model |
-| 95 percent | stop: serve cached responses only, refuse new requests |
+| 70 por cento | enviar um alerta |
+| 85 por cento | throttle: rotear toda requisição para o modelo mais barato |
+| 95 por cento | parar: servir apenas respostas em cache, recusar novas requisições |
 
-Each step buys time for the next. The alert gives people a chance to act, the throttle keeps the service up at lower quality while the spend slows, and the stop protects the budget when nobody acted.
+Cada degrau compra tempo para o próximo. O alerta dá às pessoas uma chance de agir, o throttle mantém o serviço no ar com qualidade menor enquanto o gasto desacelera e a parada protege o orçamento quando ninguém agiu.
 
-### The per-tenant ladder
+### A escada por tenant
 
-The FinOps lesson gives three controls per tenant for a multi-tenant product:
+A lição de FinOps traz três controles por tenant para um produto multi-tenant:
 
-1. A rate limit at 2 to 3 times the expected peak, with a rate-limit status and a retry header. The tenant feels friction and gets no surprise bill.
-2. A daily spend cap at 1.5 to 3 times the contracted ceiling. Crossing it tightens the rate limit and alerts customer success.
-3. A kill switch when the spend z-score against the tenant's own baseline passes 4. It pauses the tenant and pages on-call.
+1. Um rate limit em 2 a 3 vezes o pico esperado, com status de rate limit e cabeçalho de retry. O tenant sente atrito e não recebe fatura surpresa.
+2. Um teto diário de gasto em 1.5 a 3 vezes o limite contratado. Cruzá-lo aperta o rate limit e alerta customer success.
+3. Um kill switch quando o z-score do gasto contra o baseline do próprio tenant passa de 4. Ele pausa o tenant e aciona o plantão.
 
-The z-score matters because tenants differ by orders of magnitude. A fixed amount is noise for a large tenant and a month of budget for a small one.
+O z-score importa porque tenants diferem em ordens de grandeza. Um valor fixo é ruído para um tenant grande e um mês de orçamento para um pequeno.
 
-### Test the ladder
+### Teste a escada
 
-The caching lesson's exercise simulates 1,000 requests against a budget of 1.00 dollars and checks that each threshold fires. Its projection exercise forecasts the month from the trailing 7-day average and alerts when the forecast exceeds the budget by more than 20 percent. Both belong in the test suite, because a circuit breaker that was never tripped on purpose is a hope.
+O exercício da lição de caching simula 1,000 requisições contra um orçamento de 1.00 dólar e verifica se cada limiar dispara. O exercício de projeção prevê o mês pela média móvel de 7 dias e alerta quando a previsão passa do orçamento em mais de 20 por cento. Ambos pertencem à suíte de testes, porque um circuit breaker que nunca foi disparado de propósito é só esperança.
 
-### Where it runs
+### Onde ele roda
 
-At the gateway, where every call passes. A control that lives in one application misses the application that has the bug.
+No gateway, por onde toda chamada passa. Um controle que vive em uma aplicação deixa passar a aplicação que tem o bug.
 
 ## Follow-ups
 
-- **Level 2:** Why three thresholds and not one hard stop? Expected: the alert gives people time, the throttle buys more time at lower quality, and the stop protects the budget. One hard stop surprises users with no warning.
-- **Level 3:** What changes for users during the throttle step? Expected: quality, because every request goes to the cheapest model. The service stays up while the spend slows.
-- **Level 3:** Why is the kill switch relative to the tenant's history? Expected: tenants differ by orders of magnitude. A z-score catches a jump for a small tenant and ignores a normal day for a large one.
-- **Level 4:** The retry bug spent the budget in two days. Which control fires first? Expected: the daily spend cap or the z-score kill switch fires on the first day. The monthly ladder would only have warned at 70 percent.
+- **Level 2:** Por que três limiares e não uma parada rígida única? Expected: o alerta dá tempo às pessoas, o throttle compra mais tempo com qualidade menor e a parada protege o orçamento. Uma parada rígida única surpreende usuários sem aviso.
+- **Level 3:** O que muda para os usuários durante a etapa de throttle? Expected: a qualidade, porque toda requisição vai para o modelo mais barato. O serviço continua no ar enquanto o gasto desacelera.
+- **Level 3:** Por que o kill switch é relativo ao histórico do tenant? Expected: tenants diferem em ordens de grandeza. Um z-score pega um salto em um tenant pequeno e ignora um dia normal em um grande.
+- **Level 4:** O bug de retry gastou o orçamento em dois dias. Qual controle dispara primeiro? Expected: o teto diário de gasto ou o kill switch por z-score dispara no primeiro dia. A escada mensal só teria avisado em 70 por cento.
 
 ## Wrong answers
 
-- "Set a hard limit at the provider and stop there." The provider limit stops every tenant at once with no warning. The ladder degrades first and isolates the tenant.
-- "An alert to the team channel is enough." The incident is a bug at night. The throttle and the stop act without a person.
-- "Check the budget nightly." A retry loop spends a day's budget in minutes. The tracker has to run on every call.
+- "Definir um limite rígido no provedor e parar por aí." O limite do provedor para todos os tenants ao mesmo tempo sem aviso. A escada degrada primeiro e isola o tenant.
+- "Um alerta no canal da equipe já basta." O incidente é um bug de madrugada. O throttle e a parada agem sem depender de uma pessoa.
+- "Checar o orçamento toda noite." Um loop de retry gasta o orçamento de um dia em minutos. O rastreador precisa rodar em toda chamada.
 
 ## Taught in
 
-The [caching and cost lesson](../../../phases/11-llm-engineering/11-caching-cost/) sets the three budget thresholds, and the [FinOps lesson](../../../phases/17-infrastructure-and-production/27-finops-llms/) adds the per-tenant enforcement ladder.
+A [lição de caching e custo](../../../phases/11-llm-engineering/11-caching-cost/) define os três limiares de orçamento, e a [lição de FinOps](../../../phases/17-infrastructure-and-production/27-finops-llms/) acrescenta a escada de aplicação por tenant.

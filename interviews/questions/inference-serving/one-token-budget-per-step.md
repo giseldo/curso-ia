@@ -1,6 +1,6 @@
 ---
 id: one-token-budget-per-step
-title: One token budget instead of two phases
+title: Um orçamento único de tokens em vez de duas fases
 card: inference-serving
 kind: concept
 level: 2
@@ -16,57 +16,57 @@ related: []
 updated: 2026-11-03
 ---
 
-Most explanations of continuous batching describe a prefill phase and a decode phase that take turns on the GPU. Describe what the vLLM scheduler does in one step instead. Where does chunked prefill come from in that design, and where do you read the value that controls it?
+A maioria das explicações sobre continuous batching descreve uma fase de prefill e uma fase de decode que se revezam na GPU. Descreva o que o escalonador do vLLM faz em um passo em vez disso. De onde vem o chunked prefill nesse desenho e onde você lê o valor que o controla?
 
 ## Short answer
 
-The scheduler asks the same question of every request: how many tokens does it still need to compute? Each step has a budget of tokens, set by `--max-num-batched-tokens`, and the running requests take their next token first. Waiting prompts fill the rest of the budget, so a long prompt is split over several steps, and chunked prefill needs no extra mechanism.
+O escalonador faz a mesma pergunta para toda requisição: quantos tokens ela ainda precisa calcular? Cada passo tem um orçamento de tokens, definido por `--max-num-batched-tokens`, e as requisições em execução pegam seu próximo token primeiro. Prompts em espera preenchem o resto do orçamento, então um prompt longo é dividido em vários passos, e o chunked prefill não precisa de nenhum mecanismo extra.
 
 ## Full answer
 
-### One question for every request
+### Uma pergunta para toda requisição
 
-A new request needs all of its prompt tokens. A running request needs one token, or more with speculative decoding. No prefill phase and no decode phase exist in the code, only a count of tokens still to compute.
+Uma nova requisição precisa de todos os seus tokens de prompt. Uma requisição em execução precisa de um token, ou mais sob speculative decoding. Nenhuma fase de prefill e nenhuma fase de decode existem no código, apenas uma contagem de tokens ainda a calcular.
 
-### The order inside a step
+### A ordem dentro de um passo
 
-1. Each running request gets the tokens it needs, up to the budget.
-2. Waiting requests are admitted while budget and room remain. `--max-num-seqs` caps the running requests.
+1. Cada requisição em execução recebe os tokens de que precisa, até o limite do orçamento.
+2. Requisições em espera são admitidas enquanto restar orçamento e espaço. `--max-num-seqs` limita as requisições em execução.
 
-A prompt that does not fit the rest of the budget gets a part now and the rest in later steps. That is chunked prefill, and it is on by default because the budget design needs nothing else to support it.
+Um prompt que não cabe no restante do orçamento recebe uma parte agora e o resto em passos posteriores. Isso é chunked prefill, e ele vem ligado por padrão porque o desenho baseado em orçamento não precisa de mais nada para suportá-lo.
 
-### The default depends on the memory that vLLM reads
+### O padrão depende da memória que o vLLM lê
 
-| GPU memory that vLLM reads | Budget, `vllm serve` | Budget, `LLM` class | `--max-num-seqs`, both |
+| Memória de GPU que o vLLM lê | Orçamento, `vllm serve` | Orçamento, classe `LLM` | `--max-num-seqs`, ambos |
 |---|---|---|---|
-| 160 GiB or more | 16,384 | 16,384 | 1,024 |
-| 70 GiB or more, but not an A100 | 8,192 | 16,384 | 1,024 |
-| less, or unknown | 2,048 | 8,192 | 256 |
+| 160 GiB ou mais | 16,384 | 16,384 | 1,024 |
+| 70 GiB ou mais, exceto A100 | 8,192 | 16,384 | 1,024 |
+| menos, ou desconhecido | 2,048 | 8,192 | 256 |
 
-The unified-memory machine in the manual has 121.69 GiB that the CPU and the GPU share, and its log still shows 2,048, the value for a small or unknown GPU. Read the value that your server uses before you change it. At 0.31.0 the log does not print the budget under its own name; find `compile_ranges_endpoints` in the engine config line, and the largest number in that list is the budget.
+A máquina de memória unificada no manual tem 121.69 GiB compartilhados entre CPU e GPU, e seu log ainda mostra 2,048, o valor para uma GPU pequena ou desconhecida. Leia o valor que seu servidor usa antes de alterá-lo. Na versão 0.31.0 o log não imprime o orçamento com seu próprio nome; encontre `compile_ranges_endpoints` na linha de configuração do motor, e o maior número nessa lista é o orçamento.
 
-### Why decode goes first
+### Por que o decode vai primeiro
 
-Running requests come first so that a user who already sees a stream keeps seeing it. A new prompt waits for what is left. A smaller budget gives a smoother stream; a larger one gives a faster first token for long prompts. The small default of 2,048 is a choice for the stream.
+Requisições em execução vêm primeiro para que um usuário que já vê um fluxo continue vendo. Um novo prompt espera pelo que sobrar. Um orçamento menor dá um fluxo mais suave; um maior reduz o tempo até o primeiro token em prompts longos. O padrão pequeno de 2,048 é uma escolha a favor do fluxo.
 
-### Why one budget
+### Por que um único orçamento
 
-One budget for every kind of work keeps the scheduler simple. Prefix caching only lowers the count of tokens to compute. Speculative decoding only raises the count for a running request. The same loop serves all of them. The cost is that one number decides the balance between the first token and the stream, and no single value suits every workload.
+Um único orçamento para todo tipo de trabalho mantém o escalonador simples. Prefix caching apenas reduz a contagem de tokens a calcular. O speculative decoding apenas aumenta a contagem para uma requisição em execução. O mesmo loop atende a todos eles. O custo é que um único número decide o equilíbrio entre o primeiro token e o fluxo, e nenhum valor único serve para toda carga de trabalho.
 
-The lesson's toy scheduler uses a fixed 512-token chunk. The real engine has no separate chunk size at 0.31.0: the chunk is what is left of the budget in that step.
+O escalonador didático da lição usa um bloco fixo de 512 tokens. O motor real não tem um tamanho de bloco separado na 0.31.0: o bloco é o que sobra do orçamento naquele passo.
 
 ## Follow-ups
 
-- **Level 2:** Prefix caching is on, and a request with a 2,048-token prompt finds 1,024 tokens in the cache. What does the scheduler count for it? Expected: 1,024 tokens still to compute; the cache only lowers the count, and the same loop serves the request.
-- **Level 3:** A server with 121.69 GiB of unified memory logs a budget of 2,048. Why not 8,192? Expected: the default comes from the memory that vLLM reads, and the unified machine reads as small or unknown, so it gets the small value; read compile_ranges_endpoints before you change it.
-- **Level 4:** Speculative decoding is on with three draft tokens. How does the budget rule change? Expected: it does not; a running request now needs more than one token per step, so its count rises, and the budget is spent in the same order.
+- **Level 2:** O prefix caching está ligado, e uma requisição com um prompt de 2,048 tokens encontra 1,024 tokens no cache. O que o escalonador conta para ela? Expected: 1,024 tokens ainda a calcular; o cache apenas reduz a contagem, e o mesmo loop atende à requisição.
+- **Level 3:** Um servidor com 121.69 GiB de memória unificada registra um orçamento de 2,048. Por que não 8,192? Expected: o padrão vem da memória que o vLLM lê, e a máquina unificada é lida como pequena ou desconhecida, então recebe o valor pequeno; leia compile_ranges_endpoints antes de alterá-lo.
+- **Level 4:** O modo especulativo está ativo com três tokens de palpite. Como a regra do orçamento muda? Expected: não muda; uma requisição em execução agora precisa de mais de um token por passo, então sua contagem sobe, e o orçamento é gasto na mesma ordem.
 
 ## Wrong answers
 
-- "Chunked prefill is a flag you turn on." It follows from the budget: a prompt that does not fit the rest of the budget gets part now and the rest later, so it is on by default and has no separate mechanism.
-- "New prompts go first so that the first token comes fast." Running requests take their tokens first so that a user who sees a stream keeps seeing it; a new prompt waits for the budget that is left.
-- "The budget is 2,048 on every GPU." It depends on the memory that vLLM reads: 2,048 below 70 GiB, 8,192 at 70 GiB or more, and 16,384 at 160 GiB or more, and the offline LLM class uses larger values.
+- "Chunked prefill é uma flag que você liga." Ele decorre do orçamento: um prompt que não cabe no restante do orçamento recebe uma parte agora e o resto depois, então está ligado por padrão e não tem mecanismo separado.
+- "Novos prompts vão primeiro para que o primeiro token chegue rápido." Requisições em execução pegam seus tokens primeiro para que um usuário que vê um fluxo continue vendo; um novo prompt espera pelo orçamento que sobra.
+- "O orçamento é 2,048 em toda GPU." Ele depende da memória que o vLLM lê: 2,048 abaixo de 70 GiB, 8,192 em 70 GiB ou mais, e 16,384 em 160 GiB ou mais, e a classe offline LLM usa valores maiores.
 
 ## Taught in
 
-[Why one token budget replaces a prefill phase](../../../manuals/vllm-101/sections/8-2-why-one-token-budget-replaces-a-prefill-phase.md) and [the long prompts section](../../../manuals/vllm-101/sections/3-3-keep-long-prompts-from-stalling-short-ones.md) give the rule and the defaults, and [the serving engine internals lesson](../../../phases/17-infrastructure-and-production/04-vllm-serving-internals/docs/en.md) has the toy scheduler.
+[Por que um orçamento único de tokens substitui uma fase de prefill](../../../manuals/vllm-101/sections/8-2-why-one-token-budget-replaces-a-prefill-phase.md) e [a seção de prompts longos](../../../manuals/vllm-101/sections/3-3-keep-long-prompts-from-stalling-short-ones.md) trazem a regra e os padrões, e [a lição de internos do motor de serving](../../../phases/17-infrastructure-and-production/04-vllm-serving-internals/docs/en.md) tem o escalonador didático.

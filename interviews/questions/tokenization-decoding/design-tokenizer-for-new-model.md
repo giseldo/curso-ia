@@ -1,6 +1,6 @@
 ---
 id: design-tokenizer-for-new-model
-title: Design the tokenizer for a multilingual coding model
+title: Projete o tokenizer para um modelo multilíngue de código
 card: tokenization-decoding
 kind: design
 level: 4
@@ -16,19 +16,19 @@ related: [tokenization-decoding/vocab-size-tradeoff, tokenization-decoding/multi
 updated: 2026-11-03
 ---
 
-You are starting a 7B model that must serve many languages and also be strong at code. Design its tokenizer: the algorithm, the library, the vocabulary size, the coverage settings, and the validation plan you would gate the training run on.
+Você está iniciando um modelo 7B que precisa atender muitos idiomas e também ser forte em código. Projete o tokenizer dele: o algoritmo, a biblioteca, o tamanho do vocabulário, as configurações de cobertura e o plano de validação que aprovaria o início do treino.
 
 ## Short answer
 
-Train a byte-fallback subword vocabulary on a corpus that mirrors the target mix of languages and code, with a pre-tokenizer that keeps leading spaces and separates digits and punctuation so that code tokenizes cleanly. For a model in the 1 to 10B range the heuristic is 50 to 100k tokens, and the multilingual requirement pushes to the top of that range or beyond it; set the character coverage near 0.9995 so that rare scripts are kept rather than mapped to unknown. Gate on tokens per word per language, the unknown rate, the compression ratio against a reference encoder and a byte-exact round trip, and freeze the tokenizer file hash in CI before the first training step.
+Treine um conjunto de subpalavras com fallback em bytes sobre um corpus que reflita o mix alvo de idiomas e código, com um pré-tokenizer que preserve espaços iniciais e separe dígitos e pontuação para que código seja tokenizado de forma limpa. Para um modelo na faixa de 1 a 10B a heurística é de 50 a 100k tokens, e o requisito multilíngue empurra para o topo dessa faixa ou além dela; defina a cobertura de caracteres perto de 0.9995 para que escritas raras sejam mantidas em vez de mapeadas para desconhecido. Valide por tokens por palavra por idioma, taxa de desconhecidos, razão de compressão contra um codificador de referência e round trip exato em bytes, e congele o hash do arquivo do tokenizer no CI antes do primeiro passo de treino.
 
 ## Full answer
 
-### Algorithm and library
+### Algoritmo e biblioteca
 
-The lesson's table points to the prune-based algorithm trained on raw text for multilingual work, because it needs no language-specific pre-tokenization and handles scripts without spaces, and to the merge-based algorithm for monolingual corpora. For a mixed requirement either works if the corpus is right; the corpus mix decides more than the algorithm. Use a library that trains, not one that only encodes against someone else's vocabulary. Keep byte fallback on in either case so that no input is ever unknown.
+A tabela da lição aponta para o algoritmo baseado em poda treinado em texto bruto para trabalho multilíngue, porque ele não exige pré-tokenização específica de idioma e lida com escritas sem espaços, e para o algoritmo baseado em merge para corpora monolíngues. Para um requisito misto qualquer um funciona se o corpus estiver certo; o mix do corpus decide mais que o algoritmo. Use uma biblioteca que treine, não uma que apenas codifique contra o vocabulário de terceiros. Mantenha o fallback em bytes ligado em qualquer caso para que nenhuma entrada seja desconhecida.
 
-### Vocabulary size
+### Tamanho do vocabulário
 
 | Model scale | Heuristic |
 |---|---|
@@ -36,42 +36,42 @@ The lesson's table points to the prune-based algorithm trained on raw text for m
 | 1 to 10B | 50 to 100k |
 | multilingual or frontier | 200k and above |
 
-A 7B model with many scripts sits at the top of the middle row. Each added row is an embedding to learn, and the embedding matrix at 128,000 rows by 4,096 dimensions is about 524M parameters, so the size is a budget decision and not a constant. The payoff is fertility: an English-heavy vocabulary gives other scripts 2 to 3 tokens per word or worse, and non-Latin text can cost 5 to 10 times more tokens; the larger multilingual vocabulary is what repairs that.
+Um modelo 7B com muitas escritas fica no topo da linha do meio. Cada linha adicionada é um embedding a aprender, e a matriz de embeddings com 128,000 linhas por 4,096 dimensões tem cerca de 524M parâmetros, então o tamanho é uma decisão de orçamento e não uma constante. O retorno é fertilidade: um vocabulário carregado em inglês entrega a outros idiomas 2 a 3 tokens por palavra ou pior, e texto não latino pode custar de 5 a 10 vezes mais tokens; o vocabulário multilíngue maior é o que repara isso.
 
-### Coverage and code
+### Cobertura e código
 
-- Character coverage near 0.9995 for a mixed corpus; refuse anything under 0.995 when rare scripts are present.
-- Byte fallback for everything the coverage still misses.
-- A pre-tokenizer that keeps the leading space on words, splits digit runs and punctuation, and handles whitespace runs, so that indentation and operators in code become stable pieces. Chinese characters are 3 bytes each and need merges of their own, so the corpus must contain enough of them.
-- Reserve the special tokens and the chat markers at the start, with fixed ids that no merge can produce.
+- Cobertura de caracteres perto de 0.9995 para um corpus misto; recuse qualquer coisa abaixo de 0.995 quando houver escritas raras.
+- Fallback em bytes para tudo o que a cobertura ainda perder.
+- Um pré-tokenizer que mantenha o espaço inicial nas palavras, separe sequências de dígitos e pontuação e trate sequências de espaços em branco, para que indentação e operadores em código virem pedaços estáveis. Caracteres chineses têm 3 bytes cada e precisam de merges próprios, então o corpus precisa conter o suficiente deles.
+- Reserve os tokens especiais e os marcadores de chat no início, com ids fixos que nenhum merge possa produzir.
 
-### The corpus
+### O corpus
 
-Sample the training text for the tokenizer in the proportions you want the model to be good at. A domain vocabulary can also be trained on the code corpus and merged with the base vocabulary. A tokenizer trained on an English-heavy sample will under-serve every other script for the life of the model.
+Amostre o texto de treino para o tokenizer nas proporções em que você quer que o modelo seja bom. Um vocabulário de domínio também pode ser treinado no corpus de código e unido ao vocabulário base. Um tokenizer treinado em uma amostra pesada em inglês atenderá mal todas as outras escritas pelo resto da vida do modelo.
 
-### The validation plan
+### O plano de validação
 
-1. Tokens per word, per language and for code, on held-out text; this is the fertility table you publish.
-2. Unknown rate, which must be zero with byte fallback.
-3. Compression ratio against a reference encoder on the same held-out text.
-4. Round trip, encode then decode, on all of it, including emoji and literal special-token strings. Byte-exact when the tokenizer has no normalizer; with a normalizer such as NFKC, compare against the normalized text.
-5. A frozen tokenizer file hash and golden token ids in CI, so that nothing drifts between training and serving.
+1. Tokens por palavra, por idioma e para código, em texto reservado; essa é a tabela de fertilidade que você publica.
+2. Taxa de desconhecidos, que deve ser zero com fallback em bytes.
+3. Razão de compressão contra um codificador de referência no mesmo texto reservado.
+4. Round trip, codificar e depois decodificar, em todo o texto, incluindo emoji e strings literais de tokens especiais. Exato em bytes quando o tokenizer não tem normalizador; com um normalizador como NFKC, compare contra o texto normalizado.
+5. Um hash congelado do arquivo do tokenizer e ids de token de referência no CI, para que nada sofra drift entre treino e serving.
 
-Flag a monolingual vocabulary under 16k as under-specified, and refuse to ship a vocabulary without the hash check.
+Sinalize um vocabulário monolíngue abaixo de 16k como subespecificado e recuse publicar um vocabulário sem a verificação de hash.
 
 ## Follow-ups
 
-- **Level 3:** Why does the corpus mix matter more than the algorithm choice? Expected: the merges or the pruned pieces follow the frequencies in the training text, so a script that is rare in the sample gets few pieces whatever the algorithm.
-- **Level 4:** What does whitespace handling do to code? Expected: indentation is runs of spaces or tabs; a pre-tokenizer that keeps whitespace runs as their own chunks lets them become stable tokens instead of being glued to the next word.
-- **Level 4:** The team wants to change the vocabulary after six months of training. What do you tell them? Expected: the embeddings and every weight were trained against the current ids; a change means a retrain, which is why the tokenizer decision is gated before the first step.
-- **Level 4:** How do you report the tokenizer with the model? Expected: the fertility table per language, the size and coverage of the vocabulary, the special-token list and the file hash.
+- **Level 3:** Por que o mix do corpus importa mais que a escolha do algoritmo? Expected: os merges ou os pedaços podados seguem as frequências no texto de treino, então uma escrita rara na amostra recebe poucos pedaços qualquer que seja o algoritmo.
+- **Level 4:** O que o tratamento de espaços em branco faz com o código? Expected: indentação é formada por sequências de espaços ou tabs; um pré-tokenizer que mantém sequências de espaços em branco como seus próprios chunks permite que elas virem tokens estáveis em vez de serem coladas na próxima palavra.
+- **Level 4:** A equipe quer mudar o vocabulário após seis meses de treino. O que você diz a ela? Expected: os embeddings e todos os pesos foram treinados contra os ids atuais; uma mudança exige um novo treino, razão pela qual a decisão do tokenizer é validada antes do primeiro passo.
+- **Level 4:** Como você reporta o tokenizer junto ao modelo? Expected: a tabela de fertilidade por idioma, o tamanho e a cobertura do vocabulário, a lista de tokens especiais e o hash do arquivo.
 
 ## Wrong answers
 
-- "Pick 32k because earlier models used it." That size served monolingual models under 1B; a 7B multilingual coding model pays the tax in every language.
-- "Set character coverage to 1.0 to be safe." Full coverage spends vocabulary on characters seen once; near 0.9995 with byte fallback keeps rare scripts without wasting rows.
-- "Train on English now and add the other languages later." The vocabulary cannot change after training without a retrain; the languages must be in the tokenizer corpus from the start.
+- "Escolha 32k porque modelos anteriores usavam isso." Esse tamanho servia modelos monolíngues abaixo de 1B; um modelo 7B multilíngue de código paga a taxa em todos os idiomas.
+- "Defina a cobertura de caracteres como 1.0 por segurança." Cobertura total gasta vocabulário em caracteres vistos uma vez; perto de 0.9995 com fallback em bytes mantém escritas raras sem desperdiçar linhas.
+- "Treine em inglês agora e adicione os outros idiomas depois." O vocabulário não pode mudar após o treino sem retreinar; os idiomas precisam estar no corpus do tokenizer desde o início.
 
 ## Taught in
 
-The [subword tokenization lesson](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) gives the picking table, the size heuristic, the coverage rule and the validation plan, the [tokenizers lesson](../../../phases/10-llms-from-scratch/01-tokenizers/) does the embedding and fertility arithmetic, and the [tokenizer build lesson](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) covers pre-tokenization, byte counts and special tokens.
+A [lição de tokenização por subpalavras](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) traz a tabela de escolha, a heurística de tamanho, a regra de cobertura e o plano de validação, a [lição de tokenizers](../../../phases/10-llms-from-scratch/01-tokenizers/) faz a aritmética de embeddings e fertilidade, e a [lição de construção de tokenizer](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) cobre pré-tokenização, contagens de bytes e tokens especiais.

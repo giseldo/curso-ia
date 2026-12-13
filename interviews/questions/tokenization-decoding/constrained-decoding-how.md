@@ -1,6 +1,6 @@
 ---
 id: constrained-decoding-how
-title: How a grammar edits the logits and why it can be faster
+title: Como uma gramática edita os logits e pode ser mais rápida
 card: tokenization-decoding
 kind: concept
 level: 2
@@ -16,21 +16,21 @@ related: []
 updated: 2026-11-03
 ---
 
-A classifier prompt asks for one of three labels and the model answers with a paragraph, so the parser crashes. Three layers of fix exist. Explain how the strongest one works at the level of the logits, and why it is often faster than free generation, not slower.
+Um prompt de classificação pede um de três rótulos e o modelo responde com um parágrafo, fazendo o parser quebrar. Existem três camadas de correção. Explique como a mais forte funciona no nível dos logits e por que ela costuma ser mais rápida que a geração livre, e não mais lenta.
 
 ## Short answer
 
-Prompting asks nicely, a vendor's structured-output API does it on the server, and constrained decoding does it locally by editing the logits. At each step a logit processor computes which vocabulary tokens can advance the target grammar, a JSON schema, a regex or a context-free grammar compiled to a state machine, and sets every other logit to minus infinity, so the softmax puts probability only on valid continuations and an invalid output is unreachable. It can be faster because the search space shrinks and because tokens that the grammar forces, such as a fixed key name, are emitted without a model step.
+O prompting pede com educação, a API de saída estruturada de um provedor faz isso no servidor, e a decodificação restrita faz isso localmente editando os logits. A cada passo um processador de logits calcula quais tokens do vocabulário podem avançar a gramática alvo, um JSON schema, uma regex ou uma gramática livre de contexto compilada para uma máquina de estados, e define todos os outros logits como menos infinito, de modo que o softmax coloca probabilidade apenas em continuações válidas e uma saída inválida se torna inalcançável. Ela pode ser mais rápida porque o espaço de busca encolhe e porque tokens que a gramática força, como um nome de chave fixo, são emitidos sem um passo do modelo.
 
 ## Full answer
 
-### The three layers
+### As três camadas
 
-1. **Prompting.** "Return only the JSON object." The lesson puts this at about 80 percent compliance on strong models and lower on small ones. Not a contract.
-2. **Native structured output.** The provider runs the constraint on its side. Reliable for supported schemas; locked to that provider.
-3. **Constrained decoding.** The constraint runs in your own decoding loop and works with any local model.
+1. **Prompting.** "Return only the JSON object." A lição coloca isso em cerca de 80 por cento de conformidade em modelos fortes e menos em modelos pequenos. Não é um contrato.
+2. **Saída estruturada nativa.** O provedor executa a restrição do lado dele. Confiável para schemas suportados; preso àquele provedor.
+3. **Decodificação restrita.** A restrição roda no seu próprio loop de decodificação e funciona com qualquer modelo local.
 
-### The loop
+### O loop
 
 ```python
 def generate_constrained(model, tokenizer, prompt, fsm):
@@ -46,33 +46,33 @@ def generate_constrained(model, tokenizer, prompt, fsm):
     return tokenizer.decode(ids)
 ```
 
-The state machine tracks how much of the grammar is satisfied. `valid_tokens` returns the vocabulary tokens that keep the machine on an accepting path; the mask sets the rest to minus infinity. The vocabulary is about 100k tokens, so the mask is computed per state ahead of time.
+A máquina de estados acompanha quanto da gramática já foi satisfeito. `valid_tokens` retorna os tokens do vocabulário que mantêm a máquina em um caminho de aceitação; a máscara define o restante como menos infinito. O vocabulário tem cerca de 100k tokens, então a máscara é calculada por estado com antecedência.
 
-### State machine or grammar engine
+### Máquina de estados ou motor de gramática
 
-A regex or a flat JSON schema compiles to a finite-state machine with a constant-time lookup of valid tokens per state. Recursive schemas, nested comments or a syntax tree, need a context-free grammar engine, which handles recursion at near-zero decoding overhead in current implementations. Inference servers expose both as guided decoding.
+Uma regex ou um JSON schema plano compila para uma máquina de estados finitos com busca em tempo constante dos tokens válidos por estado. Schemas recursivos, comentários aninhados ou uma árvore sintática precisam de um motor de gramática livre de contexto, que lida com recursão com overhead de decodificação próximo de zero nas implementações atuais. Servidores de inferência expõem ambos como guided decoding.
 
-### Why it can be faster
+### Por que pode ser mais rápido
 
-Fewer candidate tokens means a smaller effective search at each step. More important, long stretches of the output are fully determined by the grammar: the opening brace, a quoted key, the colon. A good implementation skips the model for those tokens and only calls it where the grammar leaves a choice.
+Menos tokens candidatos significam uma busca efetiva menor a cada passo. Mais importante, longos trechos da saída são totalmente determinados pela gramática: a chave de abertura, um nome de chave entre aspas, os dois-pontos. Uma boa implementação pula o modelo para esses tokens e só o chama onde a gramática deixa uma escolha.
 
-### The library that does not touch logits
+### A biblioteca que não toca nos logits
 
-A retry-based client formats the schema into the prompt, parses the output, and retries on a validation failure, 3 times by default. It works across providers, and each retry costs latency and money. It is a different mechanism, not a weaker version of the same one.
+Um cliente baseado em retentativas formata o schema no prompt, faz o parse da saída e tenta novamente em caso de falha de validação, 3 vezes por padrão. Funciona entre provedores, e cada retentativa custa latência e dinheiro. É um mecanismo diferente, não uma versão mais fraca do mesmo mecanismo.
 
 ## Follow-ups
 
-- **Level 2:** When does a finite-state machine not suffice? Expected: for recursive schemas; the machine flattens recursion to a fixed depth, and a context-free grammar engine is needed.
-- **Level 3:** What does a provider's plain JSON mode guarantee, and what does it not? Expected: valid JSON syntax, not conformance to your schema; always send a full schema.
-- **Level 3:** How does the retry library differ from the logit processor? Expected: it never changes the model's distribution; it validates after the fact and retries, which adds latency and cost per failure.
-- **Level 4:** The schema has an enum with 10,000 options and compilation times out. What do you do? Expected: predict a short list of candidates with a retriever first, then constrain the decode to those.
+- **Level 2:** Quando um autômato finito não basta? Expected: para schemas recursivos; a máquina achata a recursão até uma profundidade fixa, e um motor de gramática livre de contexto é necessário.
+- **Level 3:** O que o modo JSON simples de um provedor garante, e o que ele não garante? Expected: sintaxe JSON válida, não conformidade com o seu schema; envie sempre um schema completo.
+- **Level 3:** Como a biblioteca de retentativas difere do processador de logits? Expected: ela nunca altera a distribuição do modelo; ela valida depois do fato e tenta novamente, o que adiciona latência e custo por falha.
+- **Level 4:** O schema tem um enum com 10,000 opções e a compilação dá timeout. O que você faz? Expected: preveja uma lista curta de candidatos com um retriever primeiro, depois restrinja a decodificação a esses candidatos.
 
 ## Wrong answers
 
-- "Constrained decoding makes the answer correct." It makes the answer valid for the grammar; a well-formed wrong answer still passes.
-- "Checking the grammar at every token makes generation slower." The valid-token sets are precomputed per state, and forced tokens skip the model, so it is often faster.
-- "Enough examples in the prompt reach full compliance." The lesson's figure for prompting alone is about 80 percent; a contract needs the logits or the server.
+- "A decodificação restrita torna a resposta correta." Ela torna a resposta válida para a gramática; uma resposta errada bem formada ainda passa.
+- "Verificar a gramática a cada token deixa a geração mais lenta." Os conjuntos de tokens válidos são pré-computados por estado, e tokens forçados pulam o modelo, então frequentemente é mais rápido.
+- "Exemplos suficientes no prompt alcançam conformidade total." O número da lição para prompting sozinho é cerca de 80 por cento; um contrato precisa dos logits ou do servidor.
 
 ## Taught in
 
-The [structured outputs lesson](../../../phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding/) builds the logit processor and compares the three layers.
+A [lição de saídas estruturadas](../../../phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding/) constrói o processador de logits e compara as três camadas.

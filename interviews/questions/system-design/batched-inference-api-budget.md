@@ -1,6 +1,6 @@
 ---
 id: batched-inference-api-budget
-title: Design a chat API for ten thousand daily users
+title: Projete uma API de chat para dez mil usuários diários
 card: system-design
 kind: design
 level: 3
@@ -16,59 +16,59 @@ related: [system-design/llm-cost-projection, system-design/streaming-and-fallbac
 updated: 2026-11-03
 ---
 
-Design the service behind a chat product with 10,000 daily active users who send about 5 queries each, with roughly 1,500 input tokens and 400 output tokens per query. Users must see a response start quickly, the tail must stay bounded, and the product has a unit cost target. Lay out the request path, the components, the budgets you hold each one to, and how you would scale it.
+Projete o serviço por trás de um produto de chat com 10,000 usuários ativos diários que enviam cerca de 5 consultas cada, com aproximadamente 1,500 tokens de entrada e 400 tokens de saída por consulta. Os usuários precisam ver a resposta começar rápido, a cauda deve ficar limitada e o produto tem uma meta de custo unitário. Descreva o caminho da requisição, os componentes, os orçamentos de cada um e como você escalaria.
 
 ## Short answer
 
-The request enters through a gateway that authenticates and rate limits per user, passes input guardrails, is matched against a semantic cache, and on a miss goes to the model with streaming, then through output guardrails, an eval logger and a cost tracker. The budgets are a median under 2s, a p99 under 10s, a cache hit rate above 30%, a guardrail block rate under 5%, and a cost per request under $0.01. At 50,000 queries a day this runs on a few async servers behind a load balancer; the servers are I/O bound, so a single async process holds a hundred or more concurrent requests and scaling means more servers, not more cores.
+A requisição entra por um gateway que autentica e aplica rate limit por usuário, passa por guardrails de entrada, é comparada a um cache semântico e, em caso de miss, vai para o modelo com streaming, passando depois por guardrails de saída, um logger de avaliação e um rastreador de custos. Os orçamentos são mediana abaixo de 2s, p99 abaixo de 10s, taxa de acerto de cache acima de 30%, taxa de bloqueio de guardrails abaixo de 5% e custo por requisição abaixo de $0.01. Com 50,000 consultas por dia isso roda em alguns servidores assíncronos atrás de um load balancer; os servidores são limitados por I/O, então um único processo assíncrono sustenta cem ou mais requisições simultâneas e escalar significa mais servidores, não mais núcleos.
 
 ## Full answer
 
-### The path
+### O caminho
 
-Gateway for authentication, rate limits of 10-50 requests a minute per user and CORS; input guardrails for injection patterns and personal data; a prompt router that picks the template and version; a semantic cache keyed by query embedding with a similarity threshold and a time to live; the model call with streaming and a fallback chain; output guardrails; an eval logger; a cost tracker; a server-sent events response. Seven components, each one a known piece; the engineering is the wiring and the budgets.
+Gateway para autenticação, rate limits de 10-50 requisições por minuto por usuário e CORS; guardrails de entrada para padrões de injeção e dados pessoais; um roteador de prompts que escolhe template e versão; um cache semântico indexado pelo embedding da consulta com limiar de similaridade e tempo de vida; a chamada ao modelo com streaming e cadeia de fallback; guardrails de saída; um logger de avaliação; um rastreador de custos; uma resposta server-sent events. Sete componentes, cada um uma peça conhecida; a engenharia está na conexão e nos orçamentos.
 
-### Budgets
+### Orçamentos
 
-| Metric | Target | Why |
+| Métrica | Meta | Por quê |
 |---|---|---|
-| Median latency | Under 2s | The typical experience |
-| p99 latency | Under 10s | The tail drives churn |
-| Cache hit rate | Above 30% | Direct cost savings |
-| Guardrail block rate | Under 5% | Higher means false positives |
-| Cost per request | Under $0.01 | Unit economics |
+| Latência mediana | Abaixo de 2s | A experiência típica |
+| Latência p99 | Abaixo de 10s | A cauda gera churn |
+| Taxa de acerto de cache | Acima de 30% | Economia direta de custo |
+| Taxa de bloqueio de guardrail | Abaixo de 5% | Acima disso significa falsos positivos |
+| Custo por requisição | Abaixo de $0.01 | Economia unitária |
 
-Streaming puts the first token inside the median budget even when the full answer takes seconds. Maximum token limits on input and output bound both the cost and the tail. Every external call has a timeout.
+O streaming coloca o primeiro token dentro do orçamento da mediana mesmo quando a resposta inteira leva segundos. Limites máximos de tokens na entrada e na saída limitam tanto o custo quanto a cauda. Toda chamada externa tem timeout.
 
-### Load and capacity
+### Carga e capacidade
 
-Traffic is 50,000 queries a day, and with the measured cache hit rate about 32,500 reach the model. Peak matters more than the average; size for the busiest minute. The servers wait on network I/O, so one async process serves 100+ concurrent requests and a box with four workers serves 400+. The lesson's scaling table puts this tier at a few async servers with a cache and a queue, for about $500 a month of infrastructure, with the model bill on top. Connection pooling to the provider avoids a new TLS handshake per request, which costs 100-200ms. Work that is not interactive, such as summarization, goes to a queue with workers and a job id the client polls.
+O tráfego é de 50,000 consultas por dia e, com a taxa de acerto de cache medida, cerca de 32,500 chegam ao modelo. O pico importa mais que a média; dimensione para o minuto mais movimentado. Os servidores esperam por I/O de rede, então um processo assíncrono atende 100+ requisições simultâneas e uma máquina com quatro workers atende 400+. A tabela de escala da lição coloca essa faixa em alguns servidores assíncronos com um cache e uma fila, por cerca de $500 por mês de infraestrutura, com a conta do modelo por cima. Pool de conexões para o provedor evita um novo handshake TLS por requisição, que custa 100-200ms. Trabalho não interativo, como sumarização, vai para uma fila com workers e um id de job que o cliente consulta.
 
-### Observability
+### Observabilidade
 
-Every request writes one structured log line with the request id, the user, the template and version, the model, the input and output token counts, the latency, the cache result, the guardrail results and the cost. Traces across the components show where the time went. The five numbers in the table sit on one dashboard.
+Toda requisição grava uma linha de log estruturada com id da requisição, usuário, template e versão, modelo, contagem de tokens de entrada e saída, latência, resultado do cache, resultados dos guardrails e custo. Traces entre os componentes mostram onde o tempo foi gasto. Os cinco números da tabela ficam em um único dashboard.
 
-### If the model is self-hosted
+### Se o modelo for self-hosted
 
-The pipeline lesson's serving stage adds continuous batching, speculative decoding, and KV cache eviction, with quantized weights for serving and the eval gate rerun on the quantized model. The same gateway, cache and guardrails sit in front of it.
+O estágio de serving da lição de pipeline adiciona continuous batching, speculative decoding e despejo de KV cache, com pesos quantizados para serving e o gate de avaliação reexecutado no modelo quantizado. O mesmo gateway, cache e guardrails ficam na frente dele.
 
-### Before launch
+### Antes do lançamento
 
-The deployment checklist has fifteen items; the ones people skip are per-user rate limits, maximum token limits, a health endpoint that reports dependency status, timeouts on every external call, and a load test with 100 concurrent users.
+O checklist de implantação tem quinze itens; os que as pessoas costumam pular são rate limits por usuário, limites máximos de tokens, um endpoint de saúde que reporta o status das dependências, timeouts em toda chamada externa e um teste de carga com 100 usuários simultâneos.
 
 ## Follow-ups
 
-- **Level 3:** A user pastes a document far longer than the context window. Where is that caught? Expected: at the maximum input token limit before the model call, with a clear error, not at the provider.
-- **Level 3:** Why does cost per user matter when cost per request is already under target? Expected: a few heavy users dominate the bill; per-user tracking and a daily cap move them to a cheaper model or stop them.
-- **Level 4:** The provider has a regional outage during the daily peak. Walk the request path. Expected: backoff and retries on the primary, fall through the chain to a second model, then cached answers for repeated queries, then an unavailable message; the cost tracker shows the fallback's price and the dashboard shows the step that answered.
-- **Level 4:** How do you prove the service meets its budgets before the first user? Expected: a load test at 100 concurrent users against the staging stack with the dashboard metrics as pass criteria, plus a shadow run of the prompts on logged traffic.
+- **Level 3:** Um usuário cola um documento muito maior que a janela de contexto. Onde isso é barrado? Expected: no limite máximo de tokens de entrada antes da chamada ao modelo, com erro claro, e não no provedor.
+- **Level 3:** Por que o custo por usuário importa quando o custo por requisição já está abaixo da meta? Expected: poucos usuários pesados dominam a conta; o rastreamento por usuário e um teto diário os movem para um modelo mais barato ou os interrompem.
+- **Level 4:** O provedor sofre uma queda regional durante o pico diário. Percorra o caminho da requisição. Expected: backoff e retentativas no primário, queda pela cadeia para um segundo modelo, depois respostas em cache para consultas repetidas, depois mensagem de indisponível; o rastreador de custos mostra o preço do fallback e o dashboard mostra a etapa que respondeu.
+- **Level 4:** Como você prova que o serviço cumpre seus orçamentos antes do primeiro usuário? Expected: um teste de carga com 100 usuários simultâneos contra a stack de staging com as métricas do dashboard como critério de aprovação, além de uma execução shadow dos prompts em tráfego registrado.
 
 ## Wrong answers
 
-- "Scale the model servers first." The service is I/O bound at this traffic; the gateway, cache and async servers are the design, and the model is a dependency.
-- "Skip the cache; the model is the product." A third of the traffic repeats, and the cache is the largest single saving in the bill.
-- "The p99 is a vendor problem." Timeouts, maximum tokens, streaming and the fallback chain are what bound the tail on your side.
+- "Escale os servidores de modelo primeiro." O serviço é limitado por I/O nesse tráfego; gateway, cache e servidores assíncronos são o design, e o modelo é uma dependência.
+- "Pule o cache; o modelo é o produto." Um terço do tráfego se repete, e o cache é a maior economia isolada na conta.
+- "O p99 é problema do fornecedor." Timeouts, máximo de tokens, streaming e a cadeia de fallback são o que limita a cauda do seu lado.
 
 ## Taught in
 
-The [production LLM application lesson](../../../phases/11-llm-engineering/13-production-app/) gives the architecture, the budgets, the scaling table and the checklist, and the [complete LLM pipeline lesson](../../../phases/10-llms-from-scratch/13-building-complete-llm-pipeline/) describes the serving stage behind a self-hosted model.
+A [lição de aplicação LLM em produção](../../../phases/11-llm-engineering/13-production-app/) traz a arquitetura, os orçamentos, a tabela de escala e o checklist, e a [lição de pipeline completo de LLM](../../../phases/10-llms-from-scratch/13-building-complete-llm-pipeline/) descreve o estágio de serving por trás de um modelo self-hosted.

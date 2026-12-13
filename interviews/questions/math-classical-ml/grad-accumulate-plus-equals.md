@@ -1,6 +1,6 @@
 ---
 id: grad-accumulate-plus-equals
-title: Why autograd adds gradients instead of setting them
+title: Por que o autograd soma gradientes em vez de sobrescrever
 card: math-classical-ml
 kind: code-reading
 level: 2
@@ -16,7 +16,7 @@ related: [math-classical-ml/reverse-mode-one-pass, math-classical-ml/gradient-ch
 updated: 2026-11-03
 ---
 
-This is the multiply operation of a small autograd engine.
+Esta é a operação de multiplicação de um pequeno motor de autograd.
 
 ```python
 def __mul__(self, other):
@@ -29,23 +29,23 @@ def __mul__(self, other):
     return out
 ```
 
-A contributor replaces both `+=` with `=`, with the comment that a gradient should be set, not added. The XOR training loop still runs and the loss still falls. What did the change break, and how do you prove it in one small test?
+Um contribuidor substitui ambos os `+=` por `=`, com o comentário de que um gradiente deve ser atribuído, não somado. O loop de treino de XOR ainda roda e a loss ainda cai. O que a mudança quebrou, e como você prova isso em um pequeno teste?
 
 ## Short answer
 
-A value that feeds two or more operations receives a gradient from each consumer, and the chain rule says those contributions add. With assignment, the last consumer to run overwrites the others, so every shared node gets a wrong gradient, including each weight that the summed loss uses once per sample. A numerical gradient check exposes the error in one call.
+Um valor que alimenta duas ou mais operações recebe um gradiente de cada consumidor, e a regra da cadeia diz que essas contribuições se somam. Com atribuição, o último consumidor a executar sobrescreve os outros, de modo que todo nó compartilhado recebe um gradiente errado, incluindo cada peso que a loss somada usa uma vez por amostra. Um gradient check numérico expõe o erro em uma chamada.
 
 ## Full answer
 
-### What the chain rule says about shared nodes
+### O que a regra da cadeia diz sobre nós compartilhados
 
-When y depends on x through two paths, the derivative of y with respect to x is the sum of the derivatives along each path. In the engine, a node that is used twice has two closures that write to its `grad`. The topological order runs every consumer before the node passes its gradient to its own children, so both closures run, and the second must add to the first.
+Quando y depende de x por dois caminhos, a derivada de y em relação a x é a soma das derivadas ao longo de cada caminho. No motor, um nó usado duas vezes tem duas closures que escrevem no seu `grad`. A ordem topológica executa todo consumidor antes de o nó passar seu gradiente para os próprios filhos, então ambas as closures executam, e a segunda precisa somar à primeira.
 
-### Why the loop still ran
+### Por que o loop ainda rodou
 
-In the XOR loop the loss is the sum of four squared errors, one per sample, and every weight takes part in all four forward passes. With assignment, each weight keeps only the contribution of the sample that ran last. That is still a direction that often points downhill, so the loss moves. The gradient is wrong for every parameter even so.
+No loop de XOR a loss é a soma de quatro erros quadráticos, um por amostra, e todo peso participa de todos os quatro passos forward. Com atribuição, cada peso mantém apenas a contribuição da amostra que rodou por último. Essa ainda é uma direção que frequentemente aponta para baixo, então a loss se move. Mesmo assim, o gradiente está errado para todos os parâmetros.
 
-### The one-line test
+### O teste de uma linha
 
 ```python
 x = Value(3.0)
@@ -53,25 +53,25 @@ y = x * x
 y.backward()
 ```
 
-Here `self` and `other` are the same object. The correct gradient of x squared at 3 is 6.0. The two closures each add 3.0, which gives 6.0. With assignment the result is 3.0. The lesson's `gradient_check` does the same job for any expression: it compares the engine with a centered finite difference and reports the difference, which must be far below 1e-5.
+Aqui `self` e `other` são o mesmo objeto. O gradiente correto de x ao quadrado em 3 é 6.0. As duas closures somam 3.0 cada uma, o que dá 6.0. Com atribuição o resultado é 3.0. O `gradient_check` da lição faz o mesmo trabalho para qualquer expressão: ele compara o motor com uma diferença finita centrada e relata a diferença, que deve ficar bem abaixo de 1e-5.
 
-### The other side of the same rule
+### O outro lado da mesma regra
 
-Because gradients add, the training loop must set every `grad` back to 0.0 before each backward call. The lesson does this with a loop over the parameters. A framework does the same with a zero_grad call. Both habits come from the same fact: gradient storage is an accumulator.
+Como os gradientes se somam, o loop de treino precisa definir todo `grad` de volta para 0.0 antes de cada chamada backward. A lição faz isso com um loop sobre os parâmetros. Um framework faz o mesmo com uma chamada zero_grad. Ambos os hábitos vêm do mesmo fato: o armazenamento de gradiente é um acumulador.
 
 ## Follow-ups
 
-- **Level 2:** Why must the training loop set every gradient to zero before backward? Expected: gradients accumulate, so a second backward would stack onto the first; the loop sets each parameter's grad to 0.0.
-- **Level 3:** Write the smallest expression that fails with assignment. Expected: a value multiplied by itself; the gradient at 3 must be 6.0, and assignment gives 3.0.
-- **Level 3:** Why does the topological order matter for this bug? Expected: all consumers of a node must run before the node passes gradient on; with assignment the answer depends on which consumer ran last.
-- **Level 4:** Where does the same accumulation rule show up in a framework you use? Expected: a tensor's grad accumulates across uses and across backward calls, which is why the optimizer's zero_grad runs before each step.
+- **Level 2:** Por que o laço de treino deve zerar cada gradiente antes do backward? Expected: gradientes acumulam, então um segundo backward empilharia sobre o primeiro; o loop define o grad de cada parâmetro como 0.0.
+- **Level 3:** Escreva a menor expressão que falha com atribuição. Expected: um valor multiplicado por si mesmo; o gradiente em 3 deve ser 6.0, e atribuição dá 3.0.
+- **Level 3:** Por que a ordem topológica importa para esse bug? Expected: todos os consumidores de um nó devem rodar antes que o nó passe o gradiente adiante; com atribuição a resposta depende de qual consumidor rodou por último.
+- **Level 4:** Onde a mesma regra de acumulação aparece em um framework que você usa? Expected: o grad de um tensor acumula entre usos e entre chamadas backward, razão pela qual o zero_grad do otimizador roda antes de cada passo.
 
 ## Wrong answers
 
-- "Assignment is fine because each node has one parent." A node that feeds two operations has two consumers in the graph, and a weight in a summed loss has one consumer per sample.
-- "The loss still goes down, so the gradients are correct." A wrong gradient can still point partly downhill. Only a numerical check proves it.
-- "Use a running average instead of a sum." The chain rule sums the path contributions. An average divides the true gradient by the number of consumers.
+- "Atribuição está certa porque cada nó tem um pai." Um nó que alimenta duas operações tem dois consumidores no grafo, e um peso em uma loss somada tem um consumidor por amostra.
+- "A loss ainda cai, então os gradientes estão corretos." Um gradiente errado ainda pode apontar parcialmente para baixo. Só uma verificação numérica prova isso.
+- "Use uma média móvel em vez de uma soma." A regra da cadeia soma as contribuições dos caminhos. Uma média divide o gradiente verdadeiro pelo número de consumidores.
 
 ## Taught in
 
-The [chain rule and autodiff lesson](../../../phases/01-math-foundations/05-chain-rule-and-autodiff/) builds the Value class and the gradient check that catches this bug.
+A [lição de regra da cadeia e autodiff](../../../phases/01-math-foundations/05-chain-rule-and-autodiff/) constrói a classe Value e o gradient check que pega esse bug.

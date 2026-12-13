@@ -1,6 +1,6 @@
 ---
 id: cache-break-even
-title: How many reads a cached prefix needs to pay off
+title: Quantas leituras um prefixo em cache precisa para se pagar
 card: cost-capacity
 kind: estimate
 level: 2
@@ -16,47 +16,47 @@ related: [cost-capacity/two-cache-layers, cost-capacity/parallel-calls-miss-the-
 updated: 2026-11-03
 ---
 
-Your provider charges a 25 percent premium to write a prefix into its cache, and it bills a cache read at a tenth of the normal input price. The cache lives for five minutes. A one-hour variant costs twice the normal input price to write. How many reads does each variant need to pay off, and what rule do you give the team?
+Seu provedor cobra um adicional de 25 por cento para gravar um prefixo no cache e fatura a leitura do cache a um décimo da tarifa padrão de entrada. O cache dura cinco minutos. Uma variante de uma hora custa o dobro da tarifa padrão de entrada para gravar. Quantas leituras cada variante precisa para se pagar e qual regra você dá à equipe?
 
 ## Short answer
 
-With the five-minute cache, one write and one read average 0.675 of the normal cost per request, a saving of about 32 percent, so the cache pays off on the first read. One write and ten reads average 0.205, about 80 percent saved. The one-hour cache charges 2x for the write, so that block needs two reads before it comes out ahead. The rule: cache anything you expect to reuse at least three times inside its lifetime.
+Com o cache de cinco minutos, uma gravação e uma leitura dão média de 0.675 do custo normal por requisição, uma economia de cerca de 32 por cento, então o cache já se paga na primeira leitura. Uma gravação e dez leituras dão média de 0.205, cerca de 80 por cento economizados. O cache de uma hora cobra 2x para gravar, então esse bloco precisa de duas leituras antes de sair no lucro. A regra: coloque em cache tudo o que você espera reutilizar pelo menos três vezes dentro do tempo de vida.
 
 ## Full answer
 
-### The arithmetic
+### A aritmética
 
-A write costs 1.25 times the normal input price, and a read costs 0.1 times it.
+Uma gravação custa 1.25 vezes o preço normal de entrada, e uma leitura custa 0.1 vezes esse preço.
 
-- One write and one read: the two requests average 0.675 of the normal price. That is 32 percent saved on the first read already.
-- One write and ten reads: the requests average 0.205 of the normal price, about 80 percent saved.
-- The one-hour cache writes at 2 times the normal price. With one read the average sits above the normal price, and with two reads it falls below. The lesson says the one-hour block pays back fast on any batch that reuses the prefix more than five times.
+- Uma gravação e uma leitura: as duas requisições dão média de 0.675 do preço normal. Isso já é 32 por cento economizados na primeira leitura.
+- Uma gravação e dez leituras: as requisições dão média de 0.205 do preço normal, cerca de 80 por cento economizados.
+- O cache de uma hora grava a 2 vezes o preço normal. Com uma leitura a média fica acima do preço normal, e com duas leituras cai abaixo. A lição diz que o bloco de uma hora se paga rápido em qualquer batch que reutilize o prefixo mais de cinco vezes.
 
-Three reuses inside the lifetime clear the break-even on either variant, which is the rule the lesson gives.
+Três reutilizações dentro do tempo de vida superam o ponto de equilíbrio em qualquer variante, que é a regra dada pela lição.
 
-### What breaks the arithmetic
+### O que quebra a aritmética
 
-- A prefix that differs by one token on every request, because of a timestamp, a request id or a reshuffled tool list. Every request writes and none reads.
-- A block below the minimum cacheable size, which is 1,024 tokens on the provider in the lesson. A smaller block silently does not cache.
-- Requests that arrive in parallel before the first write has landed. Each one pays the write premium, and none reads.
+- Um prefixo que difere por um token em cada requisição, por causa de um timestamp, um request id ou uma lista de ferramentas reordenada. Toda requisição grava e nenhuma lê.
+- Um bloco abaixo do tamanho mínimo cacheável, que é de 1,024 tokens no provedor da lição. Um bloco menor silenciosamente não entra no cache.
+- Requisições que chegam em paralelo antes de a primeira gravação terminar. Cada uma paga o adicional de gravação e nenhuma lê.
 
-### Verify it
+### Verifique
 
-Read the usage fields on every response: the tokens written to the cache and the tokens read from it. In CI, assert that the second identical request reads more than zero. On the dashboard, split input tokens into cached and uncached, or a traffic drop will look like a cache win.
+Leia os campos de uso em toda resposta: os tokens gravados no cache e os tokens lidos dele. No CI, valide que a segunda requisição idêntica lê mais que zero. No painel, separe tokens de entrada em com cache e sem cache, senão uma queda de tráfego parecerá ganho de cache.
 
 ## Follow-ups
 
-- **Level 2:** Why does the five-minute cache pay off on the first read? Expected: the write premium is a quarter and the read saves nine tenths, so the two together already average below the normal price.
-- **Level 2:** When does the one-hour cache make sense? Expected: a batch job that reuses the prefix across runs more than five minutes apart, more than five times.
-- **Level 3:** Input tokens are down and the bill is flat. What is wrong with the dashboard? Expected: it does not split cached from uncached input, so a drop in traffic looks like a cache win.
-- **Level 3:** Ten parallel requests share a prefix that nobody has cached yet. What happens to the arithmetic? Expected: all ten pay the write premium and none reads, so the cache costs more than no cache. Send one request first, then the rest.
+- **Level 2:** Por que a opção de cinco minutos se paga já na primeira leitura? Expected: o adicional de gravação é um quarto e a leitura economiza nove décimos, então os dois juntos já dão média abaixo do preço normal.
+- **Level 2:** Quando o cache de uma hora faz sentido? Expected: um job em batch que reutiliza o prefixo em execuções separadas por mais de cinco minutos, mais de cinco vezes.
+- **Level 3:** Tokens de entrada caíram e a fatura ficou igual. O que há de errado com o painel? Expected: ele não separa entrada em cache de entrada sem cache, então uma queda no tráfego parece ganho de cache.
+- **Level 3:** Dez requisições paralelas compartilham um prefixo que ninguém colocou em cache ainda. O que acontece com a conta? Expected: todas as dez pagam o adicional de gravação e nenhuma lê, então o cache custa mais do que sem cache. Envie uma requisição primeiro e depois o restante.
 
 ## Wrong answers
 
-- "Caching always saves money." A prefix written once and never read costs 25 percent more than no cache.
-- "Pick the one-hour cache, it lasts longer." It writes at twice the normal input price, so a block read once costs more than without the cache.
-- "Mark the whole prompt as cacheable." The user message changes every time, so the match ends at the first differing token, and a block below the minimum size does not cache at all.
+- "Cache sempre economiza dinheiro." Um prefixo gravado uma vez e nunca lido custa 25 por cento a mais do que sem cache.
+- "Escolha o cache de uma hora, ele dura mais." Ele grava pelo dobro do preço normal de entrada, então um bloco lido uma vez custa mais do que sem o cache.
+- "Marque todo o prompt como cacheável." A mensagem do usuário muda toda vez, então a correspondência termina no primeiro token diferente, e um bloco abaixo do tamanho mínimo nem entra no cache.
 
 ## Taught in
 
-The [prompt caching lesson](../../../phases/11-llm-engineering/15-prompt-caching/) gives the break-even arithmetic and the verification fields, and the [caching economics lesson](../../../phases/17-infrastructure-and-production/14-prompt-semantic-caching/) names the parallel-write trap.
+A [lição de prompt caching](../../../phases/11-llm-engineering/15-prompt-caching/) traz a aritmética de ponto de equilíbrio e os campos de verificação, e a [lição de economia de caching](../../../phases/17-infrastructure-and-production/14-prompt-semantic-caching/) aponta a armadilha de gravações paralelas.

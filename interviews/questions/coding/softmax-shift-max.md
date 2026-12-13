@@ -1,6 +1,6 @@
 ---
 id: softmax-shift-max
-title: Why softmax subtracts the row maximum first
+title: Por que o softmax subtrai o máximo da linha primeiro
 card: coding
 kind: code-reading
 level: 1
@@ -16,7 +16,7 @@ related: [coding/loss-shift-flatten, coding/scale-by-sqrt-dk]
 updated: 2026-11-03
 ---
 
-A candidate writes this softmax for a batch of logits and the tests pass on small inputs but return NaN on a real attention row:
+Um candidato escreve este softmax para um batch de logits e os testes passam em entradas pequenas, mas retornam NaN em uma linha real de atenção:
 
 ```python
 def softmax(x):
@@ -24,19 +24,19 @@ def softmax(x):
     return e / e.sum(axis=-1, keepdims=True)
 ```
 
-What is wrong, how do you fix it, and why does the fix not change the result?
+O que está errado, como corrigir e por que a correção não altera o resultado?
 
 ## Short answer
 
-A large logit overflows the exponential to infinity, and infinity divided by infinity is NaN. Subtract the maximum of each row before the exponential. The softmax of a row is unchanged when the same constant is subtracted from every entry, because the constant cancels between the numerator and the denominator.
+Um logit grande transborda a exponencial para infinito, e infinito dividido por infinito é NaN. Subtraia o máximo de cada linha antes da exponencial. O softmax de uma linha não muda quando a mesma constante é subtraída de cada entrada, porque a constante se cancela entre o numerador e o denominador.
 
 ## Full answer
 
-### The failure
+### A falha
 
-Attention scores and language model logits can reach values in the tens or hundreds. The exponential of such a value does not fit in a float, so the row becomes infinite and the division gives NaN. Small test inputs never show it.
+Pontuações de atenção e logits de modelos de linguagem podem chegar a dezenas ou centenas. A exponencial de um valor assim não cabe em um float, então a linha vira infinita e a divisão dá NaN. Entradas pequenas de teste nunca mostram isso.
 
-### The fix
+### A correção
 
 ```python
 def softmax(x):
@@ -45,29 +45,29 @@ def softmax(x):
     return e / e.sum(axis=-1, keepdims=True)
 ```
 
-After the shift the largest entry of each row is zero, so the largest exponential is one and nothing overflows. Entries far below the maximum underflow to zero, which is the correct limit.
+Após o deslocamento a maior entrada de cada linha é zero, então a maior exponencial é um e nada transborda. Entradas muito abaixo do máximo sofrem underflow para zero, que é o limite correto.
 
-### Why the result is the same
+### Por que o resultado é o mesmo
 
-Softmax of a row divides each exponential by the sum of all exponentials in that row. Subtracting a constant multiplies every exponential by the same factor, and that factor cancels in the ratio. The shift must be per row, over the last axis. A single maximum taken across the entire batch changes nothing about correctness but lets one hot row push every other row into underflow.
+O softmax de uma linha divide cada exponencial pela soma de todas as exponenciais daquela linha. Subtrair uma constante multiplica toda exponencial pelo mesmo fator, e esse fator se cancela na razão. O deslocamento precisa ser por linha, sobre o último eixo. Um único máximo tomado sobre o batch inteiro não muda a corretude, mas deixa uma linha alta empurrar todas as outras linhas para underflow.
 
-### Two more details that bite
+### Mais dois detalhes que mordem
 
-- Keep the dimension with `keepdims=True` so the subtraction broadcasts along the row and not along the batch.
-- Do not subtract in place when the caller still needs the logits.
+- Mantenha a dimensão com `keepdims=True` para que a subtração faça broadcast ao longo da linha e não ao longo do batch.
+- Não subtraia in place quando o chamador ainda precisar dos logits.
 
 ## Follow-ups
 
-- **Level 1:** Where does this same shift appear inside attention? Expected: in the softmax over the scaled scores, which is why the attention lesson writes the shifted version first.
-- **Level 2:** Why is a global maximum over the whole batch a bug? Expected: one row with a very large logit shifts every other row far below zero, so those rows underflow to all zeros and divide by zero.
-- **Level 2:** The practice task also asks for the gradient of the mean cross-entropy. What is it? Expected: the softmax minus the one-hot target, divided by the batch size.
+- **Level 1:** Onde esse mesmo deslocamento aparece dentro da atenção? Expected: no softmax sobre as pontuações escaladas, razão pela qual a lição de atenção escreve primeiro a versão deslocada.
+- **Level 2:** Por que um máximo global sobre o batch inteiro é um bug? Expected: uma linha com logit muito alto desloca todas as outras linhas para muito abaixo de zero, então essas linhas sofrem underflow para tudo zero e dividem por zero.
+- **Level 2:** A tarefa de prática também pede o gradiente da entropia cruzada média. Qual é ele? Expected: o softmax menos o alvo one-hot, dividido pelo tamanho do batch.
 
 ## Wrong answers
 
-- "Clip the logits to a safe range." Clipping changes the distribution; the shift does not.
-- "Use float64 and the problem goes away." It moves the threshold, and attention scores still overflow in long rows.
-- "Subtract the mean instead of the maximum." The mean does not bound the largest entry, so a row can still overflow.
+- "Limite os logits a uma faixa segura." Limitar altera a distribuição; o deslocamento não.
+- "Use float64 e o problema some." Isso apenas move o limiar, e pontuações de atenção ainda transbordam em linhas longas.
+- "Subtraia a média em vez do máximo." A média não limita a maior entrada, então uma linha ainda pode transbordar.
 
 ## Taught in
 
-The [self-attention lesson](../../../phases/07-transformers-deep-dive/02-self-attention-from-scratch/) builds the shifted softmax as its first step, and the [softmax and cross-entropy practice](../../../practice/softmax-cross-entropy/) checks it with large logits.
+A [lição de self-attention](../../../phases/07-transformers-deep-dive/02-self-attention-from-scratch/) constrói o softmax deslocado como primeiro passo, e a [prática de softmax e entropia cruzada](../../../practice/softmax-cross-entropy/) o verifica com logits grandes.

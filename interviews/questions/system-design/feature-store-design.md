@@ -1,6 +1,6 @@
 ---
 id: feature-store-design
-title: Design a feature store that keeps training honest
+title: Projete uma feature store que mantém o treino honesto
 card: system-design
 kind: design
 level: 2
@@ -16,63 +16,63 @@ related: [system-design/skew-triage, system-design/feedback-loop-clean-data]
 updated: 2026-11-03
 ---
 
-Design the feature layer for a churn model. Training needs the value of each feature for millions of user and time pairs. Serving needs the latest value for one user in a few milliseconds. Name the parts, explain how a training row gets its features, and show with the lesson's numbers what goes wrong without the right join.
+Projete a camada de features para um modelo de churn. O treino precisa do valor de cada feature para milhões de pares de usuário e instante. O serving precisa do valor mais recente para um usuário em poucos milissegundos. Nomeie as partes, explique como uma linha de treino recebe suas features e mostre com os números da lição o que dá errado sem o join certo.
 
 ## Short answer
 
-One registry holds each feature definition with its entity, window, default, TTL and version, and both paths compute from it. An offline store keeps the full history with event timestamps for training and backfills; a materialization job copies the latest value per entity into an online key-value store with a TTL. A training row takes the latest feature row at or before its label time, inside the TTL. Without that point-in-time join the lesson's demo looks better offline, 0.948 against 0.893, and worse on new data, 0.763 against 0.876, because the newest snapshot leaks the answer.
+Um registro único guarda cada definição de feature com sua entidade, janela, padrão, TTL e versão, e ambos os caminhos calculam a partir dele. Um store offline guarda o histórico completo com timestamps de evento para treino e backfills; um job de materialização copia o valor mais recente por entidade para um store online chave-valor com TTL. Uma linha de treino pega a linha de feature mais recente no instante do rótulo ou antes dele, dentro do TTL. Sem esse join point-in-time a demo da lição parece melhor offline, 0.948 contra 0.893, e pior em dados novos, 0.763 contra 0.876, porque o snapshot mais novo vaza a resposta.
 
 ## Full answer
 
-### The parts
+### As partes
 
-| Part | Job |
+| Parte | Papel |
 |---|---|
-| Registry | One definition per feature: entity, source, transformation, window, default, TTL, owner, version |
-| Offline store | Full history with event timestamps, read by training and backfills |
-| Point-in-time join | Pairs each label with the latest row at or before the label time, dropped if older than the TTL |
-| Materialization | Copies the latest values from offline to online |
-| Online store | Latest value per entity, read in milliseconds, refuses rows older than the TTL |
-| Skew check | Compares logged serving features with the training path for the same entity and time |
+| Registro | Uma definição por feature: entidade, fonte, transformação, janela, padrão, TTL, dono, versão |
+| Store offline | Histórico completo com timestamps de evento, lido por treino e backfills |
+| Join point-in-time | Pareia cada rótulo com a linha mais recente até o instante do rótulo, descartada se passar do TTL |
+| Materialização | Copia os valores mais recentes do offline para o online |
+| Store online | Valor mais recente por entidade, lido em milissegundos, recusa linhas além do TTL |
+| Verificação de skew | Compara features servidas registradas com o caminho de treino para a mesma entidade e instante |
 
-### Two readers, one definition
+### Dois leitores, uma definição
 
-Training asks "what was the value for each of millions of entity and time pairs". Serving asks "what is the value for this entity now". Both read the same definition from the registry; no service keeps a private copy of the transformation. A change creates a new version, and old models pin the version they trained on.
+O treino pergunta "qual era o valor para cada um de milhões de pares de entidade e instante". O serving pergunta "qual é o valor para esta entidade agora". Ambos leem a mesma definição do registro; nenhum serviço mantém uma cópia privada da transformação. Uma mudança cria uma nova versão, e modelos antigos fixam a versão em que foram treinados.
 
-### The join
+### O join
 
-1. Find the feature rows of the same entity.
-2. Keep rows whose event timestamp is at or before the label time.
-3. Take the latest of those.
-4. Drop it if the label time minus its event time exceeds the TTL.
+1. Encontre as linhas de feature da mesma entidade.
+2. Mantenha as linhas cujo timestamp de evento está no instante do rótulo ou antes dele.
+3. Pegue a mais recente dessas.
+4. Descarte-a se o instante do rótulo menos o instante do evento exceder o TTL.
 
-A naive join on the entity alone returns the newest row for every label. For a churn label, the newest snapshot already counts the quiet days after the label day, so the feature contains the answer. The demo fits a rule on both training sets and tests on later labels: the naive join scores 0.948 offline and 0.763 on new data, the point-in-time join scores 0.893 offline and 0.876 on new data, and the leaked feature moved the threshold from 19 to 53 idle days.
+Um join ingênuo apenas pela entidade devolve a linha mais nova para todo rótulo. Para um rótulo de churn, o snapshot mais novo já conta os dias parados após o dia do rótulo, então a feature contém a resposta. A demo ajusta uma regra nos dois conjuntos de treino e testa em rótulos posteriores: o join ingênuo pontua 0.948 offline e 0.763 em dados novos, o join point-in-time pontua 0.893 offline e 0.876 em dados novos, e a feature vazada moveu o limiar de 19 para 53 dias ociosos.
 
-### TTL and defaults
+### TTL e padrões
 
-With a TTL of 10 days, a read five days after the last snapshot returns it, and a read 20 days later returns the defaults because the row is too old. The default lives in the registry so both paths fill a missing value the same way.
+Com um TTL de 10 dias, uma leitura cinco dias após o último snapshot o devolve, e uma leitura 20 dias depois devolve os padrões porque a linha está velha demais. O padrão vive no registro para que ambos os caminhos preencham um valor ausente do mesmo jeito.
 
-### Backfills and created time
+### Backfills e created time
 
-A new feature has no history, so a backfill runs the definition at each past date and reads only events at or before that date. A backfill run today can still read data that arrived late, so a strict join also checks the created timestamp.
+Uma feature nova não tem histórico, então um backfill roda a definição em cada data passada e lê apenas eventos até aquela data. Um backfill rodado hoje ainda pode ler dados que chegaram tarde, então um join rigoroso também verifica o timestamp de criação.
 
-### The skew check
+### A verificação de skew
 
-Log a sample of served features and compare each value with the training path for the same entity and time. Report the mismatch rate and the mean absolute difference per feature, and flag a feature above 1 percent mismatch. Three comparisons separate the causes: store read against training join for the whole system, fresh computation against training join for staleness, and a second code path against fresh computation for code differences.
+Registre em log uma amostra de features servidas e compare cada valor com o caminho de treino para a mesma entidade e instante. Reporte a taxa de divergência e a diferença absoluta média por feature, e sinalize uma feature acima de 1 por cento de divergência. Três comparações separam as causas: leitura do store contra join de treino para o sistema inteiro, cálculo fresco contra join de treino para defasagem, e um segundo caminho de código contra cálculo fresco para diferenças de código.
 
 ## Follow-ups
 
-- **Level 2:** Why does the leaked model look better offline? Expected: the feature contains the outcome, so the offline split rewards it; on new data the information is not there.
-- **Level 2:** What does the TTL do in the join, and relative to what time? Expected: it drops a feature row too old for the label; the age is measured from each label time, not from the query time.
-- **Level 3:** Two teams compute the same feature in two services. Which skew cause is that, and how does the registry remove it? Expected: two code paths; both services call the registry definition instead of their own copy.
-- **Level 3:** Fresher serving features turn out to hurt. Why? Expected: the model trained on weekly snapshots, so values up to six days old are what it learned; staleness skew runs both ways.
+- **Level 2:** Por que o modelo com vazamento parece melhor offline? Expected: a feature contém o resultado, então o split offline a recompensa; em dados novos a informação não está lá.
+- **Level 2:** O que o TTL faz no join, e em relação a qual instante? Expected: descarta uma linha de feature velha demais para o rótulo; a idade é medida a partir de cada instante do rótulo, não do instante da consulta.
+- **Level 3:** Dois times calculam a mesma feature em dois serviços. Qual causa de skew é essa e como o registro a remove? Expected: dois caminhos de código; ambos os serviços chamam a definição do registro em vez da própria cópia.
+- **Level 3:** Features mais frescas no serving acabam piorando o modelo. Por quê? Expected: o modelo treinou em snapshots semanais, então valores com até seis dias de idade foram o que ele aprendeu; skew de atualidade funciona nos dois sentidos.
 
 ## Wrong answers
 
-- "Join labels to the feature table on the user id." That returns the newest value and copies the outcome into the input.
-- "Fresher features are always better at serving time." The model learned the freshness of its training data; a different age is skew.
-- "Snapshots every day remove the problem." Daily snapshots reduce staleness but the join still needs the as-of rule and the TTL.
+- "Faça join dos rótulos com a tabela de features pelo id do usuário." Isso devolve o valor mais novo e copia o resultado para a entrada.
+- "Features mais frescas são sempre melhores no serving." O modelo aprendeu a atualidade dos dados de treino; uma idade diferente é skew.
+- "Snapshots diários eliminam o problema." Snapshots diários reduzem defasagem, mas o join ainda precisa da regra as-of e do TTL.
 
 ## Taught in
 
-The [feature store lesson](../../../phases/02-ml-fundamentals/21-feature-stores-and-training-serving-skew/) builds the registry, the point-in-time join, the online store and the skew check, and measures the naive join against the correct one.
+A [lição de feature store](../../../phases/02-ml-fundamentals/21-feature-stores-and-training-serving-skew/) constrói o registro, o join point-in-time, o store online e a verificação de skew, e mede o join ingênuo contra o correto.

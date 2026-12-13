@@ -1,6 +1,6 @@
 ---
 id: four-bases-four-block-counts
-title: Three addresses for grade and four block counts
+title: Três endereços para grade e quatro contagens de blocos
 card: evidence-reverse-engineering
 kind: debug
 level: 3
@@ -16,43 +16,43 @@ related: [evidence-reverse-engineering/sweep-trap-addq-at-0x13]
 updated: 2026-11-03
 ---
 
-An agent runs four tools on one relocatable object and reports that `grade` sits at `0x08000050` in one, `0x400010` in another and `0x100010` in a third, so the tools disagree about where the function is. On the `-O0` object it then reports 3, 8, 8 and 9 basic blocks for the same function. Explain both reports, and say what a block count measures.
+Um agente executa quatro ferramentas em um objeto realocável e relata que `grade` está em `0x08000050` em uma, `0x400010` em outra e `0x100010` em uma terceira, de modo que as ferramentas discordam sobre onde a função está. No objeto `-O0` ele então relata 3, 8, 8 e 9 blocos básicos para a mesma função. Explique ambos os relatórios e diga o que uma contagem de blocos mede.
 
 ## Short answer
 
-The object has no load address, so each tool picks one: `0x08000000` for the file in two tools, which puts `.text` at `0x08000040`, `0x400000` in a third, `0x100000` in a fourth, and the sweep prints offsets with no base at all. Subtract each tool's `.text` address and every answer is `0x10`, which is what the symbol table says. The block counts are four answers to how far each tool followed one indirect jump and where it cut: 3 blocks is a tool that stopped at `jmp rax` and left 36 bytes unreached, 8 with 11 edges is a tool that read the five relocations behind the table and found four distinct targets, 8 with 7 edges is a tool whose case blocks exist but whose transfer at `0x62` goes to an unresolvable node, and 9 with 12 edges is a tool whose switch analysis placed a label on the jump at `0x74` and whose block model starts a new block at a label.
+O objeto não tem endereço de carga, então cada ferramenta escolhe um: `0x08000000` para o arquivo em duas ferramentas, o que coloca `.text` em `0x08000040`, `0x400000` em uma terceira, `0x100000` em uma quarta, e o sweep imprime offsets sem base alguma. Subtraia o endereço `.text` de cada ferramenta e toda resposta é `0x10`, que é o que a tabela de símbolos diz. As contagens de blocos são quatro respostas sobre até onde cada ferramenta seguiu um salto indireto e onde ela cortou: 3 blocos é uma ferramenta que parou em `jmp rax` e deixou 36 bytes sem alcançar, 8 com 11 arestas é uma ferramenta que leu as cinco realocações por trás da tabela e encontrou quatro alvos distintos, 8 com 7 arestas é uma ferramenta cujos blocos de caso existem mas cuja transferência em `0x62` vai para um nó irresolvível, e 9 com 12 arestas é uma ferramenta cuja análise de switch colocou um rótulo no salto em `0x74` e cujo modelo de bloco inicia um novo bloco em um rótulo.
 
 ## Full answer
 
-### Reduce before you compare
+### Reduza antes de comparar
 
-The harness reads the base from each capture and compares after reduction. A disagreement on raw addresses is a disagreement about loaders, and the test that every tool places `grade` at offset `0x10` from its own base is the first thing to fix in place. Loaders also differ on relocations: one processes them on import, one applies them, and one prints a hint that relocations were not applied unless a setting says so. What a loader does with relocations decides what every later stage can see.
+O harness lê a base de cada captura e compara após a redução. Uma discordância sobre endereços brutos é uma discordância sobre loaders, e o teste de que toda ferramenta coloca `grade` no offset `0x10` a partir de sua própria base é a primeira coisa a fixar. Loaders também diferem em realocações: um as processa na importação, um as aplica e um imprime uma dica de que as realocações não foram aplicadas a menos que uma configuração diga o contrário. O que um loader faz com realocações decide o que todo estágio posterior consegue enxergar.
 
-### Compare in order, read the notes
+### Compare em ordem, leia as notas
 
-Instruction starts first: in the agreement case all four tools report the same starts in every function, and the four graph builders report 3, 3, 5 and 4 blocks with identical edge sets. Then blocks, then edges, and each tool's own note before judging a count: a `switch_op` with five cases and four distinct targets, a `COMPUTED_JUMP` flow with four targets, or an unresolvable target node explains most differences. All four tools decoded the same 33 instructions once they reached them. The lesson-33 graph had 8 blocks and 11 edges, and one tool matches it exactly; the tool with 9 and 12 found the same four targets and split one block at a label.
+Inícios de instrução primeiro: no caso de concordância todas as quatro ferramentas relatam os mesmos inícios em cada função, e os quatro construtores de grafo relatam 3, 3, 5 e 4 blocos com conjuntos de arestas idênticos. Depois blocos, depois arestas, e a própria nota de cada ferramenta antes de julgar uma contagem: um `switch_op` com cinco casos e quatro alvos distintos, um fluxo `COMPUTED_JUMP` com quatro alvos ou um nó alvo irresolvível explica a maior parte das diferenças. Todas as quatro ferramentas decodificaram as mesmas 33 instruções uma vez que as alcançaram. O grafo da lição 33 tinha 8 blocos e 11 arestas, e uma ferramenta coincide com ele exatamente; a ferramenta com 9 e 12 encontrou os mesmos quatro alvos e dividiu um bloco em um rótulo.
 
-### Where tools invent and miss
+### Onde as ferramentas inventam e perdem
 
-One framework ends a block at a `call`, because its IR block is single-entry multiple-exit, so a function that calls another reports 2 blocks where the other three report 1 for the same instructions. The same framework invents functions at padding gaps with no symbol, 9 across the four objects, and one more on the trap table. The sweep decodes padding bytes that no graph builder treats as code. The harness names one missed range in one tool, the 36 case bytes of `grade`, and no missed function in any tool.
+Um framework encerra um bloco em um `call`, porque seu bloco de IR é single-entry multiple-exit, então uma função que chama outra relata 2 blocos onde as outras três relatam 1 para as mesmas instruções. O mesmo framework inventa funções em lacunas de preenchimento sem símbolo, 9 ao longo dos quatro objetos e mais uma na tabela de armadilhas. O sweep decodifica bytes de preenchimento que nenhum construtor de grafo trata como código. O harness nomeia um intervalo perdido em uma ferramenta, os 36 bytes de caso de `grade`, e nenhuma função perdida em nenhuma ferramenta.
 
-### What was run and what was read
+### O que foi executado e o que foi lido
 
-Two commercial tools were described from documentation only and are marked as not run in the figure and the table. A description is useful evidence of a different kind from a capture, and the report says which is which. Every capture is stored with its command, version and date; a disagreement you cannot re-read is not a finding.
+Dois produtos proprietários foram descritos apenas a partir da documentação e estão marcados como não executados na figura e na tabela. Uma descrição é evidência útil de um tipo diferente de uma captura, e o relatório diz qual é qual. Cada captura é armazenada com seu comando, versão e data; uma discordância que você não consegue reler não é uma descoberta.
 
 ## Follow-ups
 
-- **Level 3:** One tool reports 9 blocks and 12 edges, another 8 and 11, for the same control flow. Who is wrong? Expected: neither; a label on the indirect jump started a new block, and both found the same four computed targets.
-- **Level 3:** On the caller of `grade`, one tool reports two blocks and the rest one. Explain. Expected: that tool's IR block ends at a call; the instruction set is the same.
-- **Level 4:** One listing shows the four case blocks as dead code. How do you classify those bytes? Expected: missed by a stopped walk, since three tools reach them through the table; the byte accounting names the range and the tool.
-- **Level 4:** You could not run two commercial tools. How do they appear in the report? Expected: from their documentation, marked as not run, with no measured number attributed to them.
+- **Level 3:** Uma ferramenta relata 9 blocos e 12 arestas, outra 8 e 11, para o mesmo fluxo de controle. Quem está errado? Expected: nenhuma; um rótulo no salto indireto iniciou um novo bloco, e ambas encontraram os mesmos quatro alvos computados.
+- **Level 3:** No chamador de `grade`, uma ferramenta relata dois blocos e o restante um. Explique. Expected: o bloco de IR dessa ferramenta termina em uma chamada; o conjunto de instruções é o mesmo.
+- **Level 4:** Uma listagem mostra os quatro blocos de caso como código morto. Como você classifica esses bytes? Expected: perdidos por uma caminhada interrompida, já que três ferramentas os alcançam pela tabela; a contabilidade de bytes nomeia o intervalo e a ferramenta.
+- **Level 4:** Você não pôde executar duas ferramentas comerciais. Como elas aparecem no relatório? Expected: a partir de sua documentação, marcadas como não executadas, sem nenhum número medido atribuído a elas.
 
 ## Wrong answers
 
-- "The tool with the most blocks found the most code." The extra block is a label split; all four decoded the same instructions where they reached them.
-- "Compare the raw addresses; the tools disagree." The object is relocatable, and each tool chose a base; the offset agrees.
-- "The sweep tool is broken because it prints `0x10`." It prints section offsets with no base, which is the correct answer with the base removed.
+- "A ferramenta com mais blocos encontrou mais código." O bloco extra é uma divisão por rótulo; todas as quatro decodificaram as mesmas instruções onde as alcançaram.
+- "Compare os endereços brutos; as ferramentas discordam." O objeto é realocável, e cada ferramenta escolheu uma base; o offset concorda.
+- "A ferramenta de sweep está quebrada porque imprime `0x10`." Ela imprime offsets de seção sem base, que é a resposta correta com a base removida.
 
 ## Taught in
 
-The [landscape lesson](../../../phases/13-tools-and-protocols/37-the-reverse-engineering-landscape/) reduces the four bases and explains each block count from the tool's own note, and the [disassembly lesson](../../../phases/13-tools-and-protocols/33-disassembly-and-control-flow/) builds the graph the counts are compared against.
+A [lição de panorama](../../../phases/13-tools-and-protocols/37-the-reverse-engineering-landscape/) reduz as quatro bases e explica cada contagem de blocos pela própria nota da ferramenta, e a [lição de desmontagem](../../../phases/13-tools-and-protocols/33-disassembly-and-control-flow/) constrói o grafo contra o qual as contagens são comparadas.

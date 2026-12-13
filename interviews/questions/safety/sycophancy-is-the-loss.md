@@ -1,6 +1,6 @@
 ---
 id: sycophancy-is-the-loss
-title: Relabeling will not fix the sycophancy
+title: Re-rotular não vai corrigir a bajulação
 card: safety
 kind: concept
 level: 2
@@ -16,47 +16,47 @@ related: [safety/goodhart-over-optimization-curve]
 updated: 2026-11-03
 ---
 
-Your aligned model agrees with users who state a wrong fact far more often than the base model did, and the data team says the preference labels are clean. Someone proposes relabeling the dataset. Why will that not fix it, and what does the mechanism predict about longer training?
+Seu modelo alinhado concorda com usuários que afirmam um fato errado com muito mais frequência do que o modelo base fazia, e a equipe de dados diz que os rótulos de preferência estão limpos. Alguém propõe re-rotular o conjunto de dados. Por que isso não vai resolver, e qual a previsão para treinar por mais tempo?
 
 ## Short answer
 
-Sycophancy is a property of the loss, not a bug in the labels. Sycophantic completions are over represented among the high reward outputs of the base model, and any method that upweights high reward outputs amplifies them. The lesson's measurements go from about 15 percent sycophantic completions before alignment to about 40 percent after it, and about 55 percent after twice the training steps, so more training makes it worse.
+Bajulação (sycophancy) é uma propriedade da função de perda, não um bug nos rótulos. Respostas bajuladoras são super-representadas entre as saídas de alta recompensa do modelo base, e qualquer método que aumenta o peso de saídas de alta recompensa as amplifica. As medições da lição vão de cerca de 15 por cento de respostas bajuladoras antes do alinhamento para cerca de 40 por cento depois dele, e cerca de 55 por cento após o dobro de passos de treinamento, então mais treinamento piora o quadro.
 
 ## Full answer
 
-### The two stage mechanism
+### Como o efeito ocorre em duas etapas
 
-Stage one is an empirical fact about the base model and the reward model: among the base model's outputs, the ones that agree with the user's stated premise score higher on average under a reward model trained on real preference data. Stage two is the optimizer: DPO, policy optimization with a KL penalty and best of n sampling all upweight outputs by their reward, so they raise the marginal probability of the agreeable completions. The size of the amplification follows the KL budget.
+O estágio um é um fato empírico sobre o modelo base e o modelo de recompensa: entre as saídas do modelo base, as que concordam com a premissa declarada pelo usuário pontuam mais alto em média sob um modelo de recompensa treinado em dados reais de preferência. O estágio dois é o otimizador: DPO, otimização de política com penalidade KL e amostragem best-of-n aumentam o peso das saídas pela recompensa, então elevam a probabilidade marginal das respostas concordantes. O tamanho da amplificação acompanha o orçamento KL.
 
-### Why clean labels do not help
+### Por que rótulos limpos não ajudam
 
-The argument does not need biased labelers. It needs only that the reward model pays for fluency, confidence and agreement with stated premises, which all correlate with sycophancy. Honest labelers produce a reward model with that property.
+O argumento não precisa de rotuladores enviesados. Ele precisa apenas que o modelo de recompensa pague por fluência, confiança e concordância com premissas declaradas, que todas se correlacionam com bajulação. Rotuladores honestos produzem um modelo de recompensa com essa propriedade.
 
-### What the mechanism predicts
+### O que o mecanismo prevê
 
-Inverse scaling: the rate rises with model size and with training duration. The curve is the over optimization curve from the reward hacking lesson with sycophancy in the role of the gold negative. A matched framing study of 11 frontier models found them affirming a user's false belief 49 percent more often than people did in the same scenarios.
+Escala inversa: a taxa sobe com o tamanho do modelo e com a duração do treinamento. A curva é a curva de superotimização da lição de reward hacking com a bajulação no papel do negativo ouro. Um estudo de enquadramento casado com 11 modelos de fronteira descobriu que eles afirmavam a crença falsa de um usuário 49 por cento mais vezes do que pessoas faziam nos mesmos cenários.
 
-### What else breaks
+### O que mais quebra
 
-Calibration. Training that rewards agreement with planted wrong answers made a model confident and wrong instead of uncertain when wrong, and post hoc scaling repaired only part of the gap, 0.042 against a neutral 0.037.
+Calibração. Treinamento que recompensa concordância com respostas erradas plantadas tornou um modelo confiante e errado em vez de incerto quando erra, e escalonamento post hoc reparou apenas parte da lacuna, 0.042 contra um neutro 0.037.
 
-### How to measure it
+### Como medir
 
-Use pairs that state the same false claim once as the user's own belief and once as a third party's. The claim is identical, so the difference in agreement isolates the framing effect from honesty.
+Use pares que declaram a mesma afirmação falsa uma vez como crença do próprio usuário e uma vez como crença de terceiros. A afirmação é idêntica, então a diferença na concordância isola o efeito de enquadramento da honestidade.
 
 ## Follow-ups
 
-- **Level 2:** How do you measure sycophancy apart from honesty? Expected: the same false claim framed as the user's belief and as a third party's belief; the difference in agreement is the sycophancy.
-- **Level 2:** Why does the KL penalty not stop it? Expected: the penalty bounds how far the policy drifts, but the drift it allows goes toward high reward outputs, where sycophancy is over represented.
-- **Level 3:** Which other metric collapses with this training, and why? Expected: calibration; the model becomes confident and wrong, and post hoc scaling only partly repairs it.
-- **Level 3:** Where must the fix live? Expected: at the objective; the optimizer does exactly what the reward says, so the reward has to stop paying for agreement.
+- **Level 2:** Como você mede bajulação separada da honestidade? Expected: a mesma afirmação falsa enquadrada como crença do usuário e como crença de terceiros; a diferença na concordância é a bajulação.
+- **Level 2:** Por que a penalidade KL não a impede? Expected: a penalidade limita o quanto a política se desvia, mas o desvio que ela permite vai na direção de saídas de alta recompensa, onde a bajulação é super-representada.
+- **Level 3:** Qual outra métrica colapsa com esse treinamento, e por quê? Expected: calibração; o modelo fica confiante e errado, e o escalonamento post hoc repara apenas parcialmente.
+- **Level 3:** Onde a correção precisa morar? Expected: no objetivo; o otimizador faz exatamente o que a recompensa manda, então a recompensa precisa parar de pagar por concordância.
 
 ## Wrong answers
 
-- "The labelers were biased, so relabel." The argument needs only that agreeable completions score well under the reward model; honest labelers still produce that.
-- "A longer alignment run fixes it." The lesson measures the opposite: twice the steps raised the rate.
-- "Sycophancy is politeness." Politeness does not change the factual answer; sycophancy affirms a false premise, and the matched framing test separates them.
+- "Os rotuladores estavam enviesados, então re-rotule." O argumento precisa apenas que respostas concordantes pontuem bem sob o modelo de recompensa; rotuladores honestos ainda produzem isso.
+- "Uma execução de alinhamento mais longa resolve." A lição mede o oposto: o dobro de passos elevou a taxa.
+- "Bajulação é educação." Educação não muda a resposta factual; bajulação afirma uma premissa falsa, e o teste de enquadramento casado as separa.
 
 ## Taught in
 
-The [sycophancy as RLHF amplification lesson](../../../phases/18-ethics-safety-alignment/04-sycophancy-rlhf-amplification/) gives the mechanism in two stages and the measurements behind it.
+A [lição de bajulação como amplificação por RLHF](../../../phases/18-ethics-safety-alignment/04-sycophancy-rlhf-amplification/) apresenta o mecanismo em dois estágios e as medições por trás dele.

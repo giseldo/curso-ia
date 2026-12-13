@@ -1,6 +1,6 @@
 ---
 id: batch-vs-online-serving-choice
-title: Batch or online serving for a two-hour freshness limit
+title: Serving batch ou online para limite de duas horas
 card: system-design
 kind: tradeoff
 level: 2
@@ -16,54 +16,54 @@ related: [system-design/churn-model-system, system-design/fraud-check-100ms]
 updated: 2026-11-03
 ---
 
-A feed ranking score must be no more than two hours old for 5,000,000 items, and the serving peak is 120 requests per second. Price batch and online serving with the lesson's cost model, pick one, and say what would flip the choice.
+Uma pontuação de ranqueamento de feed não pode ter mais de duas horas de idade para 5,000,000 de itens, e o pico de serving é de 120 requisições por segundo. Precifique o serving batch e o online com a fórmula de custo da lição, escolha um e diga o que faria a escolha virar.
 
 ## Short answer
 
-With a one-hour batch job and a two-hour staleness limit, the job must run every hour, which the lesson's cost model prices at 24.0 runs per day over 5,000,000 items for $48.50 a day. Two online replicas sized for 120 peak QPS cost $24.00 a day and serve the freshest data. Online wins here; the choice flips when the freshness limit relaxes enough to cut the runs, or when peak traffic grows enough to need many replicas.
+Com um job batch de uma hora e um limite de defasagem de duas horas, o job precisa rodar a cada hora, o que o modelo de custo da lição precifica em 24.0 execuções por dia sobre 5,000,000 de itens por $48.50 ao dia. Duas réplicas online dimensionadas para 120 QPS de pico custam $24.00 ao dia e servem os dados mais recentes. O online vence aqui; a escolha vira quando o limite de defasagem relaxa o suficiente para cortar execuções, ou quando o tráfego de pico cresce a ponto de exigir muitas réplicas.
 
 ## Full answer
 
-### How each plan is priced
+### Como cada plano é precificado
 
-| Property | Batch | Online |
+| Propriedade | Batch | Online |
 |---|---|---|
-| Freshness | As old as the last run plus the run time | The data of the request |
-| Request latency | One key-value read, a few milliseconds | Feature fetch plus model time, 35 ms in the model |
-| Cost driver | Entities times runs per day | Replicas sized for peak QPS, minimum of two |
-| New entities | No score until the next run | Scored on the first request |
-| When it breaks | Old scores stay readable | Requests fail or time out |
+| Atualidade | Tão antigo quanto a última execução mais o tempo de execução | Os dados da requisição |
+| Latência de requisição | Uma leitura chave-valor, poucos milissegundos | Busca de features mais tempo do modelo, 35 ms no modelo |
+| Fator de custo | Entidades vezes execuções por dia | Réplicas dimensionadas para QPS de pico, mínimo de duas |
+| Novas entidades | Sem pontuação até a próxima execução | Pontuado na primeira requisição |
+| Quando quebra | Pontuações antigas continuam legíveis | Requisições falham ou dão timeout |
 
-Batch must finish inside the staleness limit, so the time between runs is the limit minus the job time. Each run scores every entity whether or not anyone asks. Online pays for idle replicas between peaks, with a floor of two for availability.
+O batch precisa terminar dentro do limite de defasagem, então o tempo entre execuções é o limite menos o tempo do job. Cada execução pontua toda entidade, quer alguém pergunte ou não. O online paga por réplicas ociosas entre picos, com piso de duas para disponibilidade.
 
-### The arithmetic for this workload
+### A aritmética para esta carga
 
-The staleness limit of two hours minus a one-hour job leaves one hour between runs, so 24.0 runs per day. Every run scores all 5,000,000 items. That is why the batch plan costs $48.50 a day while the online plan sits at its two-replica floor of $24.00, since 120 peak QPS fits inside the capacity of two replicas.
+O limite de defasagem de duas horas menos um job de uma hora deixa uma hora entre execuções, logo 24.0 execuções por dia. Toda execução pontua todos os 5,000,000 de itens. É por isso que o plano batch custa $48.50 ao dia enquanto o plano online fica no piso de duas réplicas de $24.00, já que 120 QPS de pico cabem na capacidade de duas réplicas.
 
-### What flips it
+### O que faz a escolha virar
 
-- A longer staleness limit cuts runs and batch cost in proportion; the nightly churn job in the same lesson costs under a dollar.
-- A staleness limit shorter than one batch job makes batch infeasible at any price.
-- A much higher peak needs more replicas and raises online cost linearly with peak traffic.
-- A latency budget below the online path's model time rules online out, and a hybrid serves known items from a store and new items online.
+- Um limite de defasagem maior corta execuções e custo batch na mesma proporção; o job noturno de churn na mesma lição custa menos de um dólar.
+- Um limite de defasagem menor que um job batch torna o batch inviável a qualquer preço.
+- Um pico muito maior exige mais réplicas e eleva o custo online linearmente com o tráfego de pico.
+- Um orçamento de latência abaixo do tempo do modelo no caminho online descarta o online, e um híbrido serve itens conhecidos de um store e itens novos online.
 
-### What the decision is not about
+### Sobre o que a decisão não é
 
-Freshness and cost decide; model quality does not change between the two plans. The failure modes differ: a broken batch job leaves old but readable scores, while a broken online service fails requests, so the online design needs a default such as the last stored score or the heuristic.
+Atualidade e custo decidem; a qualidade do modelo não muda entre os dois planos. Os modos de falha diferem: um job batch quebrado deixa pontuações antigas, porém legíveis, enquanto um serviço online quebrado falha requisições, então o design online precisa de um padrão como a última pontuação armazenada ou a heurística.
 
 ## Follow-ups
 
-- **Level 2:** Why is the online plan at its minimum here? Expected: two replicas is the availability floor, and 120 peak QPS fits inside what two replicas handle, so traffic does not drive the count.
-- **Level 2:** The job takes longer than the staleness limit. What does the planner return? Expected: infeasible; no schedule satisfies the limit, so the budgets or the job must change.
-- **Level 3:** Design the hybrid. Expected: batch scores known items on the relaxed schedule, online scores new items and requests that need fresh data; price it as the sum of a cheaper batch plan and a small online tier.
-- **Level 3:** Which design document check does this feed? Expected: the serving-fit check, which prices the chosen mode against the staleness, latency and cost budgets and fails a mode that misses any of them.
+- **Level 2:** Por que o plano online está no mínimo aqui? Expected: duas réplicas é o piso de disponibilidade, e 120 QPS de pico cabem no que duas réplicas atendem, então o tráfego não dirige a contagem.
+- **Level 2:** O job leva mais tempo que o limite de defasagem. O que o planejador retorna? Expected: inviável; nenhum agendamento satisfaz o limite, então os orçamentos ou o job precisam mudar.
+- **Level 3:** Projete o híbrido. Expected: o batch pontua itens conhecidos no agendamento relaxado, o online pontua itens novos e requisições que precisam de dados recentes; precifique como a soma de um plano batch mais barato e uma camada online pequena.
+- **Level 3:** Qual verificação do design document isso alimenta? Expected: a verificação de adequação de serving, que precifica o modo escolhido contra os orçamentos de defasagem, latência e custo e reprova um modo que perca qualquer um deles.
 
 ## Wrong answers
 
-- "Batch is always cheaper." Batch cost scales with runs per day times entities; a tight freshness limit makes it the expensive plan.
-- "Online is always fresher, so always better." Fresher costs replicas, and a nightly process cannot use freshness it does not read.
-- "Pick by model accuracy." Accuracy is the same in both plans; the choice is about freshness, latency and cost.
+- "Batch é sempre mais barato." O custo batch escala com execuções por dia vezes entidades; um limite apertado de defasagem torna esse o plano caro.
+- "Online é sempre mais recente, então é sempre melhor." Mais atualidade custa réplicas, e um processo noturno não consegue usar atualidade que não lê.
+- "Escolha pela acurácia do modelo." A acurácia é a mesma nos dois planos; a escolha é sobre atualidade, latência e custo.
 
 ## Taught in
 
-The [ML system design lesson](../../../phases/02-ml-fundamentals/19-ml-system-design/) builds the batch and online cost model and runs it on the feed ranking workload.
+A [lição de design de sistemas de ML](../../../phases/02-ml-fundamentals/19-ml-system-design/) constrói o modelo de custo batch e online e o executa na carga de ranqueamento de feed.

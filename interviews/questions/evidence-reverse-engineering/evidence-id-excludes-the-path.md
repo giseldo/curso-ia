@@ -1,6 +1,6 @@
 ---
 id: evidence-id-excludes-the-path
-title: Same id on two machines, refused after one deleted line
+title: Mesmo id em duas máquinas, recusado após uma linha apagada
 card: evidence-reverse-engineering
 kind: concept
 level: 2
@@ -16,43 +16,43 @@ related: [evidence-reverse-engineering/observed-derived-inferred]
 updated: 2026-11-03
 ---
 
-Two machines analyze the same object in different folders and get the same `ev_` id. A colleague copies one record, deletes one limitation sentence to shorten it, and the file no longer imports. Later an untouched bundle written by an older release fails the same way. Explain all three outcomes from the id rule.
+Duas máquinas analisam o mesmo objeto em pastas diferentes e obtêm o mesmo id `ev_`. Um colega copia um registro, apaga uma frase de limitação para encurtá-lo e o arquivo não importa mais. Depois, um pacote intacto gerado por uma versão anterior falha da mesma forma. Explique os três resultados a partir da regra de id.
 
 ## Short answer
 
-The id is a content hash: `ev_` plus a SHA-256 over the RFC 8785 canonical JSON of a projection of the record, where the projection keeps the subject's `digest`, `format` and `architecture`, drops `name` and `local_path`, and hashes everything else, `raw_result` and every limitation included. So a moved file keeps its id, a dropped limitation changes the content and the validator refuses it with "Evidence semantic identifier does not match its record", and the older bundle fails because the id rule itself moved: the older release left a `null` `relationship_coverage` out of the hash and the current one hashes it, so the first record with `null` coverage fails `evidence_integrity_mismatch`. Saved evidence is not migrated; regenerate it with the release you run.
+O id é um hash de conteúdo: `ev_` mais um SHA-256 sobre o JSON canônico RFC 8785 de uma projeção do registro, onde a projeção mantém `digest`, `format` e `architecture` do sujeito, descarta `name` e `local_path` e aplica o hash em todo o resto, incluindo `raw_result` e cada limitação. Assim, um arquivo movido mantém seu id, uma limitação removida altera o conteúdo e o validador o recusa com "Evidence semantic identifier does not match its record", e o pacote antigo falha porque a própria regra de id mudou: a versão anterior deixava um `relationship_coverage` `null` fora do hash e a atual inclui no hash, logo o primeiro registro com cobertura `null` falha com `evidence_integrity_mismatch`. Evidência salva não é migrada; gere-a novamente com a versão que você executa.
 
 ## Full answer
 
-### The recipe
+### A receita
 
-Canonical JSON sorts object keys, removes whitespace and fixes number and string forms. For records whose numbers are integers, a standard-library `json.dumps` with sorted keys and compact separators produces the same bytes, which is why a few lines of Python or Node recompute every captured id. Floats are refused before hashing, because the canonical form and the language runtime can print them differently. The analysis profile digest is a separate SHA-256 over `{provider, parameters}`, and a profile whose provider differs from the record's provider is rejected.
+O JSON canônico ordena as chaves de objeto, remove espaços em branco e fixa as formas de números e strings. Para registros cujos números são inteiros, um `json.dumps` da biblioteca padrão com chaves ordenadas e separadores compactos produz os mesmos bytes, razão pela qual poucas linhas de Python ou Node recomputam todo id capturado. Floats são recusados antes do hash, porque a forma canônica e o runtime da linguagem podem imprimi-los de modo diferente. O digest do perfil de análise é um SHA-256 separado sobre `{provider, parameters}`, e um perfil cujo provedor difere do provedor do registro é rejeitado.
 
-### What is inside and what is outside
+### O que fica dentro e o que fica fora
 
-A path in `subject` is outside the hash. A path anywhere else is inside it: two captured files failed to match because the capture kit masked a directory inside `normalized_result` and `locations`, so a record that carries a path there gets a different id on every machine. Keep paths out of results and locations in your own records. A limitation is content on purpose: dropping one makes the record look stronger than the facts allow, and a later reader cannot repair that, so the id breaks.
+Um caminho em `subject` fica fora do hash. Um caminho em qualquer outro lugar fica dentro dele: dois arquivos capturados falharam ao corresponder porque o kit de captura mascarou um diretório dentro de `normalized_result` e `locations`, portanto um registro que carrega um caminho ali recebe um id diferente em cada máquina. Mantenha caminhos fora de resultados e localizações nos seus próprios registros. Uma limitação é conteúdo de propósito: remover uma faz o registro parecer mais forte do que os fatos permitem, e um leitor posterior não consegue reparar isso, logo o id quebra.
 
-### Rebinding without rehashing
+### Revinculação sem refazer o hash
 
-A record can be shown under a new path with a rebind that refuses when the digest, format or architecture differ. Snapshot replay does the same when it writes the open target's path into a stored record: the `evidence_id` does not change, because the path was never in it.
+Um registro pode ser exibido sob um novo caminho com um rebind que recusa quando o digest, o formato ou a arquitetura diferem. O replay de snapshot faz o mesmo quando escreve o caminho do alvo aberto em um registro armazenado: o `evidence_id` não muda, porque o caminho nunca esteve nele.
 
-### The error envelope
+### O envelope de erro
 
-Every error has the same five fields: `code`, `category`, `message`, `retryable`, `remediation.action`, and optional `details`. The refused bundle names the failing record by index and says which field failed. `invalid_request` is retryable with corrected arguments; `evidence_integrity_mismatch` is not.
+Todo erro tem os mesmos cinco campos: `code`, `category`, `message`, `retryable`, `remediation.action` e o opcional `details`. O pacote recusado nomeia o registro que falhou pelo índice e diz qual campo falhou. `invalid_request` pode ser tentado novamente com argumentos corrigidos; `evidence_integrity_mismatch` não.
 
 ## Follow-ups
 
-- **Level 2:** Why leave the path out of the hash at all? Expected: the same observation of the same bytes should carry one id on any machine and in any folder; identity belongs to the content, not to where the file sits.
-- **Level 3:** A producer writes an absolute path into `locations`. What happens when a colleague imports the bundle? Expected: the unchanged bundle still imports, because the stored path hashes to the stored id; but the same observation made on the colleague's machine carries their path and gets a different id, and any edit that masks the path breaks the id. Locations hold addresses and relative artifact paths, not host paths.
-- **Level 3:** Why does a limitation count as content and not as a comment? Expected: without it the record claims more than the provider did, and nobody downstream can tell.
-- **Level 4:** How do you handle the older bundle? Expected: regenerate it with the current release, since the rule changed and ids are not migrated; never patch an id by hand.
+- **Level 2:** Por que deixar o caminho fora do hash? Expected: a mesma observação dos mesmos bytes deve carregar um único id em qualquer máquina e em qualquer pasta; a identidade pertence ao conteúdo, não a onde o arquivo está.
+- **Level 3:** Um produtor escreve um caminho absoluto em `locations`. O que acontece quando um colega importa o pacote? Expected: o pacote inalterado ainda importa, porque o caminho armazenado gera o hash do id armazenado; mas a mesma observação feita na máquina do colega carrega o caminho dela e recebe um id diferente, e qualquer edição que mascare o caminho quebra o id. Localizações guardam endereços e caminhos relativos de artefatos, não caminhos de host.
+- **Level 3:** Por que uma limitação conta como conteúdo e não como comentário? Expected: sem ela o registro afirma mais do que o provedor entregou, e ninguém a jusante consegue perceber.
+- **Level 4:** Como lidar com o pacote mais antigo? Expected: gere-o novamente com a versão atual, pois a regra mudou e os ids não são migrados; nunca corrija um id manualmente.
 
 ## Wrong answers
 
-- "Ids are random identifiers assigned at write time." They are content hashes, which is why two machines agree.
-- "Trim limitations to save context tokens." Each one is hashed. A trimmed record with the old `evidence_id` is refused, and the reader loses what the fact does not cover.
-- "Fix the id field so the bundle imports." The validator recomputes the hash from content, and a patched id is still a mismatch.
+- "Ids são identificadores aleatórios atribuídos no momento da escrita." Eles são hashes de conteúdo, razão pela qual duas máquinas concordam.
+- "Corte limitações para economizar tokens de contexto." Cada uma entra no hash. Um registro cortado com o `evidence_id` antigo é recusado, e o leitor perde o que o fato não cobre.
+- "Corrija o campo id para que o pacote importe." O validador recomputa o hash a partir do conteúdo, e um id corrigido manualmente continua incompatível.
 
 ## Taught in
 
-The [evidence record section](../../../manuals/reverse-engineering-101/sections/5-1-the-evidence-record.md) gives the projection and a script that recomputes ids, the [errors reference](../../../manuals/reverse-engineering-101/sections/r-3-errors.md) shows the refused bundle, and the [evidence lesson](../../../phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns/) recomputes every recorded hash in Python.
+A [seção do registro de evidência](../../../manuals/reverse-engineering-101/sections/5-1-the-evidence-record.md) traz a projeção e um script que recomputa ids, a [referência de erros](../../../manuals/reverse-engineering-101/sections/r-3-errors.md) mostra o pacote recusado, e a [lição de evidência](../../../phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns/) recomputa todo hash gravado em Python.

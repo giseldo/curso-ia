@@ -1,6 +1,6 @@
 ---
 id: fusion-weights-per-product
-title: Tune a three-store memory for three products
+title: Ajuste uma memória de três lojas para três produtos
 card: prompting-structured-output
 kind: design
 level: 4
@@ -16,61 +16,61 @@ related: [prompting-structured-output/take-home-two-tier-memory, prompting-struc
 updated: 2026-11-03
 ---
 
-You own the memory layer for three products on one platform: a consumer chat assistant, a compliance review agent and a research retrieval agent. The memory system runs a vector store, a key-value store and a graph store in parallel and fuses their results. How do you configure the fusion for each product, and which one scoping mistake would get you paged?
+Você é responsável pela camada de memória para três produtos em uma plataforma: um assistente de chat para consumidores, um agente de revisão de compliance e um agente de recuperação para pesquisa. O sistema de memória roda um banco vetorial, um banco chave-valor e um banco em grafo em paralelo e funde os resultados. Como você configura a fusão para cada produto, e qual único erro de escopo faria você ser acionado no plantão?
 
 ## Short answer
 
-The fused score is a weighted sum of relevance, importance and recency, and the weights are tuned per product: recency up for the chat assistant, importance up for the compliance agent, relevance up for the retrieval agent. Each store wins a query class the others miss, so the weights steer which class dominates without dropping a store. The paging mistake is a scope leak: every write picks the user, the session or the agent scope, and a retrieval that mixes scopes without per-scope weights tells one user about another user's project.
+O score fundido é uma soma ponderada de relevância, importância e recência, e os pesos são ajustados por produto: recência para cima no assistente de chat, importância para cima no agente de compliance, relevância para cima no agente de recuperação. Cada loja vence uma classe de query que as outras perdem, então os pesos direcionam qual classe domina sem descartar nenhuma loja. O erro de plantão é um vazamento de escopo: toda escrita escolhe o escopo de usuário, sessão ou agente, e uma recuperação que mistura escopos sem pesos por escopo conta a um usuário sobre o projeto de outro usuário.
 
 ## Full answer
 
-### Why three stores
+### Por que três lojas
 
-| Query class | Example | Winner |
+| Classe de query | Exemplo | Vencedor |
 |---|---|---|
-| Semantic similarity | what did we discuss about drift last week | vector |
-| Fact lookup | the user's phone number | key-value, keyed on user, fact type and entity |
-| Relationship reasoning | which customers share a billing entity | graph, as typed edges |
+| Similaridade semântica | o que discutimos sobre drift na semana passada | vetorial |
+| Busca de fato | o número de telefone do usuário | chave-valor, indexado por usuário, tipo de fato e entidade |
+| Raciocínio de relacionamento | quais clientes compartilham uma entidade de faturamento | grafo, como arestas tipadas |
 
-A single store is wrong for two of the three classes. A write extracts facts from the text and writes each one to all three stores; a search runs all three and fuses.
+Uma única loja é errada para duas das três classes. Uma escrita extrai fatos do texto e grava cada um em todas as três lojas; uma busca roda todas as três e funde.
 
-### The fusion
+### A fusão
 
-The score is `w_relevance * relevance + w_importance * importance + w_recency * recency`. Relevance is the cosine, the exact key match or the graph path weight. Importance is tagged at write time or learned. Recency decays with time since the last write or read. It is a weighted sum and not a hierarchy, because a hierarchy would make two of the three classes wait on the wrong store.
+O score é `w_relevance * relevance + w_importance * importance + w_recency * recency`. Relevância é o cosseno, a correspondência exata de chave ou o peso do caminho no grafo. Importância é marcada na escrita ou aprendida. Recência decai com o tempo desde a última escrita ou leitura. É uma soma ponderada e não uma hierarquia, porque uma hierarquia faria duas das três classes esperarem pela loja errada.
 
-| Product | Weight to raise | Why |
+| Produto | Peso a aumentar | Por quê |
 |---|---|---|
-| Chat assistant | recency | the last few turns matter most |
-| Compliance agent | importance | names, ids and policies outrank chatter |
-| Retrieval agent | relevance | the question decides, not the clock |
+| Assistente de chat | recência | os últimos turnos importam mais |
+| Agente de compliance | importância | nomes, ids e políticas superam conversa fiada |
+| Agente de recuperação | relevância | a pergunta decide, não o relógio |
 
-### Temporal truth for compliance
+### Verdade temporal para compliance
 
-When a new fact contradicts a graph edge, the old edge is marked invalid and never deleted. A question about what was true in March traverses the edges valid at that time. The compliance agent depends on this.
+Quando um fato novo contradiz uma aresta do grafo, a aresta antiga é marcada como inválida e nunca deletada. Uma pergunta sobre o que era verdade em março percorre as arestas válidas naquele momento. O agente de compliance depende disso.
 
-### The scope rule
+### A regra de escopo
 
-Each write picks one scope: user memory persists across sessions, session memory lives in one thread, agent memory is per instance. Retrieval can read across scopes with per-scope weights, but a search that mixes them without thought is how an assistant tells one user about another user's project.
+Cada escrita escolhe um escopo: memória de usuário persiste entre sessões, memória de sessão vive em uma thread, memória de agente é por instância. A recuperação pode ler entre escopos com pesos por escopo, mas uma busca que os mistura sem critério é como um assistente conta a um usuário sobre o projeto de outro usuário.
 
-### Maintenance that scales with the corpus
+### Manutenção que escala com o corpus
 
-- Vector results drift as the corpus grows; re-embed the most used records on a schedule.
-- The key-value type set creeps as teams add types; audit it quarterly.
-- A noisy extractor adds dozens of edges per message; cap graph writes per add and drop low-confidence edges.
+- Resultados vetoriais sofrem drift conforme o corpus cresce; refaça o embedding dos registros mais usados em um cronograma.
+- O conjunto de tipos no chave-valor cresce desordenadamente conforme times adicionam tipos; audite-o trimestralmente.
+- Um extrator ruidoso adiciona dezenas de arestas por mensagem; limite escritas no grafo por adição e descarte arestas de baixa confiança.
 
 ## Follow-ups
 
-- **Level 3:** Which query class does each store win? Expected: vector for semantic similarity, key-value for a fact lookup, graph for relationship reasoning.
-- **Level 4:** Why a weighted sum and not vector first with fallbacks? Expected: each store wins a different class; a hierarchy makes two of three classes wait on the wrong store.
-- **Level 4:** The compliance agent asks what was true in March. Which store answers, and how? Expected: the graph, by traversing the edges valid at that time; contradicted edges are marked invalid and kept.
-- **Level 4:** Which failure grows with the corpus, and what is the maintenance? Expected: embedding drift in the vector store; re-embed the most used records periodically, audit the key-value type set quarterly, and cap graph writes per add.
+- **Level 3:** Qual classe de query cada loja vence? Expected: vetorial para similaridade semântica, chave-valor para busca de fato, grafo para raciocínio de relacionamento.
+- **Level 4:** Por que usar pesos combinados em vez de vetorial primeiro com fallbacks? Expected: cada loja vence uma classe diferente; uma hierarquia faz duas de três classes esperarem pela loja errada.
+- **Level 4:** O agente de compliance pergunta qual era a regra vigente em março. Qual loja responde, e como? Expected: o grafo, percorrendo as arestas válidas naquele momento; arestas contraditas são marcadas como inválidas e mantidas.
+- **Level 4:** Qual falha cresce com o corpus, e qual é a manutenção? Expected: drift de embedding no banco vetorial; refaça o embedding dos registros mais usados periodicamente, audite o conjunto de tipos chave-valor trimestralmente e limite escritas no grafo por adição.
 
 ## Wrong answers
 
-- "One vector store is enough, embeddings capture everything." A fact lookup is wasteful on a vector store and a relationship query is impossible on one.
-- "Set the weights once for the platform." Chat wants recency, compliance wants importance, retrieval wants relevance; one setting is wrong for two of the three.
-- "Delete the old fact when a new one contradicts it." Mark it invalid and keep it, or the temporal query loses its history.
+- "Um banco vetorial basta, embeddings capturam tudo." Uma busca de fato é desperdício em um banco vetorial e uma query de relacionamento é impossível nele.
+- "Defina os pesos uma vez para a plataforma." Chat quer recência, compliance quer importância, recuperação quer relevância; uma única configuração é errada para dois dos três.
+- "Delete o fato antigo quando um novo o contradizer." Marque-o como inválido e mantenha-o, ou a query temporal perde seu histórico.
 
 ## Taught in
 
-The lesson [hybrid memory](../../../phases/14-agent-engineering/09-hybrid-memory-mem0/) gives the three stores, the fusion formula, the scope taxonomy and the maintenance list, and the lesson [virtual context](../../../phases/14-agent-engineering/07-memory-virtual-context-memgpt/) places the pattern among the memory types.
+A lição [memória híbrida](../../../phases/14-agent-engineering/09-hybrid-memory-mem0/) traz as três lojas, a fórmula de fusão, a taxonomia de escopo e a lista de manutenção, e a lição [contexto virtual](../../../phases/14-agent-engineering/07-memory-virtual-context-memgpt/) posiciona o padrão entre os tipos de memória.

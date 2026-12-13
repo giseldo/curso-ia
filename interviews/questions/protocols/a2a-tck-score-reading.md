@@ -1,6 +1,6 @@
 ---
 id: a2a-tck-score-reading
-title: How conformant is a server that scores 66.7 percent
+title: Quão conforme é um servidor que pontua 66.7 por cento
 card: protocols
 kind: estimate
 level: 4
@@ -16,58 +16,58 @@ related: [protocols/a2a-version-header-missing]
 updated: 2026-11-03
 ---
 
-You run the official A2A conformance kit against your server twice. The first run scores 32.3 percent. After a two-line change to the kit's own JSON-RPC client, the second run scores 66.7 percent: 62 PASS, 31 FAIL, 11 SKIPPED and 25 NOT TESTED of 129 requirements. Your manager asks how conformant the server is. Estimate the real figure and defend every adjustment you make.
+Você roda o kit oficial de conformidade A2A contra o seu servidor duas vezes. A primeira execução pontua 32.3 por cento. Após uma mudança de duas linhas no cliente JSON-RPC do próprio kit, a segunda execução pontua 66.7 por cento: 62 PASS, 31 FAIL, 11 SKIPPED e 25 NOT TESTED de 129 requisitos. Seu gerente pergunta quão conforme está o servidor. Estime o número real e defenda cada ajuste que você fizer.
 
 ## Short answer
 
-Neither percentage measures the server alone. The first run lost 63 of 85 JSON-RPC records because the kit posted to the card URL with a trailing slash, which is the kit's defect. In the second run, 21 of the failures are skips inside a test body that the tagged kit records as FAIL, so under the main-branch rule the run reads 62 PASS, 10 FAIL and 32 SKIPPED, or 86.1 percent, and of those ten failures three belonged to the server: the missing REST push routes and, at SHOULD level, the missing `Cache-Control` and `ETag` on the card.
+Nenhuma das porcentagens mede o servidor isoladamente. A primeira execução perdeu 63 de 85 registros JSON-RPC porque o kit enviou POST para a URL do card com uma barra no final, o que é defeito do kit. Na segunda execução, 21 das falhas são skips dentro do corpo do teste que a versão tagueada do kit registra como FAIL, então pela regra da branch main a execução lê 62 PASS, 10 FAIL e 32 SKIPPED, ou 86.1 por cento, e dessas dez falhas três pertenciam ao servidor: as rotas REST de push ausentes e, em nível SHOULD, os ausentes `Cache-Control` e `ETag` no card.
 
 ## Full answer
 
-### How the kit scores
+### Como o kit pontua
 
-The kit is a pytest project. It reads the card, builds one client per `supportedInterfaces` entry, and runs each test on each declared binding. A MUST test is a hard failure, a SHOULD test is an expected failure, and a MAY test is skipped when the card lacks the capability. The percentages count only PASS and FAIL. All 72 gRPC records were skipped because the server has no gRPC interface, and that is correct, not a loss.
+O kit é um projeto pytest. Ele lê o card, constrói um cliente por entrada de `supportedInterfaces` e roda cada teste em cada binding declarado. Um teste MUST é uma falha rígida, um teste SHOULD é uma falha esperada e um teste MAY é pulado quando o card não tem a capacidade. As porcentagens contam apenas PASS e FAIL. Todos os 72 registros gRPC foram pulados porque o servidor não tem interface gRPC, e isso está certo, não é perda.
 
-### Run one: a kit defect
+### Execução um: um defeito do kit
 
-The specification places the interface at `url`. The kit appended a slash, the server answered 404, and 63 records failed for one reason. Fixing the kit's client, not the server, moved the score.
+A especificação posiciona a interface em `url`. O kit anexou uma barra, o servidor respondeu 404 e 63 registros falharam por um único motivo. Corrigir o cliente do kit, não o servidor, moveu a pontuação.
 
-### Run two: separate the failures
+### Execução dois: separe as falhas
 
-| Group | Count | Whose |
+| Grupo | Contagem | De quem |
 |---|---|---|
-| skips inside a test body, recorded as FAIL at the tag | 21 | the kit; `main` records them as SKIPPED |
-| push requirements that pass on HTTP+JSON and fail on JSON-RPC | most of the rest | the kit sends snake_case `task_id`, where the specification requires camelCase |
-| REST push routes missing although the card declared `pushNotifications` | 1 | the server; every declared binding must offer the same operations |
-| missing `Cache-Control` and `ETag` on the card | 2 | the server, at SHOULD level |
+| skips dentro do corpo de um teste, gravados como FAIL na tag | 21 | do kit; `main` os registra como SKIPPED |
+| requisitos de push que passam em HTTP+JSON e falham em JSON-RPC | maioria do resto | do kit; ele envia `task_id` em snake_case, onde a especificação exige camelCase |
+| rotas REST de push ausentes embora o card declarasse `pushNotifications` | 1 | do servidor; todo binding declarado precisa oferecer as mesmas operações |
+| `Cache-Control` e `ETag` ausentes no card | 2 | do servidor, em nível SHOULD |
 
-After the server fix, the six HTTP+JSON push records pass, and each requirement still reads FAIL because of its JSON-RPC side.
+Após a correção no servidor, os seis registros de push HTTP+JSON passam, e cada requisito ainda aparece como FAIL por causa do lado JSON-RPC.
 
-### Where the kit departs from the specification
+### Onde o kit diverge da especificação
 
-The kit expects HTTP `409` for `TaskNotCancelableError`, `415` for `ContentTypeNotSupportedError`, `502` for `InvalidAgentResponseError`, and gRPC `UNIMPLEMENTED` for three errors. The canonical table says `400`, `400`, `500` and `FAILED_PRECONDITION`. A server that follows the specification fails those checks. It also demands `application/json` on REST where the specification says `application/a2a+json` should be used, and it hard-asserts SHOULD and MAY caching tests.
+O kit espera HTTP `409` para `TaskNotCancelableError`, `415` para `ContentTypeNotSupportedError`, `502` para `InvalidAgentResponseError` e gRPC `UNIMPLEMENTED` para três erros. A tabela canônica diz `400`, `400`, `500` e `FAILED_PRECONDITION`. Um servidor que segue a especificação falha nessas checagens. Ele também exige `application/json` no REST onde a especificação diz que `application/a2a+json` deve ser usado, e faz asserção rígida em testes SHOULD e MAY de cache.
 
-### What the kit never tests
+### O que o kit nunca testa
 
-Five behaviors that split the SDKs never run: the REST subscribe verb, pagination beyond one call, an `append` to an unknown artifact, another caller's task, and a resent `messageId`. The NOT TESTED set also covers in-task authorization, TLS, card signatures and the client's version header. Those are yours to test.
+Cinco comportamentos que dividem os SDKs nunca rodam: o verbo de subscribe no REST, paginação além de uma chamada, um `append` para um artefato desconhecido, a tarefa de outro chamador e um `messageId` reenviado. O conjunto NOT TESTED também cobre autorização dentro da tarefa, TLS, assinaturas de card e o cabeçalho de versão do cliente. Esses ficam por sua conta testar.
 
-### The estimate
+### A estimativa
 
-Say this: one MUST defect, found and fixed; two SHOULD gaps on card caching; a per-requirement reading of 86.1 percent under the main-branch rule, with the remaining failures attributable to the kit's own client, and an explicit list of untested behaviors with your own tests beside them. Hand over `compatibility.json`, not the percentage.
+Diga isto: um defeito MUST, encontrado e corrigido; duas lacunas SHOULD no cache do card; uma leitura por requisito de 86.1 por cento pela regra da branch main, com as falhas restantes atribuíveis ao cliente do próprio kit, e uma lista explícita de comportamentos não testados com seus próprios testes ao lado. Entregue `compatibility.json`, não a porcentagem.
 
 ## Follow-ups
 
-- **Level 3:** Why do the percentages leave out the SKIPPED and NOT TESTED rows? Expected: those rows carry no verdict, so a percentage over them would reward a card that declares few capabilities.
-- **Level 4:** The push requirements pass on one binding and fail on the other. How do you classify that? Expected: a kit defect, because the JSON field names must be camelCase and the kit sends `task_id`; keep the requirement as passing in your own ledger with the evidence.
-- **Level 4:** What did the one real failure teach about cards? Expected: a capability flag is a promise for every declared binding, so the REST side needed the four push routes the card advertised.
-- **Level 4:** Which checks do you add that the kit lacks? Expected: owner scoping of tasks, a resent `messageId`, `append` to an unknown artifact, the REST subscribe verb, and pagination with the returned token.
+- **Level 3:** Por que as porcentagens deixam de fora as linhas SKIPPED e NOT TESTED? Expected: essas linhas não carregam veredito, então uma porcentagem sobre elas premiaria um card que declara poucas capacidades.
+- **Level 4:** Os requisitos de push passam em um binding e falham no outro. Como você classifica isso? Expected: um defeito do kit, porque os nomes de campo JSON precisam estar em camelCase e o kit envia `task_id`; mantenha o requisito como aprovado no seu próprio registro com a evidência.
+- **Level 4:** O que a única falha real ensinou sobre cards? Expected: uma flag de capacidade é uma promessa para todo binding declarado, então o lado REST precisava das quatro rotas de push que o card anunciava.
+- **Level 4:** Quais checagens você adiciona que faltam no kit? Expected: escopo de dono nas tarefas, um `messageId` reenviado, `append` em artefato desconhecido, o verbo REST de subscribe e paginação com o token retornado.
 
 ## Wrong answers
 
-- "Report the second percentage as the conformance figure." It counts kit skips as failures and the kit's snake_case parameters as your bugs.
-- "Report full conformance after fixing the missing routes." The two SHOULD gaps remain, and a quarter of the requirements were never tested.
-- "The kit is the specification." It departs from the canonical error table in six places; the specification wins, and the kit's README itself calls SHOULD an expected failure.
+- "Reporte a segunda porcentagem como o índice de conformidade." Ela conta skips do kit como falhas e os parâmetros snake_case do kit como bugs seus.
+- "Reporte conformidade total depois de corrigir as rotas ausentes." As duas lacunas SHOULD continuam lá, e um quarto dos requisitos nunca foi testado.
+- "O kit é a especificação." Ele diverge da tabela canônica de erros em seis pontos; a especificação vence, e o próprio README do kit chama SHOULD de falha esperada.
 
 ## Taught in
 
-The [conformance testing section](../../../manuals/a2a-101/sections/7-3-conformance-testing.md) records both runs, and the [errors reference](../../../manuals/a2a-101/sections/r-4-errors.md) sets the kit's status table beside the canonical one.
+A [seção de testes de conformidade](../../../manuals/a2a-101/sections/7-3-conformance-testing.md) registra ambas as execuções, e a [referência de erros](../../../manuals/a2a-101/sections/r-4-errors.md) coloca a tabela de status do kit ao lado da canônica.

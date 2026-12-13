@@ -1,6 +1,6 @@
 ---
 id: pipeline-rollback-plan
-title: Write the rollback plan before the training run starts
+title: Escreva o plano de rollback antes de iniciar o treino
 card: system-design
 kind: tradeoff
 level: 4
@@ -16,53 +16,53 @@ related: [system-design/eval-platform-ship-gate, system-design/finetune-pipeline
 updated: 2026-11-03
 ---
 
-A twelve-stage training pipeline runs from tokenizer to inference server, and the pre-training stage costs weeks and millions of dollars. Before the run starts you must write what happens when each stage fails. Lay out the plan, explain how the orchestrator computes what to rerun, and say what "reproduce the run" can and cannot promise.
+Um pipeline de treino de doze estágios vai do tokenizador ao servidor de inferência, e o estágio de pré-treino custa semanas e milhões de dólares. Antes de a execução começar você precisa escrever o que acontece quando cada estágio falha. Apresente o plano, explique como o orquestrador calcula o que reexecutar e diga o que "reproduzir a execução" pode e não pode prometer.
 
 ## Short answer
 
-Sort the stages by the cost to rerun them: tokenizer, evaluation, quantization and the server are cheap and rerun in hours, supervised tuning and alignment take days, so the base checkpoint is kept and only those stages rerun, and pre-training takes weeks and a budget in the millions, so the plan is the last good checkpoint plus revised downstream stages. The rerun set falls out of the typed, hashed dependency graph: invalidate the failed stage and every descendant. A replay promises the same code, recipe and source data hashes and the same headline metrics, not bit-identical weights or the same output hashes.
+Classifique os estágios pelo custo de reexecução: tokenizador, avaliação, quantização e servidor são baratos e rodam de novo em horas; ajuste supervisionado e alinhamento levam dias, então o checkpoint base é mantido e apenas esses estágios rodam de novo; e o pré-treino leva semanas e um orçamento na casa dos milhões, então o plano é o último bom checkpoint mais os estágios posteriores revisados. O conjunto de reexecução sai do grafo de dependências tipado e com hashes: invalide o estágio que falhou e todo descendente. Uma reprodução promete os mesmos hashes de código, receita e dados de origem e as mesmas métricas principais, não pesos idênticos bit a bit nem os mesmos hashes de saída.
 
 ## Full answer
 
-### Three cost classes
+### Três classes de custo
 
-| Class | Stages | Plan on failure |
+| Classe | Estágios | Plano em falha |
 |---|---|---|
-| Cheap, hours | Tokenizer, eval, quantization, inference server | Rerun |
-| Medium, days | SFT, DPO, constitutional refinement | Keep the base model, rerun alignment |
-| Expensive, weeks and millions | Pre-training | Last good checkpoint plus revised downstream stages |
+| Barato, horas | Tokenizador, avaliação, quantização, servidor de inferência | Reexecutar |
+| Médio, dias | SFT, DPO, refinamento constitucional | Manter o modelo base, reexecutar alinhamento |
+| Caro, semanas e milhões | Pré-treino | Último bom checkpoint mais estágios posteriores revisados |
 
-Writing this before the run means nobody improvises at four in the morning with an exhausted team.
+Escrever isso antes da execução garante que ninguém improvise às quatro da manhã com um time exausto.
 
-### How the rerun set is computed
+### Como o conjunto de reexecução é calculado
 
-Every stage has typed inputs and outputs, and the output hash of a stage is the input hash of the next. A failure at the SFT stage invalidates it and every descendant: the reward model, the DPO policy, the refined policy, the eval report, the quantized weights and the server, which is stages six through twelve. A failure at quantization invalidates only quantization and the server. The orchestrator reads the graph from the manifest, so the rollback set is computed, not remembered. A change to the tokenizer invalidates everything downstream; a change to the eval set invalidates only the ship decision.
+Todo estágio tem entradas e saídas tipadas, e o hash de saída de um estágio é o hash de entrada do próximo. Uma falha no estágio SFT invalida ele e todo descendente: modelo de recompensa, política DPO, política refinada, relatório de avaliação, pesos quantizados e servidor, isto é, dos estágios seis ao doze. Uma falha na quantização invalida apenas quantização e servidor. O orquestrador lê o grafo do manifesto, então o conjunto de rollback é calculado, não lembrado. Uma mudança no tokenizador invalida tudo à jusante; uma mudança no conjunto de avaliação invalida apenas a decisão de envio.
 
-### Why hashes make it safe
+### Por que hashes tornam isso seguro
 
-Artifacts live in an immutable store addressed by content hash, never by a name such as latest. A partial rerun checks whether each expected output already exists at the right hash and skips the stage if it does. That is also how a partial rollback saves most of the wall clock: stages one through eight stay cached while nine through twelve rerun. The pipeline lesson's exercise measures exactly that saving.
+Artefatos vivem em um store imutável endereçado por hash de conteúdo, nunca por um nome como latest. Uma reexecução parcial verifica se cada saída esperada já existe no hash certo e pula o estágio se existir. É também assim que um rollback parcial economiza a maior parte do tempo de relógio: estágios um a oito ficam em cache enquanto nove a doze rodam de novo. O exercício da lição de pipeline mede exatamente essa economia.
 
-### What reproduce means
+### O que reproduzir significa
 
-Reproducible: the same manifest, code and infrastructure give a checkpoint with equivalent downstream metrics. Deterministic: bit-identical output. Distributed reduce order, kernel nondeterminism and mixed precision rounding make modern training reproducible but not deterministic; weights differ at a level around 1e-5 between runs while the metrics do not move. The cure is to log the input hash, the output hash and the headline metrics per stage. If the code, recipe and source data hashes and the headline metrics match, the run is reproduced even when a weight artifact and the input hashes after it get new values, and a bit-level diff is the wrong debugging tool. The lesson's rule that the input hash, the output hash and the metrics all match holds in full for the stages with deterministic output, such as the tokenizer and the eval data; for a weight artifact, which cannot be bit-identical, the metrics carry the check.
+Reproduzível: o mesmo manifesto, código e infraestrutura entregam um checkpoint com métricas posteriores equivalentes. Determinístico: saída idêntica bit a bit. Ordem de redução distribuída, não determinismo de kernels e arredondamento em precisão mista tornam o treino moderno reproduzível, mas não determinístico; pesos diferem em nível próximo de 1e-5 entre execuções enquanto as métricas não se movem. O remédio é registrar hash de entrada, hash de saída e métricas principais por estágio. Se os hashes de código, receita e dados de origem e as métricas principais batem, a execução foi reproduzida mesmo quando um artefato de peso e os hashes de entrada depois dele ganham novos valores, e um diff em nível de bit é a ferramenta errada de depuração. A regra da lição de que hash de entrada, hash de saída e métricas batem vale por completo para estágios com saída determinística, como tokenizador e dados de avaliação; para um artefato de peso, que não pode ser idêntico bit a bit, as métricas sustentam a verificação.
 
-### Budget as part of the plan
+### Orçamento como parte do plano
 
-The pre-run cost estimate uses six times parameters times tokens for the training compute, divided by peak throughput and utilization, at the rental rate. If the estimate exceeds the cost gate the pipeline refuses to start. After each stage the remaining budget is rechecked, so an overrun in one stage changes the gate for the next instead of being discovered when the money is gone.
+A estimativa de custo pré-execução usa seis vezes parâmetros vezes tokens para a computação de treino, dividido por throughput de pico e utilização, à tarifa de aluguel. Se a estimativa exceder o gate de custo o pipeline recusa iniciar. Após cada estágio o orçamento restante é reverificado, de modo que um estouro em um estágio altera o gate do próximo em vez de ser descoberto quando o dinheiro acabou.
 
 ## Follow-ups
 
-- **Level 3:** Why not name artifacts by version string? Expected: two artifacts can share a name and differ in content; the hash is the identity, and a name like latest is a trap.
-- **Level 4:** The reward model and the DPO policy both depend on the SFT checkpoint. What can run in parallel and what must wait? Expected: the two can run together after SFT; the refined policy waits for both, and its input hash must be a deterministic combination of both outputs.
-- **Level 4:** A corrupted checkpoint is discovered after alignment finished. Which plan applies? Expected: the expensive class; take the last good pre-training checkpoint and rerun the medium and cheap stages, never the full pre-training.
-- **Level 4:** A teammate reports that their replay has different weights. Is the run broken? Expected: not by itself; compare the code, recipe and source data hashes and the headline metrics, and only a mismatch there means the run is not reproduced.
+- **Level 3:** Por que não nomear artefatos por string de versão? Expected: dois artefatos podem compartilhar um nome e diferir no conteúdo; o hash é a identidade, e um nome como latest é uma armadilha.
+- **Level 4:** O modelo de recompensa e a política DPO dependem ambos do checkpoint de SFT. O que pode rodar em paralelo e o que precisa esperar? Expected: os dois podem rodar juntos após o SFT; a política refinada espera pelos dois, e seu hash de entrada precisa ser uma combinação determinística de ambas as saídas.
+- **Level 4:** Um checkpoint corrompido é descoberto após o término do alinhamento. Qual plano se aplica? Expected: a classe cara; pegue o último bom checkpoint de pré-treino e reexecute os estágios médios e baratos, nunca o pré-treino completo.
+- **Level 4:** Um colega relata que a reprodução dele tem pesos diferentes. A execução está quebrada? Expected: não por si só; compare os hashes de código, receita e dados de origem e as métricas principais, e apenas uma divergência ali significa que a execução não foi reproduzida.
 
 ## Wrong answers
 
-- "Rerun from the start to be safe." The expensive stage costs weeks; the typed graph tells you exactly which stages are invalid.
-- "Keep the latest checkpoint file and overwrite it each step." A mutable name cannot be verified or replayed; content addressing is what makes the rollback set trustworthy.
-- "If the weights are not bit-identical, the pipeline is not reproducible." Distributed training is not deterministic; reproducibility is defined on the code, recipe and source data hashes and the metrics.
+- "Reexecute do início por segurança." O estágio caro custa semanas; o grafo tipado diz exatamente quais estágios estão inválidos.
+- "Mantenha o arquivo de checkpoint latest e sobrescreva a cada passo." Um nome mutável não pode ser verificado nem reproduzido; endereçamento por conteúdo é o que torna o conjunto de rollback confiável.
+- "Se os pesos não são idênticos bit a bit, o pipeline não é reproduzível." Treino distribuído não é determinístico; reprodutibilidade é definida nos hashes de código, receita e dados de origem e nas métricas.
 
 ## Taught in
 
-The [complete LLM pipeline lesson](../../../phases/10-llms-from-scratch/13-building-complete-llm-pipeline/) gives the three cost classes, the descendant rule, the content-addressed store and the distinction between reproducible and deterministic.
+A [lição de pipeline completo de LLM](../../../phases/10-llms-from-scratch/13-building-complete-llm-pipeline/) traz as três classes de custo, a regra de descendentes, o store endereçado por conteúdo e a distinção entre reproduzível e determinístico.

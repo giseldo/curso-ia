@@ -1,6 +1,6 @@
 ---
 id: take-home-bpe-tokenizer
-title: Take-home, a byte-level tokenizer with tests
+title: Take-home, um tokenizer em nível de byte com testes
 card: tokenization-decoding
 kind: take-home
 level: 3
@@ -16,15 +16,15 @@ related: [tokenization-decoding/bpe-training-loop, tokenization-decoding/read-th
 updated: 2026-11-03
 ---
 
-This is a take-home we send: implement a byte-level byte-pair tokenizer with training, encoding and decoding, two reserved special tokens, and a test suite. Describe the design you would submit, the tests you would ship, and the one figure you would include in the write-up.
+Este é um take-home que enviamos: implemente um tokenizer byte-pair em nível de byte com treino, codificação e decodificação, dois tokens especiais reservados e uma suíte de testes. Descreva o design que você enviaria, os testes que entregaria e a única figura que incluiria no texto explicativo.
 
 ## Short answer
 
-Reserve ids 0 to 255 for the raw bytes and a small block above them for the end-of-text and pad markers, split the corpus on whitespace and punctuation, train by counting frequency-weighted adjacent pairs and merging the top pair with a deterministic tie-break, encode by applying the lowest-ranked merge that fits until none fits, and decode by joining the byte expansions and decoding UTF-8 once. The tests pin the byte-exact round trip on an unseen sentence, on an emoji and on a literal special-token string with the allow flag on and off, plus the merge-order property and the reserved ids. The figure is the compression curve: the encoded length of a held-out sentence as the target vocabulary grows from 300 to 600.
+Reserve os ids 0 a 255 para os bytes brutos e um pequeno bloco acima deles para os marcadores de fim de texto e pad, divida o corpus em espaços em branco e pontuação, treine contando pares adjacentes ponderados por frequência e unindo o par do topo com desempate determinístico, codifique aplicando o merge de menor rank que couber até nenhum caber, e decodifique juntando as expansões em bytes e decodificando UTF-8 uma vez. Os testes fixam o round trip exato em bytes em uma frase nunca vista, em um emoji e em uma string literal de token especial com a flag de permissão ligada e desligada, além da propriedade de ordem de merge e dos ids reservados. A figura é a curva de compressão: o comprimento codificado de uma frase reservada conforme o vocabulário alvo cresce de 300 para 600.
 
 ## Full answer
 
-### The design
+### O design
 
 ```text
 ids 0..255        raw bytes
@@ -32,42 +32,42 @@ next few ids      <|endoftext|>, <|pad|>
 then              one id per merge, in training order
 ```
 
-- **Keep the input bytes** as they are, so that the round trip is byte-exact. Compatibility normalization maps a ligature or a fullwidth letter to its plain form and is lossy, so add it only if the write-up limits the round-trip promise to normalized text.
-- **Pre-split** into words and punctuation so that merges stay inside a word; the regex pattern of the large production tokenizers is an optional extension.
-- **Train**: count adjacent pairs across the split corpus weighted by word frequency, merge the top pair into the next free id, record the merge, repeat to the target size. Break ties on the pair itself so two runs give the same table.
-- **Encode**: match special tokens exactly first when the allow flag is on; for ordinary text start from the bytes and repeatedly apply the lowest-ranked applicable merge.
-- **Decode**: special ids map to their marker strings, every other id to its bytes; join all bytes, then decode once with replacement for a partial trailing character.
+- **Mantenha os bytes de entrada** como estão, para que o round trip seja exato em bytes. A normalização de compatibilidade mapeia uma ligadura ou uma letra de largura total para sua forma simples e tem perda, então só a adicione se o texto explicativo limitar a promessa de round-trip ao texto normalizado.
+- **Pré-divida** em palavras e pontuação para que os merges permaneçam dentro de uma palavra; o padrão regex dos grandes tokenizers de produção é uma extensão opcional.
+- **Treino**: conte pares adjacentes no corpus dividido ponderados pela frequência das palavras, una o par do topo no próximo id livre, registre o merge, repita até o tamanho alvo. Desempate pelo próprio par para que duas execuções produzam a mesma tabela.
+- **Codificação**: case tokens especiais exatamente primeiro quando a flag de permissão estiver ligada; para texto comum parta dos bytes e aplique repetidamente o merge aplicável de menor rank.
+- **Decodificação**: ids especiais mapeiam para suas strings marcadoras, todo outro id para seus bytes; junte todos os bytes, depois decodifique uma vez com substituição para um caractere parcial no final.
 
-### The tests
+### Os testes
 
-1. Round trip on a sentence the tokenizer never saw.
-2. Round trip on a sentence with an emoji, where the character's 4 bytes may span tokens.
-3. Round trip on a sentence containing the literal end-of-text string, with the flag off it becomes bytes and with the flag on it becomes the reserved id.
-4. Merge order: a held-out word encodes to the recorded ids, and a shuffled table does not.
-5. Reserved ids never appear as merge targets and never collide with byte ids.
-6. Determinism: training twice on the same corpus gives the same table.
+1. Round trip em uma frase que o tokenizer nunca viu.
+2. Round trip em uma frase com um emoji, onde os 4 bytes do caractere podem cruzar tokens.
+3. Round trip em uma frase contendo a string literal de fim de texto, com a flag desligada ela vira bytes e com a flag ligada vira o id reservado.
+4. Ordem de merge: uma palavra reservada codifica para os ids registrados, e uma tabela embaralhada não.
+5. Ids reservados nunca aparecem como alvos de merge e nunca colidem com ids de bytes.
+6. Determinismo: treinar duas vezes no mesmo corpus produz a mesma tabela.
 
-### The figure
+### A figura
 
-Train to several target sizes, encode the same held-out sentence each time, and plot the token count against the vocabulary size. The count falls as merges cover longer pieces. A second line with the compression ratio, tokens over input bytes where 0.50 means half as many tokens as bytes, shows the same thing in a unit that transfers between corpora.
+Treine até vários tamanhos alvo, codifique a mesma frase reservada a cada vez e plote a contagem de tokens contra o tamanho do vocabulário. A contagem cai conforme merges cobrem pedaços maiores. Uma segunda linha com a razão de compressão, tokens sobre bytes de entrada onde 0.50 significa metade dos tokens em relação aos bytes, mostra a mesma coisa em uma unidade que transfere entre corpora.
 
-### What a reviewer grades
+### O que quem revisa avalia
 
-Correctness of the round trip, determinism, clean separation of the special-token path from the merge path, the quality of the tests, and a write-up that names the bug the candidate hit. Speed is not graded: Python at this scale finishes in well under a second, and production libraries in compiled languages are 10 to 100 times faster for the same algorithm.
+Corretude do round trip, determinismo, separação limpa do caminho de tokens especiais em relação ao caminho de merges, qualidade dos testes e um texto explicativo que nomeia o bug encontrado pelo candidato. Velocidade não é avaliada: Python nessa escala termina bem abaixo de um segundo, e bibliotecas de produção em linguagens compiladas são de 10 a 100 vezes mais rápidas para o mesmo algoritmo.
 
 ## Follow-ups
 
-- **Level 2:** Why do the raw bytes take ids 0 to 255 before anything else? Expected: every input can then be expressed in the vocabulary before any merge exists, so nothing is ever unknown.
-- **Level 3:** The input spells out the end-of-text marker as plain text. What does the allow flag change? Expected: off, the string is ordinary bytes and pieces; on, it maps to the reserved id and is skipped by the merge loop.
-- **Level 3:** Why must a tie in pair counts be broken deterministically? Expected: two runs on the same corpus must give the same table, or the same text gets different ids across machines.
-- **Level 4:** Replace the simple split with the production regex pattern. What do you compare? Expected: the vocabularies and the encoded lengths on the same corpus, looking at how contractions, digits and leading spaces are handled.
+- **Level 2:** Por que os bytes brutos ficam com os ids 0 a 255 antes de tudo? Expected: toda entrada pode então ser expressa no vocabulário antes que qualquer merge exista, então nada jamais é desconhecido.
+- **Level 3:** A entrada soletra o marcador de fim de texto como texto puro. O que a flag de permissão muda? Expected: desligada, a string vira bytes e pedaços comuns; ligada, mapeia para o id reservado e é pulada pelo loop de merge.
+- **Level 3:** Por que um empate nas contagens de pares precisa ser quebrado de forma determinística? Expected: duas execuções no mesmo corpus precisam gerar a mesma tabela, ou o mesmo texto recebe ids diferentes entre máquinas.
+- **Level 4:** Substitua a divisão simples pelo padrão regex de produção. O que você compara? Expected: os vocabulários e os comprimentos codificados no mesmo corpus, observando como contrações, dígitos e espaços iniciais são tratados.
 
 ## Wrong answers
 
-- "Use Unicode code points as the base symbols." Code points number in the hundreds of thousands and leave gaps for unseen characters; bytes are 256 and complete.
-- "Decode each token to a string and join the strings." A token can hold part of a multi-byte character; join the bytes first and decode once.
-- "Skip the pre-split to get better compression." Merges then cross word boundaries and the vocabulary fills with phrases that do not transfer.
+- "Use pontos de código Unicode como os símbolos base." Pontos de código somam centenas de milhares e deixam lacunas para caracteres nunca vistos; bytes são 256 e completos.
+- "Decodifique cada token para string e junte as strings." Um token pode conter parte de um caractere multi-byte; junte os bytes primeiro e decodifique uma vez.
+- "Pule a pré-divisão para obter melhor compressão." Merges então cruzam fronteiras de palavras e o vocabulário se enche de frases que não transferem.
 
 ## Taught in
 
-The [BPE capstone](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) defines the design, the special tokens and the tests, the [tokenizer build lesson](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) adds normalization and the regex extension, and the [tokenizers lesson](../../../phases/10-llms-from-scratch/01-tokenizers/) defines the compression ratio.
+O [capstone de BPE](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) define o design, os tokens especiais e os testes, a [lição de construção de tokenizer](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) adiciona normalização e a extensão de regex, e a [lição de tokenizers](../../../phases/10-llms-from-scratch/01-tokenizers/) define a razão de compressão.

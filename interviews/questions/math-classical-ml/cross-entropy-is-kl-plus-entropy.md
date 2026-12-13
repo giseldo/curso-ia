@@ -1,6 +1,6 @@
 ---
 id: cross-entropy-is-kl-plus-entropy
-title: Why minimizing cross-entropy also minimizes KL
+title: Por que minimizar cross-entropy também minimiza KL
 card: math-classical-ml
 kind: concept
 level: 2
@@ -16,15 +16,15 @@ related: [math-classical-ml/perplexity-from-cross-entropy, math-classical-ml/sof
 updated: 2026-11-03
 ---
 
-Your classifier trains on a cross-entropy loss. A reviewer asks why you do not train on the KL divergence between the labels and the predictions instead. Explain how the two quantities relate and what would change, if anything, in training.
+Seu classificador treina com uma loss de cross-entropy. Um revisor pergunta por que você não treina com a divergência KL entre os rótulos e as previsões. Explique como as duas quantidades se relacionam e o que mudaria, se é que algo mudaria, no treino.
 
 ## Short answer
 
-Cross-entropy of P and Q equals the entropy of P plus the KL divergence from P to Q. The labels fix P, so their entropy is a constant during training, and the two objectives have the same gradient. With one-hot labels the entropy is zero and the two numbers are equal: minus the log of the predicted probability of the true class.
+A cross-entropy de P e Q é igual à entropia de P mais a divergência KL de P para Q. Os rótulos fixam P, portanto sua entropia é uma constante durante o treino, e os dois objetivos têm o mesmo gradiente. Com rótulos one-hot a entropia é zero e os dois números são iguais: menos o log da probabilidade prevista da classe verdadeira.
 
 ## Full answer
 
-### The three quantities
+### As três quantidades
 
 ```text
 H(P)     = - sum_x p(x) log p(x)             entropy of the true distribution
@@ -32,34 +32,34 @@ H(P, Q)  = - sum_x p(x) log q(x)             cross-entropy, P true, Q predicted
 KL(P||Q) =   sum_x p(x) log (p(x) / q(x))    = H(P, Q) - H(P)
 ```
 
-Entropy is the average surprise of P under its own code. Cross-entropy is the average surprise when events from P are coded with Q. KL is the extra surprise, the bits wasted by coding with Q instead of P.
+Entropia é a surpresa média de P sob seu próprio código. Cross-entropy é a surpresa média quando eventos de P são codificados com Q. KL é a surpresa extra, os bits desperdiçados ao codificar com Q em vez de P.
 
-### Why the optimizer cannot tell them apart
+### Por que o otimizador não consegue diferenciá-las
 
-The model controls Q. The labels fix P, so H(P) is a constant for each sample. The gradient of a constant is zero, so the gradient of H(P, Q) and the gradient of KL(P||Q) with respect to the model are the same. With a one-hot label the sum has one nonzero term, H(P) is 0, and the loss is minus the log of the predicted probability of the true class.
+O modelo controla Q. Os rótulos fixam P, logo H(P) é uma constante para cada amostra. O gradiente de uma constante é zero, portanto o gradiente de H(P, Q) e o gradiente de KL(P||Q) em relação ao modelo são iguais. Com um rótulo one-hot a soma tem um termo não nulo, H(P) é 0, e a loss é menos o log da probabilidade prevista da classe verdadeira.
 
-### When the two numbers differ
+### Quando os dois números diferem
 
-The values differ when the target has positive entropy. Label smoothing turns a hard target into a soft one, and a teacher's softmax in distillation is soft from the start. Then cross-entropy cannot go below H(P), while KL reaches 0 at a perfect match. The gradients are still equal, so the choice changes the number you log, not the model you get.
+Os valores diferem quando o alvo tem entropia positiva. Label smoothing transforma um alvo rígido em um suave, e o softmax de um professor em destilação já é suave desde o início. Então a cross-entropy não pode ficar abaixo de H(P), enquanto KL chega a 0 em uma correspondência perfeita. Os gradientes ainda são iguais, logo a escolha muda o número que você registra no log, não o modelo que você obtém.
 
-### Two facts to say out loud
+### Dois fatos para dizer em voz alta
 
-- KL is not symmetric. KL(P||Q) and KL(Q||P) weight the log ratio by different distributions, so it is not a distance.
-- The gradient of cross-entropy with respect to the logits is the predicted probability minus the target. That clean form is why it pairs with softmax.
+- KL não é simétrica. KL(P||Q) e KL(Q||P) ponderam a razão de logs por distribuições diferentes, portanto não é uma distância.
+- O gradiente da cross-entropy em relação aos logits é a probabilidade prevista menos o alvo. Essa forma limpa é o motivo pelo qual ela faz par com softmax.
 
 ## Follow-ups
 
-- **Level 2:** Why is KL not a distance? Expected: it is not symmetric; each direction weights the log ratio by a different distribution.
-- **Level 3:** With label smoothing the loss never reaches zero. Why? Expected: the soft target has positive entropy, and cross-entropy is at least the entropy of the target; KL would reach zero at a perfect match.
-- **Level 3:** Differentiate the loss by each logit. What form do you get? Expected: the predicted probability minus the target, for each class.
-- **Level 4:** In distillation the target is a teacher's softmax. Which of the two numbers do you log? Expected: KL, because the teacher's entropy is a constant offset per sample that hides how close the student is; the gradient is the same either way.
+- **Level 2:** Por que KL não é uma distância? Expected: ela não é simétrica; cada direção pondera a razão de logs por uma distribuição diferente.
+- **Level 3:** Com label smoothing a loss nunca chega a zero. Por quê? Expected: o alvo suave tem entropia positiva, e a cross-entropy é pelo menos a entropia do alvo; KL chegaria a zero em uma correspondência perfeita.
+- **Level 3:** Derive a loss em relação a cada logit. Que forma você obtém? Expected: a probabilidade prevista menos o alvo, para cada classe.
+- **Level 4:** Em destilação o alvo vem das probabilidades suaves de um professor. Qual dos dois números você registra no log? Expected: KL, porque a entropia do professor é um deslocamento constante por amostra que esconde quão próximo o aluno está; o gradiente é o mesmo de qualquer forma.
 
 ## Wrong answers
 
-- "They are different objectives and give different models." They differ by the entropy of the labels, which does not depend on the model, so the gradients are equal.
-- "Cross-entropy is a distance between two distributions." It is not symmetric, and it is not zero when the distributions match; it equals the entropy of P at a match.
-- "KL is smaller, so it is the better loss." KL is cross-entropy minus a constant. The optimizer sees the same slope.
+- "São objetivos diferentes e geram modelos diferentes." Eles diferem pela entropia dos rótulos, que não depende do modelo, logo os gradientes são iguais.
+- "Cross-entropy é uma distância entre duas distribuições." Ela não é simétrica e não é zero quando as distribuições coincidem; ela é igual à entropia de P na coincidência.
+- "KL é menor, então é uma loss melhor." KL é cross-entropy menos uma constante. O otimizador vê a mesma inclinação.
 
 ## Taught in
 
-The [information theory lesson](../../../phases/01-math-foundations/09-information-theory/) derives entropy, cross-entropy and KL from scratch and shows the three views of the classification loss.
+A [lição de teoria da informação](../../../phases/01-math-foundations/09-information-theory/) deriva entropia, cross-entropy e KL do zero e mostra as três visões da loss de classificação.

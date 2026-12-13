@@ -1,6 +1,6 @@
 ---
 id: streaming-and-fallback
-title: Keep a chat service answering when the provider does not
+title: Mantenha o chat respondendo quando o provedor falhar
 card: system-design
 kind: design
 level: 2
@@ -16,59 +16,59 @@ related: [system-design/batched-inference-api-budget, system-design/llm-cost-pro
 updated: 2026-11-03
 ---
 
-Design the request path of a chat service that calls a hosted model. Users leave when nothing appears for a few seconds, the provider returns rate limits and server errors at night, and the vector store behind retrieval sometimes times out. Cover what the user sees, how you retry, and what happens when each part fails.
+Projete o caminho de requisição de um serviço de chat que chama um modelo hospedado. Usuários vão embora quando nada aparece por alguns segundos, o provedor retorna rate limits e erros de servidor à noite e a vector store por trás da recuperação às vezes dá timeout. Cubra o que o usuário vê, como você faz retentativas e o que acontece quando cada parte falha.
 
 ## Short answer
 
-Stream tokens over server-sent events so the first token appears in a few hundred milliseconds even though the full answer takes seconds. Retry provider failures with exponential backoff and jitter, capped at three retries, then fall through an ordered chain of models to a cached answer and finally a short unavailable message. Secondary systems degrade instead of failing the request: no retrieval context when the vector store is down, a direct model call when the cache is down, and a clear message when a guardrail blocks.
+Faça streaming de tokens via server-sent events para que o primeiro token apareça em poucas centenas de milissegundos mesmo quando a resposta completa leva segundos. Tente novamente falhas de provedor com backoff exponencial e jitter, limitado a três retentativas, depois percorra uma cadeia ordenada de modelos até uma resposta em cache e por fim uma mensagem curta de indisponibilidade. Sistemas secundários degradam em vez de derrubar a requisição: sem contexto de recuperação quando a vector store estiver fora, chamada direta ao modelo quando o cache estiver fora e uma mensagem clara quando um guardrail bloquear.
 
 ## Full answer
 
 ### Streaming
 
-A response of a few hundred output tokens takes 3-8 seconds to finish. Without streaming the user watches a spinner for all of it. With streaming the first token arrives in 200-500ms, the total time is the same, and the perceived latency drops. Server-sent events are the default: one direction, over plain HTTP, consumed by the browser's event source or any HTTP client. Websockets are for two-way needs such as voice, and long polling is for clients that cannot do either.
+Uma resposta de algumas centenas de tokens de saída leva 3-8 segundos para terminar. Sem streaming o usuário olha para um spinner durante tudo isso. Com streaming o primeiro token chega em 200-500ms, o tempo total é o mesmo e a latência percebida cai. Server-sent events são o padrão: uma direção, sobre HTTP simples, consumido pelo EventSource do navegador ou qualquer cliente HTTP. Websockets são para necessidades bidirecionais como voz, e long polling é para clientes que não suportam nenhum dos dois.
 
-### Three layers of failure
+### Três camadas de falha
 
-| Layer | Example | Recovery |
+| Camada | Exemplo | Recuperação |
 |---|---|---|
-| Provider | 429 rate limit, 500 server error, timeout | Backoff with jitter, then the fallback chain |
-| Model | Malformed JSON, invented function name | Retry once with the error in the prompt |
-| Application | Vector store slow, cache down, guardrail exception | Degrade: skip the secondary system |
+| Provedor | Rate limit 429, erro de servidor 500, timeout | Backoff com jitter, depois a cadeia de fallback |
+| Modelo | JSON malformado, nome de função inventado | Tente novamente uma vez com o erro no prompt |
+| Aplicação | Vector store lenta, cache fora, exceção de guardrail | Degradação: pule o sistema secundário |
 
-Backoff starts at one second, doubles on each attempt and adds random jitter so that many clients do not retry in step. Three retries is the cap; after that the request moves to the next model. Every external call has a timeout, with a default around 30s.
+O backoff começa em um segundo, dobra a cada tentativa e adiciona jitter aleatório para que muitos clientes não tentem de novo em sincronia. Três retentativas é o limite; depois disso a requisição passa para o próximo modelo. Toda chamada externa tem timeout, com padrão em torno de 30s.
 
-### The fallback chain
+### A cadeia de fallback
 
-Primary model, then a cheaper or more available model, then a smaller one, then a cached response, then the unavailable message. Each step trades quality for availability. The user always gets something, and the log records which step answered so the cost tracker and the quality dashboard can attribute it.
+Modelo primário, depois um modelo mais barato ou mais disponível, depois um menor, depois uma resposta em cache e depois a mensagem de indisponível. Cada passo troca qualidade por disponibilidade. O usuário sempre recebe algo, e o log registra qual passo respondeu para que o rastreador de custos e o dashboard de qualidade possam atribuir o resultado.
 
-### Degradation table
+### Tabela de degradação
 
-- 429: retry with backoff; queue the request and tell the user it is processing.
-- 500: retry up to three times, then switch model; transparent to the user.
-- Timeout: one retry with a shorter prompt or a smaller model.
-- Malformed output: retry with the error attached, else return the raw text.
-- Guardrail block: no retry; explain why the request was blocked.
-- Vector store down: no retry on the store; answer without retrieval context.
-- Cache down: no retry on the cache; call the model directly.
+- 429: tente de novo com backoff; enfileire a requisição e avise ao usuário que está processando.
+- 500: tente até três vezes, depois troque de modelo; transparente para o usuário.
+- Timeout: uma retentativa com prompt mais curto ou modelo menor.
+- Saída malformada: tente de novo com o erro anexado; senão devolva o texto bruto.
+- Bloqueio de guardrail: sem retentativa; explique por que a requisição foi bloqueada.
+- Vector store fora: sem retentativa na store; responda sem contexto de recuperação.
+- Cache fora: sem retentativa no cache; chame o modelo diretamente.
 
-### The user-visible contract
+### O contrato visível ao usuário
 
-The dashboard targets are a median under 2s and a p99 under 10s. Streaming moves the first-token time inside the median target even when the full response does not. A streamed response has one trap: the status line is sent before the first token, so a failure after that must be sent as an error event inside the stream.
+As metas do dashboard são mediana abaixo de 2s e p99 abaixo de 10s. Streaming coloca o tempo até o primeiro token dentro da meta de mediana mesmo quando a resposta completa não cabe. Uma resposta em streaming tem uma armadilha: a linha de status é enviada antes do primeiro token, então uma falha depois disso precisa ser enviada como evento de erro dentro do stream.
 
 ## Follow-ups
 
-- **Level 2:** Why add jitter to the backoff? Expected: many clients that fail at once would otherwise retry at the same instants and reproduce the overload.
-- **Level 2:** Why is a guardrail block not retried? Expected: the input is the problem; retrying the same input gives the same block and spends a call.
-- **Level 3:** The fallback model has a different price. Where does that show up? Expected: in the cost tracker per request and per model, so the dashboard shows the cost of the outage, not only its rate.
-- **Level 3:** The stream has started and the model fails. What can the server still do? Expected: send an error event inside the stream, because the HTTP status is already committed.
+- **Level 2:** Por que adicionar jitter ao backoff? Expected: muitos clientes que falham juntos tentariam nos mesmos instantes e reproduziriam a sobrecarga.
+- **Level 2:** Por que um bloqueio de guardrail não tem retentativa? Expected: a entrada é o problema; tentar a mesma entrada gera o mesmo bloqueio e gasta uma chamada.
+- **Level 3:** O modelo de fallback tem preço diferente. Onde isso aparece? Expected: no rastreador de custos por requisição e por modelo, então o dashboard mostra o custo da queda, não só a taxa.
+- **Level 3:** O stream já começou e o modelo falha. O que o servidor ainda pode fazer? Expected: enviar um evento de erro dentro do stream, porque o status HTTP já foi enviado.
 
 ## Wrong answers
 
-- "Retry until the provider answers." Unbounded retries pile up during an outage; cap them and fall through the chain.
-- "If retrieval is down, fail the request so the answer stays grounded." A secondary system must not take down the primary flow; answer with reduced context and log it.
-- "Buffer the whole response and send it at once for simplicity." The user sees nothing for seconds and leaves; the total time is the same either way.
+- "Tente de novo até o provedor responder." Retentativas sem limite se acumulam durante uma queda; limite-as e siga pela cadeia.
+- "Se a recuperação estiver fora, falhe a requisição para que a resposta fique fundamentada." Um sistema secundário não deve derrubar o fluxo principal; responda com contexto reduzido e registre em log.
+- "Armazene a resposta inteira em buffer e envie de uma vez por simplicidade." O usuário não vê nada por segundos e vai embora; o tempo total é o mesmo dos dois jeitos.
 
 ## Taught in
 
-The [production LLM application lesson](../../../phases/11-llm-engineering/13-production-app/) gives the streaming protocols, the three failure layers, the backoff schedule and the fallback chain.
+A [lição de aplicação LLM em produção](../../../phases/11-llm-engineering/13-production-app/) traz os protocolos de streaming, as três camadas de falha, o agendamento de backoff e a cadeia de fallback.

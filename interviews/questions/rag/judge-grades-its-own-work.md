@@ -1,6 +1,6 @@
 ---
 id: judge-grades-its-own-work
-title: Faithfulness stays high while reviewers find invented facts
+title: Fidelidade alta, mas revisores acham fatos inventados
 card: rag
 kind: debug
 level: 3
@@ -16,43 +16,43 @@ related: [rag/diagnose-from-the-metric-table, rag/faithfulness-vs-relevance]
 updated: 2026-11-03
 ---
 
-Your faithfulness score comes from a model that reads each claim next to the retrieved context and answers yes or no. The score has sat near the top for a month, yet reviewers keep finding invented facts in sampled answers. The generator and the judge are the same model. What is going on, and what do you change?
+Seu score de fidelidade vem de um modelo que lê cada afirmação junto ao contexto buscado e diz sim ou não. O score ficou perto do topo por um mês, mas revisores continuam encontrando fatos inventados em amostras de respostas. O gerador e o juiz são o mesmo modelo. O que está acontecendo e o que você muda?
 
 ## Short answer
 
-A judge from the same family as the generator grades its own output as more faithful than it is, so the number stays high while the samples show the truth. Switch the judge to a different model family or hand-grade a sample, and add a sample-level review, because a per-sentence check can pass while the whole answer misleads.
+Um juiz da mesma família do gerador avalia a própria saída como mais fiel do que ela é, então o número fica alto enquanto as amostras mostram a verdade. Troque o juiz para uma família de modelo diferente ou avalie uma amostra manualmente, e adicione uma revisão em nível de amostra, porque uma checagem por frase pode passar enquanto a resposta inteira induz ao erro.
 
 ## Full answer
 
-### How the metric is built
+### Como a métrica é construída
 
-The eval splits the answer into sentence-shaped claims, asks the judge whether each claim is supported by the retrieved context, and reports the fraction that pass. The lesson ships a deterministic stand-in judge based on token overlap so the eval runs offline, and swaps in a model call in production. The question answering lesson describes the production form: entailment between each claim and the context, with no gold answer needed.
+A avaliação divide a resposta em afirmações em formato de frase, pergunta ao juiz se cada afirmação é sustentada pelo contexto recuperado e reporta a fração aprovada. A lição traz um juiz substituto determinístico baseado em sobreposição de tokens para a avaliação rodar offline, e troca por uma chamada de modelo em produção. A lição de perguntas e respostas detalha o formato usado em produção: implicação lógica (entailment) entre cada afirmação e o contexto, sem necessidade de resposta gabarito.
 
-### Two blind spots
+### Dois pontos cegos
 
-1. **Judge bias.** A model judges the output of its own family as more faithful than it is. The lesson's rule: use a different model family for the judge than for the generator, or hand-grade a sample.
-2. **Micro-checks miss macro-claims.** Each sentence can be supported while the answer as a whole draws a conclusion that the context does not. Add a sample-level qualitative review on top of the automated metric.
+1. **Viés do juiz.** Um modelo julga a saída da sua própria família como mais fiel do que é. A regra da lição: use uma família de modelo diferente para o juiz em relação ao gerador, ou avalie uma amostra manualmente.
+2. **Checagens micro perdem afirmações macro.** Cada frase pode estar sustentada enquanto a resposta como um todo tira uma conclusão que o contexto não sustenta. Adicione uma revisão qualitativa em nível de amostra em cima da métrica automatizada.
 
-### What to change
+### O que mudar
 
-- Change the judge family, then measure the disagreement between the old judge and the new one on the same fixture. The lesson's exercise does the same between the mock judge and a real model.
-- Hand-grade a fixed sample each week and treat it as the calibration set for the automated score.
-- Consider graded faithfulness with three values, unsupported, partially supported and fully supported, instead of a yes or no.
-- Keep answer relevance next to faithfulness. A grounded answer to the wrong question is strong on one metric and weak on the other.
+- Troque a família do juiz, depois meça a discordância entre o juiz antigo e o novo no mesmo fixture. O exercício da lição faz o mesmo entre o juiz mock e um modelo real.
+- Avalie manualmente uma amostra fixa toda semana e trate-a como o conjunto de calibração para o score automatizado.
+- Considere fidelidade graduada com três valores, sem suporte, parcialmente suportada e totalmente suportada, em vez de sim ou não.
+- Mantenha a relevância da resposta ao lado da fidelidade. Uma resposta ancorada para a pergunta errada é forte em uma métrica e fraca na outra.
 
 ## Follow-ups
 
-- **Level 3:** How do you size the judge problem before you change anything? Expected: hand-grade a sample of claims and measure the disagreement between the judge and the human labels.
-- **Level 3:** Every sentence passes but the answer as a whole misleads. Which check catches that? Expected: a sample-level qualitative review in addition to the per-claim metric.
-- **Level 4:** Why can a high faithfulness score sit next to a useless answer? Expected: faithfulness compares the answer with the context and not with the question, so a grounded off-topic answer scores high on faithfulness and low on relevance.
-- **Level 4:** The team wants the strongest model available as judge, and it is also the generator. What do you say? Expected: pick the judge for independence first; a strong judge of its own family is still biased, so use another family and keep a human-graded calibration sample.
+- **Level 3:** Como você dimensiona o problema do juiz antes de mudar qualquer coisa? Expected: avalie manualmente uma amostra de afirmações e meça a discordância entre o juiz e os rótulos humanos.
+- **Level 3:** Cada frase individual passa, mas o texto completo induz ao erro. Qual checagem pega isso? Expected: uma revisão qualitativa em nível de amostra além da métrica por afirmação.
+- **Level 4:** Por que um score alto de fidelidade pode conviver com uma resposta inútil? Expected: a fidelidade compara a resposta com o contexto e não com a pergunta, então uma resposta ancorada e fora do tópico pontua alto em fidelidade e baixo em relevância.
+- **Level 4:** A equipe quer o modelo mais forte disponível como juiz, e ele também é o gerador. O que você diz? Expected: escolha o juiz pela independência primeiro; um juiz forte da própria família continua enviesado, então use outra família e mantenha uma amostra de calibração avaliada por humanos.
 
 ## Wrong answers
 
-- "The score is high, so the reviewers are wrong." The score is one model's opinion of its own family's output; the sampled answers are the ground truth.
-- "Make the judge stricter and the problem goes away." A stricter prompt or threshold does not remove a bias toward the judge's own family; only another family or a human sample does.
-- "Replace faithfulness with answer relevance." They measure different things; relevance asks whether the answer addresses the question and says nothing about grounding.
+- "O score é alto, então os revisores estão errados." O score é a opinião de um modelo sobre a saída da sua própria família; as respostas amostradas são a verdade de referência.
+- "Deixe o juiz mais rigoroso que o problema some." Um prompt ou limiar mais rígido não remove um viés pela própria família do juiz; só outra família ou uma amostra humana faz isso.
+- "Substitua fidelidade por relevância da resposta." Elas medem coisas diferentes; relevância pergunta se a resposta atende à pergunta e não diz nada sobre ancoragem.
 
 ## Taught in
 
-The lesson [RAG evaluation](../../../phases/19-capstone-projects/68-rag-eval-precision-recall/) names judge bias and the macro-claim gap, and the lesson [question answering](../../../phases/05-nlp-foundations-to-advanced/13-question-answering/) describes entailment-based faithfulness in production.
+A lição [avaliação de RAG](../../../phases/19-capstone-projects/68-rag-eval-precision-recall/) nomeia o viés do juiz e a lacuna de afirmações macro, e a lição [question answering](../../../phases/05-nlp-foundations-to-advanced/13-question-answering/) descreve a fidelidade baseada em entailment em produção.

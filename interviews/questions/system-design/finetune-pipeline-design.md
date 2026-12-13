@@ -1,6 +1,6 @@
 ---
 id: finetune-pipeline-design
-title: One command from raw data to a served tuned model
+title: Um comando dos dados brutos ao modelo ajustado
 card: system-design
 kind: design
 level: 3
@@ -16,57 +16,57 @@ related: [system-design/eval-platform-ship-gate, system-design/pipeline-rollback
 updated: 2026-11-03
 ---
 
-A team wants to adapt an open model in the 8B class to its own domain and serve it at a measurable cost per million tokens. Design the pipeline so that one command runs it end to end: the stages, the hardware per stage, the data hygiene, the ablations you require, the serving measurements, and what the release must include.
+Um time quer adaptar um modelo aberto na classe de 8B para seu próprio domínio e servi-lo a um custo mensurável por milhão de tokens. Projete o pipeline para que um único comando o execute ponta a ponta: os estágios, o hardware por estágio, a higiene de dados, as ablações exigidas, as medições de serving e o que o lançamento precisa incluir.
 
 ## Short answer
 
-Five stages, each with a config file in version control: data preparation with deduplication, a quality filter, personal data scrubbing and a contamination check against the eval sets; supervised fine-tuning for 2-3 epochs on 8xH100 with a cosine schedule and packed sequences; one epoch of preference tuning on 4xH100 with a swept beta; quantization into three formats; and serving with speculative draft heads and autoscaling on queue wait. The deliverable is an ablation table of base, SFT only, SFT plus DPO and SFT plus GRPO on the task benchmarks, serving numbers at batch 1, 8 and 32 with the draft acceptance rate and cost per million tokens, a safety pass rate, and a model card with seeds, configs and commit hashes.
+Cinco estágios, cada um com arquivo de configuração em controle de versão: preparação de dados com deduplicação, filtro de qualidade, remoção de dados pessoais e verificação de contaminação contra os conjuntos de avaliação; fine-tuning supervisionado por 2-3 épocas em 8xH100 com schedule cosseno e sequências empacotadas; uma época de ajuste por preferência em 4xH100 com varredura de beta; quantização em três formatos; e serving com draft heads especulativas e autoscaling por espera em fila. O entregável é uma tabela de ablação do modelo base, apenas SFT, SFT mais DPO e SFT mais GRPO nos benchmarks da tarefa, números de serving em batch 1, 8 e 32 com taxa de aceitação do draft e custo por milhão de tokens, taxa de aprovação em segurança e um model card com seeds, configs e hashes de commit.
 
 ## Full answer
 
-### Stages and hardware
+### Estágios e hardware
 
-| Stage | What | Hardware in the capstone |
+| Estágio | O quê | Hardware no capstone |
 |---|---|---|
-| Data | Deduplicate, filter quality, scrub personal data, split with a seed | CPU |
-| Contamination check | Near-duplicate hashing of every validation split against the public test sets; reject overlap | CPU |
-| SFT | Sharded optimizer, fast attention kernels, packed sequences, 2-3 epochs | 8xH100 |
-| Preference tuning | One epoch of DPO on pairs, or GRPO with a verifiable reward; sweep beta | 4xH100 |
-| Quantize | Three formats for deployment flexibility; record size and throughput | One GPU |
-| Serve | Draft heads for speculation, autoscaling on queue wait | Serving GPUs |
-| Eval and card | Benchmark matrix, safety eval, model card | CPU plus eval GPU |
+| Dados | Deduplicar, filtrar qualidade, remover dados pessoais, dividir com seed | CPU |
+| Verificação de contaminação | Hashing de quase-duplicatas de cada split de validação contra testes públicos; rejeitar sobreposição | CPU |
+| SFT | Otimizador particionado, kernels rápidos de atenção, sequências empacotadas, 2-3 épocas | 8xH100 |
+| Ajuste por preferência | Uma época de DPO em pares, ou GRPO com recompensa verificável; varrer beta | 4xH100 |
+| Quantização | Três formatos para flexibilidade de deploy; registrar tamanho e throughput | Uma GPU |
+| Serving | Draft heads para especulação, autoscaling por espera em fila | GPUs de serving |
+| Avaliação e card | Matriz de benchmarks, avaliação de segurança, model card | CPU mais GPU de avaliação |
 
-In the capstone's example run the data stage keeps 280k of 300k examples, SFT takes 6h12m and moves validation loss from 1.42 to 1.03, DPO runs 1h40m at a beta of 0.08, the quantized weights are 4.6 GB, and serving shows a draft acceptance rate of 0.74 with a p99 of 126ms at a batch of 8.
+Na execução de exemplo do capstone o estágio de dados mantém 280k de 300k exemplos, SFT leva 6h12m e move a perda de validação de 1.42 para 1.03, DPO roda por 1h40m a um beta de 0.08, os pesos quantizados têm 4.6 GB, e o serving mostra taxa de aceitação de draft de 0.74 com p99 de 126ms em batch de 8.
 
-### Hygiene is a gate, not a step
+### Higiene é um gate, não um passo
 
-The contamination check runs before training and fails the pipeline on overlap. The capstone's exercise leaks a small share of test answers into training and watches a benchmark jump unrealistically; the check is what makes the eval delta believable. The pipeline lesson adds the mechanism: a manifest with an input and output hash per stage, so the SFT stage refuses data that does not match the hash the contamination check approved.
+A verificação de contaminação roda antes do treino e reprova o pipeline em caso de sobreposição. O exercício do capstone vaza uma pequena parcela de respostas de teste no treino e observa um benchmark saltar de forma irreal; a verificação é o que torna o delta de avaliação confiável. A lição de pipeline adiciona o mecanismo: um manifesto com hash de entrada e saída por estágio, de modo que o estágio de SFT recusa dados que não batem com o hash aprovado pela verificação de contaminação.
 
-### Ablations are the deliverable
+### Ablações são o entregável
 
-The question the pipeline answers is not whether the model got better but which stage paid for it. Run the eval matrix on the base, on SFT only, on SFT plus DPO and on SFT plus GRPO. The example reports gains of +3.2 on one benchmark and +0.41 on another after the full run. Without the ablation, a regression from preference tuning hides behind the SFT gain.
+A pergunta que o pipeline responde não é se o modelo melhorou, mas qual estágio se pagou. Rode a matriz de avaliação na base, em SFT apenas, em SFT mais DPO e em SFT mais GRPO. O exemplo reporta ganhos de +3.2 em um benchmark e +0.41 em outro após a execução completa. Sem a ablação, uma regressão do ajuste por preferência se esconde atrás do ganho de SFT.
 
-### Serving measurements
+### Medições de serving
 
-Tokens per second at batch sizes 1, 8 and 32, the acceptance rate of the draft heads, and the cost for each million tokens against a hosted alternative at matched quality. Acceptance measured on the domain data, not generic chat, because the draft heads were trained for the domain and the latency budget depends on it.
+Tokens por segundo nos tamanhos de batch 1, 8 e 32, a taxa de aceitação das draft heads e o custo para cada milhão de tokens contra uma alternativa hospedada com qualidade equivalente. Aceitação medida nos dados do domínio, não em chat genérico, porque as draft heads foram treinadas para o domínio e o orçamento de latência depende disso.
 
-### The release
+### O lançamento
 
-A model card with the data sources and licenses, the training configs, the eval matrix, the safety pass rate, a reproducibility section with seeds and commit hashes, and the quantization deltas. One command reruns the pipeline with identical seeds; the rubric weights reproducibility and data hygiene as heavily as the eval gain.
+Um model card com fontes e licenças dos dados, configurações de treino, matriz de avaliação, taxa de aprovação em segurança, seção de reprodutibilidade com seeds e hashes de commit, e os deltas de quantização. Um comando reexecuta o pipeline com seeds idênticas; a rubrica dá tanto peso à reprodutibilidade e à higiene de dados quanto ao ganho na avaliação.
 
 ## Follow-ups
 
-- **Level 3:** Why does preference tuning need fewer GPUs than SFT? Expected: it runs one epoch on a much smaller set of pairs, and the capstone sizes it at half the SFT hardware.
-- **Level 3:** Which stage gets rerun when the safety eval fails on the quantized model? Expected: quantization and serving only; the pipeline lesson's rollback invalidates the failed stage and its descendants.
-- **Level 4:** The acceptance rate on domain traffic is far below the number from generic chat data. What does that do to the design? Expected: the latency budget was set on the wrong number; retrain the draft heads on domain data or size serving without the speculation gain.
-- **Level 4:** A smaller model with a low-rank adapter matches quality at a tenth of the memory. How does the pipeline change? Expected: the SFT stage swaps to adapter training with the same data and eval gates, and the quantization and serving stages consume the merged weights unchanged.
+- **Level 3:** Por que o ajuste por preferência precisa de menos GPUs que o SFT? Expected: ele roda uma época em um conjunto muito menor de pares, e o capstone o dimensiona na metade do hardware de SFT.
+- **Level 3:** Qual estágio é reexecutado quando a avaliação de segurança falha no modelo quantizado? Expected: apenas quantização e serving; o rollback da lição de pipeline invalida o estágio que falhou e seus descendentes.
+- **Level 4:** A taxa de aceitação no tráfego do domínio fica muito abaixo do número em dados de chat genérico. O que isso faz com o design? Expected: o orçamento de latência foi definido no número errado; retreine as draft heads nos dados do domínio ou dimensione o serving sem o ganho de especulação.
+- **Level 4:** Um modelo menor com adaptador low-rank iguala a qualidade a um décimo da memória. Como o pipeline muda? Expected: o estágio de SFT troca para treino de adaptador com os mesmos gates de dados e avaliação, e os estágios de quantização e serving consomem os pesos mesclados sem alteração.
 
 ## Wrong answers
 
-- "Skip the contamination check; the data is internal." Internal data copies public text all the time, and one leaked test set makes the whole eval table meaningless.
-- "Report the final model against the base and stop." Without the per-stage ablation nobody knows whether preference tuning helped or hurt.
-- "Measure serving at batch one only." Throughput and cost per million tokens come from batched decoding; batch one measures latency, not economics.
+- "Pule a verificação de contaminação; os dados são internos." Dados internos copiam texto público o tempo todo, e um conjunto de teste vazado invalida toda a tabela de avaliação.
+- "Reporte o modelo final contra a base e pare por aí." Sem a ablação por estágio ninguém sabe se o ajuste por preferência ajudou ou atrapalhou.
+- "Meça o serving apenas em batch um." Throughput e custo por milhão de tokens vêm da decodificação em batch; batch um mede latência, não economia.
 
 ## Taught in
 
-The [end-to-end fine-tuning capstone](../../../phases/19-capstone-projects/07-end-to-end-fine-tuning-pipeline/) gives the five stages, the hardware, the example run and the rubric, and the [complete LLM pipeline lesson](../../../phases/10-llms-from-scratch/13-building-complete-llm-pipeline/) gives the manifest, the hash chain and the rollback set.
+O [capstone de pipeline de fine-tuning ponta a ponta](../../../phases/19-capstone-projects/07-end-to-end-fine-tuning-pipeline/) traz os cinco estágios, o hardware, a execução de exemplo e a rubrica, e a [lição de pipeline completo de LLM](../../../phases/10-llms-from-scratch/13-building-complete-llm-pipeline/) traz o manifesto, a cadeia de hashes e o conjunto de rollback.

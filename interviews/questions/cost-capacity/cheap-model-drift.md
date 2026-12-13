@@ -1,6 +1,6 @@
 ---
 id: cheap-model-drift
-title: The router saved half the bill, then the escalations climbed
+title: O roteador cortou a conta pela metade, depois escalou
 card: cost-capacity
 kind: debug
 level: 3
@@ -16,52 +16,52 @@ related: [cost-capacity/semantic-threshold, cost-capacity/gateway-latency-budget
 updated: 2026-11-03
 ---
 
-Six months ago a cascading router cut the bill by more than half with no measurable quality loss. Since then the escalation rate has crept from 8 percent to 22 percent, and a sales engineer reports that a competitor's demo now answers better than your product. Diagnose it.
+Há seis meses, um roteador em cascata cortou a fatura em mais da metade sem perda mensurável de qualidade. Desde então, os escalonamentos subiram de 8 por cento para 22 por cento, e um engenheiro de vendas relata que a demo de um concorrente agora responde melhor que o seu produto. Diagnostique.
 
 ## Short answer
 
-The traffic drifted and the router did not. Its classifier learned the question mix of six months ago, users now ask longer and harder questions, and the cheap model's first pass fails its own confidence check more often, which is what the rising escalation rate records. Quality fell silently on the requests that were not escalated. Gate every route with online quality metrics, retrain the classifier on current traffic, and treat an escalation rate above about 30 percent as proof that the cheap model is over-routed.
+O tráfego sofreu drift e o roteador não acompanhou. O classificador dele aprendeu o mix de perguntas de seis meses atrás, os usuários agora fazem perguntas mais longas e difíceis, e a primeira passagem do modelo barato falha na própria checagem de confiança com mais frequência, que é o que a taxa de escalonamento em alta registra. A qualidade caiu em silêncio nas requisições que não foram escaladas. Faça gate de cada rota com métricas de qualidade online, retreine o classificador no tráfego atual e trate uma taxa de escalonamento acima de cerca de 30 por cento como prova de que o modelo barato está recebendo tráfego demais.
 
 ## Full answer
 
-### The failure mode the lesson warns about
+### O modo de falha sobre o qual a lição alerta
 
-A route sends a large share of traffic to a weaker model. Over months the task distribution shifts: users get more sophisticated and ask longer questions. The router does not notice, because its classifier was trained on the earlier quarter. Quality drops by a few percent on reasoning tasks, nobody complains loudly enough, and the team finds out from a competitor benchmark. The lesson's numbers for the pattern: 40 percent routed cheap, a 3 to 5 percent quality drop, unnoticed for a quarter.
+Uma rota envia uma grande fatia do tráfego para um modelo mais fraco. Ao longo dos meses, a distribuição de tarefas muda: os usuários ficam mais sofisticados e fazem perguntas mais longas. O roteador não percebe, porque seu classificador foi treinado no trimestre anterior. A qualidade cai alguns pontos percentuais em tarefas de raciocínio, ninguém reclama alto o suficiente e a equipe descobre por um benchmark de concorrente. Os números da lição para o padrão: 40 por cento roteados para o barato, queda de 3 a 5 por cento na qualidade, sem ser notada por um trimestre.
 
-### Three causes of a rising escalation rate
+### Três causas para uma taxa de escalonamento em alta
 
-1. **Distribution shift.** More long prompts and more multi-step questions. The lesson's length signal says prompts above 4K tokens often need the frontier model, and prompts under 500 tokens usually do not. If the mix moved up, more first passes fail.
-2. **The cheap model changed.** A provider update behind the same alias, or a routine version bump, moves the confidence signal and the refusal behavior.
-3. **Stale thresholds.** The confidence cutoff and the embedding set of known-hard questions were tuned on old traffic.
+1. **Mudança de distribuição.** Mais prompts longos e mais perguntas de múltiplas etapas. O sinal de tamanho da lição diz que prompts acima de 4K tokens costumam precisar do modelo de fronteira, e prompts abaixo de 500 tokens geralmente não. Se o mix subiu, mais primeiras passagens falham.
+2. **O modelo barato mudou.** Uma atualização do provedor atrás do mesmo alias, ou uma mudança rotineira de versão, desloca o sinal de confiança e o comportamento de recusa.
+3. **Limiares defasados.** O corte de confiança e o conjunto de embeddings de perguntas sabidamente difíceis foram calibrados em tráfego antigo.
 
-Each cause has its own fix: retrain the classifier on recent labeled traffic, pin the model version and log the served model on every call, and refresh the hard set and the cutoff on a new eval.
+Cada causa tem sua correção: retreine o classificador em tráfego recente rotulado, fixe a versão do modelo e registre o modelo servido em toda chamada, e atualize o conjunto difícil e o corte em uma nova eval.
 
-### Gates on live traffic
+### Gates no tráfego real
 
-The lesson gates routes with live signals, not with the offline set:
+A lição faz gate das rotas com sinais ao vivo, não com o conjunto offline:
 
-- thumbs up and down per route;
-- an automated judge on a 5 percent held-out sample per route;
-- the escalation rate, where a cascade that kicks up more than 30 percent of requests is over-routing;
-- the refusal rate per route.
+- thumbs up e down por rota;
+- um juiz automatizado em uma amostra reservada de 5 por cento por rota;
+- a taxa de escalonamento, onde uma cascata que sobe mais de 30 por cento das requisições está roteando demais para o barato;
+- a taxa de recusa por rota.
 
-### What the cascade now costs
+### Quanto a cascata custa agora
 
-The cascade pattern was designed for about 1.2 times the median latency and about 2 times on the escalated share, with roughly 10 percent escalated. At 22 percent escalated, a fifth of the requests pay for two model calls and the slow path, so the saving shrank while the quality fell.
+O padrão em cascata foi projetado para cerca de 1.2 vezes a latência mediana e cerca de 2 vezes na fatia escalada, com algo em torno de 10 por cento escalado. Em 22 por cento escalado, um quinto das requisições paga por duas chamadas ao modelo e pelo caminho lento, então a economia encolheu enquanto a qualidade caiu.
 
 ## Follow-ups
 
-- **Level 3:** Why did the offline eval not catch the loss? Expected: the eval set was built from the old distribution. It scores the model on questions that users no longer ask.
-- **Level 3:** Which online metric gives the earliest warning? Expected: the escalation rate per route. It rises as the cheap model fails its own confidence check more often, before the thumbs or a judge sample show the loss.
-- **Level 4:** The provider updated the cheap model behind the same alias. How do you know? Expected: a step change in escalations or judge scores on a date with no deploy on your side. Pin the model version and log the served model on every call.
-- **Level 4:** Where do you set the alarm on the escalation rate? Expected: near the design target, about 10 percent escalated for the cascade pattern, with the lesson's 30 percent as the hard line for over-routing.
+- **Level 3:** Por que a eval offline não pegou a perda? Expected: o conjunto de eval foi montado com a distribuição antiga. Ele pontua o modelo em perguntas que os usuários não fazem mais.
+- **Level 3:** Qual métrica online dá o aviso mais cedo? Expected: a taxa de escalonamento por rota. Ela sobe conforme o modelo barato falha com mais frequência na própria checagem de confiança, antes que thumbs ou uma amostra de juiz mostrem a perda.
+- **Level 4:** O provedor atualizou o modelo barato atrás do mesmo alias. Como você descobre? Expected: uma mudança em degrau nos escalonamentos ou nos scores do juiz em uma data sem deploy do seu lado. Fixe a versão do modelo e registre o modelo servido em toda chamada.
+- **Level 4:** Onde você coloca o alarme de escalonamento? Expected: perto da meta de projeto, cerca de 10 por cento escalado para o padrão em cascata, com os 30 por cento da lição como linha rígida para excesso de roteamento.
 
 ## Wrong answers
 
-- "The cheap model got worse, swap it." Possible, and the first suspect is the router's stale classifier against drifted traffic.
-- "Quality is fine, the eval score did not move." The eval set comes from the old distribution and cannot see the new questions.
-- "Raise the confidence cutoff so that more goes to the frontier model." That buys quality back at a cost without finding the cause. Retrain the router and gate it online.
+- "O modelo barato piorou, troque ele." Possível, mas o primeiro suspeito é o classificador defasado do roteador contra tráfego com drift.
+- "A qualidade está boa, o score da eval não se mexeu." O conjunto de eval vem da distribuição antiga e não consegue enxergar as perguntas novas.
+- "Suba o corte de confiança para ir mais tráfego ao modelo de fronteira." Isso recompra qualidade pagando mais caro sem achar a causa. Retreine o roteador e faça gate online.
 
 ## Taught in
 
-The [model routing lesson](../../../phases/17-infrastructure-and-production/16-model-routing/) names cheap-model drift and the online quality gates that catch it.
+A [lição de roteamento de modelos](../../../phases/17-infrastructure-and-production/16-model-routing/) nomeia o drift de modelo barato e os gates de qualidade online que o capturam.

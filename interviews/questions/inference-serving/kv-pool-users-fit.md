@@ -1,6 +1,6 @@
 ---
 id: kv-pool-users-fit
-title: How many users fit in the KV pool
+title: Quantos usuários cabem no pool de KV
 card: inference-serving
 kind: estimate
 level: 2
@@ -16,54 +16,54 @@ related: [inference-serving/goodput-sets-the-cap]
 updated: 2026-11-03
 ---
 
-You serve `Qwen/Qwen3-8B` on one GPU with a maximum model length of 8,192 tokens. At startup the server prints a maximum concurrency of 2.94, and a manager asks if the GPU can serve only three users at a time. Your users send about 512 prompt tokens and get about 128 tokens back. How do you answer?
+Você serve `Qwen/Qwen3-8B` em uma GPU com comprimento máximo de modelo de 8,192 tokens. Na inicialização o servidor imprime uma concorrência máxima de 2.94, e um gerente pergunta se a GPU só consegue atender três usuários por vez. Seus usuários enviam cerca de 512 tokens de prompt e recebem cerca de 128 tokens de volta. Como você responde?
 
 ## Short answer
 
-The startup number assumes that every user fills the full maximum model length, and real users hold much less. Count the KV bytes for one token, divide the KV pool by that number, and then divide the pool by the context that one user really holds. On the L4 in the vLLM manual, the pool of 24,096 tokens fits 37 users with 640 tokens each.
+O número da inicialização assume que todo usuário preenche o comprimento máximo inteiro do modelo, e usuários reais ocupam muito menos. Conte os bytes de KV para um token, divida o pool de KV por esse número e depois divida o pool pelo contexto que um usuário realmente ocupa. Na L4 do manual do vLLM, o pool de 24,096 tokens comporta 37 usuários com 640 tokens cada.
 
 ## Full answer
 
-### Bytes for one token
+### Bytes para um token
 
-Every token in a running request keeps its keys and values in GPU memory until the request ends:
+Todo token em uma requisição em execução mantém suas keys e values na memória da GPU até a requisição terminar:
 
 ```text
 KV bytes per token = layers x KV heads x head size x 2 x bytes per value
 ```
 
-The factor 2 counts the key and the value. `Qwen/Qwen3-8B` has 36 layers, 8 KV heads and a head size of 128. In BF16 a value takes 2 bytes, so one token takes 144 KiB. The KV heads decide this number, not the parameter count: `Qwen/Qwen3-30B-A3B-Instruct-2507` has more weights but takes 96 KiB for each token.
+O fator 2 conta a key e o value. `Qwen/Qwen3-8B` tem 36 camadas, 8 cabeças de KV e tamanho de cabeça 128. Em BF16 um valor ocupa 2 bytes, então um token ocupa 144 KiB. As cabeças de KV decidem esse número, não a contagem de parâmetros: `Qwen/Qwen3-30B-A3B-Instruct-2507` tem mais pesos mas ocupa 96 KiB para cada token.
 
-### From bytes to users
+### De bytes para usuários
 
-The server gives the KV cache the memory that is left after the weights and the startup profile. The pool line in the log gives the result in tokens:
+O servidor entrega ao KV cache a memória que sobra após os pesos e o perfil de inicialização. A linha do pool no log dá o resultado em tokens:
 
 ```text
 GPU KV cache size: 24,096 tokens, Maximum concurrency for 8,192 tokens per request: 2.94x
 ```
 
-The 2.94 divides the pool by the full 8,192 tokens. A user with 512 prompt tokens and 128 output tokens holds 640 tokens at the end of the answer. The same pool holds 37 such users. During the load sweep the log showed 40 running requests with the cache 99.5 percent full, because users early in their answer hold fewer tokens.
+O 2.94 divide o pool pelos 8,192 tokens completos. Um usuário com 512 tokens de prompt e 128 tokens de saída ocupa 640 tokens ao final da resposta. O mesmo pool comporta 37 desses usuários. Durante a varredura de carga o log mostrou 40 requisições rodando com o cache 99.5 por cento cheio, porque usuários no início da resposta ocupam menos tokens.
 
-### What to change if it is still too small
+### O que mudar se ainda for pequeno demais
 
-1. Lower the maximum model length to the longest context that users send. This keeps one long request from taking a large share of the pool. It does not add users here, because the pool stays the same.
-2. Use an FP8 KV cache. It halves the bytes per token.
-3. Use FP8 weights to free memory for the cache.
-4. Use a GPU with more memory, or split the model across GPUs.
+1. Reduza o comprimento máximo do modelo para o maior contexto que os usuários enviam. Isso impede que uma única requisição longa tome uma fatia grande do pool. Não adiciona usuários aqui, porque o pool continua o mesmo.
+2. Use um KV cache FP8. Ele corta pela metade os bytes por token.
+3. Use pesos FP8 para liberar memória para o cache.
+4. Use uma GPU com mais memória, ou divida o modelo entre GPUs.
 
 ## Follow-ups
 
-- **Level 2:** What happens to a request that needs more blocks than are free? Expected: it waits in the queue. A running request that needs a block when none is free is stopped and computed again later.
-- **Level 2:** Why does the mixture-of-experts model use less KV memory per token than the dense model? Expected: it has fewer KV heads, and the KV heads, not the weights, set the bytes per token.
-- **Level 3:** How do you check your count after a start? Expected: read the memory line and the pool line in the startup log, and compare them with the count from the model config.
-- **Level 3:** What is the cost of the FP8 KV cache? Expected: a possible loss of quality, so measure it on your own eval before you ship it.
+- **Level 2:** O que acontece com uma requisição que precisa de mais blocos do que há livres? Expected: ela espera na fila. Uma requisição em execução que precisa de um bloco quando nenhum está livre é interrompida e recalculada depois.
+- **Level 2:** Por que o modelo mixture-of-experts usa menos memória de KV por token que o modelo denso? Expected: ele tem menos cabeças de KV, e as cabeças de KV, não os pesos, definem os bytes por token.
+- **Level 3:** Como você confere sua conta após uma inicialização? Expected: leia a linha de memória e a linha do pool no log de inicialização e compare com a conta feita a partir da configuração do modelo.
+- **Level 3:** Qual é o custo do KV cache FP8? Expected: uma possível perda de qualidade, então meça na sua própria avaliação antes de publicar.
 
 ## Wrong answers
 
-- "Divide the GPU memory by the model size." The weights are only one part. The users that fit depend on the KV pool and on the context per user.
-- "The maximum concurrency in the log is the user limit." It assumes that each user fills the maximum model length, which real users do not.
-- "More parameters always mean more KV memory per token." The bytes per token depend on the layers, the KV heads and the head size.
+- "Divida a memória da GPU pelo tamanho do modelo." Os pesos são apenas uma parte. Os usuários que cabem dependem do pool de KV e do contexto por usuário.
+- "A concorrência máxima no log é o limite de usuários." Ela assume que cada usuário preenche o comprimento máximo do modelo, o que usuários reais não fazem.
+- "Mais parâmetros sempre significam mais memória de KV por token." Os bytes por token dependem das camadas, das cabeças de KV e do tamanho da cabeça.
 
 ## Taught in
 
-The [memory section of vLLM 101](../../../manuals/vllm-101/sections/2-1-count-the-memory-before-you-pick-a-gpu.md) counts the pool from the startup log, and the [KV cache lesson](../../../phases/07-transformers-deep-dive/12-kv-cache-flash-attention/) builds the cache.
+A [seção de memória do vLLM 101](../../../manuals/vllm-101/sections/2-1-count-the-memory-before-you-pick-a-gpu.md) conta o pool a partir do log de inicialização, e a [lição de KV cache](../../../phases/07-transformers-deep-dive/12-kv-cache-flash-attention/) constrói o cache.

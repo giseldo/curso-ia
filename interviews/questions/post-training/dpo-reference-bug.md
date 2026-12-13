@@ -1,6 +1,6 @@
 ---
 id: dpo-reference-bug
-title: A DPO trainer whose loss never moves
+title: Um treinador DPO cuja loss nunca se move
 card: post-training
 kind: code-reading
 level: 2
@@ -16,7 +16,7 @@ related: [post-training/dpo-implicit-reward]
 updated: 2026-11-03
 ---
 
-A teammate wrote the core of a DPO trainer. The loss stays at its starting value for the whole run, and the logged margin never moves. Read the code and find what is wrong.
+Um colega escreveu o núcleo de um treinador DPO. A loss permanece em seu valor inicial durante toda a execução, e a margem registrada nunca se move. Leia o código e encontre o que está errado.
 
 ```python
 policy = TinyGPT(config)
@@ -42,41 +42,41 @@ def dpo_loss(prompt, chosen, rejected, beta=0.1):
 
 ## Short answer
 
-Three things. The reference is the same object as the policy, so both log ratios are zero by construction and the loss is a constant with no gradient; build the reference as a separate copy, freeze it, and run it under no gradient. The margin has the wrong sign, so once the aliasing is fixed the trainer promotes the rejected answer. The log-probability also sums over the prompt positions, which the capstone masks out.
+Três coisas. A referência é o mesmo objeto que a política, então ambas as razões logarítmicas são zero por construção e a loss é uma constante sem gradiente; construa a referência como uma cópia separada, congele-a e rode-a sem gradiente. A margem tem o sinal errado, então assim que o aliasing for corrigido o treinador promove a resposta rejeitada. A log-probabilidade também soma sobre as posições do prompt, que o capstone mascara.
 
 ## Full answer
 
-### Bug 1: the reference is the policy
+### Bug 1: a referência é a política
 
-`reference = policy` binds a second name to one module. Every forward pass through `reference` uses the current policy weights, so `pi_w - ref_w` and `pi_l - ref_l` are exactly zero, and the loss is a constant. The optimizer sees a zero gradient. A deep copy alone is not enough either: the reference needs `requires_grad=False` on every parameter, its forward passes belong under `torch.no_grad()`, and the policy must start from the same weights, for example with `policy.load_state_dict(reference.state_dict())`.
+`reference = policy` associa um segundo nome ao mesmo módulo. Toda passada forward por `reference` usa os pesos atuais da política, então `pi_w - ref_w` e `pi_l - ref_l` são exatamente zero, e a loss é uma constante. O otimizador vê um gradiente zero. Uma cópia profunda sozinha também não basta: a referência precisa de `requires_grad=False` em todo parâmetro, suas passadas forward pertencem a `torch.no_grad()`, e a política precisa começar com os mesmos pesos, por exemplo com `policy.load_state_dict(reference.state_dict())`.
 
-### Bug 2: the margin has the wrong sign
+### Bug 2: a margem tem o sinal errado
 
-The loss is minus the log sigmoid of beta times the chosen log ratio minus the rejected log ratio. The code subtracts in the other order. The gradient with respect to the chosen log-probability must be negative, so that raising it lowers the loss. With the reversed sign, the trainer lowers the chosen answer and raises the rejected one. A unit test that checks the gradient sign on one pair catches this.
+A loss é menos o log da sigmoide de beta vezes a razão logarítmica escolhida menos a razão logarítmica rejeitada. O código subtrai na ordem inversa. O gradiente em relação à log-probabilidade escolhida precisa ser negativo, para que aumentá-la reduza a loss. Com o sinal invertido, o treinador reduz a resposta escolhida e aumenta a rejeitada. Um teste unitário que verifica o sinal do gradiente em um par pega isso.
 
-### Observation 3: the prompt is in the sum
+### Observação 3: o prompt está na soma
 
-`sequence_log_prob` sums over every position, the prompt included. With one shared prompt, the prompt terms cancel in the margin, so the value is right. But the trainer computes and backpropagates through positions that carry no preference signal, and the cancellation breaks when a long sequence is cut at a maximum length. Start the sum at the first answer position, as the capstone does.
+`sequence_log_prob` soma sobre todas as posições, incluindo o prompt. Com um prompt compartilhado, os termos do prompt se cancelam na margem, então o valor está certo. Mas o treinador calcula e faz backpropagation por posições que não carregam sinal de preferência, e o cancelamento quebra quando uma sequência longa é cortada em um comprimento máximo. Comece a soma na primeira posição da resposta, como faz o capstone.
 
-### How to test the fix
+### Como testar a correção
 
-- The loss on one pair falls when you raise the chosen log-probability by hand.
-- The reference log-probabilities are identical between epochs.
-- The mean chosen minus rejected margin under the policy grows over training.
+- A loss em um par cai quando você aumenta manualmente a log-probabilidade escolhida.
+- As log-probabilidades da referência são idênticas entre épocas.
+- A margem média escolhida menos rejeitada sob a política cresce ao longo do treino.
 
 ## Follow-ups
 
-- **Level 2:** After the fix, how do you confirm that the reference never moves? Expected: assert that no reference parameter requires a gradient, and compare its log-probabilities on a fixed pair before and after an epoch.
-- **Level 3:** Why does every pair start at the same loss before training? Expected: the policy equals the reference, so both log ratios are zero and the sigmoid sits at one half; the margin grows from there.
-- **Level 3:** The margin grows, but the generated answers get worse. What do you log next? Expected: the absolute chosen log-probability; DPO can push it down as long as the rejected falls faster.
-- **Level 4:** Would you keep the prompt positions if the two answers had different prompts? Expected: no, and the loss would be wrong anyway; the derivation needs one prompt per pair, because the partition term cancels only then.
+- **Level 2:** Após a correção, como você confirma que a referência nunca se move? Expected: garanta que nenhum parâmetro da referência exija gradiente e compare suas log-probabilidades em um par fixo antes e depois de uma época.
+- **Level 3:** Por que todo par começa na mesma loss antes do treino? Expected: a política é igual à referência, então ambas as razões logarítmicas são zero e a sigmoide fica em meio; a margem cresce a partir daí.
+- **Level 3:** A margem cresce, mas as respostas geradas pioram. O que você registra em seguida? Expected: a log-probabilidade absoluta escolhida; o DPO pode empurrá-la para baixo desde que a rejeitada caia mais rápido.
+- **Level 4:** Você manteria as posições do prompt se as duas respostas tivessem prompts diferentes? Expected: não, e a loss estaria errada de qualquer forma; a derivação precisa de um único prompt por par, porque o termo de partição só se cancela nesse caso.
 
 ## Wrong answers
 
-- "Lower the learning rate; the loss is flat because the steps are too small." The gradient is exactly zero while the reference aliases the policy; no step size fixes that.
-- "The sign does not matter, the optimizer finds the direction." The sign decides which answer the trainer promotes; reversed, it trains the model to prefer the rejected answers.
-- "Replace the sum with a mean to stabilize the loss." That turns the objective into a length-normalized variant; it is a design choice, not the fix for a constant loss.
+- "Reduza a taxa de aprendizado; a loss está parada porque os passos são pequenos demais." O gradiente é exatamente zero enquanto a referência aponta para a política; nenhum tamanho de passo corrige isso.
+- "O sinal não importa, o otimizador encontra a direção." O sinal decide qual resposta o treinador promove; invertido, ele treina o modelo para preferir as respostas rejeitadas.
+- "Troque a soma por uma média para estabilizar a loss." Isso transforma o objetivo em uma variante normalizada por comprimento; é uma escolha de design, não a correção para uma loss constante.
 
 ## Taught in
 
-The [DPO capstone](../../../phases/19-capstone-projects/40-dpo-from-scratch/) pins the reference invariance and the gradient sign with tests, and the [DPO lesson](../../../phases/10-llms-from-scratch/08-dpo/) computes the four log-probabilities for each pair.
+O [capstone de DPO](../../../phases/19-capstone-projects/40-dpo-from-scratch/) fixa a invariância da referência e o sinal do gradiente com testes, e a [lição de DPO](../../../phases/10-llms-from-scratch/08-dpo/) calcula as quatro log-probabilidades para cada par.

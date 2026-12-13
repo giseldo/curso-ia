@@ -1,6 +1,6 @@
 ---
 id: batch-lane-triage
-title: Sort a workload into interactive, async or batch
+title: Classifique uma carga em interativa, assíncrona ou batch
 card: cost-capacity
 kind: concept
 level: 1
@@ -16,51 +16,51 @@ related: [cost-capacity/two-cache-layers]
 updated: 2026-11-03
 ---
 
-A team runs its nightly report pipeline through the same synchronous endpoint as the chat product, because the pipeline is production. How do you classify model workloads, and where does this one belong?
+Uma equipe executa seu pipeline noturno de relatórios pelo mesmo endpoint síncrono do produto de chat, porque o pipeline é produção. Como você classifica cargas de modelo e onde esta se encaixa?
 
 ## Short answer
 
-Sort every workload by the latency its user accepts, not by where it runs. Interactive work has a user waiting for the first token and stays synchronous with prompt caching, and semi-interactive work returns in minutes through an async queue. Anything whose user can wait for the full promise belongs on the batch API, which gives a 50 percent discount with a return promised within 24 hours and typical in a few hours. The nightly report is batch when a return at the 24-hour limit still meets its deadline, or when a synchronous fallback covers a late batch.
+Classifique toda carga pela latência que o usuário aceita, não pelo ambiente onde roda. Trabalho interativo tem um usuário esperando pelo primeiro token e permanece síncrono com prompt caching, enquanto trabalho semi-interativo retorna em minutos por uma fila assíncrona. Tudo aquilo cujo usuário pode esperar pelo prazo completo pertence à batch API, que oferece desconto de 50 por cento com retorno prometido em até 24 horas e típico em poucas horas. O relatório noturno é batch quando um retorno no limite de 24 horas ainda atende ao prazo, ou quando um fallback síncrono cobre um lote atrasado.
 
 ## Full answer
 
-### The three lanes
+### As três faixas
 
-| Lane | The user | The path |
+| Faixa | O usuário | O caminho |
 |---|---|---|
-| interactive | waits for the first token | synchronous, with prompt caching |
-| semi-interactive | submits and checks back in minutes | async queue, with a synchronous fallback |
-| batch | expects the result by morning or end of day | batch API, with cached input stacked on top |
+| interativa | espera pelo primeiro token | síncrono, com prompt caching |
+| semi-interativa | envia e volta para checar em minutos | fila assíncrona, com fallback síncrono |
+| batch | espera o resultado de manhã ou no fim do dia | batch API, com entrada em cache empilhada por cima |
 
-### The misclassification
+### A classificação errada
 
-The lesson's rule is blunt: production is not a latency spec, the SLA is. The common mistake is to call everything interactive because it runs in production. Its cousin is the partial-interactivity trap: a report with a refresh button that users happily wait ten minutes for, shipped as a synchronous call. The lesson puts 50 concurrent refreshes at 10x the cost of the same report batched and delivered by mail.
+A regra da lição é direta: produção não é especificação de latência, o SLA é. O erro comum é chamar tudo de interativo porque roda em produção. Seu primo é a armadilha da interatividade parcial: um relatório com botão de atualizar pelo qual os usuários esperam dez minutos sem reclamar, entregue como chamada síncrona. A lição coloca 50 atualizações simultâneas a 10x o custo do mesmo relatório processado em batch e enviado por e-mail.
 
-### What batch promises
+### O que o batch promete
 
-A return within 24 hours, with a typical return of a few hours, because the provider runs the batch when its capacity is idle. The lesson calls this asynchronous, not slow.
+Um retorno em até 24 horas, com retorno típico de poucas horas, porque o provedor executa o batch quando sua capacidade está ociosa. A lição chama isso de assíncrono, não de lento.
 
-### Stack it with caching
+### Empilhe com caching
 
-A nightly pipeline shares one system prompt across every call. Cache that prefix, run the pipeline on batch, and the lesson's arithmetic lands near 10 percent of the synchronous uncached cost. Its opening example takes a nightly pipeline from a four-hour synchronous run to a batch run at about 9 percent of the bill with three configuration changes.
+Um pipeline noturno compartilha um mesmo system prompt em todas as chamadas. Faça cache desse prefixo, rode o pipeline em batch e a conta da lição cai perto de 10 por cento do custo síncrono sem cache. O exemplo de abertura leva um pipeline noturno de uma execução síncrona de quatro horas para uma execução batch a cerca de 9 por cento da fatura com três mudanças de configuração.
 
-### The other trap
+### A outra armadilha
 
-Batch file formats differ per provider, so one batch client needs an adapter per provider, and a gateway that advertises multi-provider batch still wraps the raw formats.
+Os formatos de arquivo de batch variam por provedor, então um único cliente de batch precisa de um adaptador por provedor, e um gateway que anuncia batch multi-provedor ainda encapsula os formatos brutos.
 
 ## Follow-ups
 
-- **Level 1:** Which question sorts a workload into a lane? Expected: what a wait of a day means to this user. If they would not notice, it is batch.
-- **Level 2:** A user clicks refresh on a health report and waits ten minutes without complaint. Which lane? Expected: semi-interactive at most, and batch if the report can arrive by mail. Shipping it synchronous is the partial-interactivity trap.
-- **Level 2:** Why does the lesson call batch asynchronous rather than slow? Expected: the promise is a return within a day, and the typical return is a few hours, because the provider runs it when capacity is idle.
-- **Level 3:** What breaks when you write one batch client for two providers? Expected: the file formats differ, so you need an adapter per provider.
+- **Level 1:** Qual pergunta separa uma carga na faixa certa? Expected: o que uma espera de um dia significa para esse usuário. Se ele não perceberia, é batch.
+- **Level 2:** Um usuário clica em atualizar em um relatório de saúde e espera dez minutos pacientemente. Qual faixa? Expected: semi-interativa no máximo, e batch se o relatório puder chegar por e-mail. Lançar como síncrono é a armadilha da interatividade parcial.
+- **Level 2:** Por que a lição chama batch de assíncrono em vez de lento? Expected: a promessa é retorno em até um dia, e o retorno típico é de poucas horas, porque o provedor executa quando a capacidade está ociosa.
+- **Level 3:** O que quebra quando você escreve uma integração de batch para dois provedores? Expected: os formatos de arquivo diferem, então você precisa de um adaptador por provedor.
 
 ## Wrong answers
 
-- "It runs in production, so it is interactive." Production is where it runs. The lane comes from the latency the user accepts.
-- "Batch means the answer takes a day." The promise is within a day. The typical return is a few hours.
-- "A 50 percent discount is not worth the complexity." On a shared prefix it stacks with caching to about a tenth of the synchronous cost, which the lesson calls the cheapest lever that nobody pulls.
+- "Roda em produção, então é interativo." Produção é onde roda. A faixa vem da latência que o usuário aceita.
+- "Batch significa que a resposta leva um dia." A promessa é em até um dia. O retorno típico é de poucas horas.
+- "Um desconto de 50 por cento não vale a complexidade." Em um prefixo compartilhado, ele se soma ao caching chegando a cerca de um décimo do custo síncrono, o que a lição chama da alavanca mais barata que ninguém puxa.
 
 ## Taught in
 
-The [batch APIs lesson](../../../phases/17-infrastructure-and-production/15-batch-apis/) defines the three lanes and the two traps.
+A [lição de batch APIs](../../../phases/17-infrastructure-and-production/15-batch-apis/) define as três faixas e as duas armadilhas.

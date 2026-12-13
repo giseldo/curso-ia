@@ -1,6 +1,6 @@
 ---
 id: two-error-layers
-title: A protocol error is not a tool error
+title: Um erro de protocolo não é um erro de ferramenta
 card: protocols
 kind: concept
 level: 1
@@ -16,48 +16,48 @@ related: [protocols/tool-resource-or-prompt]
 updated: 2026-11-03
 ---
 
-Your MCP server has a tool `route_report` that reads a report from an upstream source. A reviewer reads the handler and finds two things. When the upstream source is down, the handler returns a JSON-RPC error. When a client sends a tool name that the server does not know, the handler returns a result with `isError: true`. Is that the right way round?
+Seu servidor MCP tem uma ferramenta `route_report` que lê um relatório de uma fonte upstream. Um revisor lê o handler e encontra duas coisas. Quando a fonte upstream está fora do ar, o handler retorna um erro JSON-RPC. Quando um cliente envia um nome de ferramenta que o servidor não conhece, o handler retorna um resultado com `isError: true`. Isso está na ordem certa?
 
 ## Short answer
 
-No, both cases are backwards. A JSON-RPC error means the request could not be dispatched at all: an unknown tool name, a malformed envelope, missing request metadata or an invalid cursor. A complete result with `isError: true` means a valid call reached the tool and the tool reports a failure the model can act on, such as a source that is unavailable right now.
+Não, ambos os casos estão invertidos. Um erro JSON-RPC significa que a requisição não pôde ser despachada de jeito nenhum: nome de ferramenta desconhecido, envelope malformado, metadados de requisição ausentes ou cursor inválido. Um resultado completo com `isError: true` significa que uma chamada válida chegou à ferramenta e a ferramenta reporta uma falha sobre a qual o modelo pode agir, como uma fonte indisponível neste momento.
 
 ## Full answer
 
-### Two layers, two audiences
+### Duas camadas, dois públicos
 
-| Layer | Use it for | Who repairs it |
+| Camada | Use para | Quem repara |
 |---|---|---|
-| JSON-RPC `error` | the envelope or the method parameters are invalid | the client or the developer |
-| result with `isError: true` | the tool ran and reports an actionable failure | often the model, by changing arguments or waiting |
+| `error` JSON-RPC | o envelope ou os parâmetros do método são inválidos | o cliente ou o desenvolvedor |
+| resultado com `isError: true` | a ferramenta rodou e reporta uma falha acionável | muitas vezes o modelo, mudando argumentos ou esperando |
 
-A model can read "report source unavailable" and try later or tell the user. It cannot repair a server that rejected a well-formed request as a tool failure, because it does not know that the request never ran.
+Um modelo consegue ler "fonte do relatório indisponível" e tentar mais tarde ou avisar o usuário. Ele não consegue reparar um servidor que rejeitou uma requisição bem-formada como falha de ferramenta, porque não sabe que a requisição nunca rodou.
 
-### The output schema still holds
+### O output schema continua valendo
 
-Once a server publishes an `outputSchema`, every complete result commits to conforming `structuredContent`. The `isError` flag classifies the outcome. It does not waive the contract. So model the failure inside the schema. The sample `route_report` failure returns its requested region with `accepted: false`, plus error text, plus `isError: true`.
+Uma vez que um servidor publica um `outputSchema`, todo resultado completo se compromete com `structuredContent` em conformidade. A flag `isError` classifica o desfecho. Ela não dispensa o contrato. Portanto modele a falha dentro do schema. A falha de exemplo de `route_report` retorna a região solicitada com `accepted: false`, mais texto de erro, mais `isError: true`.
 
-### Wrong codes send the wrong signal
+### Códigos errados mandam o sinal errado
 
-Missing request metadata is invalid params, `-32602`. An unsupported protocol version is `-32022` with `requested` and `supported` in the error data. An unknown method is a method-not-found error. Keep those distinct, because a client reads the code to decide whether to correct the request, retry another version, or stop.
+Metadados de requisição ausentes são invalid params, `-32602`. Uma versão de protocolo não suportada é `-32022` com `requested` e `supported` nos dados do erro. Um método desconhecido é erro method-not-found. Mantenha esses distintos, porque um cliente lê o código para decidir se corrige a requisição, tenta outra versão ou para.
 
-### Annotations do not decide any of this
+### Anotações não decidem nada disso
 
-`readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` are hints for presentation and confirmation. The server still enforces authorization, and the client still validates results.
+`readOnlyHint`, `destructiveHint`, `idempotentHint` e `openWorldHint` são dicas para apresentação e confirmação. O servidor ainda impõe autorização, e o cliente ainda valida resultados.
 
 ## Follow-ups
 
-- **Level 1:** A request arrives without the protocol version in `params._meta`. Which code? Expected: `-32602`, invalid params, never filled in from an earlier call.
-- **Level 2:** The tool publishes an output schema. Must an error result match it? Expected: yes; every complete result, with `isError: true` included, must return conforming `structuredContent`.
-- **Level 2:** Why does the host validate `structuredContent` instead of trusting the descriptor? Expected: a server can violate its own schema, a model cannot repair that, so the client validates before model use.
-- **Level 3:** A valid tool call has an argument that fails the input schema. Which layer? Expected: method parameters are invalid, so a JSON-RPC error; the capstone's TypeScript model instead returns a complete result with `isError: true` without invoking the executor, so name your choice and apply it everywhere.
+- **Level 1:** Chega uma requisição sem a versão de protocolo em `params._meta`. Qual código? Expected: `-32602`, invalid params, nunca preenchido a partir de uma chamada anterior.
+- **Level 2:** A ferramenta publica um output schema. Um resultado de erro precisa bater com ele? Expected: sim; todo resultado completo, incluindo `isError: true`, precisa retornar `structuredContent` em conformidade.
+- **Level 2:** Por que o host valida `structuredContent` em vez de confiar no descritor? Expected: um servidor pode violar o próprio schema, um modelo não consegue reparar isso, então o cliente valida antes do uso pelo modelo.
+- **Level 3:** Uma chamada de ferramenta válida tem um argumento que falha no schema de entrada. Qual camada? Expected: parâmetros do método são inválidos, então erro JSON-RPC; o modelo em TypeScript do projeto final em vez disso retorna resultado completo com `isError: true` sem invocar o executor, então nomeie sua escolha e aplique em todo lugar.
 
 ## Wrong answers
 
-- "Return `isError` for everything so the model always gets text." A malformed envelope then looks like a tool failure, and the model retries a request that can never run.
-- "An unknown tool is a tool failure." The call never reached a tool, so it is a dispatch error at the protocol layer.
-- "An error result can skip the output schema." The flag classifies the outcome, and the published contract still holds.
+- "Retorne `isError` para tudo para o modelo sempre receber texto." Um envelope malformado então parece falha de ferramenta, e o modelo tenta de novo uma requisição que nunca pode rodar.
+- "Uma ferramenta desconhecida é falha de ferramenta." A chamada nunca chegou a uma ferramenta, então é um erro de despacho na camada de protocolo.
+- "Um resultado de erro pode pular o output schema." A flag classifica o desfecho, e o contrato publicado continua valendo.
 
 ## Taught in
 
-The [server lesson](../../../phases/13-tools-and-protocols/07-building-an-mcp-server/) names the two layers, and the [tool contracts lesson](../../../phases/13-tools-and-protocols/28-mcp-tool-contracts-and-content/) binds error results to the output schema.
+A [lição de servidor](../../../phases/13-tools-and-protocols/07-building-an-mcp-server/) nomeia as duas camadas, e a [lição de contratos de ferramentas](../../../phases/13-tools-and-protocols/28-mcp-tool-contracts-and-content/) vincula resultados de erro ao output schema.

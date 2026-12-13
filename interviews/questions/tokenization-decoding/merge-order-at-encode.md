@@ -1,6 +1,6 @@
 ---
 id: merge-order-at-encode
-title: Why the encoder replays the merge list in order
+title: Por que o codificador repete os merges na ordem
 card: tokenization-decoding
 kind: concept
 level: 2
@@ -16,15 +16,15 @@ related: [tokenization-decoding/bpe-training-loop]
 updated: 2026-11-03
 ---
 
-At encode time a BPE tokenizer holds the complete merge table. Why does it have to replay the merges in the order they were learned, and what goes wrong when two merges could fire at the same spot?
+No momento da codificação, um tokenizer BPE dispõe de toda a lista de merges. Por que ele precisa repetir os merges na ordem em que foram aprendidos, e o que dá errado quando dois merges competem pela mesma posição?
 
 ## Short answer
 
-Encoding must reproduce what training did to the same text, and training saw the merges one at a time in that order. If merge one created "th" and merge five created "the" from "th" plus "e", then "the" can only form after "th" exists. When two merges could apply at one position, the one with the lower rank, learned earlier, wins; change that rule and the same text yields different ids, so the model sees a distribution of ids it was never trained on.
+A codificação precisa reproduzir o que o treino fez com o mesmo texto, e o treino viu os merges um de cada vez naquela ordem. Se o merge um criou "th" e o merge cinco criou "the" a partir de "th" mais "e", então "the" só pode se formar depois que "th" existir. Quando dois merges poderiam se aplicar em uma posição, vence o de rank menor, aprendido antes; mude essa regra e o mesmo texto produz ids diferentes, fazendo o modelo ver uma distribuição de ids na qual nunca foi treinado.
 
 ## Full answer
 
-### The naive encoder
+### O codificador ingênuo
 
 ```python
 def encode_bpe(word, merges):
@@ -39,33 +39,33 @@ def encode_bpe(word, merges):
     return symbols
 ```
 
-It walks the whole table for every word, so the cost is the word length times the number of merges. Correct for a merge table trained on characters, and slow.
+Ele percorre toda a tabela para cada palavra, então o custo é o comprimento da palavra vezes o número de merges. Correto para uma tabela de merges treinada em caracteres, e lento.
 
-### The rank-based encoder
+### Codificação orientada por rank
 
-The capstone version starts from the byte split and repeats: find the applicable merge with the lowest rank anywhere in the current sequence, apply it, and scan again, until no merge in the table applies. Production encoders keep the same semantics with a rank lookup and a priority queue of candidate pairs, which runs in close to linear time.
+A versão do capstone parte da divisão em bytes e repete: encontre o merge aplicável com menor rank em qualquer lugar da sequência atual, aplique-o e varra novamente, até que nenhum merge da tabela se aplique. Codificadores de produção mantêm a mesma semântica com uma busca de rank e uma fila de prioridade de pares candidatos, o que roda em tempo próximo de linear.
 
-### Why the rule is the contract
+### Por que a regra é o contrato
 
-The training loop and the encoder share the merge table, and that sharing is the whole contract. Training merged the most frequent pair first, so an input that contains both halves of an early merge was always merged that way in the training data. An encoder that prefers a later merge, or the longest piece, produces a segmentation the model never saw. Nothing crashes; the ids are simply different.
+O loop de treino e o codificador compartilham a tabela de merges, e esse compartilhamento é todo o contrato. O treino uniu primeiro o par mais frequente, então uma entrada que contém ambas as metades de um merge inicial sempre foi unida daquela forma nos dados de treino. Um codificador que prefere um merge posterior, ou o pedaço mais longo, produz uma segmentação que o modelo nunca viu. Nada quebra; os ids são simplesmente diferentes.
 
-### What special tokens do here
+### O que tokens especiais fazem aqui
 
-Reserved strings such as the end-of-text marker are matched exactly before the merge loop runs and mapped to fixed ids. They never take part in a merge, so no table order can split or join them.
+Strings reservadas como o marcador de fim de texto são casadas exatamente antes do loop de merge rodar e mapeadas para ids fixos. Elas nunca participam de um merge, então nenhuma ordem de tabela pode dividi-las ou uni-las.
 
 ## Follow-ups
 
-- **Level 2:** Why is the naive loop slow? Expected: it scans the full merge table for every word, so the cost grows with the table size times the word length.
-- **Level 3:** How do production encoders get close to linear time? Expected: a rank lookup for each adjacent pair and a priority queue that always surfaces the lowest-ranked applicable merge.
-- **Level 3:** Two tokenizers were trained on different corpora to the same vocabulary size. Do they give the same ids? Expected: no; different corpora give different merge tables and different ranks.
-- **Level 3:** What test pins the order? Expected: encode a held-out word and compare with recorded ids; the capstone's tests also pin the round trip and the special-token reservation.
+- **Level 2:** Por que o loop ingênuo é lento? Expected: ele varre a tabela completa de merges para cada palavra, então o custo cresce com o tamanho da tabela vezes o comprimento da palavra.
+- **Level 3:** Como implementações de produção rodam em complexidade quase linear? Expected: uma busca de rank para cada par adjacente e uma fila de prioridade que sempre traz à tona o merge aplicável de menor rank.
+- **Level 3:** Dois tokenizers foram treinados em corpora diferentes até o mesmo tamanho de vocabulário. Eles geram os mesmos ids? Expected: não; corpora diferentes geram tabelas de merges diferentes e ranks diferentes.
+- **Level 3:** Qual teste fixa a ordem? Expected: codifique uma palavra reservada e compare com os ids registrados; os testes do capstone também fixam o round trip e a reserva de tokens especiais.
 
 ## Wrong answers
 
-- "Greedily take the longest token in the vocabulary that matches." That is a different algorithm and gives a different segmentation from the training run.
-- "Order does not matter because merges commute." A later merge depends on the symbols that earlier merges created, so they do not commute.
-- "Sort the merges by token length." Length is not rank; a long piece may have been learned early and a short one late.
+- "Pegue de forma gulosa o token mais longo do vocabulário que casa." Esse é outro algoritmo e gera uma segmentação diferente da execução de treino.
+- "A ordem não importa porque merges comutam." Um merge posterior depende dos símbolos que merges anteriores criaram, então eles não comutam.
+- "Ordene os merges pelo comprimento do token." Comprimento não é rank; um pedaço longo pode ter sido aprendido cedo e um curto tarde.
 
 ## Taught in
 
-The [tokenizers lesson](../../../phases/10-llms-from-scratch/01-tokenizers/) explains the ordered table, the [BPE capstone](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) implements the rank-based encoder, and the [subword lesson](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) gives the naive loop and its cost.
+A [lição de tokenizers](../../../phases/10-llms-from-scratch/01-tokenizers/) explica a tabela ordenada, o [capstone de BPE](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) implementa o codificador baseado em rank, e a [lição de subpalavras](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) traz o loop ingênuo e seu custo.

@@ -1,6 +1,6 @@
 ---
 id: vendor-patterns-to-primitives
-title: Translate eight harness patterns into primitives
+title: Traduza oito padrões de harness em primitivas
 card: agents
 kind: concept
 level: 4
@@ -16,65 +16,65 @@ related: [agents/harness-or-a-smarter-model]
 updated: 2026-11-03
 ---
 
-A vendor deck lists its harness features: a loop that re-injects the original intent when the agent tries to stop early, a plan-execute-verify split, control-plane separation, signed tool-call passports, progressive compaction, hooks, skills with progressive disclosure, and sandboxed agents. Translate each one into the primitive it is, and say what the deck leaves out.
+Uma apresentação de fornecedor lista seus recursos de harness: um loop que reinjeta a intenção original quando o agente tenta parar cedo, a separação em planejar, executar e verificar, separação de plano de controle, passaportes assinados para tool calls, compactação progressiva, hooks, skills com divulgação progressiva e agentes em sandbox. Traduza cada um na primitiva que ele é e diga o que a apresentação deixa de fora.
 
 ## Short answer
 
-Every entry is a distributed-systems primitive with a new name. The re-inject loop is a trigger that re-enqueues the task with fresh context, plan-execute-verify is three workers with a queue between them, the passport is an authorization policy enforced by a pre-action worker, and compaction is a state-management worker over session persistence. Hooks are triggers around the invocation path, skills are a function registry whose metadata loads just in time, sandboxes are the compute plane, and the control-plane item is the control-plane and data-plane split that predates agents. The decks usually leave out queues, workers as the unit of deployment, trigger semantics, persistence as its own concern and authorization as a separate plane.
+Cada item é uma primitiva de sistemas distribuídos com um nome novo. O loop de reinjeção é um trigger que reenfileira a tarefa com contexto limpo, planejar-executar-verificar são três workers com uma fila entre eles, o passaporte é uma política de autorização aplicada por um worker pré-ação e a compactação é um worker de gestão de estado sobre persistência de sessão. Hooks são triggers em torno do caminho de invocação, skills são um registro de funções cujos metadados carregam sob demanda, sandboxes são o plano de computação e o item de plano de controle é a separação entre plano de controle e plano de dados que antecede os agentes. As apresentações costumam deixar de fora filas, workers como unidade de deploy, semântica de triggers, persistência como preocupação própria e autorização como um plano separado.
 
 ## Full answer
 
-### The eight primitives
+### As oito primitivas
 
-| Primitive | What it carries for an agent |
+| Primitiva | O que ela carrega para um agente |
 |---|---|
-| Function | A tool call, a rule check, a verification step, a model invocation |
-| Worker | The builder, the reviewer, the verifier, a protocol server |
-| Trigger | A loop tick, an HTTP request, a queue message, a cron, a file change, a hook |
-| Runtime | The boundary that decides what runs where, with which timeouts and resources |
-| HTTP or RPC | The wire between caller and worker, including the tool-call protocol and the model API |
-| Queue | The durable buffer with back-pressure, retry and idempotency: the task board, the feedback log, the review inbox |
-| Session persistence | The state file, checkpoints, key-value stores, the repository itself |
-| Authorization policy | Allowed and forbidden files, approval boundaries, capability lists |
+| Função | Uma chamada de ferramenta, uma checagem de regra, um passo de verificação, uma invocação de modelo |
+| Worker | O construtor, o revisor, o verificador, um servidor de protocolo |
+| Trigger | Um tick de loop, uma requisição HTTP, uma mensagem de fila, um cron, uma mudança de arquivo, um hook |
+| Runtime | A fronteira que decide o que roda onde, com quais timeouts e recursos |
+| HTTP ou RPC | O barramento entre chamador e worker, incluindo o protocolo de chamada de ferramenta e a API do modelo |
+| Fila | O buffer durável com contrapressão, retry e idempotência: o quadro de tarefas, o log de feedback, a caixa de revisão |
+| Persistência de sessão | O arquivo de estado, checkpoints, stores chave-valor, o próprio repositório |
+| Política de autorização | Arquivos permitidos e proibidos, fronteiras de aprovação, listas de capacidades |
 
-### The translation
+### A tradução
 
-| Deck entry | What it is |
+| Item da apresentação | O que ele é |
 |---|---|
-| Re-inject intent when the agent stops early | A trigger that re-enqueues the task with a clean context; persistence carries the goal forward |
-| Plan, execute, verify | Three workers, one per role, communicating through state and a queue between phases |
-| A control plane apart from the execution plane | The control-plane and data-plane split, decades old |
-| A passport that signs each tool call | An authorization policy enforced by a pre-action worker, with a signed audit queue |
-| Progressive compaction | A state-management worker that runs on a schedule over session persistence to keep it within a budget |
-| Hooks and middleware | Triggers plus functions wrapped around the runtime's invocation path |
-| Skills that disclose themselves step by step | A function registry whose metadata is loaded into context only when needed |
-| Sandboxed agents | The compute plane: a runtime with isolated filesystem, network and lifecycle |
+| Reinjetar intenção quando o agente para cedo | Um trigger que reenfileira a tarefa com contexto limpo; persistência carrega o objetivo adiante |
+| Planejar, executar, verificar | Três workers, um por papel, comunicando-se via estado e uma fila entre fases |
+| Um plano de controle separado do plano de execução | A separação plano de controle e plano de dados, antiga de décadas |
+| Um passaporte que assina cada chamada de ferramenta | Uma política de autorização aplicada por um worker pré-ação, com fila de auditoria assinada |
+| Compactação progressiva | Um worker de gestão de estado que roda agendado sobre persistência de sessão para mantê-la no orçamento |
+| Hooks e middleware | Triggers mais funções envolvendo o caminho de invocação do runtime |
+| Skills que se revelam passo a passo | Um registro de funções cujos metadados são carregados no contexto apenas quando necessário |
+| Agentes em sandbox | O plano de computação: um runtime com sistema de arquivos, rede e ciclo de vida isolados |
 
-### How the surfaces map
+### Como as superfícies se mapeiam
 
-Instructions are policy plus function metadata. State is session persistence. Scope is an authorization policy per task. Feedback is an invocation log written into a queue. Verification is a deterministic function triggered on task close that fails closed. Review is a separate worker with read-only access to the builder's artifacts and write-only access to review reports. Handoff is a durable record emitted by a session-end trigger and read by the next session's startup trigger.
+Instruções são política mais metadados de função. Estado é persistência de sessão. Escopo é uma política de autorização por tarefa. Feedback é um log de invocação gravado em uma fila. Verificação é uma função determinística disparada no fechamento da tarefa que falha fechada. Revisão é um worker separado com acesso somente leitura aos artefatos do construtor e acesso somente escrita a relatórios de revisão. Handoff é um registro durável emitido por um trigger de fim de sessão e lido pelo trigger de inicialização da sessão seguinte.
 
-### What the decks leave out
+### O que as apresentações deixam de fora
 
-The lesson reads the circulating writeups and finds the same gap: they describe the harness as an object you configure, not as a system you deploy. They rarely name queues, workers as a deployment unit, trigger semantics, session persistence as a separate concern, or an authorization policy as its own plane. The strongest line in that literature, that the harness is the primary security boundary, is authorization policy restated. When the system is built from the primitives, the surfaces fall out of it. When it is built without them, no amount of instruction-file polish replaces the missing queue.
+A lição lê os textos que circulam e encontra a mesma lacuna: eles descrevem o harness como um objeto que você configura, não como um sistema que você implanta. Raramente citam filas, workers como unidade de deploy, semântica de triggers, persistência de sessão como preocupação separada ou política de autorização como plano próprio. A frase mais forte dessa literatura, de que o harness é a fronteira primária de segurança, é política de autorização dita com outras palavras. Quando o sistema é construído a partir das primitivas, as superfícies emergem dele. Quando é construído sem elas, nenhum polimento em arquivo de instruções substitui a fila que falta.
 
-### Why the translation matters
+### Por que a tradução importa
 
-Vocabulary changes every release cycle. The primitives do not. A team that translates each new pattern before adopting it can compare vendors on one table, spot a pattern that is two primitives wearing one name, and notice when a deck has no answer for persistence or authorization.
+O vocabulário muda a cada ciclo de lançamento. As primitivas não. Um time que traduz cada padrão novo antes de adotá-lo consegue comparar fornecedores em uma única tabela, identificar um padrão que são duas primitivas vestindo um nome só e perceber quando uma apresentação não tem resposta para persistência ou autorização.
 
 ## Follow-ups
 
-- **Level 3:** Which primitive is most often missing from an agent product that otherwise looks complete? Expected: the queue, because without a durable buffer the board, the feedback log and the review inbox are chat messages that scroll away.
-- **Level 3:** The deck says its hooks are a security boundary. Test the claim. Expected: a hook is a trigger plus a function inside the runtime, and a security boundary is an authorization policy enforced outside the agent's reach, so ask where the policy lives and who can change it.
-- **Level 4:** Two vendors describe the same thing as a handoff and as a checkpoint. How do you tell? Expected: map both to persistence and triggers, and see whether the record is read by the next session's startup trigger, which makes it a handoff, or by the same session on resume, which makes it a checkpoint.
-- **Level 4:** What would make a ninth primitive legitimate? Expected: a capability that cannot be built from the eight, which is rare, so the first check is whether it is a shared-state flavor or a policy flavor you have not seen.
+- **Level 3:** Qual primitiva costuma faltar com mais frequência em um produto de agente que parece completo? Expected: a fila, porque sem um buffer durável o quadro, o log de feedback e a caixa de revisão são mensagens de chat que somem na rolagem.
+- **Level 3:** O material afirma que hooks garantem isolamento de segurança. Teste a afirmação. Expected: um hook é um trigger mais uma função dentro do runtime, e uma fronteira de segurança é uma política de autorização aplicada fora do alcance do agente, então pergunte onde a política mora e quem pode alterá-la.
+- **Level 4:** Dois fornecedores descrevem a mesma coisa como handoff e como checkpoint. Como você distingue? Expected: mapeie ambos para persistência e triggers, e veja se o registro é lido pelo trigger de início da próxima sessão, o que o torna um handoff, ou pela mesma sessão ao retomar, o que o torna um checkpoint.
+- **Level 4:** O que tornaria legítima uma nona primitiva? Expected: uma capacidade que não possa ser construída a partir das oito, o que é raro, então a primeira checagem é se ela é um sabor de estado compartilhado ou de política que você ainda não tinha visto.
 
 ## Wrong answers
 
-- "These patterns are new because agents are new." Each one has a name in distributed systems, and the agent label changes the vocabulary and not the engineering.
-- "Pick the vendor with the most patterns." More names on a deck is not more primitives covered, and the question is which of the eight are missing.
-- "A good instruction file is the harness." Instructions are policy and function metadata, one of eight, and a file cannot replace a queue or a persistence layer.
+- "Esses padrões são novos porque agentes são novos." Cada um tem nome em sistemas distribuídos, e o rótulo de agente muda o vocabulário e não a engenharia.
+- "Escolha o fornecedor com mais padrões." Mais nomes em uma apresentação não é mais primitivas cobertas, e a pergunta é quais das oito estão faltando.
+- "Um bom arquivo de instruções é o harness." Instruções são política e metadados de função, uma das oito, e um arquivo não substitui uma fila ou uma camada de persistência.
 
 ## Taught in
 
-The [why capable models still fail lesson](../../../phases/14-agent-engineering/31-agent-workbench-why-models-fail/) gives the primitive table, the translation of circulating patterns and the gaps in the vendor writeups.
+A [lição por que modelos capazes ainda falham](../../../phases/14-agent-engineering/31-agent-workbench-why-models-fail/) traz a tabela de primitivas, a tradução dos padrões que circulam e as lacunas nas apresentações de fornecedores.

@@ -1,6 +1,6 @@
 ---
 id: fraud-check-100ms
-title: A payment fraud check inside a hundred milliseconds
+title: Verificação de fraude em pagamentos em 100 ms
 card: system-design
 kind: design
 level: 3
@@ -16,64 +16,64 @@ related: [system-design/batch-vs-online-serving-choice, system-design/drift-moni
 updated: 2026-11-03
 ---
 
-A payment service must approve, review or block each payment within 100 ms, at 400 requests per second at peak. Fraud labels arrive as chargebacks weeks later. Design the system: the task, the serving mode and its sizing, the data and label plan, the rollout, the failure defaults, and the two things that will quietly break it after launch.
+Um serviço de pagamentos precisa aprovar, revisar ou bloquear cada pagamento dentro de 100 ms, com pico de 400 req/s. Rótulos de fraude chegam como chargebacks semanas depois. Projete o sistema: a tarefa, o modo de serving e seu dimensionamento, o plano de dados e rótulos, o rollout, os padrões em falha e as duas coisas que vão quebrá-lo silenciosamente após o lançamento.
 
 ## Short answer
 
-The task is binary classification of fraud probability with two thresholds that split the score into approve, review and block, served online because the decision needs the data of the request. At 400 requests a second and 50 ms per request about 20 requests are in flight at any moment, so the service is small, and the budget leaves room for a feature fetch plus the model. Chargeback labels come weeks after the payment, so training uses a time split and features that exist at payment time, and the rollout goes shadow, then canary on a small share, with the heuristic rule as the default on timeout. The two quiet failures are the feedback loop, where blocked payments never get a label, and concept drift, where the same basket changes its fraud risk and only outcome monitors see it.
+A tarefa é classificação binária de probabilidade de fraude com dois limiares que dividem a pontuação em aprovar, revisar e bloquear, servida online porque a decisão precisa dos dados da requisição. A 400 requisições por segundo e 50 ms por requisição cerca de 20 requisições estão em voo a qualquer instante, então o serviço é pequeno, e o orçamento deixa espaço para busca de features mais o modelo. Rótulos de chargeback chegam semanas após o pagamento, então o treino usa split temporal e features que existem no momento do pagamento, e o rollout vai de shadow para canary em uma pequena parcela, com a regra heurística como padrão em timeout. As duas falhas silenciosas são o ciclo de feedback, em que pagamentos bloqueados nunca recebem rótulo, e o concept drift, em que a mesma cesta muda seu risco de fraude e apenas monitores de resultado veem.
 
 ## Full answer
 
-### Task and decision
+### Tarefa e decisão
 
-| Question | Answer |
+| Pergunta | Resposta |
 |---|---|
-| Prediction, per entity | Probability that this payment is fraud |
-| Decision | Approve, send to review, or block, inside 100 ms |
-| When, with what data | At the request, with the payment, the card history and the device |
-| Success | Fraud losses down with the approval rate as a guardrail |
+| Predição, por entidade | Probabilidade de que este pagamento seja fraude |
+| Decisão | Aprovar, enviar para revisão ou bloquear, dentro de 100 ms |
+| Quando, com quais dados | Na requisição, com o pagamento, histórico do cartão e dispositivo |
+| Sucesso | Perdas por fraude menores com a taxa de aprovação como guardrail |
 
-### Serving and sizing
+### Serving e dimensionamento
 
-Batch cannot serve this: the staleness limit is zero because the payment did not exist a minute ago. Online inference fetches features and runs the model inside the budget. Little's law sizes it: throughput times latency is the number in progress, so 400 requests a second at 50 ms each is 20 requests in flight, far below what two replicas handle. The p99, not the mean, must stay under the budget; a p99 of 100 ms means 99 of 100 requests finish in time.
+Batch não serve aqui: o limite de defasagem é zero porque o pagamento não existia um minuto atrás. Inferência online busca features e roda o modelo dentro do orçamento. A lei de Little dimensiona: throughput vezes latência é o número em progresso, então 400 requisições por segundo a 50 ms cada dá 20 requisições em voo, muito abaixo do que duas réplicas atendem. O p99, não a média, precisa ficar abaixo do orçamento; um p99 de 100 ms significa que 99 de 100 requisições terminam no prazo.
 
-### Data and labels
+### Dados e rótulos
 
-Chargebacks arrive weeks after the payment, so the outcome of recent traffic is unknown. Train on a time split with the most recent labeled period held out. Every feature must exist at payment time; anything written after the outcome, such as a dispute flag, leaks the label.
+Chargebacks chegam semanas após o pagamento, então o resultado do tráfego recente é desconhecido. Treine em um split temporal com o período rotulado mais recente separado. Toda feature precisa existir no momento do pagamento; qualquer dado gravado após o resultado, como uma flag de disputa, vaza o rótulo.
 
 ### Rollout
 
-Shadow: score live payments and log, never act; compare latency, error rate and score distribution with the current rule. Canary: act on a small share, often 1 to 5 percent, widen in steps, roll back by configuration when a guardrail moves. Then measure losses against a holdout.
+Shadow: pontue pagamentos em produção e registre em log, nunca aja; compare latência, taxa de erro e distribuição de pontuações com a regra atual. Canary: aja em uma parcela pequena, em geral 1 a 5 por cento, amplie em etapas, faça rollback por configuração quando um guardrail se mover. Depois meça perdas contra um holdout.
 
-### Failure defaults
+### Padrões em falha
 
-- Model times out: apply the heuristic baseline the team already uses.
-- A feature is missing or out of range: use its documented default and log it.
-- A new card with no history: the rule or the population average.
-- The score distribution moves suddenly: pause automatic blocks and page a person.
+- Modelo dá timeout: aplique o baseline heurístico que o time já usa.
+- Uma feature está ausente ou fora de faixa: use seu padrão documentado e registre em log.
+- Um cartão novo sem histórico: a regra ou a média da população.
+- A distribuição de pontuações muda bruscamente: pause bloqueios automáticos e acione uma pessoa.
 
-### The two quiet failures
+### As duas falhas silenciosas
 
-1. The feedback loop. A blocked payment never gets a chargeback, so the retrained model sees fewer fraud examples from the region it blocks and slowly learns that region is safe. Give a small random share of payments a non-blocking decision and log the score and the action with every row, so later training can tell influenced data from clean data.
-2. Concept drift. Fraudsters change tactics, and payments that were safe start to charge back. Inputs look the same, so input monitors stay quiet; only the outcome monitor sees it, and only after the label delay. Prior drift, such as the fraud rate doubling during an attack, shows up earlier in the prediction monitor as a moving positive rate.
+1. O ciclo de feedback. Um pagamento bloqueado nunca gera chargeback, então o modelo retreinado vê menos exemplos de fraude da região que bloqueia e aos poucos aprende que aquela região é segura. Dê a uma pequena parcela aleatória de pagamentos uma decisão de não bloqueio e registre pontuação e ação em cada linha, para que o treino futuro diferencie dados influenciados de dados limpos.
+2. Concept drift. Fraudadores mudam de tática, e pagamentos que eram seguros passam a dar chargeback. As entradas parecem iguais, então monitores de entrada ficam quietos; apenas o monitor de resultados vê, e só após o atraso do rótulo. Prior drift, como a taxa de fraude dobrar durante um ataque, aparece mais cedo no monitor de predições como uma taxa positiva em movimento.
 
-### Monitoring
+### Monitoramento
 
-System health at once, inputs and predictions at once, outcomes joined as chargebacks arrive and computed on the labeled part only. Alert policy with effect sizes, a corrected alpha and persistence, so the on-call person reads the alerts.
+Saúde do sistema na hora, entradas e predições na hora, resultados conectados conforme chargebacks chegam e calculados apenas na parte rotulada. Política de alertas com tamanhos de efeito, alfa corrigido e persistência, para que a pessoa de plantão leia os alertas.
 
 ## Follow-ups
 
-- **Level 3:** Why does a time split matter more here than a random split? Expected: a random split leaks future tactics into training and overstates performance on the next month's fraud.
-- **Level 3:** The review queue grows after launch. Which guardrail caught it and what do you adjust? Expected: the review rate guardrail; move the review threshold, not the model.
-- **Level 4:** The random non-blocking share costs real fraud losses. How do you size it? Expected: as the smallest share that keeps enough labeled fraud examples from the blocked region to retrain; price it as the cost of clean data against the cost of a model that drifts blind.
-- **Level 4:** Retraining on the last quarter's labels after a tactic change makes the model worse. Why? Expected: concept drift; most of the labels still describe the old relation, so new labels must be collected before retraining helps.
+- **Level 3:** Por que um split temporal importa mais aqui que um split aleatório? Expected: um split aleatório vaza táticas futuras para o treino e superestima o desempenho na fraude do mês seguinte.
+- **Level 3:** A fila de revisão cresce após o lançamento. Qual guardrail pegou isso e o que você ajusta? Expected: o guardrail de taxa de revisão; mova o limiar de revisão, não o modelo.
+- **Level 4:** A parcela aleatória sem bloqueio custa perdas reais de fraude. Como você a dimensiona? Expected: como a menor parcela que mantém exemplos rotulados suficientes de fraude da região bloqueada para retreinar; precifique como o custo de dados limpos contra o custo de um modelo que deriva às cegas.
+- **Level 4:** Retreinar nos rótulos do último trimestre após uma mudança de tática piora o modelo. Por quê? Expected: concept drift; a maioria dos rótulos ainda descreve a relação antiga, então rótulos novos precisam ser coletados antes que o retreino ajude.
 
 ## Wrong answers
 
-- "Precompute fraud scores nightly for every card." The payment did not exist last night; the decision needs request-time data.
-- "Retrain weekly on all blocked and approved payments." Blocked payments have no outcome, so the training set drifts toward the model's own decisions.
-- "Watch feature drift and you will see the fraudsters change." Concept drift leaves inputs unchanged; only outcomes show it.
+- "Pré-calcule pontuações de fraude toda noite para cada cartão." O pagamento não existia ontem à noite; a decisão precisa de dados do momento da requisição.
+- "Retreine semanalmente em todos os pagamentos bloqueados e aprovados." Pagamentos bloqueados não têm resultado, então o conjunto de treino deriva para as próprias decisões do modelo.
+- "Acompanhe drift de features e você verá os fraudadores mudarem." Concept drift deixa as entradas inalteradas; apenas os resultados o mostram.
 
 ## Taught in
 
-The [ML system design lesson](../../../phases/02-ml-fundamentals/19-ml-system-design/) gives the latency budget, Little's law, the rollout stages and the feedback loop, and the [model monitoring lesson](../../../phases/02-ml-fundamentals/20-model-monitoring-and-drift/) explains the drift kinds and the label delay.
+A [lição de design de sistemas de ML](../../../phases/02-ml-fundamentals/19-ml-system-design/) traz o orçamento de latência, a lei de Little, os estágios de rollout e o ciclo de feedback, e a [lição de monitoramento de modelos e drift](../../../phases/02-ml-fundamentals/20-model-monitoring-and-drift/) explica os tipos de drift e o atraso do rótulo.

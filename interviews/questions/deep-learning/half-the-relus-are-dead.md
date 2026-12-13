@@ -1,6 +1,6 @@
 ---
 id: half-the-relus-are-dead
-title: Two layers where most ReLU outputs are exactly zero
+title: Duas camadas onde a maioria das saídas ReLU é zero
 card: deep-learning
 kind: debug
 level: 3
@@ -16,46 +16,46 @@ related: [deep-learning/sigmoid-gradient-after-ten-layers, deep-learning/zero-in
 updated: 2026-11-03
 ---
 
-After a few hundred steps at a high learning rate, a ReLU network's loss stops falling. You log the activations after each ReLU, and in two layers more than half of them are exactly zero on every batch. Explain what happened to those units, why they cannot come back on their own, and what you change.
+Após algumas centenas de passos com um passo de aprendizado elevado, a loss de uma rede ReLU para de cair. Você registra as ativações após cada ReLU e, em duas camadas, mais da metade delas é exatamente zero em todo batch. Explique o que aconteceu com essas unidades, por que não conseguem voltar sozinhas e o que você altera.
 
 ## Short answer
 
-First confirm that the units are dead and not only sparse: over a large sample, a dead unit is zero on every input. A ReLU unit whose pre-activation is negative for every input outputs zero and has a derivative of zero, so it receives no gradient and its weights never move again. A large update, driven by the high learning rate, pushed those units' weights and biases far enough negative that no input brings them back. Lower the learning rate, re-initialize the dead units or the dead layers, and move to an activation with a gradient on the negative side, such as a leaky variant or GELU.
+Primeiro confirme que as unidades estão mortas e não apenas esparsas: sobre uma amostra grande, uma unidade morta é zero em toda entrada. Uma unidade ReLU cuja pré-ativação é negativa para toda entrada gera zero e tem derivada zero, logo não recebe gradiente e seus pesos nunca mais se movem. Uma atualização grande, impulsionada pela taxa de aprendizado alta, empurrou os pesos e vieses dessas unidades para valores suficientemente negativos para que nenhuma entrada as traga de volta. Reduza a taxa de aprendizado, reinicialize as unidades mortas ou as camadas mortas e mude para uma ativação com gradiente no lado negativo, como uma variante leaky ou GELU.
 
 ## Full answer
 
-### What a dead unit is
+### O que é uma unidade morta
 
-ReLU is max(0, x). Its derivative is 1 for positive inputs and 0 otherwise. A unit whose input is negative on every sample outputs 0, passes 0 gradient to its weights, and nothing else in the loss touches those weights. It is dead for the rest of training. The activation lesson reports that 10 to 40 percent of units can die in a ReLU network in practice. The debugging lesson's threshold is more than half zeros after a ReLU layer: at that point switch the activation or reduce the learning rate.
+ReLU é max(0, x). Sua derivada é 1 para entradas positivas e 0 caso contrário. Uma unidade cuja entrada é negativa em toda amostra gera 0, passa gradiente 0 para seus pesos e nada mais na loss toca esses pesos. Ela fica morta pelo resto do treino. A lição de ativações relata que 10 a 40 por cento das unidades podem morrer em uma rede ReLU na prática. O limiar da lição de depuração é mais da metade de zeros após uma camada ReLU: nesse ponto troque a ativação ou reduza a taxa de aprendizado.
 
-### How the high learning rate did it
+### Como a taxa de aprendizado alta causou isso
 
-One oversized step moves a unit's bias or weights far negative. After that step every input lands below zero. The debugging lesson's demo builds the state directly by filling weights with -1.0 and biases with -5.0 and shows a flat loss with most activations at zero. A high learning rate reaches the same state by accident.
+Um passo exagerado move o viés ou os pesos de uma unidade para muito negativo. Depois desse passo toda entrada cai abaixo de zero. A demo da lição de depuração constrói esse estado diretamente preenchendo pesos com -1.0 e vieses com -5.0 e mostra uma loss plana com a maioria das ativações em zero. Uma taxa de aprendizado alta chega ao mesmo estado por acidente.
 
-### Telling dead from sparse
+### Diferenciando morta de esparsa
 
-Some zeros are normal; ReLU is meant to be sparse. Count, over a large sample, the fraction of inputs on which each unit is positive. Dead means zero on all of them. The activation lesson's detector reports dead, barely alive and healthy units from that count.
+Alguns zeros são normais; ReLU foi feita para ser esparsa. Conte, sobre uma amostra grande, a fração de entradas em que cada unidade é positiva. Morta significa zero em todas elas. O detector da lição de ativações relata unidades mortas, quase vivas e saudáveis a partir dessa contagem.
 
-### What to change
+### O que alterar
 
-1. Lower the learning rate, and add gradient clipping so one bad batch cannot produce the step again.
-2. Re-initialize the incoming weights of the dead units with a Kaiming draw and continue; the rest of the network keeps its progress. This is the debugging lesson's dead neuron resurrector exercise.
-3. Switch the activation. A leaky ReLU keeps a small slope on the negative side, so a unit can recover. GELU is smooth and avoids the failure entirely; the activation lesson prefers it over the leaky variant unless there is a specific reason.
-4. Check initialization. A Kaiming draw keeps pre-activations centered at the start, so fewer units begin life negative.
+1. Reduza a taxa de aprendizado e adicione gradient clipping para que um batch ruim não produza o passo novamente.
+2. Reinicialize os pesos de entrada das unidades mortas com um sorteio Kaiming e continue; o restante da rede mantém seu progresso. Esse é o exercício de ressuscitador de neurônios mortos da lição de depuração.
+3. Troque a ativação. Uma leaky ReLU mantém uma pequena inclinação no lado negativo, para que uma unidade possa se recuperar. GELU é suave e evita a falha por completo; a lição de ativações prefere ela à variante leaky a menos que haja um motivo específico.
+4. Verifique a inicialização. Um sorteio Kaiming mantém as pré-ativações centradas no início, logo menos unidades começam a vida negativas.
 
 ## Follow-ups
 
-- **Level 3:** Why does the unit stay dead rather than drift back? Expected: zero output gives zero gradient to its weights, and nothing else in the loss touches them.
-- **Level 3:** How do you tell a dead unit from a sparsely active one? Expected: count the fraction of inputs on which it is positive over a large sample; dead is zero on all, sparse is positive on a small fraction.
-- **Level 4:** What links the high learning rate to the death? Expected: one large step moves the bias or weights far negative so every input lands below zero; clipping and a smaller rate limit the step.
-- **Level 4:** Can you revive the dead units without retraining from scratch? Expected: re-initialize their incoming weights with a Kaiming draw and continue; the rest of the network keeps its progress.
+- **Level 3:** Por que a unidade permanece morta em vez de derivar de volta? Expected: saída zero dá gradiente zero para seus pesos, e nada mais na loss toca neles.
+- **Level 3:** Como distinguir uma unidade morta de uma esparsamente ativa? Expected: conte a fração de entradas em que ela é positiva sobre uma amostra grande; morta é zero em todas, esparsa é positiva em uma pequena fração.
+- **Level 4:** O que liga o passo de aprendizado elevado à morte? Expected: um passo grande move o viés ou os pesos para muito negativo de modo que toda entrada caia abaixo de zero; clipping e uma taxa menor limitam o passo.
+- **Level 4:** É possível reviver as unidades mortas sem retreinar do zero? Expected: reinicialize seus pesos de entrada com um sorteio Kaiming e continue; o restante da rede mantém seu progresso.
 
 ## Wrong answers
 
-- "Half zeros is normal sparsity for ReLU." Some zeros are normal; a unit that is zero on every input is dead and contributes nothing, and the lesson flags a layer above half zeros.
-- "Raise the learning rate so the units jump back." The gradient is zero regardless of the rate; no step reaches them.
-- "Switch to sigmoid to avoid zeros." Sigmoid trades dead units for vanishing gradients through depth; a leaky variant or GELU keeps the benefits of ReLU.
+- "Metade de zeros é esparsidade normal para ReLU." Alguns zeros são normais; uma unidade que é zero em toda entrada está morta e não contribui com nada, e a lição sinaliza uma camada acima da metade de zeros.
+- "Aumente a taxa de aprendizado para que as unidades saltem de volta." O gradiente é zero independentemente da taxa; nenhum passo chega até elas.
+- "Mude para sigmoide para evitar zeros." Sigmoide troca unidades mortas por gradientes que desaparecem com a profundidade; uma variante leaky ou GELU mantém os benefícios da ReLU.
 
 ## Taught in
 
-The [activation functions lesson](../../../phases/03-deep-learning-core/04-activation-functions/) explains dead units and builds the detector, and the [debugging lesson](../../../phases/03-deep-learning-core/13-debugging-neural-networks/) reproduces the failure and sets the threshold.
+A [lição de funções de ativação](../../../phases/03-deep-learning-core/04-activation-functions/) explica unidades mortas e constrói o detector, e a [lição de depuração](../../../phases/03-deep-learning-core/13-debugging-neural-networks/) reproduz a falha e define o limiar.

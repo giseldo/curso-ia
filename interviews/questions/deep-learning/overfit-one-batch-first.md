@@ -1,6 +1,6 @@
 ---
 id: overfit-one-batch-first
-title: The 30 second check before a multi-day run
+title: A verificação de 30 segundos antes de um treino de dias
 card: deep-learning
 kind: design
 level: 3
@@ -16,51 +16,51 @@ related: [deep-learning/loss-stuck-at-log-classes, deep-learning/missing-zero-gr
 updated: 2026-11-03
 ---
 
-You are about to launch a multi-day training run on a new architecture with a new data pipeline. Design a check that runs in about 30 seconds and must pass before the run starts. List the classes of bugs it catches and the ones it does not.
+Você está prestes a lançar uma execução de treino de vários dias em uma nova arquitetura com um novo pipeline de dados. Projete uma verificação que rode em cerca de 30 segundos e precise passar antes de o treino começar. Liste as classes de bugs que ela pega e as que não pega.
 
 ## Short answer
 
-Take one small batch of 8 to 32 samples and train on it alone for a few hundred steps. The loss must fall to near zero and the training accuracy must reach 100 percent. A pass shows that the loss function, the backward pass and the optimizer hookup work, and that the model can fit this batch, but not that each input has its correct label, because a model can memorize a wrong but consistent pairing as well. It says nothing about generalization, leakage or the full data loader, so it is the first gate and not the last.
+Pegue um batch pequeno de 8 a 32 amostras e treine apenas nele por algumas centenas de passos. A loss deve cair para perto de zero e a acurácia de treino deve chegar a 100 por cento. Uma aprovação mostra que a função de loss, o passo backward e a conexão do otimizador funcionam, e que o modelo consegue ajustar esse batch, mas não que cada entrada tenha seu rótulo correto, porque um modelo também consegue memorizar um pareamento errado porém consistente. Ela não diz nada sobre generalização, vazamento ou o data loader completo, portanto é o primeiro portão e não o último.
 
 ## Full answer
 
-### The test
+### O teste
 
-The debugging lesson calls this the single most important technique in deep learning. Fix a batch, build a fresh model and optimizer, and loop: zero the gradients, forward, loss, backward, step. Print the loss and accuracy every 50 steps. The lesson's implementation runs 200 steps and treats a final loss above 0.1 as a failure.
+A lição de depuração chama isso da técnica mais importante em deep learning. Fixe um batch, construa um modelo e otimizador novos e faça o loop: zere os gradientes, forward, loss, backward, step. Imprima a loss e a acurácia a cada 50 passos. A implementação da lição roda 200 passos e trata uma loss final acima de 0.1 como falha.
 
-### What a failure means
+### O que uma falha significa
 
-Any of these, and the lesson lists them:
+Qualquer um destes, e a lição os lista:
 
-- a loss function that does not match the output layer;
-- a broken backward pass or a detached graph;
-- an optimizer built before the model's parameters existed, so it updates nothing;
-- inputs and labels out of step;
-- an architecture too small to represent even this batch.
+- uma função de loss que não combina com a camada de saída;
+- um passo backward quebrado ou um grafo desconectado;
+- um otimizador construído antes de os parâmetros do modelo existirem, logo ele não atualiza nada;
+- entradas e rótulos fora de sincronia;
+- uma arquitetura pequena demais para representar até mesmo esse batch.
 
-Each of these would also break the full run, and there it would show up hours later as a slow or flat loss with twenty possible causes. Here it shows up in seconds with five.
+Cada um desses também quebraria a execução completa, e lá apareceria horas depois como uma loss lenta ou plana com vinte causas possíveis. Aqui aparece em segundos com cinco.
 
-### What a pass does not prove
+### O que uma aprovação não prova
 
-The test overfits by design, so it says nothing about generalization. A model can memorize any consistent labels, so a wrong pairing of inputs and labels inside the fixed batch also passes. It uses one batch, so a shuffle that unpairs inputs and labels across the full set, a normalization computed on the full dataset, duplicate rows across splits, or label noise can all survive it. The lesson's checklist continues after it: print the model summary and check the parameter count, run one forward pass on random data and check the output shape, train for 5 epochs and confirm the loss falls, check activation statistics for dead or exploding layers, check the gradient flow across layers, and print 5 random samples with their labels.
+O teste faz overfitting de propósito, portanto não diz nada sobre generalização. Um modelo consegue memorizar quaisquer rótulos consistentes, logo um pareamento errado de entradas e rótulos dentro do batch fixo também passa. Ele usa um único batch, portanto um embaralhamento que despareia entradas e rótulos no conjunto inteiro, uma normalização computada no dataset completo, linhas duplicadas entre splits ou ruído nos rótulos podem todos sobreviver a ele. A lista de verificação da lição continua depois dele: imprima o resumo do modelo e verifique a contagem de parâmetros, execute um passo forward em dados aleatórios e verifique o shape de saída, treine por 5 épocas e confirme que a loss cai, verifique estatísticas de ativação para camadas mortas ou explodindo, verifique o fluxo de gradientes entre camadas e imprima 5 amostras aleatórias com seus rótulos.
 
-### Make it a gate
+### Torne isso um portão
 
-Run it at startup on a fixed batch, assert the final loss is below the threshold, and refuse to start the long run when it fails. Run it again whenever the architecture or the pipeline changes.
+Execute na inicialização em um batch fixo, afirme que a loss final está abaixo do limiar e recuse iniciar a execução longa quando falhar. Execute novamente sempre que a arquitetura ou o pipeline mudar.
 
 ## Follow-ups
 
-- **Level 3:** The loss on the one batch stalls well above the threshold. Name three suspects. Expected: a loss that does not match the output layer, an optimizer built before the model's parameters were created, or a model too small to fit the batch.
-- **Level 3:** Why 8 to 32 samples? Expected: small enough that a correct model memorizes it in a few hundred steps, so a failure is unambiguous and the test stays fast.
-- **Level 4:** The test passes and the full run later shows training accuracy at chance. What does the pass rule out, and what remains? Expected: the model and loop can learn, so what remains is the full data path: a shuffle that unpairs inputs and labels, or normalization computed differently for the full set.
-- **Level 4:** How do you turn this into a gate in a training script? Expected: run it on a fixed batch at startup, assert the final loss is below the threshold, refuse to start the long run on a failure, and rerun it whenever the architecture or pipeline changes.
+- **Level 3:** A loss no único batch trava bem acima do limiar. Nomeie três suspeitos. Expected: uma loss que não combina com a camada de saída, um otimizador construído antes de os parâmetros do modelo serem criados, ou um modelo pequeno demais para ajustar o batch.
+- **Level 3:** Por que de 8 a 32 amostras? Expected: pequeno o suficiente para que um modelo correto o memorize em poucas centenas de passos, então uma falha é inequívoca e o teste permanece rápido.
+- **Level 4:** O teste passa e a execução completa depois mostra acurácia de treino no nível do acaso. O que a aprovação descarta e o que resta? Expected: o modelo e o loop conseguem aprender, logo o que resta é o caminho completo dos dados: um embaralhamento que despareia entradas e rótulos, ou normalização computada de forma diferente para o conjunto completo.
+- **Level 4:** Como transformar isso em um portão em um script de treino? Expected: execute-o em um batch fixo na inicialização, afirme que a loss final está abaixo do limiar, recuse iniciar a execução longa em caso de falha e execute novamente sempre que a arquitetura ou o pipeline mudar.
 
 ## Wrong answers
 
-- "A passing test means the model will generalize." It proves the model can memorize one batch; generalization needs the validation curve.
-- "Skip it, the full run shows problems soon enough." The run shows a symptom hours later and the symptom fits many causes; the test isolates the loop in seconds.
-- "Use the whole training set for a few epochs instead." That is the full run; a small batch is what makes a failure unambiguous and fast.
+- "Um teste aprovado significa que o modelo vai generalizar." Ele prova que o modelo consegue memorizar um batch; generalização precisa da curva de validação.
+- "Pule isso, a execução completa mostra problemas rápido o suficiente." A execução mostra um sintoma horas depois e o sintoma se encaixa em muitas causas; o teste isola o loop em segundos.
+- "Use o conjunto de treino inteiro por algumas épocas em vez disso." Isso é a execução completa; um batch pequeno é o que torna uma falha inequívoca e rápida.
 
 ## Taught in
 
-The [debugging lesson](../../../phases/03-deep-learning-core/13-debugging-neural-networks/) implements the test, lists what it catches, and places it first in the pre-training checklist.
+A [lição de depuração](../../../phases/03-deep-learning-core/13-debugging-neural-networks/) implementa o teste, lista o que ele pega e o coloca em primeiro lugar na lista de verificação pré-treino.

@@ -1,6 +1,6 @@
 ---
 id: transfusion-two-losses
-title: Two losses, one transformer, one gradient step
+title: Duas losses, um transformer, um passo de gradiente
 card: multimodal
 kind: concept
 level: 4
@@ -16,66 +16,66 @@ related: [multimodal/vq-tokenizer-ceiling, multimodal/show-o-parallel-decoding]
 updated: 2026-11-03
 ---
 
-Explain how a single transformer can train the text objective of next-token prediction together with a denoising loss on images in one gradient step. Cover the input representation, the attention mask, how the loss is routed per position, and the balance problem that follows. Then say what a sibling architecture changed.
+Explique como um único transformer pode treinar o objetivo de texto de predição do próximo token junto com uma loss de remoção de ruído em imagens em um único passo de gradiente. Cubra a representação de entrada, a máscara de atenção, como a loss é roteada por posição e o desafio de balanceamento que decorre disso. Depois diga o que uma arquitetura irmã mudou.
 
 ## Short answer
 
-Text enters as discrete tokens through the embedding table; images enter as continuous 16 by 16 pixel patches through a linear projection, bracketed by image start and end tags. One forward pass runs over the mixed sequence, and the loss is picked per position: cross-entropy on the vocabulary head for text positions, and a flow-matching regression for image patches, which predicts the velocity from a noised patch toward the clean one at a sampled time. The mask is block-triangular, causal over text and bidirectional among the patches of one image, with text attending to images that closed before it and patches attending to the preceding text. Both losses backpropagate through the same weights, so their relative magnitude must be balanced by hand; the sibling architecture keeps the joint attention but gives text and image their own weights in every block.
+Texto entra como tokens discretos pela tabela de embeddings; imagens entram como patches contínuos de 16 por 16 pixels por uma projeção linear, delimitados por tags de início e fim de imagem. Uma única passada forward percorre a sequência mista, e a loss é escolhida por posição: entropia cruzada na cabeça do vocabulário para posições de texto, e uma regressão de flow-matching para patches de imagem, que prevê a velocidade de um patch com ruído em direção ao limpo em um tempo amostrado. A máscara é triangular em blocos, causal sobre texto e bidirecional entre os patches de uma imagem, com texto atendendo a imagens que fecharam antes dele e patches atendendo ao texto anterior. Ambas as losses retropropagam pelos mesmos pesos, então suas magnitudes relativas precisam ser equilibradas à mão; a arquitetura irmã mantém a atenção conjunta, mas dá a texto e imagem seus próprios pesos em cada bloco.
 
 ## Full answer
 
-### The input
+### A entrada
 
-Two kinds of positions in one sequence. A text position holds a token id and goes through the embedding table. An image position holds a real-valued patch vector, projected into the hidden size by a linear layer, the way a vision transformer embeds its input. Tags mark where an image starts and ends.
+Dois tipos de posições em uma sequência. Uma posição de texto guarda um id de token e passa pela tabela de embeddings. Uma posição de imagem guarda um vetor de patch em valor real, projetado para o tamanho oculto por uma camada linear, do jeito que um vision transformer embute sua entrada. Tags marcam onde uma imagem começa e termina.
 
-### The mask
+### A máscara
 
 ```text
-M[i, j] = 1 if
-  i and j are text and j <= i                        causal text
-  or i and j are patches of the same image           bidirectional inside an image
-  or i is text, j is a patch, and that image closed before i
-  or i is a patch, j is text, and j precedes the image start
+M[i, j] = 1 se
+  i e j são texto e j <= i                        texto causal
+  ou i e j são patches da mesma imagem            bidirecional dentro de uma imagem
+  ou i é texto, j é um patch e essa imagem fechou antes de i
+  ou i é um patch, j é texto e j precede o início da imagem
 ```
 
-Teacher forcing on text requires the causal part. An image is one snapshot, so its patches may all see each other.
+Teacher forcing no texto exige a parte causal. Uma imagem é um instantâneo único, então seus patches podem todos enxergar uns aos outros.
 
-### The loss per position
+### A loss por posição
 
-- Text: the cross-entropy of the vocabulary head against the next token.
-- Image: sample a time t, interpolate between the clean patch and noise with weight t, feed the noisy patch, and regress the velocity, the noise minus the clean patch, with a mean squared error.
+- Texto: a entropia cruzada da cabeça do vocabulário contra o próximo token.
+- Imagem: amostre um tempo t, interpole entre o patch limpo e o ruído com peso t, alimente o patch ruidoso e regrida a velocidade, o ruído menos o patch limpo, com erro quadrático médio.
 
-Both terms add into one loss and one backward pass; the shared body receives both gradients.
+Ambos os termos se somam em uma loss e uma passada backward; o corpo compartilhado recebe ambos os gradientes.
 
-### Generation
+### Geração
 
-Text decodes token by token. When the model emits the image start tag, generation switches to a denoising loop over the image patches, conditioned on the text so far, for a few dozen steps, then returns to text.
+Texto decodifica token a token. Quando o modelo emite a tag de início de imagem, a geração alterna para um loop de denoising sobre os patches de imagem, condicionado ao texto até ali, por algumas dezenas de passos, e depois volta para texto.
 
-### The balancing problem
+### O problema de equilíbrio
 
-The two losses live on different scales. The lesson's exercise poses a mix of 70 percent text and 30 percent image positions where the image loss is about ten times the text loss in magnitude; without weights, one head dominates the shared gradient. The weights, and any mismatch in schedules between the two objectives, are a search of their own, which is the price of avoiding a quantizer. The reward is image quality above a discrete model of the same size, by 3 to 5 points on the standard image score in the paper.
+As duas losses vivem em escalas diferentes. O exercício da lição propõe uma mistura de 70 por cento de posições de texto e 30 por cento de imagem onde a loss de imagem é cerca de dez vezes maior em magnitude que a loss de texto; sem pesos, uma cabeça domina o gradiente compartilhado. Os pesos, e qualquer descasamento de agendamentos entre os dois objetivos, são uma busca própria, que é o preço de evitar um quantizador. A recompensa é qualidade de imagem acima de um modelo discreto do mesmo tamanho, em 3 a 5 pontos na métrica padrão de imagem no artigo.
 
-### The sibling
+### A arquitetura irmã
 
-The multimodal diffusion transformer behind a well-known image generator keeps the joint attention across modalities but gives text and image their own query, key, value and MLP weights in every block, trains with rectified flow, and ships in 2B and 8B parameter variants. Separate weights remove some of the balancing pressure at the cost of more parameters.
+O transformer de difusão multimodal por trás de um conhecido gerador de imagens mantém a atenção conjunta entre modalidades, mas dá a texto e imagem seus próprios pesos de query, key, value e MLP em cada bloco, treina com rectified flow e é entregue em variantes de 2B e 8B parâmetros. Pesos separados removem parte da pressão de equilíbrio ao custo de mais parâmetros.
 
-### Where it sits
+### Onde ele se posiciona
 
-Discrete-code designs trade this plumbing for one loss and a tokenizer ceiling; the masked discrete design keeps one loss and parallel decoding. This design is the pick when fidelity is paramount and the two-loss recipe is acceptable.
+Designs de códigos discretos trocam esse encanamento por uma loss e um teto de tokenizador; o design discreto mascarado mantém uma loss e decodificação paralela. Este design é a escolha quando fidelidade é prioridade máxima e a receita de duas losses é aceitável.
 
 ## Follow-ups
 
-- **Level 3:** Why may image patches attend bidirectionally when text may not? Expected: text is generated left to right under teacher forcing, so a token must not see its target; an image is produced as one snapshot, and its patches have no order.
-- **Level 4:** How would you set the loss weights? Expected: measure the magnitude and the gradient norm of each loss on a held-out batch, scale them to comparable contributions, and tune from there against a text eval and an image eval together, because one can improve while the other regresses.
-- **Level 4:** What does the sampled time t do in the training loss? Expected: it picks how much noise the patch carries, so the model learns the whole path from noise to clean; at generation each step moves along that path.
-- **Level 4:** What does the sibling's per-modality weight set cost and buy? Expected: more parameters per block; it buys separate capacity for two very different input statistics and eases the balance, while the joint attention still lets the modalities condition each other.
+- **Level 3:** Por que patches de imagem podem atender bidirecionalmente quando texto não pode? Expected: texto é gerado da esquerda para a direita sob teacher forcing, então um token não pode enxergar seu alvo; uma imagem é produzida como um instantâneo único, e seus patches não têm ordem.
+- **Level 4:** Como você definiria os pesos das losses? Expected: meça a magnitude e a norma do gradiente de cada loss em um lote reservado, escale-as para contribuições comparáveis e ajuste a partir daí contra uma eval de texto e uma eval de imagem juntas, porque uma pode melhorar enquanto a outra regride.
+- **Level 4:** O que faz o tempo amostrado t na loss de treino? Expected: ele escolhe quanto ruído o patch carrega, para que o modelo aprenda todo o caminho do ruído ao limpo; na geração cada passo avança ao longo desse caminho.
+- **Level 4:** O que o conjunto de pesos por modalidade da arquitetura irmã custa e compra? Expected: mais parâmetros por bloco; ele compra capacidade separada para duas estatísticas de entrada muito diferentes e alivia o equilíbrio, enquanto a atenção conjunta ainda permite que as modalidades se condicionem mutuamente.
 
 ## Wrong answers
 
-- "One transformer can only have one loss." The loss is a function of the outputs per position; routing a different loss to different positions is one summed objective with one backward pass.
-- "Use a causal mask everywhere for simplicity." Causal attention inside an image hides part of each image from its own patches and hurts generation; the mask must be bidirectional inside an image block.
-- "The two losses balance themselves because they share the weights." Shared weights are the problem: the larger loss dominates the shared gradient until you weight them.
+- "Um transformer só pode ter uma loss." A loss é função das saídas por posição; rotear uma loss diferente para posições diferentes é um único objetivo somado com uma passada backward.
+- "Use máscara causal em tudo por simplicidade." Atenção causal dentro de uma imagem esconde parte de cada imagem de seus próprios patches e prejudica a geração; a máscara precisa ser bidirecional dentro de um bloco de imagem.
+- "As duas losses se equilibram sozinhas porque compartilham os pesos." Pesos compartilhados são o problema: a loss maior domina o gradiente compartilhado até que você as pondere.
 
 ## Taught in
 
-The [Transfusion lesson](../../../phases/12-multimodal-ai/13-transfusion-autoregressive-diffusion/) builds the two-loss trainer and the mask and names its sibling design, and the [Show-o lesson](../../../phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified/) places it against the discrete designs.
+A [lição de Transfusion](../../../phases/12-multimodal-ai/13-transfusion-autoregressive-diffusion/) constrói o treinador de duas losses e a máscara e nomeia seu design irmão, e a [lição de Show-o](../../../phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified/) o posiciona contra os designs discretos.

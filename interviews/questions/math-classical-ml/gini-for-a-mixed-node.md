@@ -1,6 +1,6 @@
 ---
 id: gini-for-a-mixed-node
-title: Score a tree node with Gini and with entropy
+title: Pontuar um nó de árvore com Gini e com entropia
 card: math-classical-ml
 kind: estimate
 level: 2
@@ -16,15 +16,15 @@ related: [math-classical-ml/mdi-ranks-noise-feature, math-classical-ml/bag-or-bo
 updated: 2026-11-03
 ---
 
-A node in a classification tree holds 6 cats and 4 dogs. Give its Gini impurity and its entropy in bits, and explain how a tree uses either number to choose a split.
+Um nó em uma árvore de classificação guarda 6 gatos e 4 cachorros. Dê sua impureza de Gini e sua entropia em bits, e explique como uma árvore usa qualquer um dos números para escolher uma divisão.
 
 ## Short answer
 
-The class shares are 0.6 and 0.4. Gini is 1 minus the sum of squared shares, so 1 minus 0.36 minus 0.16, which is 0.48. Entropy is minus the sum of share times log base 2 of share, which comes to 0.971 bits. The tree tries every feature and threshold and keeps the split with the largest drop from the parent's impurity to the weighted impurity of the two children.
+As proporções das classes são 0.6 e 0.4. Gini é 1 menos a soma das proporções ao quadrado, logo 1 menos 0.36 menos 0.16, que dá 0.48. A entropia é menos a soma da proporção vezes o log na base 2 da proporção, o que dá 0.971 bits. A árvore testa cada feature e limiar e mantém a divisão com a maior queda da impureza do pai para a impureza ponderada dos dois filhos.
 
 ## Full answer
 
-### The two numbers
+### Os dois números
 
 ```text
 Gini    = 1 - (0.6^2 + 0.4^2) = 1 - (0.36 + 0.16) = 0.48
@@ -33,29 +33,29 @@ Entropy = -(0.6 * log2(0.6) + 0.4 * log2(0.4))
         = 0.442 + 0.529 = 0.971 bits
 ```
 
-Gini is the chance that a random sample at the node is labeled wrong when you label it by the node's class distribution. Entropy is the average surprise of the labels at the node. Both are 0 for a pure node. For a two class node with equal shares, Gini is 0.5 and entropy is 1.0 bit.
+Gini é a chance de uma amostra aleatória no nó ser rotulada errado quando você a rotula pela distribuição de classes do nó. A entropia é a surpresa média dos rótulos no nó. Ambos são 0 para um nó puro. Para um nó de duas classes com proporções iguais, Gini é 0.5 e entropia é 1.0 bit.
 
-### How the tree uses them
+### Como a árvore os usa
 
-The information gain of a split is the parent's impurity minus the weighted average of the children's impurity, where each child is weighted by its share of the samples. The algorithm is greedy: at each node it sorts each feature, tries every midpoint between distinct values as a threshold, and keeps the pair with the highest gain. Then it recurses into both children. Greedy splitting does not find the best tree, because that problem is NP-hard, but it works well in practice.
+O ganho de informação de uma divisão é a impureza do pai menos a média ponderada da impureza dos filhos, onde cada filho é ponderado pela sua proporção das amostras. O algoritmo é guloso: em cada nó ele ordena cada feature, testa cada ponto médio entre valores distintos como limiar e mantém o par com o maior ganho. Depois ele faz recursão em ambos os filhos. A divisão gulosa não encontra a melhor árvore, porque esse problema é NP-difícil, mas funciona bem na prática.
 
-### Gini or entropy
+### Gini ou entropia
 
-On most data the two criteria pick the same splits and give trees of about the same depth. Gini has no logarithm, so it is a little cheaper to compute. Entropy connects the split to information theory: the split that minimizes the conditional entropy of the label given the feature is the split that removes the most uncertainty.
+Na maioria dos dados os dois critérios escolhem as mesmas divisões e geram árvores de profundidade parecida. Gini não tem logaritmo, então é um pouco mais barato de computar. A entropia conecta a divisão à teoria da informação: a divisão que minimiza a entropia condicional do rótulo dada a feature é a divisão que remove mais incerteza.
 
 ## Follow-ups
 
-- **Level 2:** What is the gain of a split that puts all the cats on one side and all the dogs on the other? Expected: the children are pure, so their impurity is 0 and the gain equals the parent's impurity, 0.48 for Gini.
-- **Level 2:** Why weight the children by their sample share? Expected: a pure child with one sample should not count as much as a mixed child with the rest of the data.
-- **Level 3:** How does the tree turn a continuous feature into candidate thresholds? Expected: sort the values and try the midpoint between each pair of distinct neighbors.
-- **Level 3:** What stops the recursion before every leaf holds one sample? Expected: pre-pruning limits such as a maximum depth, a minimum number of samples per leaf, or a minimum gain, or post-pruning after the full tree is grown.
+- **Level 2:** Qual é o ganho de uma divisão que coloca todos os gatos de um lado e todos os cachorros do outro? Expected: os filhos são puros, logo a impureza deles é 0 e o ganho é igual à impureza do pai, 0.48 para Gini.
+- **Level 2:** Por que ponderar os filhos pela proporção de amostras? Expected: um filho puro com uma amostra não deve contar tanto quanto um filho misto com o restante dos dados.
+- **Level 3:** Como a árvore transforma uma feature contínua em limiares candidatos? Expected: ordena os valores e testa o ponto médio entre cada par de vizinhos distintos.
+- **Level 3:** O que interrompe a recursão antes que cada folha guarde uma amostra? Expected: limites de pré-poda como profundidade máxima, número mínimo de amostras por folha ou ganho mínimo, ou pós-poda após a árvore completa crescer.
 
 ## Wrong answers
 
-- "Gini is 0.6 times 0.4." That product is half of the two class Gini. The formula is 1 minus the sum of squared shares, which gives 0.48 here.
-- "Entropy of a 6 to 4 node is 1 bit because there are two classes." One bit is the maximum, reached only at equal shares. Unequal shares give less, 0.971 bits here.
-- "Pick the split with the lowest child impurity, and the parent does not matter." The parent's impurity is the same for every candidate split at that node, so the ranking is the same, but the gain is what the tree stores and reports as feature importance.
+- "Gini é 0.6 vezes 0.4." Esse produto é metade do Gini de duas classes. A fórmula é 1 menos a soma das proporções ao quadrado, o que dá 0.48 aqui.
+- "A entropia de um nó 6 para 4 é 1 bit porque há duas classes." Um bit é o máximo, alcançado apenas com proporções iguais. Proporções desiguais dão menos, 0.971 bits aqui.
+- "Escolha a divisão com a menor impureza de filho, e o pai não importa." A impureza do pai é a mesma para toda divisão candidata naquele nó, então o ranking é o mesmo, mas o ganho é o que a árvore armazena e relata como importância de feature.
 
 ## Taught in
 
-The [decision trees lesson](../../../phases/02-ml-fundamentals/04-decision-trees/) computes both criteria for this node, and the [information theory lesson](../../../phases/01-math-foundations/09-information-theory/) defines entropy and conditional entropy.
+A [lição de árvores de decisão](../../../phases/02-ml-fundamentals/04-decision-trees/) calcula ambos os critérios para esse nó, e a [lição de teoria da informação](../../../phases/01-math-foundations/09-information-theory/) define entropia e entropia condicional.

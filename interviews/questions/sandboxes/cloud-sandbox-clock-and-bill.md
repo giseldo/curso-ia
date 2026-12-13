@@ -1,6 +1,6 @@
 ---
 id: cloud-sandbox-clock-and-bill
-title: A build that takes a day, on a sandbox that lives an hour
+title: Um build de um dia em um sandbox que vive uma hora
 card: sandboxes
 kind: estimate
 level: 3
@@ -16,47 +16,47 @@ related: [sandboxes/template-or-kit-for-the-toolchain]
 updated: 2026-11-03
 ---
 
-A build takes about a day of wall time, and you want it on a cloud sandbox because the laptop lid ends local runs. Estimate what happens if you accept every default, then set the clock and the shape, and give the order of magnitude of the bill with your reasoning shown.
+Um build leva cerca de um dia de tempo de relógio, e você quer rodá-lo em um sandbox na nuvem porque fechar a tampa do notebook encerra execuções locais. Estime o que acontece se você aceitar todos os padrões, depois configure o relógio e o shape, e dê a ordem de grandeza da fatura mostrando o raciocínio.
 
 ## Short answer
 
-With defaults the sandbox is the `small` shape, 2 vCPU and 4096 MiB, with a TTL of one hour from creation and no `--on-timeout`, so the server stops it if it can resume it and deletes it otherwise, and the build dies after an hour. Set `--ttl` up to the ceiling of 24 hours from creation with `--on-timeout stop`, extend with `sbx --cloud ttl +2h` if needed, and pick `xl`, 16 vCPU and 32768 MiB, at $1.12 per hour in the launch blog. A day on that shape is a bit over a day of hours times about a dollar, so under thirty dollars, well inside the $250 promotional credit, and a stopped sandbox is not billed for compute.
+Com os padrões, o sandbox é o shape `small`, 2 vCPU e 4096 MiB, com TTL de uma hora a partir da criação e sem `--on-timeout`, então o servidor o interrompe se puder retomá-lo e o exclui caso contrário, e o build morre após uma hora. Defina `--ttl` até o teto de 24 horas a partir da criação com `--on-timeout stop`, estenda com `sbx --cloud ttl +2h` se necessário, e escolha `xl`, 16 vCPU e 32768 MiB, a $1.12 por hora no blog de lançamento. Um dia nesse shape é um pouco mais que um dia de horas vezes cerca de um dólar, então abaixo de trinta dólares, bem dentro do crédito promocional de $250, e um sandbox parado não é cobrado por computação.
 
 ## Full answer
 
-### The shapes
+### Os shapes
 
-| Shape | vCPU | Memory | Price per hour, launch blog |
+| Shape | vCPU | Memória | Preço por hora, blog de lançamento |
 |---|---|---|---|
 | `micro` | 1 | 2048 MiB | $0.07 |
-| `small`, the default | 2 | 4096 MiB | $0.14 |
+| `small`, o padrão | 2 | 4096 MiB | $0.14 |
 | `medium` | 4 | 8192 MiB | $0.28 |
 | `large` | 8 | 16384 MiB | $0.56 |
 | `xl` | 16 | 32768 MiB | $1.12 |
 
-The pair `--cpus` and `--memory` must name one of the five shapes. Prices come from the launch blog and the docs tree prints none, so the bill is an estimate, not a quote. The blog meters compute per second, and the docs confirm only that a stopped sandbox is not billed for compute.
+O par `--cpus` e `--memory` precisa nomear um dos cinco shapes. Os preços vêm do blog de lançamento e a árvore de documentação não imprime nenhum, então a fatura é uma estimativa, não uma cotação. O blog mede computação por segundo, e a documentação confirma apenas que um sandbox parado não é cobrado por computação.
 
-### The clock
+### O relógio
 
-The TTL is one hour by default and at most 24 hours from creation. `ttl +2h` extends under that ceiling and never shortens. `--on-timeout` chooses `stop`, `restart` or `delete`; `restart` needs a `--ttl` of at least one hour, and a volume-backed sandbox must use `delete`. A stopped sandbox reports `stopped`, and its clock restarts on resume. So a job longer than the ceiling needs a checkpoint: save a template or let the work land in a volume, which is a snapshot taken when the sandbox exits, where the last sandbox to exit overwrites it.
+O TTL é de uma hora por padrão e no máximo 24 horas a partir da criação. `ttl +2h` estende abaixo desse teto e nunca encurta. `--on-timeout` escolhe `stop`, `restart` ou `delete`; `restart` precisa de um `--ttl` de pelo menos uma hora, e um sandbox com volume precisa usar `delete`. Um sandbox parado reporta `stopped`, e seu relógio reinicia ao retomar. Portanto, um trabalho mais longo que o teto precisa de um checkpoint: salve um template ou deixe o trabalho cair em um volume, que é um snapshot tirado quando o sandbox sai, onde o último sandbox a sair o sobrescreve.
 
-### Quotas and what moves
+### Cotas e o que se move
 
-An account starts with 10 concurrent sandboxes, 50 stored sandboxes, 100 volumes, 100 secrets and 3 images in preparation. `sbx move NAME --to cloud` captures the filesystem as an image and starts a new sandbox with a new id; the build process does not move, so the agent runs the build again. Kit network rules and the local environment travel inside the image. Secrets, the host mount, local policy rules, host port bindings and running processes stay behind, and credential files written by an interactive sign-in travel unless deleted first. The cloud has its own store for secrets and policies, refuses HTTP method rules and governance profiles, and a published port becomes a public HTTPS URL that needs its own authentication. You need `sbx` 0.45.1 or later and a pay-as-you-go plan.
+Uma conta começa com 10 sandboxes concorrentes, 50 sandboxes armazenados, 100 volumes, 100 segredos e 3 imagens em preparação. `sbx move NAME --to cloud` captura o sistema de arquivos como imagem e inicia um novo sandbox com um novo id; o processo do build não se move, então o agente roda o build novamente. Regras de rede de kit e o ambiente local viajam dentro da imagem. Segredos, a montagem do host, regras de política locais, bindings de porta do host e processos em execução ficam para trás, e arquivos de credenciais gravados por um login interativo viajam a menos que sejam excluídos antes. A nuvem tem seu próprio armazenamento para segredos e políticas, recusa regras de método HTTP e perfis de governança, e uma porta publicada vira uma URL HTTPS pública que precisa de autenticação própria. Você precisa do `sbx` 0.45.1 ou posterior e de um plano pay-as-you-go.
 
 ## Follow-ups
 
-- **Level 3:** The build turns out to need more than a day. What do you do? Expected: split it with a checkpoint, a template save or a volume, because the TTL cannot pass 24 hours from creation.
-- **Level 3:** You moved the laptop sandbox mid-build. Does the build continue in the cloud? Expected: no; only the filesystem travels, the process stays behind, and the agent reruns it.
-- **Level 4:** Which files would you delete before the move? Expected: credential files from interactive sign-ins, because snapshots copy ordinary files and the secret store does not travel.
-- **Level 4:** Why is your bill an estimate rather than a figure you quote to finance? Expected: prices come from a blog and not the docs, per-second metering is a blog claim, and only the stopped-not-billed rule is in the documentation.
+- **Level 3:** O build acaba precisando de mais de um dia. O que você faz? Expected: divida-o com um checkpoint, salvamento de template ou um volume, porque o TTL não pode passar de 24 horas a partir da criação.
+- **Level 3:** Você moveu o sandbox do notebook no meio do build. O build continua na nuvem? Expected: não; apenas o sistema de arquivos viaja, o processo fica para trás e o agente o executa novamente.
+- **Level 4:** Quais arquivos você excluiria antes de mover? Expected: arquivos de credenciais de logins interativos, porque snapshots copiam arquivos comuns e o cofre de segredos não viaja.
+- **Level 4:** Por que seu cálculo é uma estimativa e não um valor para enviar ao financeiro? Expected: preços vêm de um blog e não da documentação, cobrança por segundo é uma afirmação de blog, e apenas a regra de parado-não-cobrado está na documentação.
 
 ## Wrong answers
 
-- "The default TTL is a day." It is one hour; the day is the ceiling.
-- "Shorten the TTL with a negative extension." `ttl` extends only and never shortens.
-- "`sbx move` carries the running build." It carries the filesystem image, and the process is lost.
+- "O TTL padrão é um dia." É uma hora; um dia é o teto.
+- "Encurte o TTL com uma extensão negativa." `ttl` apenas estende e nunca encurta.
+- "`sbx move` leva o build em execução." Ele leva a imagem do sistema de arquivos, e o processo é perdido.
 
 ## Taught in
 
-The [cloud section](../../../manuals/docker-sandboxes-101/sections/7-1-sbx-cloud-run-move-and-ttl.md) lists the shapes, the TTL rules, the quotas and what `sbx move` leaves behind.
+A [seção de nuvem](../../../manuals/docker-sandboxes-101/sections/7-1-sbx-cloud-run-move-and-ttl.md) lista os shapes, as regras de TTL, as cotas e o que `sbx move` deixa para trás.

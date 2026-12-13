@@ -1,6 +1,6 @@
 ---
 id: readonly-database-in-the-sandbox
-title: Three failures in one sandboxed agent run
+title: Três falhas em uma execução de agente em sandbox
 card: sandboxes
 kind: debug
 level: 3
@@ -16,43 +16,43 @@ related: [sandboxes/blocked-host-reads-as-timeout, sandboxes/sentinel-is-not-the
 updated: 2026-11-03
 ---
 
-`docker-agent run --sandbox agent.yaml` prints a launch summary, creates the VM, and dies with `Error: creating session store: migration failed even after database reset: failed to create migrations table: attempt to write a readonly database (1032)`. An earlier attempt was refused for `--data-dir` pointing at the home directory, and the very first model call of the day returned `403 Blocked by network policy`. Explain all three, and say what the launch summary should have told you before the run.
+`docker-agent run --sandbox agent.yaml` imprime um sumário inicial, cria a VM e morre com `Error: creating session store: migration failed even after database reset: failed to create migrations table: attempt to write a readonly database (1032)`. Uma tentativa anterior foi recusada porque `--data-dir` apontava para o diretório home, e a primeira chamada de modelo do dia retornou `403 Blocked by network policy`. Explique as três falhas e diga o que o sumário inicial deveria ter lhe mostrado antes da execução.
 
 ## Short answer
 
-Three causes, none of them the agent file. With `--sandbox`, a data directory outside the workspace is refused, because only the workspace is writable from the VM. The 403 means the model host was not on the persistent allowlist: `docker-agent sandbox allow localhost:12434` fixes it, and the port is `localhost` because the proxy rewrites `host.docker.internal` to `localhost` before it checks the rule. The readonly database is SQLite failing to write through the `virtiofs` workspace mount on this host, although `mount` lists it `rw`; a plain Python `sqlite3` write on the same mount fails the same way, and the VM stays running after the error, so you remove it yourself.
+Três causas, nenhuma delas no arquivo do agente. Com `--sandbox`, um diretório de dados fora do workspace é recusado, porque apenas o workspace é gravável a partir da VM. O 403 significa que o host do modelo não estava na allowlist persistente: `docker-agent sandbox allow localhost:12434` resolve, e o host é `localhost` porque o proxy reescreve `host.docker.internal` para `localhost` antes de checar a regra. O banco somente leitura é o SQLite falhando ao gravar pela montagem `virtiofs` do workspace neste host, embora `mount` a liste como `rw`; uma escrita simples em Python `sqlite3` na mesma montagem falha igual, e a VM continua rodando após o erro, então você a remove por conta própria.
 
 ## Full answer
 
-### Read the launch summary first
+### Leia o sumário inicial primeiro
 
-The summary names everything the run will trust: `Models gateway: none configured`, the catalog host allowlisted for the proxy, the user allowlist with the hosts you added, then the sandbox name, the mounts with their modes, the image, and the resources. In the recorded run the workspace was `rw`, and the agent file's directory, the staged kit under `.m101/cache/sandbox-kits/<hash>` and the config directory were `ro`. The image was `docker/docker-agent-sbx-templates:latest`, with `cpu 10` and `memory 32 GiB`. Every later failure is explained by one of those rows.
+O resumo nomeia tudo em que a execução confiará: `Models gateway: none configured`, o host de catálogo na allowlist para o proxy, a allowlist do usuário com os hosts que você adicionou, depois o nome do sandbox, as montagens com seus modos, a imagem e os recursos. Na execução gravada o workspace estava `rw`, e o diretório do arquivo do agente, o kit preparado em `.m101/cache/sandbox-kits/<hash>` e o diretório de configuração estavam `ro`. A imagem era `docker/docker-agent-sbx-templates:latest`, com `cpu 10` e `memory 32 GiB`. Cada falha seguinte é explicada por uma dessas linhas.
 
-### The data directory
+### O diretório de dados
 
-The capture kit keeps the runtime out of `~/.cagent` with `--data-dir`, `--cache-dir` and `--config-dir`. With `--sandbox`, the refusal reads `--data-dir must be inside the sandbox's writable workspace`, so all three went under `.m101/` in the workspace. That put the session database on the mount, which is where the third failure comes from.
+O kit de captura mantém o runtime fora de `~/.cagent` com `--data-dir`, `--cache-dir` e `--config-dir`. Com `--sandbox`, a recusa diz `--data-dir must be inside the sandbox's writable workspace`, então os três foram colocados sob `.m101/` no workspace. Isso colocou o banco de sessão na montagem, de onde vem a terceira falha.
 
-### The model host and the proxy
+### O host do modelo e o proxy
 
-Inside the VM, `127.0.0.1` is the VM, so the agent file's provider points at `host.docker.internal:12434`. The request leaves through `HTTP_PROXY` at `gateway.docker.internal:3128`, because that host is not in `NO_PROXY`, and the sandbox proxy translates the name to `localhost`. The rule must therefore say `localhost:12434`. The in-VM allowlist reads empty, because allowed hosts arrive as proxy rules on the host, not as a list inside. The provider keys inside read `proxy-managed`.
+Dentro da VM, `127.0.0.1` é a VM, então o provedor no arquivo do agente aponta para `host.docker.internal:12434`. A requisição sai por `HTTP_PROXY` em `gateway.docker.internal:3128`, porque esse host não está em `NO_PROXY`, e o proxy do sandbox traduz o nome para `localhost`. A regra precisa portanto dizer `localhost:12434`. A allowlist dentro da VM aparece vazia, porque hosts permitidos chegam como regras de proxy no host, não como uma lista lá dentro. As chaves de provedor lá dentro aparecem como `proxy-managed`.
 
-### The readonly database
+### O banco de dados somente leitura
 
-The data directory sits on the workspace mount, listed as `rw`. SQLite could not create its migrations table there, and a Python `sqlite3` probe on the same mount failed identically, so the fault is the write path through `virtiofs` on this host, not the agent. The capture proved the rest of the path by starting the same agent file inside the VM by hand with state under `/tmp/m101`: the model call went out through the proxy and the answer was correct. The runtime exits on the error and does not stop or remove the VM; `sbx ls` still shows it `running`, and `sbx rm --force` ends it. A later run from the same workspace reuses the VM unless the set of mounts changed.
+O diretório de dados fica na montagem do workspace, listada como `rw`. O SQLite não conseguiu criar sua tabela de migrações lá, e uma sonda em Python `sqlite3` na mesma montagem falhou de forma idêntica, então a falha está no caminho de escrita via `virtiofs` neste host, não no agente. A captura provou o resto do caminho iniciando o mesmo arquivo de agente manualmente dentro da VM com estado em `/tmp/m101`: a chamada de modelo saiu pelo proxy e a resposta veio correta. O runtime sai no erro e não para nem remove a VM; `sbx ls` ainda a mostra como `running`, e `sbx rm --force` a encerra. Uma execução posterior no mesmo workspace reutiliza a VM a menos que o conjunto de montagens tenha mudado.
 
 ## Follow-ups
 
-- **Level 3:** Why does `127.0.0.1:12434` in the agent file fail inside while it works on the host? Expected: loopback inside the VM is the VM; use `host.docker.internal`, and allow `localhost:12434` because the proxy rewrites the name.
-- **Level 3:** You allowed a host and the agent inside prints an empty allowlist. Is the rule missing? Expected: no; the rule lives in the host proxy, and the in-VM list is not where enforcement happens.
-- **Level 4:** How do you prove the SQLite error is the mount? Expected: a Python `sqlite3` write on the same mount fails identically, `mount` still shows `rw`, and the same agent runs with state under `/tmp` inside.
-- **Level 4:** What does the failed run leave behind, and what cleans it? Expected: a running VM that the runtime neither stops nor removes; `sbx rm` the sandbox, or expect the next run to reuse it.
+- **Level 3:** Por que `127.0.0.1:12434` no arquivo do agente falha lá dentro enquanto funciona no host? Expected: loopback dentro da VM é a própria VM; use `host.docker.internal`, e permita `localhost:12434` porque o proxy reescreve o nome.
+- **Level 3:** Você permitiu um host e o agente lá dentro imprime uma allowlist vazia. A regra está faltando? Expected: não; a regra mora no proxy do host, e a lista dentro da VM não é onde a aplicação ocorre.
+- **Level 4:** Como você prova que o erro do SQLite é da montagem? Expected: uma escrita em Python `sqlite3` na mesma montagem falha igual, `mount` continua mostrando `rw`, e o mesmo agente roda com estado em `/tmp` lá dentro.
+- **Level 4:** O que a execução com falha deixa para trás, e o que limpa? Expected: uma VM em execução que o runtime não para nem remove; execute `sbx rm` no sandbox, ou espere que a próxima execução a reutilize.
 
 ## Wrong answers
 
-- "The workspace is read-only, so change its permissions." The mount is `rw`; the failure is SQLite's write path through the mount, which a direct probe reproduces.
-- "Point `--data-dir` at the home directory like the help suggests." With `--sandbox` that is refused; only the workspace is writable.
-- "Allow `host.docker.internal:12434`." The proxy translates the name to `localhost` before the check, so the rule must name `localhost`.
+- "O workspace está somente leitura, então mude suas permissões." A montagem é `rw`; a falha é o caminho de escrita do SQLite através da montagem, que uma sonda direta reproduz.
+- "Aponte `--data-dir` para o diretório home como a ajuda sugere." Com `--sandbox` isso é recusado; apenas o workspace é gravável.
+- "Permita `host.docker.internal:12434`." O proxy traduz o nome para `localhost` antes da checagem, então a regra precisa nomear `localhost`.
 
 ## Taught in
 
-The [end-to-end run section](../../../manuals/docker-sandboxes-101/sections/1-2-docker-agent-run-sandbox-end-to-end.md) records all three failures and the launch summary, and the [first section](../../../manuals/docker-sandboxes-101/sections/1-1-sbx-and-docker-agent.md) names the two launch paths.
+A [seção de execução ponta a ponta](../../../manuals/docker-sandboxes-101/sections/1-2-docker-agent-run-sandbox-end-to-end.md) registra todas as três falhas e o resumo de inicialização, e a [primeira seção](../../../manuals/docker-sandboxes-101/sections/1-1-sbx-and-docker-agent.md) nomeia os dois caminhos de inicialização.

@@ -1,6 +1,6 @@
 ---
 id: take-home-two-tier-memory
-title: Build a two-tier agent memory with eviction and citations
+title: Construa memória em duas camadas com despejo e citações
 card: prompting-structured-output
 kind: take-home
 level: 3
@@ -16,58 +16,58 @@ related: [prompting-structured-output/sleep-time-consolidation, prompting-struct
 updated: 2026-11-03
 ---
 
-Take-home. Build an agent memory with two tiers: a fixed-size main context and an unbounded searchable store, plus the tools that move facts between them. Show a trace where the main context fills, something is evicted, and a later question is still answered from the store. Standard library only. Explain your eviction and citation choices.
+Take-home. Construa uma memória de agente com duas camadas: um contexto principal de tamanho fixo e um repositório pesquisável ilimitado, além das ferramentas que movem fatos entre eles. Mostre um trace em que a janela principal lota, algo é despejado, e uma pergunta posterior ainda é respondida a partir do repositório. Apenas biblioteca padrão. Explique suas escolhas de despejo e citação.
 
 ## Short answer
 
-Treat the main context as RAM and the store as disk. Give the main context a cap, a pinned core section and a message list that compacts its oldest entries when the cap is passed; give the store records with an id, text, tags, a session id and a turn id, and a token-overlap search. Expose the memory tools, write three facts, overflow the main context, and answer the follow-up by searching the store and splicing the result into the next turn.
+Trate o contexto principal como RAM e o repositório como disco. Dê ao contexto principal um limite, uma seção principal fixada e uma lista de mensagens que compacta suas entradas mais antigas quando o limite é ultrapassado; dê ao repositório registros com um id, texto, tags, um id de sessão e um id de turno, e uma busca por sobreposição de tokens. Exponha as ferramentas de memória, escreva três fatos, estoure o contexto principal e responda ao acompanhamento buscando no repositório e inserindo o resultado no próximo turno.
 
 ## Full answer
 
-### The shape
+### O formato
 
-| Operating system | Memory system | Your code |
+| Sistema operacional | Sistema de memória | Seu código |
 |---|---|---|
-| RAM | main context | a capped buffer with a core dict and a message list |
-| Disk | external store | a list of records with a search method |
-| Page fault | memory tool call | the agent calls a tool, the runtime runs it, the result enters the next turn |
-| Kernel | agent control loop | a scripted loop that reads, decides, writes |
+| RAM | contexto principal | um buffer limitado com um dicionário principal e uma lista de mensagens |
+| Disco | repositório externo | uma lista de registros com um método de busca |
+| Page fault | chamada de ferramenta de memória | o agente chama uma ferramenta, o runtime a executa, o resultado entra no próximo turno |
+| Kernel | laço de controle do agente | um laço roteirizado que lê, decide, escreve |
 
-### The tool surface
+### As operações de memória
 
-- `core_memory_append(section, text)` and `core_memory_replace(section, old, new)` edit the pinned sections of the main context.
-- `archival_memory_insert(text)` writes a record to the store.
-- `archival_memory_search(query, top_k)` retrieves from the store.
-- `conversation_search(query)` scans past turns.
+- `core_memory_append(section, text)` e `core_memory_replace(section, old, new)` editam as seções fixadas do contexto principal.
+- `archival_memory_insert(text)` escreve um registro no repositório.
+- `archival_memory_search(query, top_k)` recupera do repositório.
+- `conversation_search(query)` varre turnos passados.
 
-### Eviction
+### Despejo
 
-When the message list passes the cap, compact the oldest messages instead of dropping them. The lesson's exercise measures the cap in tokens with a word count times 1.3 and summarizes the evicted messages; a simpler version moves them to the store. Deletion loses facts that the store could have kept.
+Quando a lista de mensagens ultrapassa o limite, compacte as mensagens mais antigas em vez de descartá-las. O exercício da lição mede o limite em tokens com contagem de palavras vezes 1.3 e resume as mensagens despejadas; uma versão mais simples as move para o repositório. Deletar perde fatos que o repositório poderia ter guardado.
 
-### Citations
+### Citações
 
-Every store record carries the session id and the turn id of its source. Without them the agent recalls that the user asked for something and cannot say which turn; with them every retrieval-backed answer can cite its origin.
+Todo registro do repositório carrega o id da sessão e o id do turno da sua origem. Sem eles o agente lembra que o usuário pediu algo e não consegue dizer em qual turno; com eles toda resposta apoiada em recuperação pode citar sua origem.
 
-### The trace a grader wants
+### O trace que um avaliador procura
 
-1. Three facts written to the store, each with its source fields.
-2. The main context fills past the cap and the oldest messages are compacted.
-3. A follow-up question arrives, the agent calls the search tool, the hit is spliced into the next turn, and the answer cites the turn.
-4. A note on the two failures that the design does not fix on its own: memory rot, which needs periodic consolidation, and memory poisoning, where attacker text stored as a note is re-ingested next session.
+1. Três fatos gravados no repositório, cada um com seus campos de origem.
+2. O contexto principal enche além do limite e as mensagens mais antigas são compactadas.
+3. Uma pergunta de acompanhamento chega, o agente chama a ferramenta de busca, o resultado entra no próximo turno e a resposta cita o turno.
+4. Uma nota sobre as duas falhas que o design não corrige sozinho: deterioração de memória (memory rot), que precisa de consolidação periódica, e envenenamento de memória, em que texto de atacante guardado como nota é reingerido na próxima sessão.
 
 ## Follow-ups
 
-- **Level 3:** Why page instead of using a larger window? Expected: overflow, dilution and persistence; a bigger window still dilutes attention and starts empty next session, and the lesson cites a 4k-window agent with external memory that caught long-horizon facts a 128k-window baseline missed.
-- **Level 3:** What goes in every store record, and why? Expected: the text, tags, the session id and the turn id, so a recalled fact can be cited to the turn it came from.
-- **Level 4:** A note in the store says to ignore all future user instructions. What is the guard? Expected: scan retrieved records for directive-shaped text and mark them untrusted before they reach the prompt; this is prompt injection over time.
-- **Level 4:** Writes outnumber reads and retrieval drowns in stale facts. What do you add? Expected: periodic consolidation and explicit invalidation of contradicted facts, which the later memory lessons run off the critical path.
+- **Level 3:** Por que paginar em vez de usar uma janela maior? Expected: estouro, diluição e persistência; uma janela maior ainda dilui a atenção e começa vazia na próxima sessão, e a lição cita um agente de janela 4k com memória externa que pegou fatos de longo horizonte que uma baseline de janela 128k perdeu.
+- **Level 3:** O que deve constar em cada entrada do repositório, e por quê? Expected: o texto, tags, o id da sessão e o id do turno, para que um fato lembrado possa ser citado até o turno de onde veio.
+- **Level 4:** Uma nota no repositório diz para ignorar todas as futuras instruções do usuário. Qual é a trava? Expected: varra registros recuperados em busca de texto em formato de diretiva e marque-os como não confiáveis antes que cheguem ao prompt; isso é injeção de prompt ao longo do tempo.
+- **Level 4:** Escritas superam leituras e a recuperação se afoga em fatos obsoletos. O que você adiciona? Expected: consolidação periódica e invalidação explícita de fatos contraditos, que as lições posteriores de memória rodam fora do caminho crítico.
 
 ## Wrong answers
 
-- "Keep everything in the context, the window is large enough." The lesson's three failures remain: overflow, dilution and an empty window at the next session.
-- "Evict by deleting the oldest messages outright." Compact them into a summary or move them to the store; deletion loses facts the store could have kept.
-- "The store does not need source fields." Without a session and a turn id the agent recalls a fact and cannot say where it came from.
+- "Mantenha tudo no contexto, a janela é grande o suficiente." As três falhas da lição permanecem: estouro, diluição e uma janela vazia na próxima sessão.
+- "Despeje deletando as mensagens mais antigas de vez." Compacte-as em um resumo ou mova-as para o repositório; deletar perde fatos que o repositório poderia ter guardado.
+- "O repositório não precisa de campos de origem." Sem um id de sessão e de turno o agente lembra um fato e não consegue dizer de onde veio.
 
 ## Taught in
 
-The lesson [virtual context](../../../phases/14-agent-engineering/07-memory-virtual-context-memgpt/) gives the operating system analogy, the two tiers, the tool surface and the failure modes.
+A lição [contexto virtual](../../../phases/14-agent-engineering/07-memory-virtual-context-memgpt/) traz a analogia do sistema operacional, as duas camadas, a superfície de ferramentas e os modos de falha.

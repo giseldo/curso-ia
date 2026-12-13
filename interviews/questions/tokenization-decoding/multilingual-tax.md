@@ -1,6 +1,6 @@
 ---
 id: multilingual-tax
-title: The same prompt costs more tokens in Korean
+title: O mesmo prompt custa mais tokens em coreano
 card: tokenization-decoding
 kind: concept
 level: 1
@@ -16,50 +16,50 @@ related: [tokenization-decoding/vocab-size-tradeoff]
 updated: 2026-11-03
 ---
 
-A customer in Korea reports that the same prompt uses up far more of the context window than the English version, and the bill is higher too. Why does this happen, and what does a model builder do about it?
+Um cliente na Coreia relata que o mesmo prompt consome muito mais da janela de contexto do que a versão em inglês, e a fatura também vem mais alta. Por que isso acontece e como quem desenvolve o modelo resolve isso?
 
 ## Short answer
 
-The vocabulary was trained on English-heavy text, so its merges cover English and other scripts fall back to short pieces or raw bytes. Korean averages 2 to 3 tokens per word on an older vocabulary, and non-Latin text can cost 5 to 10 times more tokens than English for the same meaning; a Chinese character is 3 bytes in UTF-8, so without merges each character is several tokens. The builder's fix is a larger vocabulary trained on multilingual data, which is why one model family grew its vocabulary from 32K to 128K.
+O vocabulário foi treinado em texto pesado em inglês, então seus merges cobrem o inglês e outras escritas recorrem a pedaços curtos ou bytes brutos. O coreano tem média de 2 a 3 tokens por palavra em um vocabulário mais antigo, e texto não latino pode custar de 5 a 10 vezes mais tokens que o inglês para o mesmo significado; um caractere chinês tem 3 bytes em UTF-8, então sem merges cada caractere vira vários tokens. A correção de quem constrói o modelo é um vocabulário maior treinado em dados multilíngues, razão pela qual uma família de modelos aumentou seu vocabulário de 32K para 128K.
 
 ## Full answer
 
-### Where the tokens go
+### Para onde vão os tokens
 
-A byte-level tokenizer never fails, but it only compresses what it has merges for. Each Chinese character is 3 bytes, Japanese characters are 3 to 4 bytes, an emoji is 4 bytes and can take 5 tokens. If the training corpus held little of a script, the merge table has few pieces for it, and the text stays close to one token per byte.
+Tokenizadores em nível de byte nunca falham, mas só comprimem aquilo para o que têm merges. Cada caractere chinês tem 3 bytes, caracteres japoneses têm de 3 a 4 bytes, um emoji tem 4 bytes e pode levar 5 tokens. Se o corpus de treino continha pouco de uma escrita, a tabela de merges tem poucos pedaços para ela, e o texto permanece perto de um token por byte.
 
-### What the customer feels
+### O que o cliente sente
 
-- The context window is a token budget, so the same document fits less often.
-- Pricing is per token, so the same request costs more.
-- Latency is per generated token, so answers in that script are slower.
+- A janela de contexto é um orçamento de tokens, então o mesmo documento cabe com menos frequência.
+- A cobrança é por token, então a mesma requisição custa mais.
+- A latência é por token gerado, então respostas naquela escrita são mais lentas.
 
-The lesson's phrase is that a user of such a script effectively has a context window half the size of an English user's.
+A expressão da lição é que um usuário de tal escrita tem, na prática, uma janela de contexto com metade do tamanho da de um usuário de inglês.
 
-### What the builder does
+### O que quem constrói o modelo faz
 
-1. Train the vocabulary on a corpus that mirrors the target language mix.
-2. Grow the vocabulary so that more merges serve non-Latin scripts; the move from 32K to 128K in one family was made mainly for this.
-3. Train with a library that works on raw text without pre-tokenization, so scripts without spaces segment well.
-4. Measure fertility per language and report it with the model.
+1. Treina o vocabulário em um corpus que espelha o mix alvo de idiomas.
+2. Aumenta o vocabulário para que mais merges atendam escritas não latinas; a mudança de 32K para 128K em uma família foi feita principalmente por isso.
+3. Treina com uma biblioteca que opera em texto bruto sem pré-tokenização, para que escritas sem espaços segmentem bem.
+4. Mede a fertilidade por idioma e a publica junto ao modelo.
 
-### How to measure it
+### Como medir
 
-Take the same 10 meaning-aligned sentences in English, Spanish, Chinese, Korean and Arabic, from one parallel corpus, tokenize each with the candidate vocabulary, and compare the average tokens per character. The ratios are the tax; with sentences that do not match, report them as a spot check only.
+Pegue as mesmas 10 frases alinhadas em significado em inglês, espanhol, chinês, coreano e árabe, de um único corpus paralelo, tokenize cada uma com o vocabulário candidato e compare a média de tokens por caractere. As razões são a taxa; com frases que não correspondem, reporte-as apenas como verificação pontual.
 
 ## Follow-ups
 
-- **Level 1:** Define fertility in one sentence. Expected: the average number of tokens the tokenizer produces per word, where higher means the model works harder for the same text.
-- **Level 2:** How do you measure the tax for a new vocabulary? Expected: tokenize matched sentences in several languages and compare tokens per character or per word.
-- **Level 2:** Why does a larger vocabulary help scripts other than English? Expected: more merges can be spent on their byte patterns, so each character or word needs fewer tokens.
-- **Level 3:** What does the tax do to a product's cost model? Expected: per-token pricing and per-token latency scale with the token count, so the same feature costs more and runs slower in affected languages, and the context budget shrinks.
+- **Level 1:** Defina fertilidade em uma frase. Expected: o número médio de tokens que o tokenizer produz por palavra, onde maior significa que o modelo trabalha mais para o mesmo texto.
+- **Level 2:** Como você mede a taxa para um novo vocabulário? Expected: tokenize frases pareadas em vários idiomas e compare tokens por caractere ou por palavra.
+- **Level 2:** Por que um vocabulário maior ajuda outras escritas além do inglês? Expected: mais merges podem ser gastos em seus padrões de bytes, então cada caractere ou palavra precisa de menos tokens.
+- **Level 3:** O que essa taxa faz com o modelo de custos de um produto? Expected: preço por token e latência por token escalam com a contagem de tokens, então o mesmo recurso custa mais e roda mais devagar nos idiomas afetados, e o orçamento de contexto encolhe.
 
 ## Wrong answers
 
-- "Korean is harder for the model to understand." The model sees ids; the extra cost comes from the tokenizer's merges, not from the language.
-- "Use a character-level tokenizer for Korean." Characters make every sequence longer; the fix is merges that cover the script.
-- "The model has a smaller context window for Korean." The window is the same number of tokens; the tokenizer spends more of them per word.
+- "O coreano é mais difícil para o modelo entender." O modelo vê ids; o custo extra vem dos merges do tokenizer, não do idioma.
+- "Use um tokenizer em nível de caractere para o coreano." Caracteres deixam toda sequência mais longa; a correção são merges que cubram a escrita.
+- "O modelo tem uma janela de contexto menor para o coreano." A janela tem o mesmo número de tokens; o tokenizer gasta mais deles por palavra.
 
 ## Taught in
 
-The [tokenizers lesson](../../../phases/10-llms-from-scratch/01-tokenizers/) names the multilingual tax, the [subword lesson](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) lists the pitfalls, and the [tokenizer build lesson](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) gives the byte counts per script.
+A [lição de tokenizers](../../../phases/10-llms-from-scratch/01-tokenizers/) nomeia a taxa multilíngue, a [lição de subpalavras](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) lista as armadilhas, e a [lição de construção de tokenizer](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) traz as contagens de bytes por escrita.

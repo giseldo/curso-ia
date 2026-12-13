@@ -1,6 +1,6 @@
 ---
 id: sft-loss-mask
-title: Why the SFT loss skips the instruction tokens
+title: Por que a loss de SFT pula os tokens da instrução
 card: post-training
 kind: concept
 level: 1
@@ -16,43 +16,43 @@ related: [post-training/sft-data-quality-wins, post-training/sft-learning-rate-g
 updated: 2026-11-03
 ---
 
-You fine-tune a base model so that it follows instructions. A teammate's training loop computes cross-entropy on every token of each sequence, the instruction tokens included. Is that a problem? What do you change, and why?
+Você faz fine-tuning de um modelo base para que ele siga instruções. O loop de treino de um colega calcula cross-entropy em todo token de cada sequência, incluindo os tokens da instrução. Isso é um problema? O que você muda e por quê?
 
 ## Short answer
 
-Yes. Count the loss only on the answer tokens. The user always provides the instruction at inference time, so a gradient on it teaches the model to write questions, not to answer them. Set the label of every instruction position, every padding position and the answer boundary token to the ignore index, so they add no loss and no gradient.
+Sim. Conte a loss apenas nos tokens da resposta. O usuário sempre fornece a instrução na inferência, então um gradiente sobre ela ensina o modelo a escrever perguntas, não a respondê-las. Defina o rótulo de toda posição de instrução, toda posição de padding e do token de fronteira da resposta como o índice de ignorar, para que não adicionem loss nem gradiente.
 
 ## Full answer
 
-### What the mask does
+### O que a máscara faz
 
-Each SFT example is one sequence: the instruction, a boundary token, and the answer. The model still sees the whole sequence in the forward pass, so attention can read the instruction. The loss counts only the positions after the boundary. In PyTorch you copy `input_ids` into `labels` and overwrite the instruction, the boundary and the padding positions with `-100`, the default `ignore_index` of `cross_entropy`. Apply the shift by one position first, then the mask, so the mask lands on the right targets.
+Cada exemplo de SFT é uma sequência: a instrução, um token de fronteira e a resposta. O modelo ainda vê a sequência inteira no forward pass, então a atenção consegue ler a instrução. A loss conta apenas as posições após a fronteira. Em PyTorch você copia `input_ids` para `labels` e sobrescreve a instrução, a fronteira e as posições de padding com `-100`, o `ignore_index` padrão de `cross_entropy`. Aplique o deslocamento de uma posição primeiro, depois a máscara, para que a máscara caia nos alvos certos.
 
-### Why it is not a polish
+### Por que não é apenas acabamento
 
-Two things go wrong without the mask. First, the model spends capacity on text that the user always provides. Second, the instruction positions usually outnumber the answer positions, so the answer loss is a small part of the gradient sum. The effective learning rate on the part you care about is lower than the one you set.
+Duas coisas dão errado sem a máscara. Primeiro, o modelo gasta capacidade em texto que o usuário sempre fornece. Segundo, as posições da instrução geralmente superam em número as posições da resposta, então a loss da resposta é uma parcela pequena da soma de gradientes. A taxa de aprendizado efetiva na parte que importa fica menor do que a que você definiu.
 
-### Divide by the right count
+### Divida pela contagem certa
 
-Average the masked loss over the number of answer tokens, not over the sequence length. A long instruction would otherwise dilute the signal from a short answer.
+Faça a média da loss mascarada sobre o número de tokens da resposta, não sobre o comprimento da sequência. Uma instrução longa diluiria o sinal de uma resposta curta caso contrário.
 
-### Several turns
+### Vários turnos
 
-With several assistant turns in one conversation, the mask is one for every assistant turn and zero for every user turn. Print the token column next to the label column for one example before you train.
+Com vários turnos de assistente em uma conversa, a máscara é um para todo turno de assistente e zero para todo turno de usuário. Imprima a coluna de tokens ao lado da coluna de rótulos para um exemplo antes de treinar.
 
 ## Follow-ups
 
-- **Level 1:** Which positions get the ignore index? Expected: the instruction, the padding, and the boundary token itself; the model predicts what follows the boundary, not the boundary.
-- **Level 2:** Why does the model still need the instruction in the forward pass? Expected: the answer is conditioned on it through attention; the mask removes its loss, not its context.
-- **Level 2:** How do you check the mask before a long run? Expected: print the tokens next to the labels for one example and confirm that only answer positions carry real labels, after the shift.
-- **Level 3:** A base model given a question keeps writing more questions. What does SFT change, and what does it not change? Expected: it teaches the conversation pattern, so the model answers after the response marker; it adds no facts, those come from pretraining.
+- **Level 1:** Quais posições recebem o índice de ignorar? Expected: a instrução, o padding e o próprio token de fronteira; o modelo prevê o que vem depois da fronteira, não a fronteira.
+- **Level 2:** Por que o modelo ainda precisa da instrução no forward pass? Expected: a resposta é condicionada nela pela atenção; a máscara remove a loss dela, não o contexto dela.
+- **Level 2:** Como você verifica a máscara antes de uma execução longa? Expected: imprima os tokens ao lado dos rótulos para um exemplo e confirme que apenas posições da resposta carregam rótulos reais, após o deslocamento.
+- **Level 3:** Um modelo base que recebe uma pergunta continua escrevendo mais perguntas. O que o SFT muda e o que ele não muda? Expected: ele ensina o padrão de conversa, para que o modelo responda após o marcador de resposta; ele não adiciona fatos, esses vêm do pré-treino.
 
 ## Wrong answers
 
-- "The loss on the instruction is extra signal, so keep it." It trains the model to generate instructions, and it shrinks the share of the gradient that comes from the answer.
-- "Divide the masked loss by the sequence length." A long instruction then dilutes the answer signal; divide by the number of answer tokens.
-- "Keep the loss on the response marker, so the model learns to emit it." The marker is part of the prompt template; the prompt provides it, and the model predicts what follows it.
+- "A loss na instrução é sinal extra, então mantenha." Ela treina o modelo para gerar instruções e encolhe a parcela do gradiente que vem da resposta.
+- "Divida a loss mascarada pelo comprimento da sequência." Uma instrução longa então dilui o sinal da resposta; divida pelo número de tokens da resposta.
+- "Mantenha a loss no marcador de resposta, para o modelo aprender a emiti-lo." O marcador faz parte do template do prompt; o prompt o fornece, e o modelo prevê o que vem depois dele.
 
 ## Taught in
 
-The [SFT lesson](../../../phases/10-llms-from-scratch/06-instruction-tuning-sft/) builds the loss mask in numpy, and the [capstone SFT lesson](../../../phases/19-capstone-projects/39-instruction-tuning-sft/) builds the collate function with the ignore index.
+A [lição de SFT](../../../phases/10-llms-from-scratch/06-instruction-tuning-sft/) constrói a máscara de loss em numpy, e a [lição de SFT do capstone](../../../phases/19-capstone-projects/39-instruction-tuning-sft/) constrói a função de collate com o índice de ignorar.

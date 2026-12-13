@@ -1,6 +1,6 @@
 ---
 id: temperature-knob
-title: What temperature does to sampling
+title: O que a temperatura faz com a amostragem
 card: coding
 kind: concept
 level: 1
@@ -16,50 +16,50 @@ related: [coding/top-k-then-sample, coding/top-p-crossing-token]
 updated: 2026-11-03
 ---
 
-Write the one line that applies a sampling temperature to a vector of logits, then tell me what happens to the distribution as the temperature goes toward zero, equals one, and goes above one.
+Escreva a única linha que aplica uma temperatura de amostragem a um vetor de logits, depois diga o que acontece com a distribuição quando a temperatura vai para zero, é igual a um e passa de um.
 
 ## Short answer
 
-Divide the logits by the temperature before the softmax. Near zero the division stretches the gaps between logits, so the largest one takes almost all the mass and sampling becomes greedy. At one the model's own distribution is used, and above one the gaps shrink, the distribution flattens, and rare tokens are drawn more often.
+Divida os logits pela temperatura antes do softmax. Perto de zero a divisão estica as diferenças entre logits, então o maior toma quase toda a massa e a amostragem vira gulosa. Em um usa-se a própria distribuição do modelo, e acima de um as diferenças encolhem, a distribuição achata e tokens raros são sorteados com mais frequência.
 
 ## Full answer
 
-### The line
+### A linha
 
 ```python
 probs = softmax(logits / temperature)
 ```
 
-The order matters in a full sampler: the generation loop reads the final position's logits, divides by the temperature, applies any top-k or top-p filter, takes the softmax, and draws one token.
+A ordem importa em um amostrador completo: o loop de geração lê os logits da posição final, divide pela temperatura, aplica qualquer filtro top-k ou top-p, calcula o softmax e sorteia um token.
 
-### Three regimes
+### Três regimes
 
-| Temperature | Effect on the gaps between logits | Behavior |
+| Temperatura | Efeito nas diferenças entre logits | Comportamento |
 |---|---|---|
-| Toward zero | Gaps grow without bound | Argmax; the same token every time |
-| Equal to one | Unchanged | The model's natural distribution |
-| Above one | Gaps shrink | Flatter distribution, more surprise, more errors |
+| Tendendo a zero | Diferenças crescem sem limite | Argmax; o mesmo token toda vez |
+| Igual a um | Inalteradas | A distribuição natural do modelo |
+| Acima de um | Diferenças encolhem | Distribuição mais plana, mais surpresa, mais erros |
 
-### Why division and not multiplication
+### Por que divisão e não multiplicação
 
-Multiplying the logits by the temperature does the opposite of what people expect: a higher value sharpens the distribution. The practice lab has a mutant that makes this mistake, and the sign of the effect is the first thing its tests check.
+Multiplicar os logits pela temperatura faz o oposto do que as pessoas esperam: um valor maior aguça a distribuição. O laboratório de prática tem um mutante que comete esse erro, e o sinal do efeito é a primeira coisa que seus testes verificam.
 
-### Reading the effect
+### Lendo o efeito
 
-Two measurements show what a temperature did: the probability of the top token, and the entropy of the distribution. As the temperature rises the top probability falls and the entropy rises. A sweep over temperatures on fixed logits makes both curves visible without a model in the loop.
+Duas medições mostram o que uma temperatura fez: a probabilidade do token de topo e a entropia da distribuição. Conforme a temperatura sobe, a probabilidade de topo cai e a entropia sobe. Uma varredura de temperaturas em logits fixos torna ambas as curvas visíveis sem um modelo no loop.
 
 ## Follow-ups
 
-- **Level 1:** Why does temperature zero need a special case in code? Expected: division by zero; implement it as argmax rather than dividing.
-- **Level 2:** A product wants deterministic output. Is temperature zero enough? Expected: it removes sampling randomness, but ties and numeric differences across batches can still change the argmax.
-- **Level 2:** How does temperature interact with a top-p cutoff? Expected: the cutoff must run on the temperature-scaled probabilities, otherwise it cuts the distribution at temperature one and the setting does less than expected.
+- **Level 1:** Por que temperatura zero precisa de um caso especial em código? Expected: divisão por zero; implemente como argmax em vez de dividir.
+- **Level 2:** Um produto quer saída determinística. Temperatura zero basta? Expected: ela remove aleatoriedade da amostragem, mas empates e diferenças numéricas entre batches ainda podem mudar o argmax.
+- **Level 2:** Como a temperatura interage com um corte top-p? Expected: o corte precisa rodar nas probabilidades escaladas pela temperatura; caso contrário, corta a distribuição na temperatura um e o ajuste faz menos que o esperado.
 
 ## Wrong answers
 
-- "Temperature scales the probabilities after the softmax." Scaling probabilities and renormalizing changes nothing; the division happens on the logits.
-- "A higher temperature makes the model smarter." It only flattens the distribution, which trades repetition for more mistakes.
-- "Temperature one means no sampling." It means sampling from the unchanged distribution; greedy is temperature zero or argmax.
+- "A temperatura escala as probabilidades após o softmax." Escalar probabilidades e renormalizar não muda nada; a divisão acontece nos logits.
+- "Uma temperatura maior deixa o modelo mais inteligente." Ela apenas achata a distribuição, o que troca repetição por mais erros.
+- "Temperatura um significa sem amostragem." Significa amostrar da distribuição inalterada; guloso é temperatura zero ou argmax.
 
 ## Taught in
 
-The [GPT assembly lesson](../../../phases/19-capstone-projects/35-gpt-model-assembly/) describes the three temperature regimes in its generation loop, and the [temperature lab](../../../practice/lab-sampling-temperature/) sweeps them on fixed logits.
+A [lição de montagem do GPT](../../../phases/19-capstone-projects/35-gpt-model-assembly/) descreve os três regimes de temperatura no loop de geração, e o [laboratório de temperatura](../../../practice/lab-sampling-temperature/) faz a varredura deles em logits fixos.

@@ -1,6 +1,6 @@
 ---
 id: wilson-or-bootstrap
-title: Error bars for a pass rate and for a mean
+title: Barras de erro para taxa de aprovação e para média
 card: evaluation
 kind: concept
 level: 3
@@ -16,43 +16,43 @@ related: [evaluation/fifty-cases-is-not-enough]
 updated: 2026-11-03
 ---
 
-Your eval report shows two kinds of numbers: a pass rate, which is the share of cases that scored 4 or more, and a mean judge score on a 1 to 5 scale. A reviewer asks for error bars on both. Which interval do you use for each, and why not the same one?
+Seu relatório de eval mostra dois tipos de números: uma taxa de aprovação, que é a parcela de casos com nota 4 ou mais, e uma nota média de juiz em uma escala de 1 a 5. Um revisor pede barras de erro nos dois. Qual intervalo você usa para cada um e por que não o mesmo?
 
 ## Short answer
 
-Use a Wilson interval for the pass rate and a bootstrap interval for the mean score. A pass rate is a proportion, and the Wilson interval stays correct at small samples and near zero or one, where the normal approximation breaks. A mean of ordinal judge scores has no clean closed form, and the bootstrap resamples the scores with replacement and works with any distribution.
+Use um intervalo de Wilson para a taxa de aprovação e um intervalo de bootstrap para a nota média. Uma taxa de aprovação é uma proporção, e o intervalo de Wilson permanece correto em amostras pequenas e perto de zero ou um, onde a aproximação normal quebra. Uma média de notas ordinais de juiz não tem forma fechada limpa, e o bootstrap reamostra as notas com reposição e funciona com qualquer distribuição.
 
 ## Full answer
 
-### The Wilson interval
+### O intervalo de Wilson
 
 ```text
 center = (p + z^2 / (2n)) / (1 + z^2 / n)
 spread = z * sqrt( (p (1 - p) + z^2 / (4n)) / n ) / (1 + z^2 / n)
 ```
 
-With z at 1.96 for 95 percent. The center moves toward one half when n is small, and the bounds are clamped to zero and one. At 50 cases and 90 percent accuracy it gives 78 to 97 percent. The normal interval would give bounds that can leave the unit range and a width that is wrong at the extremes.
+Com z igual a 1.96 para 95 por cento. O centro se move em direção a metade quando n é pequeno, e os limites são restringidos entre zero e um. Em 50 casos e 90 por cento de acurácia ele dá 78 a 97 por cento. O intervalo normal daria limites que podem sair do intervalo unitário e uma largura errada nos extremos.
 
-### The bootstrap interval
+### O intervalo de bootstrap
 
-Resample the n scores with replacement, compute the mean, repeat a thousand times, sort the means and read the percentiles at alpha over two from each end. It assumes only that the sample represents the population. It cannot repair a biased or tiny sample, and it costs compute rather than algebra.
+Reamostre as n notas com reposição, calcule a média, repita mil vezes, ordene as médias e leia os percentis em alfa sobre dois de cada ponta. Ele assume apenas que a amostra representa a população. Ele não consegue consertar uma amostra enviesada ou minúscula, e custa computação em vez de álgebra.
 
-### Comparing two runs
+### Comparando duas execuções
 
-Neither interval compares two systems by itself. For two prompt versions that ran on the same cases, build the interval on the paired per case difference, by bootstrap over cases or a paired test. Two separate intervals that overlap do not prove equality, and two that do not overlap are not needed to prove a difference.
+Nenhum dos dois intervalos compara dois sistemas por si só. Para duas versões de prompt que rodaram nos mesmos casos, construa o intervalo na diferença pareada por caso, por bootstrap sobre os casos ou por um teste pareado. Dois intervalos separados que se sobrepõem não provam igualdade, e dois que não se sobrepõem não são necessários para provar uma diferença.
 
 ## Follow-ups
 
-- **Level 3:** What goes wrong with a plus or minus one standard error interval on a proportion? Expected: at small n or near zero or one it gives bounds outside the unit range and the wrong width; Wilson corrects both.
-- **Level 3:** What does a bootstrap assume? Expected: that the sample represents the population; it needs no distribution shape, but it cannot fix a biased or tiny sample.
-- **Level 4:** Two prompt versions ran on the same 200 cases. Which interval decides? Expected: an interval on the paired per case difference; two overlapping intervals do not prove equality.
+- **Level 3:** O que dá errado com um intervalo de mais ou menos um erro padrão em uma proporção? Expected: em n pequeno ou perto de zero ou um ele gera limites fora do intervalo unitário e a largura errada; Wilson corrige ambos.
+- **Level 3:** O que o bootstrap assume? Expected: que a amostra representa a população; ele não precisa de formato de distribuição, mas não corrige amostra enviesada ou minúscula.
+- **Level 4:** Duas versões de prompt rodaram nos mesmos 200 casos. Qual intervalo decide? Expected: um intervalo na diferença pareada por caso; dois intervalos sobrepostos não provam igualdade.
 
 ## Wrong answers
 
-- "Plus or minus the standard error is fine." The normal interval fails at small samples and extreme proportions, exactly where releases are decided.
-- "Bootstrap works for the pass rate too, so use it everywhere." It works, but Wilson is closed form, cheap and built for proportions; keep the code auditable.
-- "Overlapping intervals mean no difference." Two separate intervals can overlap while the paired difference excludes zero; compare the difference.
+- "Mais ou menos o erro padrão está ótimo." O intervalo normal falha em amostras pequenas e proporções extremas, exatamente onde lançamentos são decididos.
+- "Bootstrap funciona para a taxa de aprovação também, então use em tudo." Funciona, mas Wilson tem forma fechada, é barato e foi feito para proporções; mantenha o código auditável.
+- "Intervalos sobrepostos significam nenhuma diferença." Dois intervalos separados podem se sobrepor enquanto a diferença pareada exclui zero; compare a diferença.
 
 ## Taught in
 
-The [evaluation and testing lesson](../../../phases/11-llm-engineering/10-evaluation/) builds the Wilson and the bootstrap interval and explains when each applies.
+A [lição de avaliação e testes](../../../phases/11-llm-engineering/10-evaluation/) constrói o intervalo de Wilson e o de bootstrap e explica quando cada um se aplica.

@@ -1,6 +1,6 @@
 ---
 id: retire-a-rule
-title: Decide what to delete from a bloated instruction file
+title: Decida o que apagar de um arquivo de instruções inchado
 card: behavioral
 kind: tradeoff
 level: 3
@@ -16,52 +16,52 @@ related: [behavioral/correction-to-control, behavioral/feedback-ratchet-owner]
 updated: 2026-11-03
 ---
 
-A team's agent instruction file has grown for a year. Rules contradict each other, the context is heavy, and nobody remembers why half of them exist. You are asked to clean it up. How do you decide what stays, what goes, and what you will not touch yet?
+O arquivo de diretrizes de agente de um time cresceu por um ano. Regras se contradizem, o contexto ficou pesado e ninguém lembra por que metade delas existe. Pediram para você limpá-lo. Como você decide o que fica, o que sai e no que você ainda não mexe?
 
 ## Short answer
 
-Every control needs a retirement condition, and retirement needs evidence like any other change. I review each rule against four questions: did the architecture or workflow it protected change, did a stronger executable control replace it, has the failure stayed away across a meaningful window, and does the rule block legitimate work more often than it prevents harm. A rule that passes none of those stays, and a rule I cannot trace to a cause gets an owner and a review date before it gets deleted.
+Todo controle precisa de uma condição de aposentadoria, e aposentar exige evidência como qualquer outra mudança. Eu reviso cada regra contra quatro perguntas: a arquitetura ou fluxo protegido mudou, um controle executável mais forte a substituiu, a falha ficou ausente por uma janela significativa e a regra bloqueia trabalho legítimo com mais frequência do que previne dano. Uma regra que não passa em nenhuma delas fica, e uma regra que não consigo rastrear até uma causa ganha um dono e uma data de revisão antes de ser apagada.
 
 ## Full answer
 
-### Why the file grew
+### Por que o arquivo cresceu
 
-Each rule was a correction promoted into prose. Prose is the weakest durable layer. Over a year the rules encoded a system that no longer exists, started to conflict, and now consume context on every run. The goal is not the longest instruction file. It is the smallest system that preserves hard-won judgment.
+Cada regra foi uma correção promovida para prosa. Prosa é a camada durável mais fraca. Ao longo de um ano as regras codificaram um sistema que não existe mais, passaram a conflitar e agora consomem contexto em toda execução. O objetivo não é o arquivo de instruções mais longo. É o menor sistema que preserva o julgamento duramente conquistado.
 
-### The review
+### A revisão
 
-| Question | If yes |
+| Pergunta | Se sim |
 |---|---|
-| Did the architecture or workflow change? | The rule protects a system that is gone; retire it |
-| Did a type, a test or a permission replace it? | Delete the prose and keep the executable control |
-| Has the failure not recurred across the window? | Retire it, and note the window as the evidence |
-| Does it block legitimate work more than it prevents harm? | Rewrite it narrower or retire it |
+| A arquitetura ou o fluxo mudou? | A regra protege um sistema que acabou; aposente-a |
+| Um tipo, teste ou permissão a substituiu? | Apague a prosa e mantenha o controle executável |
+| A falha não recorreu ao longo da janela? | Aposente-a, e anote a janela como evidência |
+| Ela bloqueia trabalho legítimo mais que previne dano? | Reescreva mais estreita ou aposente-a |
 
-### Replace before delete
+### Substitua antes de apagar
 
-For a rule that still protects a real risk, the better move is often promotion rather than retirement: a prose rule about output shape becomes an example plus a validator, a prose rule about files becomes a scope policy. I delete the sentence only after proving the stronger control exists and fires.
+Para uma regra que ainda protege um risco real, o melhor passo costuma ser promoção em vez de aposentadoria: uma regra em prosa sobre formato de saída vira exemplo mais validador, uma regra em prosa sobre arquivos vira política de escopo. Só apago a frase depois de provar que o controle mais forte existe e dispara.
 
-### What I do not touch yet
+### No que eu ainda não mexo
 
-A rule with no recorded cause and no owner is a gap in the record, not a candidate for deletion. I give it an owner and a review date, and I look for the correction that created it. Deleting it because it feels old is the mistake the lesson warns against.
+Uma regra sem causa registrada e sem dono é uma lacuna no registro, não candidata à exclusão. Eu dou a ela um dono e uma data de revisão, e procuro a correção que a criou. Apagá-la só porque parece velha é o erro contra o qual a lição alerta.
 
-### Guard against regrowth
+### Proteja contra novo crescimento
 
-Every new control gets an owner, a verification, a review or expiry window and a retirement condition when it is created. Without that, the file fills again in a year.
+Todo novo controle ganha dono, verificação, janela de revisão ou expiração e condição de aposentadoria quando é criado. Sem isso, o arquivo enche de novo em um ano.
 
 ## Follow-ups
 
-- **Level 3:** Two rules contradict each other. What do you do first? Expected: find the cause behind each; a contradiction usually means one of them protects a system or decision that changed.
-- **Level 3:** A rule has not fired in months. Is that enough to delete it? Expected: only if the window is meaningful for that failure and the risk it protected is still visible elsewhere; low frequency with high consequence can keep a rule alive.
-- **Level 4:** How do you show that a deletion was safe? Expected: the stronger control that replaced it fires on the original failure case, and the recurrence stays absent across the review window.
-- **Level 4:** What stops the file from growing back? Expected: a creation rule that every control carries an owner, a verification and a retirement condition, with periodic review.
+- **Level 3:** Duas regras se contradizem. O que você faz primeiro? Expected: encontre a causa por trás de cada uma; uma contradição geralmente significa que uma delas protege um sistema ou decisão que mudou.
+- **Level 3:** Uma regra não dispara há meses. Isso basta para apagá-la? Expected: apenas se a janela for significativa para aquela falha e o risco protegido continuar visível em outro lugar; baixa frequência com alta consequência pode manter uma regra viva.
+- **Level 4:** Como mostrar que uma exclusão foi segura? Expected: o controle mais forte que a substituiu dispara no caso original de falha, e a recorrência segue ausente durante a janela de revisão.
+- **Level 4:** O que impede o arquivo de crescer de novo? Expected: uma regra de criação exigindo que todo controle carregue dono, verificação e condição de aposentadoria, com revisão periódica.
 
 ## Wrong answers
 
-- "Delete everything older than a year and see what breaks." Retirement needs evidence; a silent failure can take months to appear.
-- "Keep all of it, context is cheap." Stale rules conflict, encode a dead system and bloat every run.
-- "Rewrite the whole file from scratch." The file holds judgment that was paid for; the job is to move it to stronger layers, not to lose it.
+- "Apague tudo com mais de um ano e veja o que quebra." Aposentadoria precisa de evidência; uma falha silenciosa pode levar meses para aparecer.
+- "Mantenha tudo, contexto é barato." Regras defasadas conflitam, codificam um sistema morto e incham toda execução.
+- "Reescreva o arquivo inteiro do zero." O arquivo guarda julgamento que custou caro; o trabalho é movê-lo para camadas mais fortes, não perdê-lo.
 
 ## Taught in
 
-The [feedback-to-system lesson](../../../phases/14-agent-engineering/46-turn-feedback-into-system/) gives the retirement checks and the [feedback ratchet lesson](../../../phases/14-agent-engineering/54-build-the-feedback-ratchet/) gives the ownership and expiry fields.
+A [lição de feedback para sistema](../../../phases/14-agent-engineering/46-turn-feedback-into-system/) traz as verificações de aposentadoria e a [lição da catraca de feedback](../../../phases/14-agent-engineering/54-build-the-feedback-ratchet/) traz os campos de posse e expiração.

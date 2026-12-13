@@ -1,6 +1,6 @@
 ---
 id: drift-score-on-prompts
-title: Detect that the questions changed when the evals did not
+title: Detecte mudança nas perguntas quando a eval não muda
 card: production-mlops
 kind: concept
 level: 2
@@ -16,49 +16,49 @@ related: [production-mlops/five-minute-detection, production-mlops/evals-or-ab-t
 updated: 2026-11-03
 ---
 
-Your eval scores have been flat all year. A product owner tells you that what users ask has changed a lot since spring. How do you detect that change from telemetry, and what do you do with the result?
+Seus scores de eval ficaram estáveis o ano inteiro. Um product owner diz que o que os usuários perguntam mudou muito desde a primavera. Como detectar essa mudança pela telemetria e o que fazer com o resultado?
 
 ## Short answer
 
-Embed the prompts, pool them per week, and compare the week with a trailing baseline using a population stability index or a KL divergence. A rising score means the input distribution moved, even when the scores on your fixed eval set did not. Alert above a threshold, then sample and label prompts from the new distribution, refresh the eval set, and recheck routing and prompts against it.
+Gere embeddings dos prompts, agrupe-os por semana e compare a semana com um baseline móvel usando Population Stability Index ou divergência KL. Um score em alta indica que a distribuição de entrada mudou, mesmo quando os scores no conjunto fixo de eval não se mexeram. Dispare um alerta acima de um limiar, depois amostre e rotule prompts da nova distribuição, atualize o conjunto de eval e reavalie o roteamento e os prompts contra ele.
 
 ## Full answer
 
-### Why the evals cannot see it
+### Por que as evals não enxergam
 
-An eval runs the model on a fixed, labeled set. It measures the model on last spring's questions. When the questions change, the eval set does not, so the score stays flat while the product quietly serves a different population.
+Uma eval roda o modelo em um conjunto fixo e rotulado. Ela mede o modelo nas perguntas da primavera passada. Quando as perguntas mudam, o conjunto de eval não muda, então o score permanece estável enquanto o produto passa a atender outra população em silêncio.
 
-### The detector
+### O detector
 
-The capstone runs a weekly job. It pools the prompt embeddings of the week and computes the PSI against the trailing 4-week baseline. The key terms table gives the usual reading: a PSI above 0.2 signals a meaningful shift. The sample output shows a quiet week at 0.08, below that threshold. The same job can use a KL divergence on the same embeddings. Track the eval score trend next to it, so that both views sit on one page.
+O capstone roda um job semanal. Ele agrupa os embeddings de prompt da semana e calcula o PSI contra o baseline móvel de 4 semanas. A tabela de termos-chave traz a leitura usual: um PSI acima de 0.2 sinaliza uma mudança significativa. A saída de exemplo mostra uma semana tranquila em 0.08, abaixo desse limiar. O mesmo job pode usar divergência KL nos mesmos embeddings. Acompanhe a tendência do score de eval ao lado, para que ambas as visões fiquem na mesma página.
 
-### Per application, not only global
+### Por aplicação, não apenas global
 
-A global score averages the drift away. The capstone's exercise computes the PSI per application id, which shows which surface moved. A support bot and a code assistant rarely drift together.
+Um score global dilui o drift na média. O exercício do capstone calcula o PSI por application id, o que mostra qual superfície mudou. Um bot de suporte e um assistente de código raramente sofrem drift juntos.
 
-### What to do with a real shift
+### O que fazer diante de uma mudança real
 
-1. Sample prompts from the new distribution, label them, and refresh the eval set.
-2. Rerun the evals on the refreshed set. A flat score on the old set says nothing about the new one.
-3. Recheck anything trained or tuned on the old distribution: a routing classifier, the prompt templates, the cache thresholds.
+1. Amostre prompts da nova distribuição, rotule-os e atualize o conjunto de eval.
+2. Rode novamente as evals no conjunto atualizado. Um score estável no conjunto antigo não diz nada sobre o novo.
+3. Revise tudo o que foi treinado ou ajustado na distribuição antiga: um classificador de roteamento, os templates de prompt, os limiares de cache.
 
-### Where it lives
+### Onde ele vive
 
-In the observability plane: spans land in the span store, the weekly job reads them, writes a metric, and the alert chain picks it up.
+No plano de observabilidade: os spans chegam ao armazenamento de spans, o job semanal os lê, grava uma métrica e a cadeia de alertas a captura.
 
 ## Follow-ups
 
-- **Level 2:** What is the difference between a PSI on prompts and a falling eval score? Expected: the PSI measures the inputs, the eval measures the model on fixed inputs, and the first can move while the second stays flat.
-- **Level 2:** Why run the detector per application id? Expected: a global score averages the drift away, and the per-application view shows which surface moved.
-- **Level 3:** What goes wrong with a one-week baseline? Expected: weekly seasonality looks like drift, and the baseline moves along with the inputs it should measure.
-- **Level 3:** The PSI crossed the threshold after a marketing campaign. Is that a problem? Expected: it is a real shift in the inputs. The question is whether quality held on them, so sample, label and evaluate.
+- **Level 2:** Qual é a diferença entre um PSI em prompts e um score de eval em queda? Expected: o PSI mede as entradas, a eval mede o modelo em entradas fixas, e o primeiro pode se mover enquanto o segundo fica estável.
+- **Level 2:** Por que rodar o detector por application id? Expected: um score global dilui o drift na média, e a visão por aplicação mostra qual superfície mudou.
+- **Level 3:** O que dá errado com um baseline de uma semana? Expected: a sazonalidade semanal parece drift, e o baseline se move junto com as entradas que deveria medir.
+- **Level 3:** O PSI passou do limiar após uma campanha de marketing. Isso é um problema? Expected: é uma mudança real nas entradas. A pergunta é se a qualidade se manteve nelas, então amostre, rotule e avalie.
 
 ## Wrong answers
 
-- "Flat eval scores mean no drift." The eval set is fixed, so it cannot see the inputs change.
-- "Compare the raw prompt strings." Wording varies on every request. Embeddings capture the topic distribution.
-- "Alert on any score above zero." Small values are noise. The capstone's threshold is 0.2.
+- "Scores de eval estáveis significam ausência de drift." O conjunto de eval é fixo, então não consegue enxergar as entradas mudarem.
+- "Comparar as strings brutas dos prompts." A redação varia em toda requisição. Embeddings capturam a distribuição de tópicos.
+- "Alertar em qualquer score acima de zero." Valores pequenos são ruído. O limiar do capstone é 0.2.
 
 ## Taught in
 
-The [observability dashboard capstone](../../../phases/19-capstone-projects/11-llm-observability-dashboard/) runs the weekly PSI job on prompt embeddings and sets the alert chain.
+O [capstone de painel de observabilidade](../../../phases/19-capstone-projects/11-llm-observability-dashboard/) executa o job semanal de PSI em embeddings de prompt e configura a cadeia de alertas.

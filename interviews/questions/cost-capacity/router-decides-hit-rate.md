@@ -1,6 +1,6 @@
 ---
 id: router-decides-hit-rate
-title: A second replica that undoes the prefix cache
+title: Uma segunda réplica que desfaz o prefix cache
 card: cost-capacity
 kind: design
 level: 3
@@ -16,55 +16,55 @@ related: [cost-capacity/hit-rate-gauge-lies, inference-serving/prefix-cache-orde
 updated: 2026-12-05
 ---
 
-You add a second serving replica to double capacity. Throughput rises, but the first-token time of long chat sessions gets worse, and the cache hit rate on both servers falls. Explain the cause, and design the routing so that the second replica stops undoing the cache.
+Você adiciona uma segunda réplica de serving para dobrar a capacidade. O throughput sobe, mas o tempo de primeiro token de sessões longas de chat piora e a taxa de acerto do cache nos dois servidores cai. Explique a causa e projete o roteamento para que a segunda réplica pare de desfazer o cache.
 
 ## Short answer
 
-Each replica has its own KV cache, and a router that spreads requests at random or in turn sends turn five of a chat to the replica that never saw turns one to four. That replica prefills the whole history again. Route each conversation back to the replica that holds its prefix with a cache-aware policy, such as `--policy cache_aware` in the SGLang 1.0 `sgl-router`, whose engines must publish KV events. Then read the hit rate on the servers themselves, because the router's view can lag or miss an event.
+Cada réplica tem seu próprio KV cache, e um roteador que espalha requisições ao acaso ou em rodízio envia o quinto turno de um chat para a réplica que nunca viu os turnos um a quatro. Essa réplica faz prefill de todo o histórico novamente. Roteie cada conversa de volta para a réplica que guarda seu prefixo com uma política ciente de cache, como `--policy cache_aware` no `sgl-router` do SGLang 1.0, cujos motores precisam publicar eventos de KV. Em seguida, leia a taxa de acerto nos próprios servidores, porque a visão do roteador pode atrasar ou perder um evento.
 
 ## Full answer
 
-### The mechanism
+### O mecanismo
 
-A plain Kubernetes Service spreads requests at random. The in-server data parallel controller of SGLang defaults to round robin, which ignores prefixes. Either way, a conversation's turns land on different replicas, and each replica computes the history that the other one already holds. A field report in the SGLang manual measured the damage: with turn-by-turn routing, 23 percent of input tokens were computed again. One request header that pinned each conversation to one GPU raised the cache hit rate from 64.7 to 92.1 percent and halved the median time to first token.
+Um Service comum do Kubernetes espalha requisições ao acaso. O controlador de paralelismo de dados dentro do servidor do SGLang usa round robin por padrão, o que ignora prefixos. De qualquer forma, os turnos de uma conversa caem em réplicas diferentes, e cada réplica computa o histórico que a outra já guarda. Um relato de campo no manual do SGLang mediu o dano: com roteamento turno a turno, 23 por cento dos tokens de entrada foram recomputados. Um único cabeçalho de requisição que fixou cada conversa em uma GPU subiu a taxa de acerto de cache de 64.7 para 92.1 por cento e reduziu pela metade a mediana de tempo até o primeiro token.
 
-### How a cache-aware router picks a server
+### Como um roteador ciente de cache escolhe um servidor
 
-SGLang 1.0 routes across servers with `sgl-router` 0.1.0, a Rust router that replaced the `sgl-model-gateway` of the 0.5 releases. It needs `--model-id`, and its default policy is `round_robin`, so a router started without `--policy cache_aware` ignores prefixes. The documented launch adds `--chat-routing reorg --policy cache_aware`.
+O SGLang 1.0 roteia entre servidores com o `sgl-router` 0.1.0, um roteador em Rust que substituiu o `sgl-model-gateway` das releases 0.5. Ele exige `--model-id`, e sua política padrão é `round_robin`, então um roteador iniciado sem `--policy cache_aware` ignora prefixos. O lançamento documentado acrescenta `--chat-routing reorg --policy cache_aware`.
 
-`cache_aware` tokenizes the request and prefers the server that holds the longest cached prefix, above a minimum match that a router flag sets. It builds its prefix tree from the KV events that each server publishes, evictions included. A server publishes them only when it starts with `--kv-events-config`. Without that flag the router has no tree to match.
+`cache_aware` tokeniza a requisição e prefere o servidor que guarda o prefixo em cache mais longo, acima de uma correspondência mínima definida por uma flag do roteador. Ele constrói sua árvore de prefixos a partir dos eventos de KV que cada servidor publica, incluindo despejos. Um servidor só os publica quando inicia com `--kv-events-config`. Sem essa flag, o roteador não tem árvore para consultar.
 
-The load check sits around the match. A server at an admission cap is skipped. With no preferred server, the router picks the less loaded of two sampled servers. With `--affinity-mode balanced`, it also leaves the preferred server when that server carries much more load than an alternative. A prefix-first policy with no load check would pile every long conversation onto one hot server.
+A checagem de carga fica ao redor da correspondência. Um servidor no teto de admissão é pulado. Sem servidor preferido, o roteador escolhe o menos carregado entre dois servidores amostrados. Com `--affinity-mode balanced`, ele também deixa o servidor preferido quando esse servidor carrega muito mais carga que uma alternativa. Uma política apenas por prefixo sem checagem de carga empilharia toda conversa longa em um único servidor quente.
 
-### The tree follows the servers, with a lag
+### A árvore segue os servidores, com atraso
 
-The 0.5 gateway recorded where it sent text and never asked a server what it still held. The 1.0 router reads what each server stored and evicted. Two gaps remain. A burst that shares a cold prefix can spread before the first event arrives. ZMQ also drops events at the publisher's high-water mark, and a lost removal leaves the router crediting a server with blocks it no longer holds. Add a `replay_endpoint` to `--kv-events-config` so the router can fetch dropped events again. Check the hit rate on the servers themselves, from their counters over a window, and not only the routing decisions.
+O gateway da 0.5 registrava para onde havia enviado texto e nunca perguntava a um servidor o que ele ainda guardava. O roteador 1.0 lê o que cada servidor armazenou e despejou. Duas lacunas permanecem. Uma rajada que compartilha um prefixo frio pode se espalhar antes que o primeiro evento chegue. O ZMQ também descarta eventos na marca d'água alta do publicador, e uma remoção perdida deixa o roteador creditando a um servidor blocos que ele não guarda mais. Adicione um `replay_endpoint` ao `--kv-events-config` para que o roteador possa buscar novamente eventos descartados. Confira a taxa de acerto nos próprios servidores, pelos contadores deles ao longo de uma janela, e não apenas pelas decisões de roteamento.
 
-### Pick the policy by traffic
+### Escolha a política pelo tráfego
 
-Cache-aware routing for chat and agent traffic, where turns share long prefixes. A power-of-two or round-robin policy for batch traffic with unique prompts, because a prompt with no cached prefix above the minimum match gets no affinity anyway. Do not put multi-turn traffic behind in-server data parallelism with its round-robin default.
+Use roteamento sensível ao cache para tráfego de chat e agentes, onde turnos compartilham prefixos longos. Uma política de power-of-two ou round-robin para tráfego batch com prompts únicos, porque um prompt sem prefixo em cache acima da correspondência mínima não ganha afinidade de qualquer maneira. Não coloque tráfego multi-turno atrás de paralelismo de dados dentro do servidor com seu padrão round-robin.
 
-### The same idea in the vLLM layers
+### A mesma ideia nas camadas do vLLM
 
-The vLLM manual lists routers that read the engine's metrics to pick a replica, and one that also reads the KV cache events the engine publishes with `--kv-events-config`, so that a request goes to the replica that holds its prefix. The production stack's router keeps a session on one replica. In the gateway lesson's vocabulary, this is provider routing one level down: the AI gateway routes across providers, and the engine router routes across replicas.
+O manual do vLLM lista roteadores que leem as métricas do motor para escolher uma réplica, e um que também lê os eventos de KV cache que o motor publica com `--kv-events-config`, para que uma requisição vá para a réplica que guarda seu prefixo. O roteador da stack de produção mantém uma sessão em uma réplica. No vocabulário da lição de gateways, isso é roteamento de provedores um nível abaixo: o AI gateway roteia entre provedores, e o roteador de motor roteia entre réplicas.
 
-### Pin the router with the engine
+### Fixe o roteador junto com o motor
 
-The SGLang manual records an incident where the same engine build gave 132,140 tokens per second with one router version and 69,767 with the next. Benchmark the router and the engine as one system, and pin both versions.
+O manual do SGLang registra um incidente em que o mesmo build do motor entregou 132,140 tokens por segundo com uma versão do roteador e 69,767 com a seguinte. Faça benchmark do roteador e do motor como um único sistema e fixe ambas as versões.
 
 ## Follow-ups
 
-- **Level 3:** Why does the router check load balance before the prefix match? Expected: a prefix-first policy would send every long conversation to one hot server. Admission caps skip a full server, and balanced affinity leaves a preferred server that carries much more load.
-- **Level 3:** Which traffic should not use the cache-aware policy? Expected: batch traffic with unique prompts. No prompt reaches the minimum match, so a load-based policy does the same work with less state.
-- **Level 4:** One server's hit rate stays low although the router sends its conversations there. Why? Expected: the router's tree comes from KV events, and ZMQ drops events at the high-water mark. A lost removal credits the server with evicted blocks, so requests arrive and prefill. Add a replay endpoint and read the server's own counters.
-- **Level 4:** You upgrade the router without touching the engine. What do you measure? Expected: throughput and hit rate of the router and the engine as one system, because a router change alone halved throughput in a reported incident.
+- **Level 3:** Por que o roteador checa o balanceamento de carga antes da correspondência de prefixo? Expected: uma política apenas por prefixo mandaria toda conversa longa para um servidor quente. Tetos de admissão pulam um servidor cheio, e afinidade balanceada sai de um servidor preferido que carrega muito mais carga.
+- **Level 3:** Qual tráfego deve evitar o roteamento por cache? Expected: tráfego batch com prompts únicos. Nenhum prompt atinge a correspondência mínima, então uma política baseada em carga faz o mesmo trabalho com menos estado.
+- **Level 4:** A taxa de acerto de um servidor continua baixa embora o roteador envie as conversas dele para lá. Por quê? Expected: a árvore do roteador vem de eventos de KV, e o ZMQ descarta eventos na marca d'água alta. Uma remoção perdida credita ao servidor blocos despejados, então requisições chegam e fazem prefill. Adicione um replay endpoint e leia os contadores do próprio servidor.
+- **Level 4:** Você atualiza o roteador sem tocar no motor. O que você mede? Expected: throughput e taxa de acerto do roteador e do motor como um único sistema, porque uma mudança só do roteador cortou o throughput pela metade em um incidente relatado.
 
 ## Wrong answers
 
-- "Add a replica and each server's hit rate stays the same." Each replica has its own cache, and random routing splits every conversation across both.
-- "Hash the user id to a server and be done." It keeps a user on one server and ignores load. A cache-aware router with admission caps moves load off a hot server, so one heavy user cannot saturate one replica with no relief.
-- "Turn on in-server data parallelism instead of a router." Its default method is round robin, which ignores prefixes, which is the problem you are solving.
+- "Adicione uma réplica e a taxa de acerto de cada servidor fica igual." Cada réplica tem seu próprio cache, e roteamento aleatório divide toda conversa entre as duas.
+- "Faça hash do id do usuário para um servidor e pronto." Isso mantém o usuário em um servidor e ignora carga. Um roteador ciente de cache com tetos de admissão tira carga de um servidor quente, para que um usuário pesado não sature uma réplica sem alívio.
+- "Ative o paralelismo de dados dentro do servidor em vez de um roteador." O método padrão dele é round robin, que ignora prefixos, que é justamente o problema que você está resolvendo.
 
 ## Taught in
 
-The [model gateway section of SGLang 101](../../../manuals/sglang-101/sections/6-4-sgl-model-gateway.md) explains cache-aware routing with `sgl-router` and the field report, the [Kubernetes section of vLLM 101](../../../manuals/vllm-101/sections/6-4-run-vllm-on-kubernetes.md) names the routers that read engine metrics and cache events, and the [AI gateways lesson](../../../phases/17-infrastructure-and-production/19-ai-gateways/) places routing among the gateway features.
+A [seção do model gateway do SGLang 101](../../../manuals/sglang-101/sections/6-4-sgl-model-gateway.md) explica o roteamento ciente de cache com `sgl-router` e o relato de campo, a [seção de Kubernetes do vLLM 101](../../../manuals/vllm-101/sections/6-4-run-vllm-on-kubernetes.md) nomeia os roteadores que leem métricas do motor e eventos de cache, e a [lição de AI gateways](../../../phases/17-infrastructure-and-production/19-ai-gateways/) posiciona o roteamento entre os recursos de gateway.

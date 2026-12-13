@@ -1,6 +1,6 @@
 ---
 id: bigram-beats-unigram
-title: Train the smallest language model past its baseline
+title: Treine o menor modelo de linguagem acima do baseline
 card: coding
 kind: take-home
 level: 3
@@ -16,15 +16,15 @@ related: [coding/loss-shift-flatten, coding/lr-peak-sweep]
 updated: 2026-11-03
 ---
 
-Write a training loop for a table of next-character logits: one row per context character, one column per next character. Train it with gradient descent on a text, under a fixed step budget and a seeded generator, until its held-out NLL is lower than a model that ignores the context. Tell me what the held-out check must look like for the comparison to mean anything.
+Escreva um loop de treino para uma tabela de logits de próximo caractere: uma linha por caractere de contexto, uma coluna por próximo caractere. Treine com gradiente descendente em um texto, sob um orçamento fixo de passos e um gerador com seed, até que sua NLL em dados separados seja menor que a de um modelo que ignora o contexto. Diga como deve ser feita a checagem no conjunto separado para que a comparação signifique algo.
 
 ## Short answer
 
-Build the pairs so that the current character is the context and the following character is the target, compute the log-softmax over each row, and descend the mean of the negative target log-probabilities over the training pairs within the step budget. The held-out check scores a fixed split that training never saw, with the same loss definition for the bigram and the unigram baseline, and the model only passes when its held-out value is lower than the baseline's. Reproducibility comes from drawing the initial table from the generator that the caller passes, not from a global one.
+Monte os pares de modo que o caractere atual seja o contexto e o caractere seguinte seja o alvo, calcule o log-softmax sobre cada linha e desça pela média das log-probabilidades negativas dos alvos nos pares de treino dentro do orçamento de passos. A verificação em dados separados pontua um split fixo que o treino nunca viu, com a mesma definição de perda para o bigrama e o baseline de unigrama, e o modelo só passa quando seu valor separado é menor que o do baseline. A reprodutibilidade vem de sortear a tabela inicial do gerador que o chamador passa, não de um gerador global.
 
 ## Full answer
 
-### The model and the loop
+### O modelo e o loop
 
 ```python
 def train(text, rng, steps, lr):
@@ -45,32 +45,32 @@ def next_log_probs(W, context):
     return log_softmax(W[context])
 ```
 
-The pair direction is the whole model: context first, target second. Reversing them trains a model that predicts the previous character, and counting each next character as its own context trains nothing about what follows what.
+A direção do par é o modelo inteiro: contexto primeiro, alvo depois. Invertê-los treina um modelo que prevê o caractere anterior, e contar cada próximo caractere como seu próprio contexto não treina nada sobre o que vem depois do quê.
 
-### The gradient sign
+### O sinal do gradiente
 
-The update subtracts the gradient. Adding it climbs the loss, which is visible on the first evaluation, and is the first mutant the practice checks.
+A atualização subtrai o gradiente. Somá-lo faz a perda subir, o que fica visível na primeira avaliação, e é o primeiro mutante que a prática verifica.
 
-### The held-out check
+### A verificação em dados separados
 
-The loop lesson's rule is that evaluation runs on a fixed held-out slice with no gradient, and the number must be comparable across runs. For this task that means three things. The split is fixed before training and never touched by the loop. The unigram baseline, which assigns each character its frequency in the training text regardless of context, is scored on the same held-out characters with the same loss definition. The bigram passes only when its held-out value is strictly lower. A model that wins on the training text and not on the held-out text has memorized the training text.
+A regra da lição do loop é que a avaliação roda em uma fatia separada fixa sem gradiente, e o número precisa ser comparável entre execuções. Para esta tarefa isso significa três coisas. O split é fixo antes do treino e nunca tocado pelo loop. O baseline de unigrama, que atribui a cada caractere sua frequência no texto de treino independentemente do contexto, é pontuado nos mesmos caracteres separados com a mesma definição de perda. O bigrama passa apenas quando seu valor separado é estritamente menor. Um modelo que vence no texto de treino e não no texto separado memorizou o texto de treino.
 
-### The budget
+### O orçamento
 
-A step budget is part of the contract. A loop that runs more steps than the budget may reach the target but fails the task, and in a real run it is the difference between a planned job and an overrun.
+Um orçamento de passos faz parte do contrato. Um loop que roda mais passos que o orçamento pode atingir a meta, mas falha na tarefa, e em uma execução real é a diferença entre um job planejado e um estouro.
 
 ## Follow-ups
 
-- **Level 3:** Why return log-probabilities and not raw logits from the scoring function? Expected: the loss needs a normalized distribution per row; raw logits are not comparable across contexts.
-- **Level 3:** The model beats the baseline on training text and loses on held-out text. What happened? Expected: it memorized the training pairs; a held-out split exists to catch exactly that.
-- **Level 4:** How does this toy loop map onto the full training loop in the lesson? Expected: the pair construction is the shift-by-one, the row lookup is the forward, the held-out check is the fixed evaluation, and the budget is the step count of the schedule.
+- **Level 3:** Por que retornar log-probabilidades e não logits brutos da função de pontuação? Expected: a perda precisa de uma distribuição normalizada por linha; logits brutos não são comparáveis entre contextos.
+- **Level 3:** O modelo vence o baseline no texto de treino e perde no texto separado. O que aconteceu? Expected: ele memorizou os pares de treino; um split separado existe para pegar exatamente isso.
+- **Level 4:** Como esse loop simples se mapeia para o loop de treino completo na lição? Expected: a construção de pares é o deslocamento por um, a consulta à linha é o forward, a verificação separada é a avaliação fixa e o orçamento é a contagem de passos do schedule.
 
 ## Wrong answers
 
-- "Evaluate on the training text to save time." The comparison then measures memorization and the baseline comparison means nothing.
-- "Draw the initial table from the global random state." Two runs with one seed then differ, and the test for reproducibility fails.
-- "Train until the loss stops improving." The budget is part of the contract and an open-ended loop hides a slow or stuck run.
+- "Avalie no texto de treino para economizar tempo." A comparação então mede memorização e a comparação com o baseline não significa nada.
+- "Sorteie a tabela inicial do estado aleatório global." Duas execuções com uma mesma seed então diferem, e o teste de reprodutibilidade falha.
+- "Treine até a perda parar de melhorar." O orçamento faz parte do contrato e um loop sem fim esconde uma execução lenta ou travada.
 
 ## Taught in
 
-The [training loop lesson](../../../phases/19-capstone-projects/36-training-loop-eval/) sets the rules for held-out evaluation and loss alignment, and the [character bigram practice](../../../practice/train-char-bigram/) trains the smallest model under a step budget.
+A [lição de loop de treino](../../../phases/19-capstone-projects/36-training-loop-eval/) define as regras de avaliação separada e alinhamento de perda, e a [prática de bigrama de caracteres](../../../practice/train-char-bigram/) treina o menor modelo sob um orçamento de passos.

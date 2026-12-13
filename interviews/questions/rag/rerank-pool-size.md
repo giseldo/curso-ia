@@ -1,6 +1,6 @@
 ---
 id: rerank-pool-size
-title: Pick how many candidates the reranker scores
+title: Escolha quantos candidatos o reranker pontua
 card: rag
 kind: tradeoff
 level: 3
@@ -16,45 +16,45 @@ related: [rag/bi-encoder-vs-cross-encoder, rag/cross-encoder-passes-per-query]
 updated: 2026-11-03
 ---
 
-You add a cross-encoder behind a hybrid retriever. The prompt receives K chunks. The team wants a rule for N, the number of candidates the reranker scores, and one engineer proposes a small N to protect the latency budget. How do you choose N, and what do you refuse?
+Você adiciona um cross-encoder atrás de um retriever híbrido. O prompt recebe K chunks. A equipe quer uma regra para N, o número de candidatos que o reranker pontua, e um engenheiro propõe um N pequeno para proteger a meta de latência. Como você escolhe N, e o que você recusa?
 
 ## Short answer
 
-Choose N from the recall curve of the reranked output and the latency budget together. Sweep N on a held-out query set; the lift saturates at a knee somewhere around 20 to 50 candidates, and past it every extra candidate costs a forward pass for nothing. Keep N at least three times K, because the reranker can only promote a chunk that the retriever put in the pool.
+Escolha N olhando juntos a curva de recall da saída pós-rerank e o orçamento de latência. Faça uma varredura de N em um conjunto retido de queries; o ganho satura em um joelho por volta de 20 a 50 candidatos, e depois dele cada candidato extra custa um forward pass à toa. Mantenha N pelo menos três vezes K, porque o reranker só consegue promover um chunk que o retriever colocou no pool.
 
 ## Full answer
 
-### The one tunable
+### O único ajuste
 
-The two-stage pipeline has one knob. The bi-encoder returns N candidates, the cross-encoder scores each pair and keeps K. The lesson shows the shape of the curve with illustrative values: recall at 1 rises from N of 5 to N of 20, rises less to N of 50, and does not change at N of 100. The values are not measurements from the fixture; the knee is real.
+O pipeline de dois estágios tem um botão. O bi-encoder retorna N candidatos, o cross-encoder pontua cada par e mantém K. A lição mostra o formato da curva com valores ilustrativos: o recall at 1 sobe de N igual a 5 para N igual a 20, sobe menos até N igual a 50 e não muda em N igual a 100. Os valores não são medições do fixture; o joelho é real.
 
-### The cap
+### O teto
 
-The cross-encoder cannot raise recall above the bi-encoder recall at N. A low N caps quality, not only latency. If N equals K, the reranker can reorder the K candidates but cannot bring a new one in, so recall at K cannot move and the lift looks like zero.
+O cross-encoder não consegue elevar o recall acima do recall do bi-encoder em N. Um N baixo limita a qualidade, não apenas a latência. Se N for igual a K, o reranker consegue reordenar os K candidatos mas não consegue trazer nenhum novo, então o recall at K não pode se mover e o ganho parece zero.
 
-### The cost side
+### O lado do custo
 
-- Batch the N pairs into one forward pass. Scored one by one, the latency multiplies by N.
-- Plan the memory. A 22M parameter cross-encoder takes 88 MB at float32 before any batch.
-- Cache reranker output by the hash of the query and the document id. A stable corpus reranks the same way, so hits buy a free latency cut.
+- Agrupe os N pares em um único forward pass em batch. Pontuados um por um, a latência multiplica por N.
+- Planeje a memória. Um cross-encoder de 22M parâmetros ocupa 88 MB em float32 antes de qualquer batch.
+- Faça cache da saída do reranker pelo hash da query e do id do documento. Um corpus estável faz rerank do mesmo jeito, então acertos compram um corte gratuito de latência.
 
-### Pin the three together
+### Fixe os três juntos
 
-The bi-encoder, the cross-encoder and N are one choice. A change in any of them invalidates the eval, so the sweep runs again after a model change.
+O bi-encoder, o cross-encoder e N formam uma escolha única. Uma mudança em qualquer um deles invalida a avaliação, então a varredura roda novamente após uma troca de modelo.
 
 ## Follow-ups
 
-- **Level 3:** Why does the curve flatten? Expected: past the knee the extra candidates are rarely relevant, so the reranker has nothing more to promote while each one still costs a forward pass.
-- **Level 3:** You cut N from 50 to 10 to save latency. What else moves? Expected: the recall cap, because the reranker cannot see a chunk outside the pool; run the eval again instead of assuming.
-- **Level 4:** The embedder is upgraded. Is the chosen N still valid? Expected: no; a new bi-encoder changes recall at N, so the sweep must run again before the release.
-- **Level 4:** How do you get the latency back without a smaller N? Expected: one batched forward pass for the N pairs, and a cache keyed on the query and the document id.
+- **Level 3:** Por que a curva achata? Expected: depois do joelho os candidatos extras raramente são relevantes, então o reranker não tem mais nada para promover enquanto cada um ainda custa um forward pass.
+- **Level 3:** Você corta N de 50 para 10 para economizar latência. O que mais se move? Expected: o teto de recall, porque o reranker não consegue ver um chunk fora do pool; rode a avaliação de novo em vez de assumir.
+- **Level 4:** O embedder foi atualizado. O N escolhido ainda é válido? Expected: não; um novo bi-encoder muda o recall em N, então a varredura precisa rodar novamente antes do release.
+- **Level 4:** Como você recupera a latência sem diminuir N? Expected: um forward pass em batch para os N pares, e um cache indexado pela query e pelo id do documento.
 
 ## Wrong answers
 
-- "Set N equal to K to save time." Then the reranker can only reorder the K chunks and never bring a new one in, so recall at K cannot move.
-- "The larger N, the better." Past the knee the lift saturates and each extra candidate costs one forward pass.
-- "Pick N once and keep it." N is pinned with the two models; a change in either one invalidates the choice.
+- "Defina N igual a K para ganhar tempo." Assim o reranker só consegue reordenar os K chunks e nunca traz um novo, então o recall at K não pode se mover.
+- "Quanto maior N, melhor." Depois do joelho o ganho satura e cada candidato extra custa um forward pass.
+- "Escolha N uma vez e mantenha." N é fixado junto com os dois modelos; uma mudança em qualquer um invalida a escolha.
 
 ## Taught in
 
-The lesson [cross-encoder](../../../phases/19-capstone-projects/66-reranker-cross-encoder/) gives the latency against quality curve, the three times K rule and the batching and memory notes.
+A lição [cross-encoder](../../../phases/19-capstone-projects/66-reranker-cross-encoder/) traz a curva de latência contra qualidade, a regra de três vezes K e as notas de batching e memória.

@@ -1,6 +1,6 @@
 ---
 id: rope-relative-from-absolute
-title: Absolute angles, relative distances
+title: Ângulos absolutos, distâncias relativas
 card: transformers
 kind: concept
 level: 2
@@ -16,17 +16,17 @@ related: [transformers/permutation-blind-attention]
 updated: 2026-11-03
 ---
 
-The rotary scheme rotates every query and every key by an angle that is proportional to the token's absolute position. Yet everyone says it encodes relative position. Resolve the apparent contradiction, and tell me the one unit test you would write to prove the property.
+O esquema rotatório rotaciona cada query e cada key por um ângulo proporcional à posição absoluta do token. Ainda assim todo mundo diz que ele codifica posição relativa. Resolva a contradição aparente e diga qual único teste unitário você escreveria para provar a propriedade.
 
 ## Short answer
 
-The rotation acts on pairs of coordinates with the angle `pos * theta_i`. When a query from position m meets a key from position n, the dot product on each pair picks up `cos((m - n) * theta_i)`, so only the gap survives and the two absolute positions cancel. The test: rotate two random vectors at positions (a, b) and again at (a + k, b + k), then assert that the two dot products agree within floating-point error.
+A rotação atua em pares de coordenadas com o ângulo `pos * theta_i`. Quando uma query da posição m encontra uma key da posição n, o produto escalar em cada par carrega `cos((m - n) * theta_i)`, então apenas a distância sobrevive e as duas posições absolutas se cancelam. O teste: rotacione dois vetores aleatórios nas posições (a, b) e novamente em (a + k, b + k), e então afirme que os dois produtos escalares concordam dentro do erro de ponto flutuante.
 
 ## Full answer
 
-### The rotation
+### A rotação
 
-For each pair of dimensions (2i, 2i + 1) in a head of width `d_head`:
+Para cada par de dimensões (2i, 2i + 1) em uma cabeça de largura `d_head`:
 
 ```python
 def apply_rope(x, pos, base=10000):
@@ -41,21 +41,21 @@ def apply_rope(x, pos, base=10000):
     return out
 ```
 
-Each pair is a point in a plane, and the rotation turns it by `pos * theta_i`. Low values of i turn fast and high values turn slowly, because `theta_i = base ** (-2i / d_head)`.
+Cada par é um ponto em um plano, e a rotação o gira por `pos * theta_i`. Valores baixos de i giram rápido e valores altos giram devagar, porque `theta_i = base ** (-2i / d_head)`.
 
-### Why the dot product only sees the gap
+### Por que o produto escalar só enxerga a distância
 
-A rotation by angle alpha followed by the dot product with a vector rotated by angle beta equals the dot product of the originals rotated by `alpha - beta`. Apply the same function to Q at position m and to K at position n, and every pair contributes a factor that depends on `(m - n) * theta_i`. The score depends on the distance even though the rotation was keyed off the absolute position. Attention gets relative position for free, with no table and no parameters.
+Uma rotação por ângulo alfa seguida do produto escalar com um vetor rotacionado por ângulo beta equivale ao produto escalar dos originais rotacionado por `alpha - beta`. Aplique a mesma função a Q na posição m e a K na posição n, e cada par contribui com um fator que depende de `(m - n) * theta_i`. O score depende da distância mesmo que a rotação tenha sido indexada pela posição absoluta. A atenção ganha posição relativa de graça, sem tabela e sem parâmetros.
 
-### Where it applies
+### Onde se aplica
 
-The rotation applies to Q and K after their projection and before the score matmul. It never touches V, because the values carry content that should not be rotated by position, and it never touches the input embedding.
+A rotação se aplica a Q e K após a projeção e antes do matmul de scores. Ela nunca toca em V, porque os values carregam conteúdo que não deve ser rotacionado por posição, e nunca toca no embedding de entrada.
 
-### Why it won
+### Por que venceu
 
-It slots into attention without a change to the architecture. Its `base` is a clean knob: scale it and the model reaches longer contexts, which is how one model family reached a 128K context from 8K with scaling schemes such as NTK-aware interpolation and YaRN.
+Ela se encaixa na atenção sem mudar a arquitetura. Sua `base` é um ajuste limpo: escalone-a e o modelo alcança contextos mais longos, que foi como uma família de modelos foi de um contexto de 8K para 128K com esquemas de escalonamento como interpolação NTK-aware e YaRN.
 
-### The unit test
+### O teste unitário
 
 ```text
 a, b = random vectors of width d_head
@@ -64,21 +64,21 @@ s2 = dot(apply_rope(a, pos_a + k), apply_rope(b, pos_b + k))
 assert abs(s1 - s2) < tolerance
 ```
 
-The property is the whole point of the method. If the test fails, the rotation was applied to only one side, or the two sides use different pairs or angles. A pass does not prove the pairing or the angles match the reference: a consistent wrong pairing passes too, so also compare one rotated vector with a value computed by hand.
+A propriedade é o ponto central do método. Se o teste falhar, a rotação foi aplicada em apenas um lado, ou os dois lados usam pares ou ângulos diferentes. Passar não prova que o pareamento ou os ângulos batem com a referência: um pareamento errado consistente também passa, então compare também um vetor rotacionado com um valor calculado na mão.
 
 ## Follow-ups
 
-- **Level 2:** Why rotate Q and K but not V? Expected: position should shape the match between tokens, not the content that is returned once a token is picked.
-- **Level 3:** What happens at a position the model never saw in training? Expected: the fast-turning pairs reach angles the model never learned to read; scaling the base or interpolating positions brings them back into the trained range.
-- **Level 3:** How does linear-bias attention get relative position without any rotation? Expected: it adds a penalty proportional to `|i - j|` to the scores, one slope per head.
-- **Level 4:** Why does increasing the base help a longer context? Expected: a larger base lowers every frequency except the first pair, which always turns at one radian per position, so the high-frequency pairs are not squeezed into unseen angles when the context grows; the NTK-aware rule rescales the base by the extension factor raised to `d / (d - 2)`.
+- **Level 2:** Por que rotacionar Q e K, mas não V? Expected: a posição deve moldar o casamento entre tokens, não o conteúdo que é retornado depois que um token é escolhido.
+- **Level 3:** O que acontece em uma posição que o modelo nunca viu no treinamento? Expected: os pares que giram rápido atingem ângulos que o modelo nunca aprendeu a ler; escalonar a base ou interpolar posições os traz de volta à faixa treinada.
+- **Level 3:** Como a atenção com viés linear obtém posição relativa sem nenhuma rotação? Expected: ela soma uma penalidade proporcional a `|i - j|` aos scores, uma inclinação por cabeça.
+- **Level 4:** Por que aumentar a base ajuda um contexto mais longo? Expected: uma base maior reduz todas as frequências exceto o primeiro par, que sempre gira a um radiano por posição, então os pares de alta frequência não são espremidos em ângulos nunca vistos quando o contexto cresce; a regra NTK-aware reescalona a base pelo fator de extensão elevado a `d / (d - 2)`.
 
 ## Wrong answers
 
-- "RoPE adds a position vector to the embedding." It rotates the queries and the keys inside attention; the embedding is untouched.
-- "RoPE needs a table of size maximum length times width." The angles come from a formula; there is no table and no parameter.
-- "Rotate the keys only and save half the work." Then the score depends on the absolute position of the key, and the relative property is gone.
+- "RoPE soma um vetor de posição ao embedding." Ele rotaciona as queries e as keys dentro da atenção; o embedding não é tocado.
+- "RoPE precisa de uma tabela de tamanho comprimento máximo vezes largura." Os ângulos vêm de uma fórmula; não há tabela nem parâmetros.
+- "Rotacione apenas as keys e economize metade do trabalho." Então o score passa a depender da posição absoluta da key, e a propriedade relativa desaparece.
 
 ## Taught in
 
-The [positional encoding lesson](../../../phases/07-transformers-deep-dive/04-positional-encoding/) derives the rotation and gives the relative-distance check as a build step.
+A [lição de codificação posicional](../../../phases/07-transformers-deep-dive/04-positional-encoding/) deriva a rotação e traz a checagem de distância relativa como passo de construção.

@@ -1,6 +1,6 @@
 ---
 id: seven-surfaces-one-symptom-each
-title: Seven surfaces, and the symptom when each is missing
+title: Sete superfícies e o sintoma quando cada uma falta
 card: agents
 kind: concept
 level: 1
@@ -16,54 +16,54 @@ related: [agents/a-login-fix-touched-five-files]
 updated: 2026-11-03
 ---
 
-A team ran a frontier model on a small repo task. The result had plausible code, two red tests, one edit in a file that had nothing to do with the task, and no note of what the model assumed or what remains. The team wants to buy a bigger model. What do you tell them?
+Um time rodou um modelo de fronteira em uma tarefa pequena de repositório. O resultado trouxe código plausível, dois testes vermelhos, um arquivo editado que não tinha relação com a tarefa e nenhuma nota do que o modelo assumiu ou do que falta. O time quer comprar um modelo maior. O que você diz a eles?
 
 ## Short answer
 
-The model was right about the language and wrong about the work, and a bigger model does not fix that. Reliable agents need a workbench with seven surfaces around the model: instructions, state, scope, feedback, verification, review and handoff. Each symptom in the run maps to one missing surface. You can swap the model and keep the surfaces, but you cannot drop the surfaces and keep the reliability.
+O modelo acertou na linguagem e errou no trabalho, e um modelo maior não resolve isso. Agentes confiáveis precisam de um workbench com sete superfícies ao redor do modelo: instruções, estado, escopo, feedback, verificação, revisão e handoff. Cada sintoma na execução mapeia para uma superfície ausente. Você pode trocar o modelo e manter as superfícies, mas não pode tirar as superfícies e manter a confiabilidade.
 
 ## Full answer
 
-### The seven surfaces
+### As sete superfícies
 
-| Surface | What it carries | Failure when it is missing |
+| Superfície | O que ela carrega | Falha quando falta |
 |---|---|---|
-| Instructions | Startup rules, forbidden actions, the definition of done | The agent guesses what done means |
-| State | Current task, touched files, blockers, next action | Every session starts from zero |
-| Scope | Allowed files, forbidden files, acceptance criteria | Edits spread into unrelated code |
-| Feedback | Real command output captured into the loop | The agent declares success on an error |
-| Verification | Tests, lint, smoke run, scope check | "Looks good" reaches the main branch |
-| Review | A second pass with a different role | The builder grades its own work |
-| Handoff | What changed, why, what is left | The next session finds everything again |
+| Instruções | Regras de inicialização, ações proibidas, definição de pronto | O agente chuta o que significa pronto |
+| Estado | Tarefa atual, arquivos tocados, bloqueios, próxima ação | Toda sessão começa do zero |
+| Escopo | Arquivos permitidos, arquivos proibidos, critérios de aceitação | Edições se espalham para código sem relação |
+| Feedback | Saída real de comandos capturada para dentro do loop | O agente declara sucesso em cima de um erro |
+| Verificação | Testes, lint, smoke run, checagem de escopo | "Parece bom" chega na branch principal |
+| Revisão | Uma segunda passada com um papel diferente | O construtor avalia o próprio trabalho |
+| Handoff | O que mudou, por quê, o que falta | A próxima sessão descobre tudo de novo |
 
-### Map the run to the table
+### Mapeie a execução na tabela
 
-- Two red tests and a success claim: feedback and verification were missing.
-- An edit in an unrelated file: scope was missing.
-- No note of assumptions or of what remains: state and handoff were missing.
-- Nobody but the builder read the diff: review was missing.
+- Dois testes vermelhos e uma alegação de sucesso: faltaram feedback e verificação.
+- Uma edição em um arquivo sem relação: faltou escopo.
+- Nenhuma nota de suposições ou do que resta: faltaram estado e handoff.
+- Ninguém além do construtor leu o diff: faltou revisão.
 
-### Why not a bigger model
+### Por que não um modelo maior
 
-The loop closes on the state file, not on the chat history. Chat is volatile. The repo is the system of record. The lesson collects the receipts: one coding agent moved from outside the top 30 to rank five on a terminal benchmark with the same model and a changed harness, and one team deleted 80 percent of its agent's tools and saw the success rate go from 80 percent to 100 percent. The load today is carried by the engineering around the model.
+O loop fecha no arquivo de estado, não no histórico do chat. O chat é volátil. O repositório é a fonte da verdade. A lição reúne as evidências: um agente de código foi de fora do top 30 para a quinta posição em um benchmark de terminal com o mesmo modelo e um harness alterado, e um time removeu 80 por cento das ferramentas do agente e viu a taxa de sucesso subir de 80 por cento para 100 por cento. A carga hoje é carregada pela engenharia ao redor do modelo.
 
-### What a workbench is not
+### O que um workbench não é
 
-It is not prompt engineering, which tells the model what you want this turn. It is not the framework, which gives you a runtime. The workbench is the place the agent works in, across turns and across sessions, inside whatever runtime you chose.
+Ele não é engenharia de prompt, que diz ao modelo o que você quer neste turno. Ele não é o framework, que entrega um runtime. O workbench é o lugar onde o agente trabalha, entre turnos e entre sessões, dentro de qualquer runtime que você escolher.
 
 ## Follow-ups
 
-- **Level 1:** Which of the seven surfaces does a pull request template cover? Expected: handoff, because it records what changed, why, and what is left.
-- **Level 2:** Which surface catches an agent that writes an extra file nobody asked for? Expected: scope first, because the diff check compares touched files with the contract, and then verification, which refuses the forbidden write.
-- **Level 2:** Why does the lesson say the loop closes on a file and not on the chat? Expected: sessions end and conversations get trimmed, so the file is the only record that the next session can trust.
-- **Level 3:** The lesson maps each surface to a distributed-systems primitive. What is verification? Expected: a function that is deterministic over its inputs, triggered when the task closes, and that fails closed.
+- **Level 1:** Qual das sete superfícies um template de pull request cobre? Expected: handoff, porque registra o que mudou, por quê e o que falta.
+- **Level 2:** Qual superfície pega um agente que cria um arquivo extra que ninguém pediu? Expected: escopo primeiro, porque a checagem de diff compara arquivos tocados com o contrato, e depois verificação, que recusa a escrita proibida.
+- **Level 2:** Por que a lição diz que o loop fecha em um arquivo e não no chat? Expected: sessões terminam e conversas são truncadas, então o arquivo é o único registro em que a próxima sessão pode confiar.
+- **Level 3:** A lição mapeia cada superfície para uma primitiva de sistemas distribuídos. O que é verificação? Expected: uma função determinística sobre suas entradas, disparada quando a tarefa fecha, e que falha fechada.
 
 ## Wrong answers
 
-- "The model hallucinated, so pick a model that hallucinates less." The model did not know what done meant or where it could write, and no model knows that without the surfaces.
-- "Write a longer system prompt with all the rules." A prompt covers one turn, while the surfaces carry the work across turns and sessions.
-- "The framework already does this." A framework gives the agent a runtime, and the workbench is what the agent reads and writes inside that runtime.
+- "O modelo alucinou, então escolha um modelo que alucine menos." O modelo não sabia o que significava pronto nem onde podia gravar, e nenhum modelo sabe isso sem as superfícies.
+- "Escreva um system prompt mais longo com todas as regras." Um prompt cobre um turno, enquanto as superfícies carregam o trabalho entre turnos e sessões.
+- "O framework já faz isso." Um framework dá ao agente um runtime, e o workbench é o que o agente lê e escreve dentro desse runtime.
 
 ## Taught in
 
-The [why capable models still fail lesson](../../../phases/14-agent-engineering/31-agent-workbench-why-models-fail/) names the seven surfaces and runs the same task with and without them.
+A [lição por que modelos capazes ainda falham](../../../phases/14-agent-engineering/31-agent-workbench-why-models-fail/) nomeia as sete superfícies e roda a mesma tarefa com e sem elas.

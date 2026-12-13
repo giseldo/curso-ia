@@ -1,6 +1,6 @@
 ---
 id: prefill-and-decode
-title: The two phases of one request
+title: As duas fases de uma requisição
 card: inference-serving
 kind: concept
 level: 1
@@ -16,61 +16,61 @@ related: []
 updated: 2026-11-03
 ---
 
-A user sends a chat request to a serving engine and the answer streams back, slowly at first and then word by word. Describe what the GPU does from the moment the request arrives until the last token. Name the phases, and name the numbers you would put on a dashboard for each of them.
+Um usuário envia uma requisição de chat para um motor de serving e a resposta volta em streaming, devagar no início e depois palavra por palavra. Descreva o que a GPU faz desde o momento em que a requisição chega até o último token. Nomeie as fases e cite os números que você colocaria em um dashboard para cada uma delas.
 
 ## Short answer
 
-A request has two phases. Prefill reads the whole prompt in one pass and writes its keys and values into the KV cache, so the GPU is busy with math. Decode then writes one token per request per step, and each step reads all the weights to do it, so the GPU waits for memory. Four numbers measure them: TTFT for the wait before the first token, TPOT and ITL for the stream, and output tokens per second for the whole server.
+Uma requisição tem duas fases. O prefill lê o prompt inteiro em um passo e grava suas keys e values no KV cache, então a GPU fica ocupada com matemática. O decode então escreve um token por requisição por passo, e cada passo lê todos os pesos para fazer isso, então a GPU espera pela memória. Quatro números as medem: TTFT para a espera antes do primeiro token, TPOT e ITL para o fluxo, e tokens de saída por segundo para o servidor inteiro.
 
 ## Full answer
 
 ### Prefill
 
-Prefill handles many prompt tokens in one step. The keys and values of every prompt token go into the KV cache. The step does a lot of math for each byte it reads, so it is compute bound. A long prompt makes the first token late.
+O prefill processa muitos tokens de prompt em um passo. As keys e values de cada token do prompt vão para o KV cache. O passo faz muita matemática para cada byte que lê, então é limitado por cômputo. Um prompt longo atrasa o primeiro token.
 
 ### Decode
 
-Decode makes one new token for each running request in each step. The step reads all the model weights once to do that, whatever the batch size. The step moves many bytes for little math, so it is memory bound. This is why a bigger batch is almost free per step on a dense model: the weights are read once for all the requests in the step.
+O decode gera um novo token para cada requisição em execução a cada passo. O passo lê todos os pesos do modelo uma vez para fazer isso, qualquer que seja o batch size. O passo move muitos bytes para pouca matemática, então é limitado por memória. É por isso que um batch maior é quase de graça por passo em um modelo denso: os pesos são lidos uma vez para todas as requisições no passo.
 
-### The four numbers
+### Os quatro números
 
-| Number | What it measures | Who feels it |
+| Número | O que mede | Quem sente |
 |---|---|---|
-| TTFT | the wait from the request to the first token, mostly queue time and prefill | the person who waits for the answer to start |
-| TPOT | the mean time between tokens after the first one | the person who reads a long answer |
-| ITL | each gap between two tokens; its P99 shows the worst stalls | the person who sees the stream stop and start |
-| Throughput | output tokens per second for all users together | the person who pays for the GPU |
+| TTFT | a espera da requisição até o primeiro token, em sua maioria tempo de fila e prefill | quem espera a resposta começar |
+| TPOT | o tempo médio entre tokens após o primeiro | quem lê uma resposta longa |
+| ITL | cada intervalo entre dois tokens; seu P99 mostra as piores travadas | quem vê o fluxo parar e retomar |
+| Throughput | tokens de saída por segundo para todos os usuários juntos | quem paga pela GPU |
 
-Report the four together. A throughput number alone hides the latency that the users feel.
+Reporte os quatro juntos. Um número de throughput sozinho esconde a latência que os usuários sentem.
 
-### What load does to them
+### O que a carga faz com eles
 
-The manual measured Qwen/Qwen3-30B-A3B with vLLM 0.31.0 from one user to 64 users at once:
+O manual mediu Qwen/Qwen3-30B-A3B com vLLM 0.31.0 de um usuário até 64 usuários ao mesmo tempo:
 
-| Users at once | Median TTFT | Median TPOT | Output tokens per second |
+| Usuários ao mesmo tempo | TTFT mediano | TPOT mediano | Tokens de saída por segundo |
 |---|---|---|---|
 | 1 | 257 ms | 32.3 ms | 29.5 |
 | 64 | 965 ms | 243.8 ms | 239.3 |
 
-With 64 users the server wrote about eight times as many tokens per second. Each user waited almost four times as long for the first token, and each token took about 7.5 times longer. A busy server is cheaper per token and slower for each user. Every tuning choice moves one of these four numbers and costs another.
+Com 64 usuários o servidor escreveu cerca de oito vezes mais tokens por segundo. Cada usuário esperou quase quatro vezes mais pelo primeiro token, e cada token levou cerca de 7.5 vezes mais tempo. Um servidor ocupado é mais barato por token e mais lento para cada usuário. Toda escolha de ajuste move um desses quatro números e custa outro.
 
-### One scheduler, not two stages
+### Um escalonador, não dois estágios
 
-The engine does not run the two phases as separate stages. In vLLM, each scheduler step has one token budget. Running requests get their next decode token first. The rest of the budget goes to prompt tokens, in chunks. A prefill is only a request with many tokens left to compute.
+O motor não roda as duas fases como estágios separados. No vLLM, cada passo do escalonador tem um orçamento de tokens. Requisições em execução pegam seu próximo token de decode primeiro. O resto do orçamento vai para tokens de prompt, em blocos. Um prefill é apenas uma requisição com muitos tokens ainda a calcular.
 
 ## Follow-ups
 
-- **Level 1:** Which of the four numbers matters most to someone who reads a long answer? Expected: TPOT, the mean gap between tokens, together with the P99 ITL for the worst stalls.
-- **Level 2:** Why is decode bound by memory and prefill by math? Expected: a decode step reads every weight to make one token per request, so the bytes moved dominate; a prefill step handles hundreds of prompt tokens per pass, so the math per byte is high.
-- **Level 3:** In the manual's run, 64 users got about eight times the output of one user. Why do the cost per token and the wait per user move in opposite directions? Expected: each decode step reads the weights once for all running requests, so more requests share one read; each request then waits for a longer step.
-- **Level 4:** The lesson describes a prefill phase and a decode phase. What does the vLLM scheduler have instead? Expected: one token budget per step; running requests take their next token first and prompt chunks fill the rest, so a prefill is a request with many tokens left to compute.
+- **Level 1:** Qual dos quatro números mais afeta quem acompanha uma saída extensa? Expected: TPOT, o intervalo médio entre tokens, junto com o ITL P99 para as piores travadas.
+- **Level 2:** Por que o decode é limitado por memória e o prefill por matemática? Expected: um passo de decode lê cada peso para gerar um token por requisição, então os bytes movidos dominam; um passo de prefill processa centenas de tokens de prompt por passo, então a matemática por byte é alta.
+- **Level 3:** Na execução do manual, 64 usuários obtiveram cerca de oito vezes a saída de um usuário. Por que o custo por token e a espera por usuário se movem em direções opostas? Expected: cada passo de decode lê os pesos uma vez para todas as requisições em execução, então mais requisições compartilham uma leitura; cada requisição então espera por um passo mais longo.
+- **Level 4:** A lição descreve uma fase de prefill e uma fase de decode. O que o escalonador do vLLM tem em vez disso? Expected: uma cota compartilhada de tokens por passo; requisições em execução pegam seu próximo token primeiro e blocos de prompt preenchem o resto, então um prefill é uma requisição com muitos tokens ainda a calcular.
 
 ## Wrong answers
 
-- "Throughput is the number to optimize, and the rest follows." Throughput is what the GPU owner pays for; the users feel TTFT and the gaps between tokens, and at 64 users the manual's server wrote eight times the tokens while each user waited about 7.5 times longer per token.
-- "Prefill and decode run as two separate stages inside the engine." The vLLM scheduler has one token budget per step; running requests get a decode token first and prompt chunks fill the rest, so the two phases mix in one step.
-- "TPOT and ITL are the same number." TPOT is the mean time per output token for one request; ITL is each gap between two tokens, and its P99 shows the stalls that the mean hides.
+- "Throughput é o número para otimizar, e o resto vem atrás." Throughput é pelo que o dono da GPU paga; os usuários sentem o TTFT e os intervalos entre tokens, e em 64 usuários o servidor do manual escreveu oito vezes mais tokens enquanto cada usuário esperou cerca de 7.5 vezes mais por token.
+- "Prefill e decode rodam como dois estágios separados dentro do motor." O escalonador do vLLM usa uma cota compartilhada de tokens por passo; requisições em execução recebem um token de decode primeiro e blocos de prompt preenchem o resto, então as duas fases se misturam em um passo.
+- "TPOT e ITL são o mesmo número." TPOT é o tempo médio por token de saída para uma requisição; ITL é cada intervalo entre dois tokens, e seu P99 mostra as travadas que a média esconde.
 
 ## Taught in
 
-The request flow is in [the vLLM 101 section on what happens to your request](../../../manuals/vllm-101/sections/1-3-understand-what-happens-to-your-request.md) and in [the serving engine internals lesson](../../../phases/17-infrastructure-and-production/04-vllm-serving-internals/docs/en.md).
+O fluxo da requisição está na [seção do vLLM 101 sobre o que acontece com sua requisição](../../../manuals/vllm-101/sections/1-3-understand-what-happens-to-your-request.md) e na [lição de internos do motor de serving](../../../phases/17-infrastructure-and-production/04-vllm-serving-internals/docs/en.md).

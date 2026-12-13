@@ -1,6 +1,6 @@
 ---
 id: post-only-streamable-http
-title: Sticky sessions, GET streams and resume on the modern wire
+title: Sessões sticky, streams GET e retomada no fio moderno
 card: protocols
 kind: concept
 level: 2
@@ -16,55 +16,55 @@ related: [protocols/stateless-request-metadata, protocols/draft-lost-across-repl
 updated: 2026-11-03
 ---
 
-A platform team deploys an MCP server over Streamable HTTP behind a load balancer with two replicas. They configure sticky routing keyed on `Mcp-Session-Id`, keep a standalone `GET /mcp` stream for change notifications, and plan to resume a broken stream with `Last-Event-ID`. Which of these belong to the current revision, and what replaces the rest?
+Um time de plataforma implanta um servidor MCP sobre Streamable HTTP atrás de um balanceador de carga com duas réplicas. Eles configuram roteamento com afinidade chaveado em `Mcp-Session-Id`, mantêm um stream `GET /mcp` avulso para avisos de alteração e planejam retomar um stream quebrado com `Last-Event-ID`. Quais desses pertencem à revisão atual, e o que substitui o resto?
 
 ## Short answer
 
-None of the three belongs to the current revision. The endpoint accepts POST only: `GET /mcp` and `DELETE /mcp` return `405`, `Mcp-Session-Id` is ignored and never minted, and `Last-Event-ID` is ignored because streams do not resume. Change notifications arrive on a client-opened `subscriptions/listen` POST whose response stays open as SSE, and a dropped stream is replaced by a new listen request and a refetch of the affected data.
+Nenhum dos três pertence à revisão atual. O endpoint aceita apenas POST: `GET /mcp` e `DELETE /mcp` retornam `405`, `Mcp-Session-Id` é ignorado e nunca cunhado, e `Last-Event-ID` é ignorado porque streams não são retomados. Notificações de mudança chegam em um POST `subscriptions/listen` aberto pelo cliente cuja resposta permanece aberta como SSE, e um stream caído é substituído por uma nova requisição listen e uma nova busca dos dados afetados.
 
 ## Full answer
 
-### The modern wire in one table
+### O barramento moderno em uma tabela
 
-| Message | HTTP shape |
+| Mensagem | Formato HTTP |
 |---|---|
-| any JSON-RPC request | a new POST with one message in the body |
-| the response | `application/json` with one response, or `text/event-stream` with related notifications and then the final response |
-| an accepted notification | `202 Accepted` with no body |
-| `GET` or `DELETE` on the endpoint | `405 Method Not Allowed` |
+| qualquer requisição JSON-RPC | um novo POST com uma mensagem no corpo |
+| a resposta | `application/json` com uma resposta, ou `text/event-stream` com notificações relacionadas e então a resposta final |
+| uma notificação aceita | `202 Accepted` sem corpo |
+| `GET` ou `DELETE` no endpoint | `405 Method Not Allowed` |
 
-The client advertises both response types with `Accept: application/json, text/event-stream`.
+O cliente anuncia ambos os tipos de resposta com `Accept: application/json, text/event-stream`.
 
-### Why stickiness is not needed
+### Por que afinidade não é necessária
 
-Every request carries its protocol version and client capabilities in `params._meta`, so any healthy worker can validate it. Three headers mirror the body for routing and policy: `MCP-Protocol-Version`, `Mcp-Method`, and `Mcp-Name` for `tools/call`, `resources/read` and `prompts/get`. The server compares each header with the body before it executes. A missing or mismatched header is HTTP `400` with JSON-RPC `-32020`.
+Toda requisição carrega sua versão de protocolo e capacidades do cliente em `params._meta`, então qualquer worker saudável consegue validá-la. Três cabeçalhos espelham o corpo para roteamento e política: `MCP-Protocol-Version`, `Mcp-Method` e `Mcp-Name` para `tools/call`, `resources/read` e `prompts/get`. O servidor compara cada cabeçalho com o corpo antes de executar. Um cabeçalho ausente ou divergente é HTTP `400` com JSON-RPC `-32020`.
 
-### Where notifications come from
+### De onde vêm as notificações
 
-The client sends `subscriptions/listen` as a normal request with a `notifications` filter, for example `toolsListChanged: true` and a list of `resourceSubscriptions`. The first message on the stream is `notifications/subscriptions/acknowledged`. Every event and the final result carry `io.modelcontextprotocol/subscriptionId`, equal to the listen request id. When the stream drops, the client reissues the request with a new id and refetches tools, resources or prompts. `resources/subscribe` belongs to the legacy era.
+O cliente envia `subscriptions/listen` como uma requisição normal com um filtro `notifications`, por exemplo `toolsListChanged: true` e uma lista de `resourceSubscriptions`. A primeira mensagem no stream é `notifications/subscriptions/acknowledged`. Todo evento e o resultado final carregam `io.modelcontextprotocol/subscriptionId`, igual ao id da requisição listen. Quando o stream cai, o cliente reemite a requisição com um novo id e busca novamente ferramentas, recursos ou prompts. `resources/subscribe` pertence à era legada.
 
-### What a broken request-scoped stream means
+### O que significa um stream quebrado no escopo da requisição
 
-The in-flight request is lost. The client may issue a new request with a new JSON-RPC id when a retry is safe. It must not attempt stream resumption, and the server must not add SSE ids for replay.
+A requisição em voo está perdida. O cliente pode emitir uma nova requisição com um novo id JSON-RPC quando uma nova tentativa for segura. Ele não deve tentar retomada de stream, e o servidor não deve adicionar ids SSE para replay.
 
-### Two more rules at the boundary
+### Mais duas regras na fronteira
 
-- Validate `Origin` with exact matching, and return `403` when it is present and not allowed. Local servers bind to `127.0.0.1`. This defends against DNS rebinding and is not authentication.
-- Keep a legacy HTTP+SSE bridge, if you need one, on separate endpoints, and never describe its GET stream, session id or replay as part of the current revision.
+- Valide `Origin` com correspondência exata, e retorne `403` quando estiver presente e não permitido. Servidores locais escutam em `127.0.0.1`. Isso defende contra DNS rebinding e não é autenticação.
+- Mantenha uma ponte legada HTTP+SSE, se precisar de uma, em endpoints separados, e nunca descreva seu stream GET, id de sessão ou replay como parte da revisão atual.
 
 ## Follow-ups
 
-- **Level 2:** How does a client cancel an in-flight request over this transport? Expected: it closes that request's response stream; there is no cancellation POST.
-- **Level 3:** Why is a `startswith` test on the trusted origin unsafe? Expected: it accepts an attacker-controlled suffix on the host name; match the canonical origin exactly.
-- **Level 3:** A dual-era client receives `405` from an unknown server. Does it fall back to the old GET endpoint? Expected: only after reading the body; a recognized modern JSON-RPC error proves the server is modern, and only an empty or unrecognized body justifies the legacy attempt.
-- **Level 4:** A workflow needs state across two calls on two replicas. Where does it live? Expected: behind a server-minted opaque handle in a shared store, returned as an ordinary result, bound to the principal, expired, and authorized on each use.
+- **Level 2:** Como um cliente cancela uma requisição em voo sobre este transporte? Expected: fechando o stream de resposta daquela requisição; não há POST de cancelamento.
+- **Level 3:** Por que um teste `startswith` na origem confiável é inseguro? Expected: ele aceita um sufixo controlado por atacante no nome do host; faça correspondência exata da origem canônica.
+- **Level 3:** Um cliente dual-era recebe `405` de um servidor desconhecido. Ele faz fallback para o antigo endpoint GET? Expected: só depois de ler o corpo; um erro JSON-RPC moderno reconhecido prova que o servidor é moderno, e apenas um corpo vazio ou não reconhecido justifica a tentativa legada.
+- **Level 4:** Um fluxo precisa de estado entre duas chamadas em duas réplicas. Onde ele mora? Expected: atrás de um handle opaco cunhado pelo servidor em um armazenamento compartilhado, retornado como resultado comum, vinculado ao principal, expirado e autorizado em cada uso.
 
 ## Wrong answers
 
-- "Sticky routing is harmless, so keep it as a safety net." It hides a correctness bug until a rollout, a reschedule or a failover moves the next request to another replica.
-- "Add SSE event ids so that clients can resume." Modern streams are not resumable. A lost request is retried with a new id when the operation allows it.
-- "Origin validation authenticates the caller." It stops DNS rebinding only. A network service still authenticates and authorizes every request.
+- "Roteamento com afinidade é inofensivo, então mantenha como rede de segurança." Ele esconde um bug de corretude até que um rollout, reagendamento ou failover mova a próxima requisição para outra réplica.
+- "Adicione ids de evento SSE para que clientes possam retomar." Streams modernos não são retomáveis. Uma requisição perdida é tentada de novo com um novo id quando a operação permite.
+- "Validação de origem autentica o chamador." Ela bloqueia apenas DNS rebinding. Um serviço de rede ainda autentica e autoriza toda requisição.
 
 ## Taught in
 
-The [transports lesson](../../../phases/13-tools-and-protocols/09-mcp-transports/) defines the POST-only endpoint, the mirrored headers and the `subscriptions/listen` stream.
+A [lição de transportes](../../../phases/13-tools-and-protocols/09-mcp-transports/) define o endpoint apenas POST, os cabeçalhos espelhados e o stream `subscriptions/listen`.

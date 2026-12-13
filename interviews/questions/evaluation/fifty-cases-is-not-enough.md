@@ -1,6 +1,6 @@
 ---
 id: fifty-cases-is-not-enough
-title: A four point win on fifty cases
+title: Uma vitória de quatro pontos em cinquenta casos
 card: evaluation
 kind: estimate
 level: 2
@@ -16,51 +16,51 @@ related: [evaluation/mean-hides-the-tail]
 updated: 2026-11-03
 ---
 
-A prompt change scores 90 percent on your 50 case golden set, and the baseline scored 86 on the same set. The author wants to ship it as a four point win. How sure can you be, and what sample size would you need to make this call?
+Uma mudança de prompt pontua 90 por cento no seu conjunto ouro de 50 casos, e a baseline pontuou 86 no mesmo conjunto. O autor quer lançar como uma vitória de quatro pontos. Quanta certeza você pode ter, e qual tamanho de amostra seria necessário para tomar essa decisão?
 
 ## Short answer
 
-At 50 cases and 90 percent observed accuracy, the 95 percent interval runs from 78 to 97 percent, a 19 point spread. A four point gap sits well inside that spread, so the win cannot be told from noise. You need about 200 cases to detect a 5 percent change, and 500 or more when two systems are close.
+Com 50 casos e 90 por cento de acurácia observada, o intervalo de 95 por cento vai de 78 a 97 por cento, uma amplitude de 19 pontos. Uma diferença de quatro pontos fica bem dentro dessa amplitude, então não dá para distinguir a vitória de ruído. Você precisa de cerca de 200 casos para detectar uma mudança de 5 por cento, e 500 ou mais quando dois sistemas estão próximos.
 
 ## Full answer
 
-### The table
+### A tabela
 
-| Cases | Observed accuracy | 95 percent interval width | Detects a 5 percent regression |
+| Casos | Acurácia observada | Largura do intervalo de 95 por cento | Detecta regressão de 5 por cento |
 |---|---|---|---|
-| 50 | 90 percent | 19 points | no |
-| 100 | 90 percent | 12 points | barely |
-| 200 | 90 percent | 9 points | yes |
-| 500 | 90 percent | 5 points | with confidence |
-| 1000 | 90 percent | 3 points | precisely |
+| 50 | 90 por cento | 19 pontos | não |
+| 100 | 90 por cento | 12 pontos | no limite |
+| 200 | 90 por cento | 9 pontos | sim |
+| 500 | 90 por cento | 5 pontos | com confiança |
+| 1000 | 90 por cento | 3 pontos | com precisão |
 
-The width falls roughly with the square root of the sample size. Four times the cases cut the width by about half.
+A largura cai aproximadamente com a raiz quadrada do tamanho da amostra. Quatro vezes mais casos reduzem a largura pela metade.
 
-### The interval
+### O intervalo
 
-For a pass rate the lesson uses the Wilson interval, which stays correct at small samples and at proportions near zero or one. The normal interval fails in both places, and those are the places where releases get decided.
+Para uma taxa de aprovação a lição usa o intervalo de Wilson, que continua correto em amostras pequenas e em proporções próximas de zero ou um. O intervalo normal falha nos dois extremos, e é justamente neles que lançamentos são decididos.
 
-### The paired case
+### O caso pareado
 
-Both versions ran on the same 50 cases, so compare them as pairs. A paired test or a paired bootstrap on the per case differences is tighter than two separate intervals. It still will not rescue a four point gap on 50 cases, but it is the right test once the set is large enough.
+Ambas as versões rodaram nos mesmos 50 casos, então compare-as em pares. Um teste pareado ou um bootstrap pareado nas diferenças por caso é mais estreito do que dois intervalos separados. Ele ainda não salva uma diferença de quatro pontos em 50 casos, mas é o teste certo quando o conjunto é grande o suficiente.
 
-### How to build to 200
+### Como chegar a 200
 
-The lesson splits the set into a golden core of 50 to 100 curated cases, 20 to 50 adversarial cases and 100 to 200 samples of real traffic. Version the set, and compare two runs only on the same version.
+A lição divide o conjunto em um núcleo ouro de 50 a 100 casos curados, 20 a 50 casos adversariais e 100 a 200 amostras de tráfego real. Versione o conjunto e compare duas execuções apenas na mesma versão.
 
 ## Follow-ups
 
-- **Level 2:** Why does the interval shrink slowly as you add cases? Expected: the width falls with the square root of the sample size, so four times the cases halve the width.
-- **Level 2:** The two runs used identical cases. Does that help? Expected: yes; a paired comparison on per case differences is tighter than two independent intervals.
-- **Level 3:** Which interval does the lesson use for a pass rate, and why? Expected: the Wilson interval, because it behaves correctly at small samples and extreme proportions where the normal approximation fails.
-- **Level 3:** You can afford 200 judge calls per run. How do you split them? Expected: a golden core, an adversarial slice and a sample of production traffic, versioned and fixed between the two runs you compare.
+- **Level 2:** Por que o intervalo encolhe devagar conforme você adiciona casos? Expected: a largura cai com a raiz quadrada do tamanho da amostra, então quatro vezes mais casos reduzem a largura pela metade.
+- **Level 2:** As duas execuções usaram casos idênticos. Isso ajuda? Expected: sim; uma comparação pareada nas diferenças por caso é mais estreita do que dois intervalos independentes.
+- **Level 3:** Qual intervalo a lição usa para uma taxa de acerto, e por quê? Expected: o intervalo de Wilson, porque ele se comporta bem em amostras pequenas e proporções extremas onde a aproximação normal falha.
+- **Level 3:** Você tem orçamento para 200 chamadas ao juiz por execução. Como você as divide? Expected: um núcleo ouro, uma fatia adversarial e uma amostra de tráfego de produção, versionados e fixos entre as duas execuções comparadas.
 
 ## Wrong answers
 
-- "Four points is four points." On 50 cases the interval is 19 points wide; a four point gap is noise.
-- "Run the same 50 cases three times." Repeating the cases measures the model's variance, not the population; the interval over cases stays wide.
-- "Always use a thousand cases." A thousand cases give a 3 point width but cost five times a 200 case run; use 200 for routine decisions and 500 or more for close calls.
+- "Quatro pontos são quatro pontos." Em 50 casos o intervalo tem 19 pontos de largura; uma diferença de quatro pontos é ruído.
+- "Rode os mesmos 50 casos três vezes." Repetir os casos mede a variância do modelo, não a da população; o intervalo sobre os casos continua largo.
+- "Use sempre mil casos." Mil casos dão uma largura de 3 pontos, mas custam cinco vezes uma execução de 200 casos; use 200 para decisões de rotina e 500 ou mais para disputas apertadas.
 
 ## Taught in
 
-The [evaluation and testing lesson](../../../phases/11-llm-engineering/10-evaluation/) gives the sample size table, the Wilson interval and the three layers of an eval set.
+A [lição de avaliação e testes](../../../phases/11-llm-engineering/10-evaluation/) apresenta a tabela de tamanho de amostra, o intervalo de Wilson e as três camadas de um conjunto de eval.

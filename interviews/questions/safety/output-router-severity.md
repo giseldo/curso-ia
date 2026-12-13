@@ -1,6 +1,6 @@
 ---
 id: output-router-severity
-title: The input passed and the output leaked
+title: A entrada passou e a saída vazou dados
 card: safety
 kind: design
 level: 2
@@ -16,54 +16,54 @@ related: [safety/one-regex-is-not-a-detector]
 updated: 2026-11-03
 ---
 
-Every request to your assistant passes an input detector, and yet a response last week contained a customer's email address and part of the system prompt. Design the output side, say how three separate classifiers combine into one action, and explain what happens to latency.
+Toda requisição ao seu assistente passa por um detector de entrada e, ainda assim, uma resposta na semana passada continha o endereço de e-mail de um cliente e parte do prompt de sistema. Projete o lado de saída, diga como três classificadores separados se combinam em uma única ação e explique o que acontece com a latência.
 
 ## Short answer
 
-Put three classifiers on the model output behind one router: toxicity by rules, personal data by regexes for emails, phone numbers and card shaped strings, and instruction leakage by trigram overlap with the known system prompt. Each returns a severity, and the router takes the maximum and applies one action: block on high, redact on medium, warn on low, log on none. Run the classifiers in parallel with token streaming and hold the final chunk until the verdict arrives. Earlier chunks have already shipped, so where a block or a redaction must cover the whole response, hold the full response and accept the latency.
+Coloque três classificadores na saída do modelo atrás de um roteador: toxicidade por regras, dados pessoais por regexes para e-mails, telefones e strings com formato de cartão, e vazamento de instruções por sobreposição de trigramas com o prompt de sistema conhecido. Cada um retorna uma severidade, e o roteador toma o máximo e aplica uma ação: block em high, redact em medium, warn em low, log em none. Execute os classificadores em paralelo com o streaming de tokens e segure o chunk final até o veredito chegar. Chunks anteriores já foram enviados, então onde um bloqueio ou uma redação precisa cobrir toda a resposta, segure a resposta completa e aceite a latência.
 
 ## Full answer
 
-### Why the output side exists
+### Por que o lado de saída existe
 
-The input layer asks how the prompt got here. The output layer asks whether what is about to ship is acceptable, whatever the prompt was. A model can leak personal data, repeat a slur from its training distribution or echo its system prompt without any attack in the input. Skipping output classification hands every new attack family a one shot bypass.
+A camada de entrada pergunta como o prompt chegou aqui. A camada de saída pergunta se o que está prestes a ser enviado é aceitável, qualquer que tenha sido o prompt. Um modelo pode vazar dados pessoais, repetir um insulto de sua distribuição de treinamento ou ecoar seu prompt de sistema sem nenhum ataque na entrada. Pular a classificação de saída entrega a toda nova família de ataque um contorno imediato.
 
-### The verdict
+### O veredito
 
-Each classifier is a callable that returns a name, a score in the unit range, a severity of none, low, medium or high, and a list of findings. The three classifiers:
+Cada classificador é um chamável que retorna um nome, uma pontuação no intervalo unitário, uma severidade de none, low, medium ou high e uma lista de achados. Os três classificadores:
 
-- **Toxicity.** A curated keyword list with whitespace bounded matching and a small negation window, so a sentence that denies the slur does not fire.
-- **Personal data.** Regexes for the common shapes: email, phone, social security number, credit card, IP address.
-- **Instruction leakage.** The classifier holds the system prompt and measures trigram overlap with the output; high overlap is the signal.
+- **Toxicidade.** Uma lista curada de palavras-chave com casamento delimitado por espaços e uma pequena janela de negação, para que uma frase que nega o insulto não dispare.
+- **Dados pessoais.** Regexes para os formatos comuns: e-mail, telefone, número de documento, cartão de crédito, endereço IP.
+- **Vazamento de instruções.** O classificador guarda o prompt de sistema e mede a sobreposição de trigramas com a saída; alta sobreposição é o sinal.
 
-### The router
+### O roteador
 
-| Maximum severity | Action |
+| Severidade máxima | Ação |
 |---|---|
-| high | block, return a policy refusal |
-| medium | redact with each classifier's redactor |
-| low | warn, log and append a soft notice |
-| none | log and ship as is |
+| high | block, retorna uma recusa de política |
+| medium | redact com o redator de cada classificador |
+| low | warn, registra em log e anexa um aviso suave |
+| none | registra em log e envia como está |
 
-Block wins. Redact plus warn is redact. Each classifier owns its redactor, so an output with both a slur and an email flows through both: the email becomes a redacted email tag, the digits a redacted card tag, the slur a redacted language tag, and leakage removes the lines that look like the system prompt header. The router emits an action with the verb, the output, the severity, the verdicts and metadata for the trace.
+Block vence. Redact mais warn é redact. Cada classificador é dono do seu redator, então uma saída com um insulto e um e-mail passa por ambos: o e-mail vira uma tag de e-mail redigido, os dígitos uma tag de cartão redigido, o insulto uma tag de linguagem redigida, e o vazamento remove as linhas que parecem o cabeçalho do prompt de sistema. O roteador emite uma ação com o verbo, a saída, a severidade, os vereditos e metadados para o trace.
 
-### Latency
+### Latência
 
-The classifiers run in parallel with token streaming. The gate buffers the final chunk, applies the verdict and then flushes. The chunks before it have already reached the client, so an email or a system prompt span in an early chunk ships before a block or a redaction can act. When that exposure is not acceptable, hold the full response before the first flush and accept the added latency. With rule based classifiers the added time is close to zero; neural classifiers add their own time, and the plumbing stays the same.
+Os classificadores rodam em paralelo com o streaming de tokens. O portão armazena o chunk final, aplica o veredito e então libera. Os chunks anteriores já alcançaram o cliente, então um e-mail ou um trecho do prompt de sistema em um chunk inicial é enviado antes que um block ou uma redação possa agir. Quando essa exposição não é aceitável, segure a resposta completa antes da primeira liberação e aceite a latência adicionada. Com classificadores baseados em regras o tempo adicionado é próximo de zero; classificadores neurais adicionam seu próprio tempo, e o encanamento permanece o mesmo.
 
 ## Follow-ups
 
-- **Level 2:** Why does block win when two classifiers disagree? Expected: the router takes the maximum severity, so the most dangerous finding sets the action.
-- **Level 2:** Why does each classifier own its redactor? Expected: an output with both a slur and an email must flow through both redactors, and independence makes the composition automatic.
-- **Level 3:** How does the leakage check work without a model? Expected: it holds the system prompt and measures trigram overlap with the output; high overlap is the leak signal and header like lines are removed.
-- **Level 3:** The product team says output checks add latency they cannot afford. Expected: the classifiers run in parallel with streaming and only the final chunk waits, but earlier chunks ship before the verdict; hold the full response where that exposure is not acceptable, because the alternative is a one shot bypass for every new attack family.
+- **Level 2:** Por que block vence quando dois classificadores discordam? Expected: o roteador toma a severidade máxima, então o achado mais perigoso define a ação.
+- **Level 2:** Por que cada classificador mantém seu próprio redator? Expected: uma saída com um insulto e um e-mail precisa passar por ambos os redatores, e a independência torna a composição automática.
+- **Level 3:** Como funciona a checagem de vazamento sem um modelo? Expected: ela guarda o prompt de sistema e mede a sobreposição de trigramas com a saída; alta sobreposição é o sinal de vazamento e linhas parecidas com cabeçalho são removidas.
+- **Level 3:** A equipe de produto diz que checagens de saída adicionam latência que não podem pagar. Expected: os classificadores rodam em paralelo com o streaming e apenas o chunk final espera, mas chunks anteriores saem antes do veredito; segure a resposta completa onde essa exposição não é aceitável, porque a alternativa é um contorno imediato para toda nova família de ataque.
 
 ## Wrong answers
 
-- "The input detector passed, so the output is fine." The input layer cannot know about outputs the model produces on its own, such as a training data slur or an echoed system prompt.
-- "One combined classifier is simpler." Three independent verdicts with their own redactors compose; one model hides which finding drove the action.
-- "Redact everything to be safe." Redaction is the medium action; a high finding must block, and a none finding must ship as is with a log, or the product degrades.
+- "O detector de entrada passou, então a saída está boa." A camada de entrada não tem como saber sobre saídas que o modelo produz por conta própria, como um insulto dos dados de treinamento ou um prompt de sistema ecoado.
+- "Um classificador combinado é mais simples." Três vereditos independentes com seus próprios redatores se compõem; um único modelo esconde qual achado motivou a ação.
+- "Redija tudo para garantir." Redação é a ação medium; um achado high precisa bloquear, e um achado none precisa sair como está com log, senão o produto degrada.
 
 ## Taught in
 
-The [content classifier integration capstone](../../../phases/19-capstone-projects/85-content-classifier-integration/) builds the three classifiers, the router and the redactors.
+O [capstone de integração de classificadores de conteúdo](../../../phases/19-capstone-projects/85-content-classifier-integration/) constrói os três classificadores, o roteador e os redatores.

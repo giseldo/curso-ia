@@ -1,6 +1,6 @@
 ---
 id: stale-snapshot-refused
-title: profile_mismatch after an upgrade and a rename
+title: profile_mismatch após um upgrade e uma renomeação
 card: evidence-reverse-engineering
 kind: debug
 level: 2
@@ -16,43 +16,43 @@ related: [evidence-reverse-engineering/evidence-id-excludes-the-path]
 updated: 2026-11-03
 ---
 
-After a tool upgrade, a call to `open_binary` with the saved snapshot answers `profile_mismatch`, although the target's SHA-256 and the provider are unchanged. The same morning a colleague renamed one function, and later `close_binary` with a snapshot path failed with "Analysis snapshots are unavailable because analysis metadata may have changed". Explain both refusals, and say what a snapshot is and is not.
+Após um upgrade de ferramenta, uma chamada a `open_binary` com o snapshot salvo responde `profile_mismatch`, embora o SHA-256 do alvo e o provedor não tenham mudado. Na mesma manhã, um colega renomeou uma função e, mais tarde, `close_binary` com um caminho de snapshot falhou com "Analysis snapshots are unavailable because analysis metadata may have changed". Explique ambas as recusas e diga o que um snapshot é e o que não é.
 
 ## Short answer
 
-The cache key is the string `query_` plus a SHA-256 over the target identity, the binding, the operation and the parameters, and the binding includes the analysis profile digest over 25 parameter version strings; the upgrade moved two of those values, so the digest changed and no stored entry can match, which the import reports as `profile_mismatch`. A rename is a mutating call, and the session empties the cache and sets a flag before the call is dispatched, even when the reply fails, because a failed reply cannot prove that the write never reached the provider, so the export is refused and the way out is to export the evidence bundle, close without a snapshot, and reopen. A snapshot is a file of exact past answers plus their evidence bundle, not a saved provider database.
+A chave de cache é a string `query_` mais um SHA-256 sobre a identidade do alvo, o binding, a operação e os parâmetros, e o binding inclui o digest do perfil de análise sobre 25 strings de versão de parâmetro; o upgrade alterou dois desses valores, portanto o digest mudou e nenhuma entrada armazenada pode corresponder, o que a importação relata como `profile_mismatch`. Uma renomeação é uma chamada mutante, e a sessão esvazia o cache e define uma flag antes que a chamada seja despachada, mesmo quando a resposta falha, porque uma resposta com falha não consegue provar que a escrita nunca chegou ao provedor, logo a exportação é recusada e a saída é exportar o pacote de evidências, fechar sem snapshot e reabrir. Um snapshot é um arquivo de respostas passadas exatas mais seu pacote de evidências, não um banco de dados salvo do provedor.
 
 ## Full answer
 
-### Three things called a snapshot
+### Três coisas chamadas snapshot
 
-The target snapshot is the private copy the launcher imports read-only and deletes on close; nothing of the analysis survives it, and every new session imports the target again. The in-memory analysis snapshot cache holds up to 10,000 entries for one target identity. The snapshot file is what `close_binary` writes and `open_binary` reads: the target identity, the provider binding, the cache entries and the session's evidence bundle. Only an exact query that qualifies can reuse a result, and a new or live query still starts the provider.
+O target snapshot é a cópia privada que o launcher importa apenas para leitura e exclui ao fechar; nada da análise sobrevive a ele, e toda nova sessão importa o alvo novamente. O cache de snapshot de análise em memória guarda até 10,000 entradas para uma identidade de alvo. O arquivo de snapshot é o que `close_binary` escreve e `open_binary` lê: a identidade do alvo, o binding do provedor, as entradas de cache e o pacote de evidências da sessão. Apenas uma consulta exata que se qualifica pode reutilizar um resultado, e uma consulta nova ou ao vivo ainda inicia o provedor.
 
-### What qualifies and what a hit looks like
+### O que se qualifica e como é um hit
 
-A call qualifies when its operation is not stateful, names its document or address where one is implied, declares no artifact mutation, and carries a cache policy of `snapshot`. A hit returns without touching the provider and adds one limitation: "Loaded from a local REA analysis snapshot; this call did not re-run the provider." The replayed record is rebound to the open target's path and keeps its `evidence_id`, because the path is outside the hash. The lesson's measurements make the point: a first query took 8.6 s with a fresh import, a different query against the same snapshot took 8.5 s because it was a miss, and a repeat took 2.1 s and returned the identical record with the identical id.
+Uma chamada se qualifica quando sua operação não é stateful, nomeia seu documento ou endereço onde um é implícito, não declara mutação de artefato e carrega uma política de cache `snapshot`. Um hit retorna sem tocar o provedor e adiciona uma limitação: "Loaded from a local REA analysis snapshot; this call did not re-run the provider." O registro reproduzido é revinculado ao caminho do alvo aberto e mantém seu `evidence_id`, porque o caminho está fora do hash. As medições da lição deixam o ponto claro: uma primeira consulta levou 8.6 s com uma importação nova, uma consulta diferente contra o mesmo snapshot levou 8.5 s porque foi um miss, e uma repetição levou 2.1 s e retornou o registro idêntico com o id idêntico.
 
-### Load is a full check
+### O carregamento é uma verificação completa
 
-Entries must be in canonical id order, every query id is recomputed and must match, no id appears twice, and every entry must have an evidence record in the bundle with the same profile and result. A bundle record for another target fails the whole file. The write is atomic and owner-only.
+As entradas devem estar em ordem canônica de id, cada id de consulta é recomputado e deve coincidir, nenhum id aparece duas vezes, e cada entrada deve ter um registro de evidência no pacote com o mesmo perfil e resultado. Um registro de pacote para outro alvo invalida o arquivo inteiro. A escrita é atômica e exclusiva do proprietário.
 
-### Why the order of invalidation matters
+### Por que a ordem de invalidação importa
 
-The current release invalidates and then calls the provider; an earlier release invalidated only after a successful call. The documentation states the rule: a metadata write clears the cache of the active session even when its reply fails, since the provider can already have applied the write.
+A versão atual invalida e depois chama o provedor; uma versão anterior invalidava apenas após uma chamada bem-sucedida. A documentação declara a regra: uma escrita de metadados limpa o cache da sessão ativa mesmo quando sua resposta falha, pois o provedor já pode ter aplicado a escrita.
 
 ## Follow-ups
 
-- **Level 2:** You cached `analyze_function` for one function and then asked about another. Why a miss? Expected: the parameters are part of the key, so only the exact same question replays.
-- **Level 3:** Why not invalidate after the mutating call succeeds? Expected: a failed reply cannot prove rollback, so a cache kept after a failure could replay an answer about a database that changed.
-- **Level 3:** How does a reader tell a replayed record from a fresh one? Expected: the added limitation sentence that says the provider did not re-run.
-- **Level 4:** What is the right action after the upgrade refusal? Expected: run the analysis again under the new profile and keep the old bundle as evidence about an old contract; never edit the digest to force a match.
+- **Level 2:** Você colocou `analyze_function` em cache para uma função e depois perguntou sobre outra. Por que deu miss? Expected: os parâmetros fazem parte da chave, portanto apenas a exata mesma pergunta é reproduzida.
+- **Level 3:** Por que não invalidar depois que a chamada mutante tiver sucesso? Expected: uma resposta com falha não consegue provar rollback, então um cache mantido após uma falha poderia reproduzir uma resposta sobre um banco de dados que mudou.
+- **Level 3:** Como um leitor distingue um registro reproduzido de um novo? Expected: a frase de limitação adicionada que diz que o provedor não executou novamente.
+- **Level 4:** Qual é a ação correta após a recusa do upgrade? Expected: execute a análise novamente sob o novo perfil e mantenha o pacote antigo como evidência sobre um contrato antigo; nunca edite o digest para forçar uma correspondência.
 
 ## Wrong answers
 
-- "A snapshot is a saved project; reopen it." It holds answers to past questions, and the project is deleted on close.
-- "Patch the profile digest so the old entries match." The digest names the contract the answers were produced under; a forced match replays answers from a changed contract.
-- "A rename is metadata, so cached answers stay valid." A rename is a mutating call; the cache is emptied before dispatch and the export is refused.
+- "Um snapshot é um projeto salvo; reabra-o." Ele guarda respostas para perguntas passadas, e o projeto é excluído ao fechar.
+- "Corrija o digest do perfil para que as entradas antigas coincidam." O digest nomeia o contrato sob o qual as respostas foram produzidas; uma correspondência forçada reproduz respostas de um contrato alterado.
+- "Uma renomeação é metadado, então respostas em cache permanecem válidas." Uma renomeação é uma chamada mutante; o cache é esvaziado antes do despacho e a exportação é recusada.
 
 ## Taught in
 
-The [snapshot section](../../../manuals/reverse-engineering-101/sections/5-3-snapshots-and-the-answer-cache.md) gives the key, the qualifying rules and the invalidation order, and the [evidence lesson](../../../phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns/) builds the same cache and refuses a bumped profile version.
+A [seção de snapshots](../../../manuals/reverse-engineering-101/sections/5-3-snapshots-and-the-answer-cache.md) traz a chave, as regras de qualificação e a ordem de invalidação, e a [lição de evidência](../../../phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns/) constrói o mesmo cache e recusa uma versão de perfil incrementada.

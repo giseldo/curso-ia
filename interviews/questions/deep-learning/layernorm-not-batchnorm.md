@@ -1,6 +1,6 @@
 ---
 id: layernorm-not-batchnorm
-title: Why transformers normalize across features, not the batch
+title: Por que transformers normalizam por features
 card: deep-learning
 kind: tradeoff
 level: 3
@@ -16,43 +16,43 @@ related: [deep-learning/train-mode-and-eval-mode, deep-learning/inverted-dropout
 updated: 2026-11-03
 ---
 
-A team ports a vision training recipe to a transformer and keeps batch normalization. Training is unstable, and text generation with one sequence at a time produces garbage. Explain why transformers use layer normalization instead, and when you would go a step further to RMSNorm.
+Uma equipe porta uma receita de treino de visão para um transformer e mantém a batch normalization. O treino fica instável, e a geração de texto com uma sequência por vez produz lixo. Explique por que transformers usam layer normalization em vez disso, e quando você iria um passo além para RMSNorm.
 
 ## Short answer
 
-Batch normalization normalizes each feature across the batch, so its statistics depend on the batch size and on which sequences share the batch; with small batches they are noisy, with a batch of one they are meaningless, and training and inference run different code paths. Layer normalization normalizes across the features of one sample, so it does not depend on the batch and is identical in both modes, which is what variable length sequences and single sequence generation need. RMSNorm drops the mean subtraction and the shift parameter, keeps the accuracy, and saves about 10 percent of the normalization cost, which is why most recent large language models use it.
+A batch normalization normaliza cada feature ao longo do batch, portanto suas estatísticas dependem do tamanho do batch e de quais sequências compartilham o batch; com batches pequenos elas são ruidosas, com um batch de um elas não têm sentido, e treino e inferência executam caminhos de código diferentes. A layer normalization normaliza através das features de uma amostra, logo não depende do batch e é idêntica nos dois modos, que é o que sequências de comprimento variável e geração de sequência única exigem. A RMSNorm descarta a subtração da média e o parâmetro de deslocamento, mantém a acurácia e economiza cerca de 10 por cento do custo de normalização, razão pela qual a maioria dos grandes modelos de linguagem recentes a usa.
 
 ## Full answer
 
-### Batch normalization and its two dependencies
+### Batch normalization e suas duas dependências
 
-For each feature, batch normalization subtracts the batch mean, divides by the batch standard deviation with an epsilon, and applies a learned scale gamma and shift beta. Two things follow. First, the result for one sample depends on the other samples in its batch. The lesson puts the floor at a batch of about 32; below it the statistics are noisy, and at a batch of one the variance is zero. Second, inference cannot see a batch, so it uses running averages collected in training with a momentum of 0.1, which is a second code path and a second source of bugs. Sequence models hit both problems: lengths vary, memory limits the batch, and generation runs one sequence at a time.
+Para cada feature, a batch normalization subtrai a média do batch, divide pelo desvio padrão do batch com um epsilon e aplica uma escala aprendida gamma e um deslocamento beta. Duas coisas decorrem disso. Primeiro, o resultado para uma amostra depende das outras amostras no seu batch. A lição coloca o piso em um batch de cerca de 32; abaixo disso as estatísticas são ruidosas, e em um batch de um a variância é zero. Segundo, a inferência não enxerga um batch, então ela usa médias móveis coletadas no treino com um momentum de 0.1, o que é um segundo caminho de código e uma segunda fonte de bugs. Modelos de sequência esbarram nos dois problemas: comprimentos variam, a memória limita o batch e a geração roda uma sequência por vez.
 
 ### Layer normalization
 
-Layer normalization computes the mean and variance over the D features of one sample and normalizes that sample alone. No batch dependence, no running averages, the same computation in training and at inference. Transformers apply it around each attention block and each feed-forward block, after them in the Post-LN layout or before them in the Pre-LN layout, which the lesson notes trains more stably.
+A layer normalization computa a média e a variância sobre as D features de uma amostra e normaliza apenas essa amostra. Sem dependência de batch, sem médias móveis, a mesma computação no treino e na inferência. Transformers a aplicam em torno de cada bloco de atenção e de cada bloco feed-forward, depois deles no layout Post-LN ou antes deles no layout Pre-LN, que a lição observa treinar de forma mais estável.
 
 ### RMSNorm
 
-RMSNorm divides by the root mean square of the features and multiplies by gamma. There is no mean subtraction and no beta. The observation behind it is that re-centering adds little to accuracy and costs compute, so removing it gives the same accuracy with about 10 percent less normalization overhead. At the scale of billions of parameters that saving is real, and most modern large language models use it.
+A RMSNorm divide pela raiz quadrada da média dos quadrados das features e multiplica por gamma. Não há subtração da média e nem beta. A observação por trás disso é que recentrar acrescenta pouco à acurácia e custa computação, portanto remover isso dá a mesma acurácia com cerca de 10 por cento menos sobrecarga de normalização. Na escala de bilhões de parâmetros essa economia é real, e a maioria dos grandes modelos de linguagem modernos a usa.
 
-### Why batch normalization helps at all
+### Por que a batch normalization ajuda
 
-The first published explanation, internal covariate shift, has been shown to be wrong. The gain comes from a smoother loss landscape with more predictive gradients, which lets the optimizer take larger steps. Layer normalization and RMSNorm deliver that effect without the batch dependence.
+A primeira explicação publicada, internal covariate shift, já foi demonstrada incorreta. O ganho vem de uma paisagem de loss mais suave com gradientes mais preditivos, o que permite ao otimizador dar passos maiores. Layer normalization e RMSNorm entregam esse efeito sem a dependência do batch.
 
 ## Follow-ups
 
-- **Level 3:** What does batch normalization need at inference that layer normalization does not? Expected: running averages of the mean and variance collected in training; layer normalization computes its statistics from the sample itself.
-- **Level 3:** Where does a transformer block place the normalization? Expected: after each attention and feed-forward block in Post-LN, or before them in Pre-LN, which trains more stably.
-- **Level 4:** What does RMSNorm remove and what does it cost? Expected: the mean subtraction and the shift parameter; the lesson reports the same accuracy with about 10 percent less normalization overhead.
-- **Level 4:** Why did the original explanation for batch normalization fall out of favor? Expected: later work showed the gain comes from a smoother loss landscape with smaller Lipschitz constants, which lets the optimizer take larger steps.
+- **Level 3:** O que a normalização em batch exige na inferência que a de camada dispensa? Expected: médias móveis da média e da variância coletadas no treino; a layer normalization computa suas estatísticas a partir da própria amostra.
+- **Level 3:** Onde um bloco transformer posiciona a normalização? Expected: após cada bloco de atenção e feed-forward no Post-LN, ou antes deles no Pre-LN, que treina de forma mais estável.
+- **Level 4:** O que a RMSNorm remove e quanto isso custa? Expected: a subtração da média e o parâmetro de deslocamento; a lição relata a mesma acurácia com cerca de 10 por cento menos sobrecarga de normalização.
+- **Level 4:** Por que a explicação inicial para a normalização em batch caiu em desuso? Expected: trabalhos posteriores mostraram que o ganho vem de uma paisagem de loss mais suave com constantes de Lipschitz menores, o que permite ao otimizador dar passos maiores.
 
 ## Wrong answers
 
-- "Batch normalization only needs a bigger batch." Generation runs one sequence at a time and sequence lengths vary; the fix is a norm that does not look across the batch.
-- "Layer normalization is a weaker regularizer, so it is a compromise." It normalizes across features, which is the right axis for sequences, and it removes the mismatch between training and inference.
-- "RMSNorm is an approximation that loses accuracy." The lesson reports the same accuracy; the re-centering adds little and costs compute.
+- "A batch normalization só precisa de um batch maior." A geração roda uma sequência por vez e os comprimentos das sequências variam; a correção é uma normalização que não olha através do batch.
+- "A layer normalization é um regularizador mais fraco, então é um compromisso." Ela normaliza através das features, que é o eixo certo para sequências, e remove a incompatibilidade entre treino e inferência.
+- "RMSNorm é uma aproximação que perde acurácia." A lição relata a mesma acurácia; recentrar acrescenta pouco e custa computação.
 
 ## Taught in
 
-The [regularization lesson](../../../phases/03-deep-learning-core/07-regularization/) builds all three normalizations and explains the choice for transformers.
+A [lição de regularização](../../../phases/03-deep-learning-core/07-regularization/) constrói todas as três normalizações e explica a escolha para transformers.

@@ -1,6 +1,6 @@
 ---
 id: same-model-judges-itself
-title: The model that writes the answer grades it too
+title: O modelo que escreve a resposta também a avalia
 card: evaluation
 kind: tradeoff
 level: 2
@@ -16,42 +16,42 @@ related: [evaluation/judge-calibration-before-trust]
 updated: 2026-11-03
 ---
 
-Your product generates answers with one model, and your eval pipeline grades them using that same model plus a rubric. Scores rose after the last release and the team is pleased. A reviewer asks why the gain might not be real. What is the risk, and what do you change?
+Seu produto gera respostas com um modelo, e seu pipeline de eval as pontua usando esse mesmo modelo mais uma rubrica. As notas subiram após o último lançamento e a equipe está satisfeita. Um revisor pergunta por que o ganho pode não ser real. Qual é o risco e o que você muda?
 
 ## Short answer
 
-A model that grades its own family prefers its own style, so self evaluation inflates scores by about 10 to 20 percent. The rise can mean the judge likes the new outputs more, not that users do. Move the judge to a different model family, calibrate it against human labels, and score the baseline and the new version again under that judge.
+Um modelo que avalia a própria família prefere o próprio estilo, então a autoavaliação inflaciona as notas em cerca de 10 a 20 por cento. A alta pode significar que o juiz gosta mais das novas saídas, não que os usuários gostem. Mude o juiz para uma família de modelos diferente, calibre-o contra rótulos humanos e pontue novamente a baseline e a nova versão sob esse juiz.
 
 ## Full answer
 
-### Where the bias comes from
+### De onde vem o viés
 
-A judge is a model with preferences. It favors longer answers, answers from its own model family and answers that match the prompt style. When the judge comes from the generator's own family, every release that moves the output toward the judge's taste looks like an improvement. The lesson calls this self preference and measures the inflation at about 10 to 20 percent.
+Um juiz é um modelo com preferências. Ele favorece respostas mais longas, respostas da sua própria família de modelos e respostas que combinam com o estilo do prompt. Quando o juiz vem da mesma família do gerador, todo lançamento que aproxima a saída do gosto do juiz parece uma melhoria. A lição chama isso de autopreferência e mede a inflação em cerca de 10 a 20 por cento.
 
-### Why the release looked better
+### Por que o lançamento pareceu melhor
 
-A release changes tone, length and structure as well as content. The judge rewards the first three. Without a separate signal you cannot tell which part of the gain is content.
+Um lançamento muda tom, comprimento e estrutura além do conteúdo. O juiz recompensa os três primeiros. Sem um sinal separado não dá para saber qual parte do ganho é conteúdo.
 
-### What to change
+### O que mudar
 
-1. Pick a judge from a different model family. Use the cheapest model that still meets the calibration threshold.
-2. Calibrate it: hand label at least 50 cases, the lesson uses 100, and require a Spearman correlation of 0.7 or more with the human ranking.
-3. Score the old and the new release under the same judge and report the difference, not the absolute score.
-4. Normalize for length, or state in the rubric that length does not count.
+1. Escolha um juiz de uma família de modelos diferente. Use o modelo mais barato que ainda atenda ao limiar de calibração.
+2. Calibre-o: rotule manualmente pelo menos 50 casos, a lição usa 100, e exija uma correlação de Spearman de 0.7 ou mais com o ranking humano.
+3. Pontue o lançamento antigo e o novo sob o mesmo juiz e relate a diferença, não a pontuação absoluta.
+4. Normalize pelo comprimento, ou declare na rubrica que comprimento não conta.
 
 ## Follow-ups
 
-- **Level 2:** Which two other judge biases does the lesson name next to self preference? Expected: position bias in pairwise comparison and verbosity bias toward longer answers.
-- **Level 2:** The judge from another family is cheaper but correlates less with people. Which one do you take? Expected: the cheapest judge that still meets the calibration threshold; below the threshold the number is noise whatever the family.
-- **Level 3:** You cannot change the judge family this quarter. What limits the damage? Expected: calibrate against human labels and publish the correlation, normalize for length, and read only relative changes under the frozen judge.
-- **Level 3:** After the switch, how do you tell a real gain from a judge preference? Expected: both versions scored by the new judge, the difference with a confidence interval, and a human labeled slice of the cases that moved most.
+- **Level 2:** Quais outros dois vieses de juiz a lição cita ao lado da autopreferência? Expected: viés de posição na comparação pareada e viés de verbosidade em direção a respostas mais longas.
+- **Level 2:** O juiz de outra família é mais barato, mas se correlaciona menos com pessoas. Qual você escolhe? Expected: o juiz mais barato que ainda atenda ao limiar de calibração; abaixo do limiar o número é ruído qualquer que seja a família.
+- **Level 3:** Você não pode trocar a família do juiz neste trimestre. O que limita o estrago? Expected: calibre contra rótulos humanos e publique a correlação, normalize pelo comprimento e leia apenas mudanças relativas sob o juiz congelado.
+- **Level 3:** Após a troca, como distinguir um ganho real de uma preferência do juiz? Expected: ambas as versões pontuadas pelo novo juiz, a diferença com intervalo de confiança e uma fatia rotulada por humanos dos casos que mais se moveram.
 
 ## Wrong answers
 
-- "The judge has a rubric, so its family does not matter." The rubric does not remove the preference for its own style; the lesson measures a 10 to 20 percent inflation.
-- "Use the strongest model we have as the judge, which is the one we ship." Strength does not remove self preference; a different family at similar strength is the fix.
-- "Scores went up, so quality went up." The score is a proxy; the output may have moved toward what the judge rewards, such as length and tone.
+- "O juiz tem uma rubrica, então a família dele não importa." A rubrica não remove a preferência pelo próprio estilo; a lição mede uma inflação de 10 a 20 por cento.
+- "Use o modelo mais forte que temos como juiz, que é o que lançamos." Força não remove autopreferência; outra família de força semelhante é a correção.
+- "As notas subiram, então a qualidade subiu." A nota é um proxy; a saída pode ter se movido em direção ao que o juiz recompensa, como comprimento e tom.
 
 ## Taught in
 
-The [LLM evaluation frameworks lesson](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) lists self evaluation as a pitfall, and the [evaluation lesson](../../../phases/10-llms-from-scratch/10-evaluation/) names self preference among the judge failure modes.
+A [lição de frameworks de avaliação de LLMs](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) lista a autoavaliação como armadilha, e a [lição de avaliação](../../../phases/10-llms-from-scratch/10-evaluation/) nomeia a autopreferência entre os modos de falha de um juiz.

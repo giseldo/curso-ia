@@ -1,6 +1,6 @@
 ---
 id: heads-are-nearly-free
-title: What eight heads cost that one head does not
+title: O que oito cabeças custam que uma cabeça não custa
 card: transformers
 kind: concept
 level: 2
@@ -16,15 +16,15 @@ related: [transformers/why-scale-by-sqrt-dk]
 updated: 2026-11-03
 ---
 
-You change an attention layer from one head to eight heads and keep the model width fixed. What happens to the parameter count, to the compute, and to what the layer can represent? And why do practitioners refuse to make heads narrower than about 32?
+Você muda uma camada de atenção de uma cabeça para oito cabeças e mantém fixa a largura do modelo. O que acontece com a contagem de parâmetros, com o cômputo e com o que a camada consegue representar? E por que os engenheiros recusam fazer cabeças mais estreitas que cerca de 32?
 
 ## Short answer
 
-The parameters do not change: the four projections are still `d_model` by `d_model`, and the heads are only a reshape of the same matrices into slices of width `d_model / n_heads`. The compute stays about the same because the per-head attention runs as one batched matmul over the head axis. Each head can specialize on its own relation, and the output projection is where the heads mix. The lesson's rule of thumb keeps a head at a width of 32 or more, because a narrower head sees too few dimensions, and above 256 you lose the benefit of many small specialists, while the `sqrt` scaling itself keeps the score variance constant at any width.
+Os parâmetros não mudam: as quatro projeções continuam sendo `d_model` por `d_model`, e as cabeças são apenas um reshape das mesmas matrizes em fatias de largura `d_model / n_heads`. O cômputo fica praticamente igual porque a atenção por cabeça roda como um único matmul em batch sobre o eixo de cabeças. Cada cabeça pode se especializar em sua própria relação, e a projeção de saída é onde as cabeças se misturam. A regra prática da lição mantém a cabeça com largura de 32 ou mais, porque uma cabeça mais estreita enxerga dimensões de menos, e acima de 256 você perde o benefício de vários pequenos especialistas, enquanto o escalonamento por `sqrt` mantém a variância dos scores constante em qualquer largura.
 
 ## Full answer
 
-### Split, attend, combine
+### Dividir, atender, combinar
 
 ```python
 def split_heads(X, n_heads):
@@ -37,44 +37,44 @@ def combine_heads(H):
     return H.transpose(1, 0, 2).reshape(n, h * d_head)
 ```
 
-Project X to Q, K and V, split each into heads, run scaled dot-product attention per head, stack the heads back and multiply by the output matrix `W_o`. The GPU sees the per-head scores as a single batched matmul of shape `(heads, N, d_head)` times `(heads, d_head, N)`. Adding heads adds batch entries, not weights.
+Projete X para Q, K e V, divida cada um em cabeças, execute a atenção escalonada via produto escalar para cada cabeça, empilhe as cabeças de volta e multiplique pela matriz de saída `W_o`. A GPU enxerga os scores por cabeça como um único matmul em batch de shape `(heads, N, d_head)` vezes `(heads, d_head, N)`. Adicionar cabeças adiciona entradas de batch, não pesos.
 
-### Why the output projection matters
+### Por que a projeção de saída importa
 
-The heads never talk during the attention step itself; they work on different subspaces. `W_o`, of shape `(d_model, d_model)`, is where their outputs mix. Without it the heads could only recombine through later layers and the block would be artificially constrained.
+As cabeças nunca conversam durante o passo de atenção em si; elas trabalham em subespaços diferentes. `W_o`, de shape `(d_model, d_model)`, é onde suas saídas se misturam. Sem ela, as cabeças só poderiam se recombinar por meio de camadas posteriores e o bloco ficaria artificialmente restrito.
 
-### What heads learn
+### O que as cabeças aprendem
 
-Probing work from 2019 to 2024 found distinct roles: heads that attend to the previous token, copy heads, heads that track named entities, and induction heads, the pairs that detect an earlier occurrence of the current token and copy what followed it, which underlie in-context learning. One head would have to smear all of these into one softmax.
+Trabalhos de probing de 2019 a 2024 encontraram papéis distintos: cabeças que atendem ao token anterior, cabeças de cópia, cabeças que rastreiam entidades nomeadas e cabeças de indução, os pares que detectam uma ocorrência anterior do token atual e copiam o que veio depois dele, que sustentam o aprendizado em contexto. Uma única cabeça teria de misturar tudo isso em uma só softmax.
 
-### Picking the head width
+### Escolhendo a largura da cabeça
 
-| Model size | d_model | n_heads | d_head |
+| Tamanho do modelo | d_model | n_heads | d_head |
 |---|---|---|---|
-| Small (about 125M) | 768 | 12 | 64 |
-| Base (about 350M) | 1024 | 16 | 64 |
-| Large (about 1B) | 2048 | 16 | 128 |
-| Frontier (about 70B) | 8192 | 64 | 128 |
+| Small (cerca de 125M) | 768 | 12 | 64 |
+| Base (cerca de 350M) | 1024 | 16 | 64 |
+| Large (cerca de 1B) | 2048 | 16 | 128 |
+| Frontier (cerca de 70B) | 8192 | 64 | 128 |
 
-The head width lands at 64 or 128 almost every time. It is the unit of how much one head can see.
+A largura da cabeça cai em 64 ou 128 quase todas as vezes. Ela é a unidade de quanto uma cabeça consegue enxergar.
 
-### The production implementation
+### A implementação de produção
 
-One linear layer maps D to 3D and is sliced into Q, K and V. Three separate layers compute the same thing, because three matmuls by `(D, D)` weights equal one matmul by a stacked `(3D, D)` weight, but the fused layer launches one kernel instead of three.
+Uma camada linear mapeia D para 3D e é fatiada em Q, K e V. Três camadas separadas calculam a mesma coisa, porque três matmuls por pesos `(D, D)` equivalem a um matmul por um peso empilhado `(3D, D)`, mas a camada fundida dispara um kernel em vez de três.
 
 ## Follow-ups
 
-- **Level 2:** Why is the fused QKV projection faster if the math is identical? Expected: one kernel launch and one matmul instead of three; the stacked weight gives the same result.
-- **Level 3:** What goes wrong if you remove the output projection? Expected: the heads can only mix through later layers, so the block loses expressive power even though the shapes still work.
-- **Level 3:** What is an induction head? Expected: a pair of heads that finds a previous occurrence of the current token and copies the token that followed it; the circuit behind in-context learning.
-- **Level 4:** Grouped-query attention keeps the query heads and shrinks something else. What and why? Expected: the key and value heads, because only they live in the decode-time cache; fewer of them cut cache memory while the query heads keep quality.
+- **Level 2:** Por que a projeção QKV fundida é mais rápida se a matemática é idêntica? Expected: um disparo de kernel e um matmul em vez de três; o peso empilhado dá o mesmo resultado.
+- **Level 3:** O que dá errado se você remover a projeção de saída? Expected: as cabeças só conseguem se misturar nas camadas seguintes, então o bloco perde poder expressivo mesmo com os shapes continuando válidos.
+- **Level 3:** O que é uma cabeça de indução? Expected: um par de cabeças que encontra uma ocorrência anterior do token atual e copia o token que veio depois dele; o circuito por trás do aprendizado em contexto.
+- **Level 4:** Grouped-query attention mantém as cabeças de query e encolhe outra coisa. O quê e por quê? Expected: as cabeças de key e value, porque apenas elas ficam no cache em tempo de decodificação; menos delas reduzem a memória do cache enquanto as cabeças de query mantêm a qualidade.
 
 ## Wrong answers
 
-- "More heads mean more parameters." The projections keep their size; the heads are a reshape of the same matrices.
-- "Heads exchange information while they attend." They work on separate subspaces; mixing happens only in the output projection and in later layers.
-- "Use as many heads as the width allows." Heads narrower than the lesson's rule of thumb of 32 see too little; the common widths are 64 and 128.
+- "Mais cabeças significam mais parâmetros." As projeções mantêm seu tamanho; as cabeças são um reshape das mesmas matrizes.
+- "As cabeças trocam informação enquanto atendem." Elas trabalham em subespaços separados; a mistura acontece apenas na projeção de saída e nas camadas posteriores.
+- "Use quantas cabeças a largura permitir." Cabeças mais estreitas que a regra prática da lição de 32 enxergam pouco demais; as larguras comuns são 64 e 128.
 
 ## Taught in
 
-The [multi-head attention lesson](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) builds the split and the width table, and the [attention capstone](../../../phases/19-capstone-projects/33-multihead-self-attention/) fuses the projection and explains the output matrix.
+A [lição de multi-head attention](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) constrói a divisão e a tabela de larguras, e o [capstone de atenção](../../../phases/19-capstone-projects/33-multihead-self-attention/) funde a projeção e explica a matriz de saída.

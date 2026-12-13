@@ -1,6 +1,6 @@
 ---
 id: projector-alignment-take-home
-title: Build and test a projection between two frozen models
+title: Construir e testar projeção entre modelos congelados
 card: multimodal
 kind: take-home
 level: 2
@@ -16,71 +16,71 @@ related: [multimodal/train-only-the-projector]
 updated: 2026-11-03
 ---
 
-Take-home. You get a frozen vision encoder that emits 197 tokens of width 768 per image and a frozen text embedding table of width 512. Build the smallest module that lets the two talk, train it on paired samples, and ship tests that prove it works. Describe the design, the loss, how you train it, and the tests.
+Desafio técnico. Você recebe um encoder visual congelado que emite 197 tokens de largura 768 por imagem e uma tabela de embeddings de texto congelada de largura 512. Construa o menor módulo que permite que os dois conversem, treine-o em pares de amostras e entregue testes que provem que funciona. Descreva o design, a loss, como você o treina e os testes.
 
 ## Short answer
 
-Pool the 197 image tokens to one vector, pass it through a two-layer MLP, 768 to 1024 to 512 with a GELU between, and compare it with the mean-pooled caption embedding through a cosine alignment loss, one minus the cosine. Train only the MLP, about 1.3M parameters, with the encoder and the table frozen, for a few hundred steps over a few dozen pairs. The tests: the output shape equals the text width, the frozen parts have no trainable parameters, the loss is zero on identical vectors and two on opposite vectors, a gradient reaches the projector after one backward pass, and the loss at the last step is lower than at the first.
+Faça pooling dos 197 tokens de imagem para um vetor, passe-o por um MLP de duas camadas, 768 para 1024 para 512 com GELU no meio, e compare-o com o embedding médio da legenda por meio de uma loss de alinhamento por cosseno, um menos o cosseno. Treine apenas o MLP, cerca de 1.3M parâmetros, com o codificador e a tabela congelados, por algumas centenas de passos sobre algumas dezenas de pares. Os testes: o formato de saída iguala a largura do texto, as partes congeladas não têm parâmetros treináveis, a loss é zero em vetores idênticos e dois em vetores opostos, um gradiente chega ao projetor após um passo backward, e a loss no último passo é menor que no primeiro.
 
 ## Full answer
 
 ### Design
 
 ```text
-image tokens (B, 197, 768) -> pool -> (B, 768)
+tokens de imagem (B, 197, 768) -> pool -> (B, 768)
 MLP: Linear(768, 1024) -> GELU -> Linear(1024, 512) -> (B, 512)
-caption ids -> frozen table -> mean over tokens -> (B, 512)
+ids da legenda -> tabela congelada -> média nos tokens -> (B, 512)
 loss = 1 - cos(image_emb, text_emb)
 ```
 
-Pooling: the first token is the simplest choice; a mean over the 196 patch tokens is the alternative, and the exercise compares them. Two layers, because one linear map cannot bend the space; the GELU gives the one bend that aligns the two bases.
+Pooling: o primeiro token é a escolha mais simples; uma média sobre os 196 tokens de patch é a alternativa, e o exercício compara os dois. Duas camadas, porque um único mapa linear não consegue dobrar o espaço; a GELU dá a dobra que alinha as duas bases.
 
-### Parameters
+### Parâmetros
 
-| Layer | Shape | Parameters |
+| Camada | Formato | Parâmetros |
 |---|---|---|
-| first linear | 768 by 1024 | 768 times 1024, plus 1024 |
+| primeira linear | 768 por 1024 | 768 vezes 1024, mais 1024 |
 | GELU | | 0 |
-| second linear | 1024 by 512 | 1024 times 512, plus 512 |
+| segunda linear | 1024 por 512 | 1024 vezes 512, mais 512 |
 
-About 1.3M in total, next to an encoder of 86M. Both big parts have `requires_grad=False` on every parameter.
+Cerca de 1.3M no total, ao lado de um codificador de 86M. Ambas as partes grandes têm `requires_grad=False` em todos os parâmetros.
 
-### Training loop
+### Loop de treino
 
-- Build 32 synthetic pairs from a seed when no dataset is allowed, and cycle them.
-- One optimizer over the projector parameters only.
-- Run 200 steps and print the loss every 25 steps. The capstone's run falls from about 1.07 to about 0.80.
-- Print the final cosine per pair.
+- Construa 32 pares sintéticos a partir de uma semente quando nenhum dataset for permitido, e faça ciclos sobre eles.
+- Um otimizador apenas sobre os parâmetros do projetor.
+- Rode 200 passos e imprima a loss a cada 25 passos. A execução do capstone cai de cerca de 1.07 para cerca de 0.80.
+- Imprima o cosseno final por par.
 
-### Tests
+### Testes
 
-1. The projector output shape matches the configured output width.
-2. The frozen text table and the frozen vision encoder have zero parameters that require a gradient.
-3. The cosine loss is 0 on identical vectors and 2 on anti-parallel vectors.
-4. A gradient reaches the projector weights after one backward pass.
-5. The loss at step 200 is lower than at step 0.
+1. O formato de saída do projetor corresponde à largura de saída configurada.
+2. A tabela de texto congelada e o codificador de visão congelado têm zero parâmetros que exigem gradiente.
+3. A loss de cosseno é 0 em vetores idênticos e 2 em vetores antiparalelos.
+4. Um gradiente chega aos pesos do projetor após um passo backward.
+5. A loss no passo 200 é menor que no passo 0.
 
-### What you ship
+### O que você entrega
 
-The projector weights are the only new artifact. At inference the encoder still runs its forward pass, then the projector, and the output lands in the text space. The same shape appears in every open adapter model: pool, project, train alone.
+Os pesos do projetor são o único artefato novo. Na inferência o codificador ainda roda sua passada forward, depois o projetor, e a saída cai no espaço de texto. O mesmo formato aparece em todo modelo aberto com adaptador: pool, projete, treine sozinho.
 
-### The next step, for the discussion
+### O próximo passo, para a discussão
 
-The per-pair cosine aligns direction; a contrastive batch loss would also push each image away from the other captions in the batch. For a decoder that grounds each word, cross-attention from text queries into the 197 image tokens replaces the pooled vector; that is the following capstone.
+O cosseno por par alinha direção; uma loss contrastiva em lote também afastaria cada imagem das outras legendas do lote. Para um decodificador que ancora cada palavra, atenção cruzada a partir de queries de texto nos 197 tokens de imagem substitui o vetor em pooling; esse é o capstone seguinte.
 
 ## Follow-ups
 
-- **Level 2:** Why cosine and not mean squared error? Expected: alignment means the same direction in the joint space, not equal vectors; cosine is scale-invariant, so the projector is not punished for a norm the text table happens to have.
-- **Level 2:** What does a learned temperature on the cosine change? Expected: a sharper or flatter loss surface; too small gives noisy gradients and too large plateaus high, as the exercise shows.
-- **Level 3:** The capstone's run stops near 0.80 after 200 steps. Is that a floor? Expected: no; it is the loss of one run at 200 steps. The projector has 1024 hidden units for 32 pairs, so more steps or a different rate can push the loss lower; on natural pairs, the encoder features set how far the alignment can go.
-- **Level 3:** How does this module relate to a query-based bridge? Expected: that bridge ends in the same kind of projection to the text width; the difference is that it first compresses the tokens through learned queries instead of pooling.
+- **Level 2:** Por que cosseno e não erro quadrático médio? Expected: alinhamento significa a mesma direção no espaço conjunto, não vetores iguais; cosseno é invariante à escala, então o projetor não é punido por uma norma que a tabela de texto por acaso tenha.
+- **Level 2:** O que uma temperatura aprendida no cosseno muda? Expected: uma superfície de loss mais íngreme ou mais plana; pequena demais gera gradientes ruidosos e grande demais estagna alto, como o exercício mostra.
+- **Level 3:** A execução do capstone para perto de 0.80 após 200 passos. Isso é um piso? Expected: não; é a loss de uma execução em 200 passos. O projetor tem 1024 unidades ocultas para 32 pares, então mais passos ou outra taxa podem empurrar a loss para baixo; em pares naturais, as features do codificador definem até onde o alinhamento consegue ir.
+- **Level 3:** Como esse módulo se relaciona com uma ponte baseada em queries? Expected: aquela ponte termina no mesmo tipo de projeção para a largura do texto; a diferença é que ela primeiro comprime os tokens por meio de queries aprendidas em vez de pooling.
 
 ## Wrong answers
 
-- "Fine-tune the encoder as well; it is only 86M parameters." The take-home gives frozen parts for a reason: a few dozen pairs cannot teach the encoder anything, and the test that checks the frozen table would fail.
-- "Use a single linear layer; it is enough for a rotation." The two bases differ by more than a rotation; the non-linearity is what lets one bend close the gap.
-- "Skip the tests; the loss went down." The loss can fall through a shape bug or a leak into the frozen parts; the tests pin the contract that the loss alone cannot.
+- "Faça fine-tuning do codificador também; são só 86M parâmetros." O desafio entrega partes congeladas por um motivo: algumas dezenas de pares não ensinam nada ao codificador, e o teste que verifica a tabela congelada falharia.
+- "Use uma única camada linear; basta para uma rotação." As duas bases diferem por mais do que uma rotação; a não linearidade é o que permite que uma dobra feche a lacuna.
+- "Pule os testes; a loss caiu." A loss pode cair por um bug de shape ou um vazamento para as partes congeladas; os testes fixam o contrato que a loss sozinha não garante.
 
 ## Taught in
 
-The [projection capstone](../../../phases/19-capstone-projects/60-projection-layer-modality-align/) specifies the module, the loss, the loop and the five tests, and the [cross-attention fusion capstone](../../../phases/19-capstone-projects/61-cross-attention-fusion/) is the step after it.
+O [capstone de projeção](../../../phases/19-capstone-projects/60-projection-layer-modality-align/) especifica o módulo, a loss, o loop e os cinco testes, e o [capstone de fusão por atenção cruzada](../../../phases/19-capstone-projects/61-cross-attention-fusion/) é o passo seguinte.

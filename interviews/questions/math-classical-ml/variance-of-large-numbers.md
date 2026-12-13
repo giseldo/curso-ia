@@ -1,6 +1,6 @@
 ---
 id: variance-of-large-numbers
-title: A variance that comes out wrong on large values
+title: Uma variância que sai errada em valores grandes
 card: math-classical-ml
 kind: debug
 level: 3
@@ -16,50 +16,50 @@ related: [math-classical-ml/softmax-inf-at-large-logits, math-classical-ml/gradi
 updated: 2026-11-03
 ---
 
-A feature pipeline computes the variance of a column with the formula mean of x squared minus the square of the mean, in float32. On a column with values near one million the result is far from the true value and sometimes negative. Explain the cause and propose a formula that holds.
+Um pipeline de features calcula a variância de uma coluna com a fórmula média de x ao quadrado menos o quadrado da média, em float32. Em uma coluna cujos valores ficam na casa de um milhão o resultado fica longe do valor verdadeiro e às vezes é negativo. Explique a causa e proponha um cálculo estável.
 
 ## Short answer
 
-The two terms are each about 10 to the 12 and almost equal, and their difference is the small true variance. In float32 the spacing between neighboring numbers at that size is far larger than the variance, so the subtraction returns rounding noise, which can be negative. Compute the variance from centered values instead: subtract the mean first, or use the running update that the lesson calls the Welford algorithm.
+Os dois termos valem cerca de 10 elevado a 12 cada um e são quase iguais, e a diferença deles é a pequena variância verdadeira. Em float32 o espaçamento entre números vizinhos nessa magnitude é muito maior que a variância, portanto a subtração retorna ruído de arredondamento, que pode ser negativo. Calcule a variância a partir de valores centrados em vez disso: subtraia a média primeiro, ou use a atualização contínua que a lição chama de algoritmo de Welford.
 
 ## Full answer
 
-### Catastrophic cancellation
+### Cancelamento catastrófico
 
-When two nearly equal floating point numbers are subtracted, their leading digits cancel and the rounding error of each operand becomes the leading digits of the result. The lesson's small example subtracts 1.0000001 and 1.0 in float32 and gets a relative error of 19.2 percent from a single operation. The variance formula does this at a much larger scale.
+Quando dois números em ponto flutuante quase iguais são subtraídos, seus dígitos principais se cancelam e o erro de arredondamento de cada operando vira os dígitos principais do resultado. O pequeno exemplo da lição subtrai 1.0000001 e 1.0 em float32 e obtém um erro relativo de 19.2 por cento em uma única operação. A fórmula da variância faz isso em uma escala muito maior.
 
-### The numbers in the question
+### Os números na pergunta
 
-float32 keeps about 7 decimal digits. For values near one million, x squared is near 10 to the 12, and the gap between representable numbers there is far above 1. The true variance of the lesson's exercise values, 1000000.0, 1000001.0 and 1000002.0, is 0.6667. Both terms of the formula round to the nearest representable value, and the difference carries the rounding, not the variance. A negative result is possible because nothing in the formula stops the rounding from flipping the sign.
+float32 mantém cerca de 7 dígitos decimais. Para valores perto de um milhão, x ao quadrado fica perto de 10 elevado a 12, e a lacuna entre números representáveis ali fica bem acima de 1. A variância verdadeira dos valores do exercício da lição, 1000000.0, 1000001.0 e 1000002.0, é 0.6667. Ambos os termos da fórmula arredondam para o valor representável mais próximo, e a diferença carrega o arredondamento, não a variância. Um resultado negativo é possível porque nada na fórmula impede o arredondamento de inverter o sinal.
 
-### A formula that holds
+### Uma fórmula que se sustenta
 
-Center first, then square:
+Centre primeiro, depois eleve ao quadrado:
 
 ```text
 mean = sum(x) / n
 variance = sum((x - mean)^2) / n
 ```
 
-The deviations are small numbers, their squares are small, and no large nearly equal terms are subtracted. For a stream of values where two passes over the data cost too much, the Welford update keeps a running mean and a running sum of squared deviations, and updates both with each new value. Both approaches give a result close to 0.6667 for the exercise values where the naive formula fails.
+Os desvios são números pequenos, seus quadrados são pequenos e nenhum par de termos grandes quase iguais é subtraído. Para um fluxo de valores em que duas passagens pelos dados custam caro demais, a atualização de Welford mantém uma média contínua e uma soma contínua dos desvios ao quadrado, e atualiza ambas a cada novo valor. Ambas as abordagens dão um resultado próximo de 0.6667 para os valores do exercício onde a fórmula ingênua falha.
 
-### The same shape elsewhere
+### A mesma forma em outros lugares
 
-The lesson lists the other places this pattern appears: subtracting nearly equal log probabilities, and a finite difference with a step that is too small. The cure is the same each time: rearrange the arithmetic so that the large nearly equal terms are never subtracted.
+A lição lista os outros lugares em que esse padrão aparece: subtrair log-probabilidades quase iguais e uma diferença finita com um passo pequeno demais. A cura é a mesma toda vez: reorganize a aritmética para que os termos grandes quase iguais nunca sejam subtraídos.
 
 ## Follow-ups
 
-- **Level 3:** Why can the naive result be negative when a variance cannot? Expected: the result is rounding noise, and nothing in the formula bounds the sign of noise.
-- **Level 3:** Would float64 fix the pipeline? Expected: it moves the problem to larger values, around 10 to the 15 digits of precision, but the same inputs scaled up break it again; the centered formula fixes it at any scale.
-- **Level 4:** The column arrives as a stream and you cannot hold it in memory for two passes. What do you do? Expected: use the Welford update, which keeps a running mean and a running sum of squared deviations in one pass.
-- **Level 4:** Where does this same cancellation hide inside a normalization layer? Expected: a layer norm or batch norm that computes variance as mean of squares minus squared mean on activations with a large mean; implementations center first for this reason.
+- **Level 3:** Por que o resultado ingênuo pode ser negativo quando uma variância não pode? Expected: o resultado é ruído de arredondamento, e nada na fórmula limita o sinal do ruído.
+- **Level 3:** float64 corrigiria o pipeline? Expected: ele move o problema para valores maiores, em torno de 10 elevado a 15 dígitos de precisão, mas as mesmas entradas escaladas para cima quebram de novo; a fórmula centrada corrige em qualquer escala.
+- **Level 4:** A coluna chega como um stream e você não consegue mantê-la em memória para duas passagens. O que você faz? Expected: use a atualização de Welford, que mantém uma média contínua e uma soma contínua dos desvios ao quadrado em uma passagem.
+- **Level 4:** Onde esse mesmo cancelamento se esconde dentro de uma camada de normalização? Expected: uma layer norm ou batch norm que calcula variância como média dos quadrados menos média ao quadrado em ativações com média grande; implementações centram primeiro por esse motivo.
 
 ## Wrong answers
 
-- "The formula is correct algebra, so the code must have a typo." The algebra is exact and the arithmetic is not. The two terms are correct to about 7 digits each, and the variance lives below that.
-- "Clamp the result at zero." That hides the sign and keeps the wrong magnitude.
-- "Divide the column by one million first and multiply the variance back." Scaling helps here, but it moves the mean, not the problem; a column with a large mean and a tiny spread still cancels. Center first.
+- "A fórmula é álgebra correta, então o código deve ter um erro de digitação." A álgebra é exata e a aritmética não. Os dois termos estão corretos até cerca de 7 dígitos cada, e a variância vive abaixo disso.
+- "Trunque o resultado em zero." Isso esconde o sinal e mantém a magnitude errada.
+- "Divida a coluna por um milhão primeiro e multiplique a variância de volta." Escalar ajuda aqui, mas move a média, não o problema; uma coluna com média grande e dispersão minúscula ainda cancela. Centre primeiro.
 
 ## Taught in
 
-The [numerical stability lesson](../../../phases/01-math-foundations/13-numerical-stability/) explains how nearly equal numbers cancel and sets this variance as its first exercise.
+A [lição de estabilidade numérica](../../../phases/01-math-foundations/13-numerical-stability/) explica como números quase iguais se cancelam e define essa variância como seu primeiro exercício.

@@ -1,6 +1,6 @@
 ---
 id: overnight-pipeline-cost
-title: Price a nightly pipeline on batch with a cached prompt
+title: Precifique um pipeline noturno em batch com cache
 card: cost-capacity
 kind: estimate
 level: 3
@@ -16,52 +16,52 @@ related: [cost-capacity/batch-lane-triage, cost-capacity/cache-break-even]
 updated: 2026-11-03
 ---
 
-A nightly pipeline summarizes 50,000 documents, and every call opens with the same system prompt. It runs synchronously against a provider for four hours and costs about 2,000 dollars a night. Estimate what the same job costs on the batch API with the system prompt cached, and say when you would move it onto your own GPU instead.
+Um pipeline noturno resume 50,000 documentos, e toda chamada abre com o mesmo system prompt. Ele roda de forma síncrona contra um provedor por quatro horas e custa cerca de 2,000 dólares por noite. Estime quanto o mesmo job custa na batch API com o system prompt em cache e diga quando você o moveria para sua própria GPU.
 
 ## Short answer
 
-Batch gives a flat 50 percent discount on input and output tokens, and the cached system prompt makes the repeated input about ten times cheaper after the first write. Stacked, the lesson's worked example lands at about 180 dollars a night, near 9 percent of the synchronous bill, from three configuration changes. Move the job to your own GPU when it runs every night at high utilization and the shared prefix is short, so that neither discount has much to work on, and size that run by raising concurrency until the output stops growing.
+O batch dá um desconto fixo de 50 por cento nos tokens de entrada e saída, e o prompt de sistema em cache deixa a entrada repetida cerca de dez vezes mais barata após a primeira gravação. Empilhados, o exemplo resolvido da lição chega a cerca de 180 dólares por noite, perto de 9 por cento da fatura síncrona, com três mudanças de configuração. Mova o job para sua própria GPU quando ele rodar toda noite em alta utilização e o prefixo compartilhado for curto, de modo que nenhum dos dois descontos tenha muito onde atuar, e dimensione essa execução aumentando a concorrência até a vazão parar de crescer.
 
 ## Full answer
 
-### The three bills
+### As três faturas
 
-The lesson writes the synchronous uncached bill as the document count times the input and output tokens of each call at full rates, with a shared prompt of about 4000 tokens and an output of about 200 tokens per document.
+A lição escreve a fatura síncrona sem cache como a contagem de documentos vezes os tokens de entrada e saída de cada chamada em tarifa cheia, com um prompt compartilhado de cerca de 4000 tokens e uma saída de cerca de 200 tokens por documento.
 
-1. **Synchronous, uncached.** Every call pays for the full prompt and the full output.
-2. **Synchronous, cached.** The system prompt is written once, and the remaining 49999 calls read it at about a tenth of the input price.
-3. **Batch, cached.** Everything above, plus the 50 percent discount on the reads, the write and the output.
+1. **Síncrono, sem cache.** Toda chamada paga pelo prompt inteiro e pela saída inteira.
+2. **Síncrono, com cache.** O system prompt é gravado uma vez, e as 49999 chamadas restantes o leem a cerca de um décimo do preço de entrada.
+3. **Batch, com cache.** Tudo o que está acima, mais o desconto de 50 por cento nas leituras, na gravação e na saída.
 
-The lesson's conclusion: batch plus cache comes to about 10 percent of the synchronous uncached bill, and its worked pipeline goes from 2,000 dollars a night to about 180.
+A conclusão da lição: batch mais cache chega a cerca de 10 por cento da fatura síncrona sem cache, e seu pipeline resolvido cai de 2,000 dólares noturnos para cerca de 180.
 
-### What the estimate hides
+### O que a estimativa esconde
 
-- Output tokens take the batch discount only. Caching reuses the prompt's attention state and does nothing for generated tokens, so a job with long outputs and a short prompt saves much less.
-- The first call of a batch pays the cache write premium. Against tens of thousands of reads, it is noise. If the batch runs longer than the cache lifetime, the one-hour variant with its 2x write is worth it once the reads pass five.
-- Check the usage fields on a sample of the results. A batch whose requests all missed the cache shows writes and no reads, and then the second discount never happened.
-- The return is promised within 24 hours and typical within a few hours. A night is shorter than the promise, so the morning deadline holds only on the typical return. Submit the batch a day ahead, or keep a synchronous fallback for a late batch.
+- Tokens de saída recebem apenas o desconto de batch. O caching reutiliza o estado de atenção do prompt e não faz nada pelos tokens gerados, então um job com saídas longas e prompt curto economiza muito menos.
+- A primeira chamada de um batch paga o adicional de gravação no cache. Perto de dezenas de milhares de leituras, isso é ruído. Se o batch rodar por mais tempo que a vida útil do cache, a variante de uma hora com sua gravação 2x vale a pena assim que as leituras passam de cinco.
+- Verifique os campos de uso em uma amostra dos resultados. Um batch cujas requisições deram todas miss no cache mostra gravações e nenhuma leitura, e então o segundo desconto nunca aconteceu.
+- O retorno é prometido em até 24 horas e típico em poucas horas. Uma noite é mais curta que a promessa, então o prazo da manhã só se sustenta no retorno típico. Envie o batch com um dia de antecedência ou mantenha um fallback síncrono para um lote atrasado.
 
-### When your own GPU wins
+### Quando sua própria GPU vence
 
-The lesson's exercise asks for the shared-prefix length at which batch plus cache beats a reserved GPU running overnight. Your own GPU wins when three things hold: the job keeps a reserved GPU busy every night, the shared prefix is short, so there is little to cache, and the outputs are long, so the batch discount is the only lever on the provider side. Data residency can decide it on its own.
+O exercício da lição pede o tamanho de prefixo compartilhado em que batch mais cache supera uma GPU reservada rodando à noite. Sua própria GPU vence quando três condições valem: o job mantém uma GPU reservada ocupada toda noite, o prefixo compartilhado é curto, então há pouco para colocar em cache, e as saídas são longas, então o desconto de batch é a única alavanca do lado do provedor. Residência de dados pode decidir sozinha.
 
-### How to size the self-hosted run
+### Como dimensionar a execução em infraestrutura própria
 
-The vLLM manual's recipe for an offline job: pass the whole prompt list to the offline engine class in one call, or run the batch command on a file of requests, and raise the concurrency until the output stops growing. On its card, the output grew to 273.9 tokens per second at 32 concurrent requests and fell to 241.4 at 64, because the pool filled and the GPU throttled. Raise the token budget above 8,192 for throughput, because a slow first token costs nothing when nobody waits, and watch the running count against the cache usage to see which limit binds.
+A receita do manual do vLLM para um job offline: passe a lista inteira de prompts para a classe de motor offline em uma única chamada, ou rode o comando batch em um arquivo de requisições, e aumente a concorrência até a vazão parar de crescer. Na placa dele, a saída cresceu até 273.9 tokens por segundo com 32 requisições simultâneas e caiu para 241.4 com 64, porque o pool encheu e a GPU sofreu throttling. Aumente o orçamento de tokens acima de 8,192 para throughput, porque um primeiro token lento não custa nada quando ninguém está esperando, e acompanhe a contagem em execução contra o uso de cache para ver qual limite trava.
 
 ## Follow-ups
 
-- **Level 3:** Which of the two discounts applies to output tokens? Expected: only the batch discount. Caching lowers the price of repeated input and does nothing for generated tokens.
-- **Level 3:** The first call in each batch pays a cache write premium. Does that change the estimate? Expected: not at this volume. One write at a quarter more, against tens of thousands of reads at a tenth of the price.
-- **Level 4:** When does a reserved GPU beat batch plus cache? Expected: when the job keeps the GPU busy every night, the shared prefix is short and the outputs are long, so the two discounts have little to work on. The lesson's exercise computes the break-even prefix length.
-- **Level 4:** How do you find the right concurrency for the job on your own GPU? Expected: pass the whole list to the offline engine or the batch command, raise concurrency until the output tokens per second stop growing, and raise the token budget. The manual's card peaked near 32 concurrent requests.
+- **Level 3:** Qual dos dois descontos se aplica aos tokens de saída? Expected: apenas o desconto de batch. O caching reduz o preço da entrada repetida e não faz nada pelos tokens gerados.
+- **Level 3:** A primeira chamada em cada batch paga uma taxa extra de escrita no cache. Isso muda a estimativa? Expected: não nesse volume. Uma gravação a um quarto a mais contra dezenas de milhares de leituras a um décimo do preço.
+- **Level 4:** Quando uma GPU reservada vence batch mais cache? Expected: quando o job mantém a GPU ocupada toda noite, o prefixo compartilhado é curto e as saídas são longas, então os dois descontos têm pouco onde atuar. O exercício da lição calcula o tamanho de prefixo de equilíbrio.
+- **Level 4:** Como encontrar a concorrência certa para o job na sua própria GPU? Expected: passe a lista inteira para o motor offline ou comando batch, aumente a concorrência até os tokens de saída por segundo pararem de crescer e aumente o orçamento de tokens. A placa do manual teve pico perto de 32 requisições simultâneas.
 
 ## Wrong answers
 
-- "Batch alone gets you to a tenth of the cost." Batch alone halves the bill. The other factor is the cached shared prompt.
-- "Caching saves the same on output as on input." The cache reuses the prompt's attention state. Every output token is generated and billed in full, less the batch discount.
-- "Batch is too slow for a nightly job." The promise is a day and the typical return is hours. Submit a day ahead, or keep a synchronous fallback for the rare late batch.
+- "Batch sozinho leva você a um décimo do custo." Batch sozinho cai pela metade. O outro fator é o prompt compartilhado em cache.
+- "Caching economiza o mesmo na saída e na entrada." O cache reutiliza o estado de atenção do prompt. Todo token de saída é gerado e cobrado integralmente, menos o desconto de batch.
+- "Batch é lento demais para um job noturno." A promessa é um dia e o retorno típico é de horas. Envie um dia antes ou mantenha um fallback síncrono para o caso raro de atraso.
 
 ## Taught in
 
-The [batch APIs lesson](../../../phases/17-infrastructure-and-production/15-batch-apis/) stacks the two discounts on the nightly pipeline, the [caching economics lesson](../../../phases/17-infrastructure-and-production/14-prompt-semantic-caching/) gives the cache write and read prices, and the [batch jobs section of vLLM 101](../../../manuals/vllm-101/sections/3-6-run-batch-and-offline-jobs.md) finds the throughput ceiling of a self-hosted run.
+A [lição de batch APIs](../../../phases/17-infrastructure-and-production/15-batch-apis/) empilha os dois descontos no pipeline noturno, a [lição de economia de caching](../../../phases/17-infrastructure-and-production/14-prompt-semantic-caching/) dá os preços de gravação e leitura do cache, e a [seção de jobs batch do vLLM 101](../../../manuals/vllm-101/sections/3-6-run-batch-and-offline-jobs.md) encontra o teto de throughput de uma execução auto-hospedada.

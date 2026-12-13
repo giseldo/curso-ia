@@ -1,6 +1,6 @@
 ---
 id: byte-match-is-not-source
-title: Same 46 bytes, same relocation, wrong table
+title: Mesmos 46 bytes, mesma realocação, tabela errada
 card: evidence-reverse-engineering
 kind: design
 level: 3
@@ -16,54 +16,54 @@ related: [evidence-reverse-engineering/listing-before-pseudocode, evidence-rever
 updated: 2026-11-03
 ---
 
-Design the second leg of a rebuild proof: build every candidate under the compiler and flags that produced the original, then compare it with the original function. Eight candidates are on the table, among them a pair of `percent_change` rebuilds whose source lines are written differently, a `grade` candidate whose 46 code bytes and relocation shape match the original but whose `case 10` returns 3, and candidates whose relocation addend differs from the original. Say what the compare does at each step, which candidate each step stops, and what a pass means.
+Projete a segunda etapa de uma prova de rebuild: compile cada candidato sob o compilador e as flags que produziram o original e compare-o com a função original. Oito candidatos estão na mesa, entre eles um par de rebuilds de `percent_change` cujas linhas de código-fonte são escritas de forma diferente, um candidato `grade` cujos 46 bytes de código e forma de realocação correspondem ao original mas cujo `case 10` retorna 3, e candidatos cujo addend de realocação difere do original. Diga o que a comparação faz em cada etapa, qual candidato cada etapa interrompe e o que significa passar.
 
 ## Short answer
 
-Three steps in order: mask every relocation field by zeroing its bytes on both sides and compare the code; compare the relocation records by offset, type and target section, not by addend, because the original says `.rodata+0x10` and every candidate says `.rodata-0x4` and that is a different table position, not a different function; then read the bytes each relocation points at, here five 4-byte words, and compare them. The wrong-constant candidate passes the first two steps and fails only the third, `1, 2, 3, 4, 4` against `1, 2, 3, 4, 3`. A pass proves that this compiler with these flags produced the same code and the same referenced data from the candidate; it does not prove that the candidate is the original source text, since the two `percent_change` rebuilds with different text compile to identical 16 bytes.
+Três etapas em ordem: mascare cada campo de realocação zerando seus bytes em ambos os lados e compare o código; compare os registros de realocação por offset, tipo e seção alvo, não por addend, porque o original diz `.rodata+0x10` e cada candidato diz `.rodata-0x4` e isso é uma posição diferente na tabela, não uma função diferente; depois leia os bytes para os quais cada realocação aponta, aqui cinco words de 4 bytes, e compare-os. O candidato com constante errada passa nas duas primeiras etapas e falha apenas na terceira, `1, 2, 3, 4, 4` contra `1, 2, 3, 4, 3`. Passar prova que este compilador com estas flags produziu o mesmo código e os mesmos dados referenciados a partir do candidato; não prova que o candidato seja o texto-fonte original, já que os dois rebuilds de `percent_change` com textos diferentes compilam para 16 bytes idênticos.
 
 ## Full answer
 
-### Where each candidate stops
+### Onde cada candidato para
 
-| Candidate | Size | Masked bytes | Records | Table | Status |
+| Candidato | Tamanho | Bytes mascarados | Registros | Tabela | Status |
 |---|---|---|---|---|---|
-| `percent_change_mul_first` | 16 and 16 | equal | none | none | pass |
-| `percent_change_split` | 16 and 16 | equal | none | none | pass |
-| `percent_change_wide` | 16 and 26 | size differs | none | none | fail |
-| `percent_change_div_first` | 16 and 18 | size differs | none | none | fail |
-| `grade_switch` | 46 and 46 | equal | same shape | equal | pass |
-| `grade_table` | 46 and 46 | equal | same shape | equal | pass |
-| `grade_thresholds` | 46 and 39 | size differs | 1 against 0 | none | fail |
-| `grade_case10_wrong` | 46 and 46 | equal | same shape | differ | fail |
+| `percent_change_mul_first` | 16 e 16 | iguais | nenhum | nenhuma | passa |
+| `percent_change_split` | 16 e 16 | iguais | nenhum | nenhuma | passa |
+| `percent_change_wide` | 16 e 26 | tamanho difere | nenhum | nenhuma | falha |
+| `percent_change_div_first` | 16 e 18 | tamanho difere | nenhum | nenhuma | falha |
+| `grade_switch` | 46 e 46 | iguais | mesma forma | igual | passa |
+| `grade_table` | 46 e 46 | iguais | mesma forma | igual | passa |
+| `grade_thresholds` | 46 e 39 | tamanho difere | 1 contra 0 | nenhuma | falha |
+| `grade_case10_wrong` | 46 e 46 | iguais | mesma forma | difere | falha |
 
-Size is a diagnostic and never an acceptance: a recorded reconstruction project reports a candidate with the right length and hundreds of differing bytes.
+O tamanho é um diagnóstico e nunca uma aceitação: um projeto de reconstrução documentado relata um candidato com o comprimento certo e centenas de bytes diferentes.
 
-### Why mask when the field is already zero
+### Por que mascarar quando o campo já é zero
 
-In a RELA object the addend lives in the record and the four field bytes are zero on both sides, so a plain compare would pass while the two relocations name different places. Masking anyway keeps one method for REL objects and for Mach-O, where the field carries the addend. The addends differ because the original object holds another table in `.rodata` before the switch table and the candidate object does not.
+Em um objeto RELA o addend vive no registro e os quatro bytes do campo são zero em ambos os lados, então uma comparação simples passaria enquanto as duas realocações nomeiam lugares diferentes. Mascarar mesmo assim mantém um único método para objetos REL e para Mach-O, onde o campo carrega o addend. Os addends diferem porque o objeto original guarda outra tabela em `.rodata` antes da tabela de switch e o objeto candidato não.
 
-### Why read the constants
+### Por que ler as constantes
 
-This step exists because of a documented bug in another reconstruction project: a comparison replayed the target address into the relocation field, compared instruction bytes, and never checked the data at that address, so a source literal of `0.0` appeared exact against a target literal of `128.0` until 1,548 floating-point references were audited. The wrong-constant candidate is this fixture's version of that defect, and the table read is the audit. The count of five comes from the listing: a compare against 4 with an unsigned jump admits indexes 0 to 4, and the load reads 4 bytes per index.
+Essa etapa existe por causa de um bug documentado em outro projeto de reconstrução: uma comparação reproduziu o endereço alvo no campo de realocação, comparou os bytes de instrução e nunca verificou os dados naquele endereço, de modo que um literal de origem `0.0` parecia exato contra um literal de destino `128.0` até que 1,548 referências de ponto flutuante fossem auditadas. O candidato com constante errada é a versão dessa fixture para esse defeito, e a leitura da tabela é a auditoria. A contagem de cinco vem da listagem: uma comparação contra 4 com um salto sem sinal admite índices de 0 a 4, e o load lê 4 bytes por índice.
 
-### What the tool's own compare can see
+### O que a própria comparação da ferramenta enxerga
 
-The comparison tool line-diffs provider text on eight dimensions, and its assembly dimension carries two fixed limitations: exact provider text is compared without address or generated-name normalization, and assembly is opaque provider text with relocation normalization unavailable. An `unchanged` assembly dimension means equal text from one engine, a `changed` one means different text, and neither is a statement about bytes. Two copies of the same code at different addresses diff as changed. The byte-level proof is the part the tool leaves to you.
+A ferramenta de comparação faz diff linha a linha do texto do provedor em oito dimensões, e sua dimensão de assembly carrega duas limitações fixas: o texto exato do provedor é comparado sem normalização de endereços ou nomes gerados, e o assembly é texto opaco do provedor com normalização de realocação indisponível. Uma dimensão de assembly `unchanged` significa texto igual de um motor, uma `changed` significa texto diferente, e nenhuma das duas é uma afirmação sobre bytes. Duas cópias do mesmo código em endereços diferentes aparecem como `changed` no diff. A prova em nível de bytes é a parte que a ferramenta deixa para você.
 
 ## Follow-ups
 
-- **Level 3:** Why is the addend left out when the two relocation records are matched? Expected: the addend encodes where the table sits in that object's `.rodata`, which depends on what else the object holds, not on what the function does.
-- **Level 3:** What does a `changed` assembly dimension in the comparison tool tell you about the two functions' bytes? Expected: nothing; it is a text diff with addresses inside, and a relocatable object against its linked image diffs as changed.
-- **Level 4:** Two candidates with different source text pass every byte check. What have you proved? Expected: that this compiler folded both to the same code and data, not that either is the original text; signed overflow being undefined lets the compiler merge the two multiplies.
-- **Level 4:** A candidate passes bytes and constants. Is behaviour settled? Expected: on the same architecture yes, since code and referenced data are equal; the trap cell still depends on the host that runs the grid, so the proof names it.
+- **Level 3:** Por que o addend fica de fora quando as duas entradas de realocação são comparadas? Expected: o addend codifica onde a tabela fica no `.rodata` daquele objeto, o que depende do que mais o objeto guarda, não do que a função faz.
+- **Level 3:** O que o estado `changed` na dimensão assembly do diff diz sobre os bytes das duas funções? Expected: nada; é um diff de texto com endereços dentro, e um objeto realocável contra sua imagem linkada aparece como `changed`.
+- **Level 4:** Dois candidatos com textos-fonte diferentes passam em todas as verificações de bytes. O que você provou? Expected: que este compilador reduziu ambos ao mesmo código e dados, não que algum deles seja o texto original; overflow com sinal sendo indefinido permite ao compilador fundir as duas multiplicações.
+- **Level 4:** Um candidato passa em bytes e constantes. O comportamento está resolvido? Expected: na mesma arquitetura sim, já que código e dados referenciados são iguais; a célula armadilha ainda depende do host que executa a grade, então a prova a nomeia.
 
 ## Wrong answers
 
-- "Equal size means equal function." Size is a diagnostic; a candidate with the right length can differ in hundreds of bytes.
-- "A byte match recovers the source." Different source text can compile to identical bytes; the match is a statement about one compiler and one set of flags.
-- "The comparison tool said unchanged, so the bytes match." It compared decompiler text with addresses inside and says so in its own limitations.
+- "Tamanho igual significa função igual." Tamanho é um diagnóstico; um candidato com o comprimento certo pode diferir em centenas de bytes.
+- "Uma correspondência de bytes recupera o código-fonte." Textos-fonte diferentes podem compilar para bytes idênticos; a correspondência é uma afirmação sobre um compilador e um conjunto de flags.
+- "A ferramenta de comparação disse unchanged, então os bytes coincidem." Ela comparou texto do descompilador com endereços dentro e diz isso em suas próprias limitações.
 
 ## Taught in
 
-The [rebuild lesson](../../../phases/13-tools-and-protocols/36-rebuild-and-prove-equal/) builds the masking, the record compare and the table read, the [proof harness section](../../../manuals/reverse-engineering-101/sections/7-2-a-proof-harness-outside-rea.md) records the eight candidates, and the [comparison section](../../../manuals/reverse-engineering-101/sections/5-5-compare-and-compare-functions.md) states the assembly limitation.
+A [lição de rebuild](../../../phases/13-tools-and-protocols/36-rebuild-and-prove-equal/) constrói o mascaramento, a comparação de registros e a leitura da tabela, a [seção do harness de prova](../../../manuals/reverse-engineering-101/sections/7-2-a-proof-harness-outside-rea.md) registra os oito candidatos, e a [seção de comparação](../../../manuals/reverse-engineering-101/sections/5-5-compare-and-compare-functions.md) declara a limitação do assembly.

@@ -1,6 +1,6 @@
 ---
 id: keep-every-error-trace
-title: Trace retention when traces cost more than the model
+title: Retenção de traces quando custam mais que o modelo
 card: production-mlops
 kind: design
 level: 2
@@ -16,54 +16,54 @@ related: [production-mlops/renamed-token-attribute, production-mlops/drift-score
 updated: 2026-11-03
 ---
 
-Your service makes more than a million model calls a day. Keeping every trace now costs more than the model calls themselves. Design a retention policy that keeps the traces you will need during an incident and drops the rest.
+Seu serviço faz mais de um milhão de chamadas ao modelo por dia. Guardar todos os traces agora custa mais do que as próprias chamadas ao modelo. Projete uma política de retenção que preserve os traces de que você vai precisar em um incidente e descarte o restante.
 
 ## Short answer
 
-Sample by rule, not by a flat rate. Keep every errored trace and every high-cost trace, keep a small share of the successes, and keep the aggregates always. Make the decision at the collector with a tail sampler after the trace completes, so that the rule can see the status and the cost. The capstone keeps all errored traces and 10 percent of the successes.
+Faça amostragem por regra, não por taxa fixa. Guarde todo trace com erro e todo trace de alto custo, guarde uma pequena fatia dos sucessos e guarde os agregados sempre. Tome a decisão no coletor com tail sampling depois que o trace terminar, para que a regra veja o status e o custo. O capstone guarda todos os traces com erro e 10 por cento dos sucessos.
 
 ## Full answer
 
-### Why a flat rate fails
+### Por que uma taxa fixa falha
 
-A flat 5 percent keeps 5 percent of the errors too. The trace you need in an incident is the one you dropped, and the aggregate error count tells you only that it existed.
+Uma taxa fixa de 5 por cento guarda apenas 5 por cento dos erros também. O trace de que você precisa em um incidente é justamente o que foi descartado, e a contagem agregada de erros só diz que ele existiu.
 
-### The rules
+### As regras
 
-| Class | Keep |
+| Classe | Reter |
 |---|---|
-| errored traces | all of them |
-| high-cost traces, long outputs or expensive models | all of them |
-| successes | 5 to 10 percent |
-| aggregates | always, from every request |
+| traces com erro | todos |
+| traces de alto custo, saídas longas ou modelos caros | todos |
+| sucessos | 5 a 10 por cento |
+| agregados | sempre, de todas as requisições |
 
-The observability lesson states the rule as 100 percent of errors, 100 percent of high cost and 5 percent of successes. Aggregates do not need traces: counters and histograms count every request even when the trace is dropped.
+A referência de telemetria estabelece a regra como 100 por cento dos erros, 100 por cento dos de alto custo e 5 por cento dos sucessos. Agregados não precisam de traces: contadores e histogramas contabilizam toda requisição mesmo quando o trace é descartado.
 
-### Decide at the tail
+### Decida na cauda
 
-Head sampling decides when the trace starts, before anything knows whether it will fail. Tail sampling at the collector decides after the trace completes, so it can read the status, the cost and the eval score. The price is buffer memory at the collector, because whole traces wait until the decision.
+Head sampling decide quando o trace começa, antes que qualquer componente saiba se ele vai falhar. Tail sampling no coletor decide depois que o trace termina, então consegue ler o status, o custo e o score de eval. O preço é memória de buffer no coletor, porque traces inteiros aguardam até a decisão.
 
-### Stratify, and know the bias
+### Estratifique e conheça o viés
 
-The capstone's exercise keeps every trace with a toxicity score above 0.5 plus a 10 percent stratified sample of the rest, and asks you to measure the bias that the sampling adds. Any analysis over sampled traces overweights the classes you kept in full. Weight by the inverse of the sampling rate, or run the per-trace evals on the stratified share only.
+O exercício do capstone guarda todo trace com score de toxicidade acima de 0.5 mais uma amostra estratificada de 10 por cento do restante, e pede para medir o viés que a amostragem introduz. Qualquer análise sobre traces amostrados dá peso excessivo às classes retidas por completo. Pondere pelo inverso da taxa de amostragem ou rode as evals por trace apenas na fatia estratificada.
 
-### Tier the storage
+### Camadas de armazenamento
 
-Spans go to a columnar store for queries, and raw events go to object storage for the long tail. The archive is cheap, and long-term analysis runs there.
+Spans vão para um banco colunar para consultas, e eventos brutos vão para object storage para a cauda longa. O arquivo morto é barato, e análises de longo prazo rodam lá.
 
 ## Follow-ups
 
-- **Level 2:** Why does head sampling lose the errors? Expected: it decides before the span ends, so it cannot see the status.
-- **Level 2:** What survives from a dropped trace? Expected: the metrics. Counters and histograms count every request, whether or not its trace is kept.
-- **Level 3:** Your eval jobs run over the sampled traces. What bias do they inherit? Expected: a sample that keeps all errors overweights failures, so weight by the inverse sampling rate or evaluate the stratified share only.
-- **Level 3:** The collector runs out of memory during a burst. Why, and what do you change? Expected: tail sampling buffers whole traces until they complete. Cap the buffer, shorten the decision wait, and shed with a head rule under pressure.
+- **Level 2:** Por que o head sampling perde os erros? Expected: ele decide antes de o span terminar, então não consegue enxergar o status.
+- **Level 2:** O que sobrevive de um trace descartado? Expected: as métricas. Contadores e histogramas contabilizam toda requisição, tendo seu trace sido retido ou não.
+- **Level 3:** Seus jobs de eval rodam sobre os traces amostrados. Qual viés eles herdam? Expected: uma amostra que guarda todos os erros dá peso excessivo às falhas, então pondere pelo inverso da taxa de amostragem ou avalie apenas a fatia estratificada.
+- **Level 3:** O coletor fica sem memória durante um pico. Por quê, e o que você muda? Expected: o tail sampling mantém traces inteiros em buffer até concluírem. Limite o buffer, encurte a espera pela decisão e descarte com uma regra de head sampling sob pressão.
 
 ## Wrong answers
 
-- "Sample 5 percent of everything." Most of the errors you need in an incident are gone, and the aggregate tells you only that they happened.
-- "Keep everything for a week, then delete it." A week of full traces at this volume is the cost you are trying to remove.
-- "Traces are enough, drop the metrics." A percentile over an hour needs every request, which only a histogram gives.
+- "Amostrar 5 por cento de tudo." A maior parte dos erros de que você precisa em um incidente some, e o agregado só informa que aconteceram.
+- "Guardar tudo por uma semana e depois apagar." Uma semana de traces completos nesse volume é justamente o custo que você quer eliminar.
+- "Traces já bastam, descarte as métricas." Um percentil em uma hora precisa de todas as requisições, algo que só um histograma entrega.
 
 ## Taught in
 
-The [observability stack lesson](../../../phases/17-infrastructure-and-production/13-llm-observability/) gives the sampling rules, and the [dashboard capstone](../../../phases/19-capstone-projects/11-llm-observability-dashboard/) configures the tail sampler and measures its bias.
+A [lição de stack de observabilidade](../../../phases/17-infrastructure-and-production/13-llm-observability/) define as regras de amostragem, e o [capstone de painel](../../../phases/19-capstone-projects/11-llm-observability-dashboard/) configura o tail sampler e mede seu viés.

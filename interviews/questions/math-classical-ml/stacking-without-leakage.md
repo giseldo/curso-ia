@@ -1,6 +1,6 @@
 ---
 id: stacking-without-leakage
-title: Build a stacking ensemble whose meta-learner never cheats
+title: Construa um ensemble stacking sem vazamento no meta-learner
 card: math-classical-ml
 kind: take-home
 level: 4
@@ -16,46 +16,46 @@ related: [math-classical-ml/bag-or-boost-the-base-model, math-classical-ml/scale
 updated: 2026-11-03
 ---
 
-Take-home. Build a stacking ensemble on a tabular classification dataset with three base models from different families and a logistic regression meta-learner. Deliver the training code, a comparison with each base model alone, and a written argument that the meta-learner was never trained on a prediction made for a row the base model had already seen. Describe how you structure the work and what you check before you submit.
+Take-home. Construa um ensemble stacking em um conjunto de dados tabular de classificação com três modelos base de famílias diferentes e um meta-learner de regressão logística. Entregue o código de treino, uma comparação com cada modelo base isolado e um argumento escrito de que o meta-learner nunca foi treinado em uma previsão feita para uma linha que o modelo base já havia visto. Descreva como você estrutura o trabalho e o que verifica antes de enviar.
 
 ## Short answer
 
-Generate the meta-features with k-fold cross-validation: for each fold, fit the base models on the other folds and predict the held-out fold, so every training row gets base predictions from models that did not train on it. Fit the meta-learner on those out-of-fold predictions, then refit the base models on all training rows for test time. Compare on a test set that neither level touched, and report the base models and the stack side by side with fold spreads.
+Gere as meta-features com validação cruzada k-fold: para cada fold, ajuste os modelos base nos outros folds e preveja o fold reservado, de modo que cada linha de treino receba previsões base de modelos que não treinaram nela. Ajuste o meta-learner nessas previsões out-of-fold e depois reajuste os modelos base em todas as linhas de treino para o momento de teste. Compare em um conjunto de teste que nenhum dos níveis tocou, e relate os modelos base e o stack lado a lado com dispersões dos folds.
 
 ## Full answer
 
-### Structure
+### Estrutura
 
-1. **Split first.** Hold out a test set before anything else. Do all preprocessing inside the folds, fit on the training part of each fold only.
-2. **Out-of-fold predictions.** With K folds, train each base model K times. Each row in the training set receives a prediction from the one run that did not see it. Store the predicted probabilities, not hard labels, because soft outputs carry confidence and the lesson's soft voting beats hard voting for the same reason.
-3. **Meta-learner.** Fit the logistic regression on the out-of-fold probabilities, three columns per class, with the true labels as targets. It learns which base model to trust and where.
-4. **Refit for test time.** Fit each base model on all training rows, predict the test set, and pass those predictions through the meta-learner.
-5. **Compare.** Score every base model on its own, a plain average of the three, and the stack. Report cross-validated means and spreads on the training folds, and one test number for each at the end.
+1. **Divida primeiro.** Reserve um conjunto de teste antes de qualquer outra coisa. Faça todo o pré-processamento dentro dos folds, ajustado apenas na parte de treino de cada fold.
+2. **Previsões out-of-fold.** Com K folds, treine cada modelo base K vezes. Cada linha no conjunto de treino recebe uma previsão da única execução que não a viu. Armazene as probabilidades previstas, não rótulos rígidos, porque saídas suaves carregam confiança e a votação suave da lição supera a votação rígida pelo mesmo motivo.
+3. **Meta-learner.** Ajuste a regressão logística nas probabilidades out-of-fold, três colunas por classe, com os rótulos verdadeiros como alvos. Ele aprende em qual modelo base confiar e onde.
+4. **Reajuste para o teste.** Ajuste cada modelo base em todas as linhas de treino, preveja o conjunto de teste e passe essas previsões pelo meta-learner.
+5. **Compare.** Pontue cada modelo base sozinho, uma média simples dos três e o stack. Relate médias e dispersões da validação cruzada nos folds de treino e um número de teste para cada um no final.
 
-### The leakage argument
+### O argumento contra vazamento
 
-Write it as a table: for each training row, which fold it belonged to, and which base model run produced its meta-feature. Every meta-feature must come from a run whose training folds exclude that row. If any base model is fit on all training rows and then predicts those rows, the predictions are in-sample and too good, and the meta-learner learns to trust the base model that overfits most. The lesson states the rule in one line: never train base models and generate meta-features on the same data.
+Escreva-o como uma tabela: para cada linha de treino, a qual fold ela pertencia e qual execução de modelo base produziu sua meta-feature. Toda meta-feature deve vir de uma execução cujos folds de treino excluem aquela linha. Se qualquer modelo base for ajustado em todas as linhas de treino e depois previr essas linhas, as previsões serão in-sample e boas demais, e o meta-learner aprenderá a confiar no modelo base que mais sofre overfitting. A lição declara a regra em uma linha: nunca treine modelos base e gere meta-features nos mesmos dados.
 
-### Checks before you submit
+### Verificações antes de enviar
 
-- Diversity: compare the base models' errors on the validation folds. Three variants of one family fail on the same rows and give the stack nothing. The lesson's example uses a forest, a support vector machine and a linear classifier.
-- Honest gain: the stack must beat the best base model by more than the fold spread. The lesson places stacking in the last 1 to 2 percent of accuracy, so a small or noisy gain is the expected outcome, and the write-up should say whether the extra models are worth it.
-- Preprocessing inside the folds, no transform fit on the full table.
-- The test set appears once, in the final table.
+- Diversidade: compare os erros dos modelos base nos folds de validação. Três variantes de uma família falham nas mesmas linhas e não dão nada ao stack. O exemplo da lição usa uma floresta, uma máquina de vetores de suporte e um classificador linear.
+- Ganho honesto: o stack precisa superar o melhor modelo base por mais do que a dispersão dos folds. A lição posiciona o stacking no último 1 a 2 por cento de acurácia, então um ganho pequeno ou ruidoso é o resultado esperado, e o texto deve dizer se os modelos extras valem a pena.
+- Pré-processamento dentro dos folds, nenhuma transformação ajustada na tabela completa.
+- O conjunto de teste aparece uma vez, na tabela final.
 
 ## Follow-ups
 
-- **Level 3:** Why soft predictions rather than hard labels as meta-features? Expected: probabilities carry confidence, so the meta-learner can weight a sure base model above an unsure one.
-- **Level 4:** The stack beats every base model on the training folds but not on the test set. What is the first check? Expected: whether any meta-feature came from a base model that had seen that row; an in-sample prediction teaches the meta-learner to trust an overfit model.
-- **Level 4:** How do you show the base models are diverse enough to help? Expected: compare their errors on the validation folds; models that fail on the same rows add nothing.
-- **Level 4:** When would you not ship the stack? Expected: when the gain over the best base model is inside the fold spread, or below the cost of running three models.
+- **Level 3:** Por que previsões suaves em vez de rótulos rígidos como meta-features? Expected: probabilidades carregam confiança, então o meta-learner consegue ponderar um modelo base seguro acima de um inseguro.
+- **Level 4:** O stack supera cada modelo isolado nos folds de treino, mas não no conjunto de teste. Qual é a primeira verificação? Expected: se alguma meta-feature veio de um modelo base que havia visto aquela linha; uma previsão in-sample ensina o meta-learner a confiar em um modelo com overfitting.
+- **Level 4:** Como mostrar que os modelos base são diversos o suficiente para ajudar? Expected: compare seus erros nos folds de validação; modelos que falham nas mesmas linhas não acrescentam nada.
+- **Level 4:** Quando você não colocaria o stack em produção? Expected: quando o ganho sobre o melhor modelo base está dentro da dispersão dos folds, ou abaixo do custo de rodar três modelos.
 
 ## Wrong answers
 
-- "Fit the base models on all training rows, predict those rows, and train the meta-learner on that." Those predictions are in-sample and too good; the meta-learner learns to trust the base model that overfits most.
-- "Use three random forests with different seeds." Same family, similar errors; the stack needs models that fail on different rows.
-- "Set the meta-learner's weights by hand." The point of stacking is to learn which base model to trust where; fixed weights are a voting ensemble.
+- "Ajuste os modelos base em todas as linhas de treino, preveja essas linhas e treine o meta-learner nisso." Essas previsões são in-sample e boas demais; o meta-learner aprende a confiar no modelo base que mais sofre overfitting.
+- "Use três random forests com sementes diferentes." Mesma família, erros parecidos; o stack precisa de modelos que falhem em linhas diferentes.
+- "Defina os pesos do meta-learner manualmente." O objetivo do stacking é aprender em qual modelo base confiar onde; pesos fixos são um ensemble por votação.
 
 ## Taught in
 
-The [ensemble methods lesson](../../../phases/02-ml-fundamentals/11-ensemble-methods/) describes stacking and its leakage rule, and the [model evaluation lesson](../../../phases/02-ml-fundamentals/09-model-evaluation/) builds the folds behind the meta-features.
+A [lição de métodos de ensemble](../../../phases/02-ml-fundamentals/11-ensemble-methods/) descreve o stacking e sua regra de vazamento, e a [lição de avaliação de modelos](../../../phases/02-ml-fundamentals/09-model-evaluation/) constrói os folds por trás das meta-features.

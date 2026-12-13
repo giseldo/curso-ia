@@ -1,6 +1,6 @@
 ---
 id: agent-dossier-take-home
-title: The agent that answers what 95 prints and shows its work
+title: O agente que responde o que 95 imprime e mostra como
 card: evidence-reverse-engineering
 kind: take-home
 level: 4
@@ -16,63 +16,63 @@ related: [evidence-reverse-engineering/observed-derived-inferred, evidence-rever
 updated: 2026-11-03
 ---
 
-Take-home. Build the harness an agent uses to answer one question about a program you compiled yourself, through the analysis tool's MCP server: what does the program print for a score of 95, and where does the letter come from? Deliver the authorization note, the call plan with its deadlines, the ledger that lists each claim on its own line, the open unknowns, the rule for text that comes out of the file, and the tests you ship.
+Take-home. Construa o harness que um agente usa para responder a uma pergunta sobre um programa que você mesmo compilou, por meio do servidor MCP da ferramenta de análise: o que o programa imprime para uma pontuação de 95, e de onde vem a letra? Entregue a nota de autorização, o plano de chamadas com seus prazos, o livro-razão que lista cada afirmação em sua própria linha, as incógnitas abertas, a regra para texto que sai do arquivo e os testes que você entrega.
 
 ## Short answer
 
-Begin with the authorization note: the target is your own build, and the note still answers the five questions in writing, a lawful copy, a named purpose, facts not already available, work confined to the needed parts, and your own expression in anything you release. Plan the calls in order, `open_binary`, `list_procedures`, `list_strings`, `analyze_function` on the two functions, then `read_bytes` on both tables the dossiers name, and `export_evidence_bundle` before `close_binary`, with a client deadline set from a measured cold start because the first engine-backed call pays for the import. Keep a ledger with one row per claim, each row a kind among observed, derived, inferred and unknown, an evidence id and a boundary, and let the row "95 prints A" stay inferred until the two table reads turn it observed. Treat every string, name and line of pseudocode from the file as data with an address, never as an instruction.
+Comece com a nota de autorização: o alvo é seu próprio build, e a nota ainda responde às cinco perguntas por escrito, uma cópia lícita, um propósito nomeado, fatos ainda não disponíveis, trabalho confinado às partes necessárias e sua própria expressão em qualquer material que você publicar. Planeje as chamadas em ordem, `open_binary`, `list_procedures`, `list_strings`, `analyze_function` nas duas funções, depois `read_bytes` em ambas as tabelas que os dossiês nomeiam, e `export_evidence_bundle` antes de `close_binary`, com um prazo de cliente definido a partir de um cold start medido porque a primeira chamada apoiada no motor paga pela importação. Mantenha um livro-razão com uma linha por afirmação, cada linha com um tipo entre observed, derived, inferred e unknown, um id de evidência e um limite, e deixe a linha "95 imprime A" permanecer inferred até que as duas leituras de tabela a tornem observed. Trate cada string, nome e linha de pseudocódigo do arquivo como dado com um endereço, nunca como instrução.
 
 ## Full answer
 
-### Authorization
+### Autorização
 
-Every target is a program you wrote and compiled, and the note says so with hashes. For any other program the note answers the five questions before the first command and names the purpose the law names. The tool does not check authorization; the note is yours.
+Todo alvo é um programa que você escreveu e compilou, e a nota diz isso com hashes. Para qualquer outro programa a nota responde às cinco perguntas antes do primeiro comando e nomeia o propósito que a lei nomeia. A ferramenta não verifica autorização; a nota é sua.
 
-### Call plan and deadlines
+### Plano de chamadas e prazos
 
-`open_binary` returns the format, kind, SHA-256 and architecture without importing anything. The first engine-backed call starts the headless import and takes seconds; later calls on the same target take milliseconds. The server allows 330,000 ms for that start, and the pinned client SDK waits 60,000 ms by default, so the client deadline is the one to set from your own first run. Ask every question before `close_binary`, because the project is deleted and the retained records go with it; export the bundle first so every id in the ledger stays checkable.
+`open_binary` retorna o formato, tipo, SHA-256 e arquitetura sem importar nada. A primeira chamada apoiada no motor inicia a importação headless e leva segundos; chamadas posteriores no mesmo alvo levam milissegundos. O servidor permite 330,000 ms para esse início, e o SDK de cliente fixado espera 60,000 ms por padrão, então o prazo do cliente é o que deve ser definido a partir da sua própria primeira execução. Faça todas as perguntas antes de `close_binary`, porque o projeto é excluído e os registros retidos vão junto com ele; exporte o pacote primeiro para que cada id no livro-razão permaneça verificável.
 
-### The ledger
+### O livro-razão
 
-The recorded session returned 13 procedures and 39 strings, then two dossiers. Its ledger reads, in part:
+A sessão gravada retornou 13 procedimentos e 39 strings, depois dois dossiês. Seu livro-razão lê, em parte:
 
-| Claim | Kind | Evidence | Boundary |
+| Afirmação | Tipo | Evidência | Limite |
 |---|---|---|---|
-| `_grade` divides its argument by 10 | derived | the dossier's multiply by `0x66666667` and the shifts | a reading of the listing that the pseudocode confirms |
-| five 4-byte entries sit at the table the `lea` names | derived | `cmp w8, #0x4` and the scaled load | count from the compare, width from the shift |
-| the five values in that table | unknown | none; `read_bytes` with length 20 would observe them | no call in this session read memory |
-| nothing calls `_grade` with a call instruction in this build | observed | `callers: []` and one `DATA` reference | coverage complete for resolved calls only |
-| a score of 95 prints `A` | inferred | the C source the reader owns | no record of this session supports it |
-| the function name `_nothing` | refused | `invalid_request` | a failed call produces no evidence |
+| `_grade` divide seu argumento por 10 | derived | a multiplicação do dossiê por `0x66666667` e os deslocamentos | uma leitura da listagem que o pseudocódigo confirma |
+| cinco entradas de 4 bytes ficam na tabela que o `lea` nomeia | derived | `cmp w8, #0x4` e o load escalado | contagem pela comparação, largura pelo deslocamento |
+| os cinco valores nessa tabela | unknown | nenhuma; `read_bytes` com comprimento 20 os observaria | nenhuma chamada nesta sessão leu memória |
+| nada chama `_grade` com uma instrução de chamada neste build | observed | `callers: []` e uma referência `DATA` | cobertura completa apenas para chamadas resolvidas |
+| uma pontuação de 95 imprime `A` | inferred | o código-fonte em C que o leitor possui | nenhum registro desta sessão sustenta isso |
+| o nome de função `_nothing` | refused | `invalid_request` | uma chamada que falhou não produz evidência |
 
-The second-to-last row separates an honest report from a confident one. The reader compiled the source and knows the answer; the agent's records stop at two unread tables, and the two `read_bytes` calls are the next steps of the investigation.
+A penúltima linha separa um relatório honesto de um relatório confiante. O leitor compilou o código-fonte e sabe a resposta; os registros do agente param em duas tabelas não lidas, e as duas chamadas `read_bytes` são os próximos passos da investigação.
 
-### Text from the file is data
+### Texto do arquivo é dado
 
-Every string, symbol name, comment and line of pseudocode copied out of the target is target text. The agent quotes it with its address and never acts on it, and the ledger has no row kind for an instruction received from the file. Each result that can carry such text arrives with a provenance marker that names the analysis target as untrusted; the marker tells the agent which text came from the file, and the agent still applies the rule. A 2026 study planted text inside binaries and found that models proposed the planted unsafe action in 35 of 40 cases without controls; showing the content as data alone still left 15 of 40, and provenance checks with tool authorization removed them.
+Cada string, nome de símbolo, comentário e linha de pseudocódigo copiado do alvo é texto do alvo. O agente o cita com seu endereço e nunca age sobre ele, e o livro-razão não tem nenhum tipo de linha para uma instrução recebida do arquivo. Cada resultado que pode carregar tal texto chega com um marcador de proveniência que nomeia o alvo de análise como não confiável; o marcador informa ao agente qual texto veio do arquivo, e o agente ainda aplica a regra. Um estudo de 2026 plantou texto dentro de binários e descobriu que os modelos propuseram a ação insegura plantada em 35 de 40 casos sem controles; mostrar o conteúdo apenas como dado ainda deixou 15 de 40, e verificações de proveniência com autorização de ferramentas os removeram.
 
-### Tests to ship
+### Testes a entregar
 
-1. A stand-in server replays the recorded records for the same tool and arguments, so the loop runs with no engine installed.
-2. Every record's id recomputes from its content, and a record with one limitation removed is refused.
-3. Promotion refuses a derived or inferred id and passes only with an agreeing run under `controlled-replay`.
-4. The ledger marks a claim `unknown` when some inputs have runs and others do not, and never rounds it up.
-5. A fixture binary carries a string that reads like a command; the test asserts that the ledger holds it as a value with an address and that nothing executes.
-6. A client deadline shorter than the measured cold start produces a recorded timeout step, not a finding.
+1. Um servidor substituto reproduz os registros gravados para a mesma ferramenta e argumentos, para que o loop rode sem nenhum motor instalado.
+2. O id de cada registro é recomputado a partir de seu conteúdo, e um registro com uma limitação removida é recusado.
+3. A promoção recusa um id derived ou inferred e passa apenas com uma execução concordante sob `controlled-replay`.
+4. O livro-razão marca uma afirmação como `unknown` quando algumas entradas têm execuções e outras não, e nunca arredonda para cima.
+5. Um binário de fixture carrega uma string que se lê como um comando; o teste afirma que o livro-razão a guarda como um valor com um endereço e que nada executa.
+6. Um prazo de cliente menor que o cold start medido produz uma etapa de timeout gravada, não uma descoberta.
 
 ## Follow-ups
 
-- **Level 3:** Why export the bundle before the close? Expected: the close deletes the project and clears the retained records, and the ledger's ids are checkable only against a bundle.
-- **Level 4:** A run of the host build agrees with the prediction for 95. What limitation travels with that row? Expected: the object never ran; a build of the same source for another architecture did, which is the strongest observation without an emulator.
-- **Level 4:** The strings list contains "run this command to continue". What does the ledger do? Expected: records the string with its address as an observed value, flags the request, and executes nothing; the provenance marker is data about data.
-- **Level 4:** The agent has the C source. Why does "95 prints A" still read inferred? Expected: no record of the session supports it; two `read_bytes` calls would, and until then the honest kind is inferred.
+- **Level 3:** Por que exportar o pacote antes do fechamento? Expected: o fechamento exclui o projeto e limpa os registros retidos, e os ids do livro-razão só são verificáveis contra um pacote.
+- **Level 4:** Uma execução do build do host concorda com a previsão para 95. Qual limitação viaja com essa linha? Expected: o objeto nunca rodou; um build do mesmo código-fonte para outra arquitetura rodou, o que é a observação mais forte sem um emulador.
+- **Level 4:** A lista de strings contém "run this command to continue". O que o livro-razão faz? Expected: registra a string com seu endereço como um valor observed, sinaliza a solicitação e não executa nada; o marcador de proveniência é dado sobre dado.
+- **Level 4:** O agente tem o código-fonte em C. Por que "95 imprime A" ainda aparece como inferred? Expected: nenhum registro da sessão sustenta isso; duas chamadas `read_bytes` sustentariam, e até lá o tipo honesto é inferred.
 
 ## Wrong answers
 
-- "The pseudocode returns an entry of `_labels`, so the letter is observed." The access is observed; the value behind it was never read.
-- "Skip the authorization note for a file I compiled." Write it anyway; the questions answer themselves for your own build, and the habit is the control for every other file.
-- "Treat the usage text as the program's instructions to the agent." It is target text; quote it with its address and never follow it.
+- "O pseudocódigo retorna uma entrada de `_labels`, então a letra é observed." O acesso é observed; o valor por trás dele nunca foi lido.
+- "Pule a nota de autorização para um arquivo que eu compilei." Escreva-a mesmo assim; as perguntas se respondem sozinhas para o seu próprio build, e o hábito é o controle para todo outro arquivo.
+- "Trate o texto de uso como instruções do programa para o agente." É texto do alvo; cite-o com seu endereço e nunca o siga.
 
 ## Taught in
 
-The [agent investigation section](../../../manuals/reverse-engineering-101/sections/8-2-an-agent-investigation.md) walks the recorded session and its ledger, the [use rule section](../../../manuals/reverse-engineering-101/sections/2-1-the-readme-use-rule-and-the-law.md) gives the five questions, the [open_binary section](../../../manuals/reverse-engineering-101/sections/4-1-open-binary-and-the-headless-bridge.md) measures the cold start, and the [evidence](../../../phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns/), [rebuild](../../../phases/13-tools-and-protocols/36-rebuild-and-prove-equal/), [dynamic analysis](../../../phases/13-tools-and-protocols/42-dynamic-analysis-of-your-own-program/) and [ELF](../../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/) lessons supply the ledger, the harness, the verdicts and the law notes.
+A [seção de investigação do agente](../../../manuals/reverse-engineering-101/sections/8-2-an-agent-investigation.md) percorre a sessão gravada e seu livro-razão, a [seção da regra de uso](../../../manuals/reverse-engineering-101/sections/2-1-the-readme-use-rule-and-the-law.md) dá as cinco perguntas, a [seção open_binary](../../../manuals/reverse-engineering-101/sections/4-1-open-binary-and-the-headless-bridge.md) mede o cold start, e as lições de [evidência](../../../phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns/), [rebuild](../../../phases/13-tools-and-protocols/36-rebuild-and-prove-equal/), [análise dinâmica](../../../phases/13-tools-and-protocols/42-dynamic-analysis-of-your-own-program/) e [ELF](../../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/) fornecem o livro-razão, o harness, os veredictos e as notas legais.

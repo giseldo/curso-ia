@@ -1,6 +1,6 @@
 ---
 id: compact-or-hand-off
-title: Compact the context, or end the session and hand off
+title: Compactar o contexto ou encerrar e fazer handoff
 card: agents
 kind: tradeoff
 level: 3
@@ -16,50 +16,50 @@ related: [agents/a-handoff-is-not-a-status-report]
 updated: 2026-11-03
 ---
 
-A long coding session has used most of its context window. The runtime offers to summarize the older turns and keep going. Your teammate wants to let it run to the limit, because compaction is automatic. When do you compact, when do you end the session, and what do you measure to choose?
+Uma sessão longa de código já usou quase toda a janela de contexto. O runtime oferece resumir os turnos antigos e continuar. Um colega de time quer deixar rodar até o limite, porque a compactação é automática. Quando você compacta, quando você encerra a sessão e o que você mede para decidir?
 
 ## Short answer
 
-Compaction extends a session, and a handoff closes one cleanly and starts the next in fresh context. Compaction is fine while the compressed history still carries what the task needs, but quality decays as compression stacks up. The lesson's guidance is to end the session with a generated handoff at 50 to 75 percent of the budget, not at the wall, because the packet is cheap to write while the context is intact and expensive when the model is already losing its place.
+A compactação estende uma sessão, enquanto um handoff encerra uma de forma limpa e começa a próxima em um contexto novo. A compactação funciona bem enquanto o histórico comprimido ainda carrega o que a tarefa precisa, mas a qualidade decai conforme as compressões se acumulam. A orientação da lição é encerrar a sessão com um handoff gerado entre 50 e 75 por cento do orçamento, não na parede, porque o pacote é barato de escrever enquanto o contexto está íntegro e caro quando o modelo já está se perdendo.
 
 ## Full answer
 
-### Two different operations
+### Duas operações diferentes
 
-| Operation | What it does | What it costs |
+| Operação | O que ela faz | O que ela custa |
 |---|---|---|
-| Compaction | Compresses the history in place and continues the same session | Each pass loses detail, and the losses stack up |
-| Fresh-session handoff | Writes a packet, ends the session, and resumes in a new context | A clean break, with the cost of generating and loading the packet |
+| Compactação | Comprime o histórico no lugar e continua a mesma sessão | Cada passada perde detalhes, e as perdas se acumulam |
+| Handoff para sessão nova | Grava um pacote, encerra a sessão e retoma em um contexto novo | Um corte limpo, com o custo de gerar e carregar o pacote |
 
-Runtimes implement compaction in different ways: a server-side opaque summary, a local summary appended as a user message, a progressive multi-stage compression near the top of the window, or a timestamp-based hiding of old messages plus a short summary. The mechanism varies. The need is the same. Whatever survives compression must be serialized into a portable artifact, and that artifact is the handoff packet.
+Runtimes implementam compactação de jeitos diferentes: um resumo opaco no servidor, um resumo local anexado como mensagem de usuário, uma compressão progressiva em múltiplos estágios perto do topo da janela ou uma ocultação baseada em timestamp das mensagens antigas mais um resumo curto. O mecanismo varia. A necessidade é a mesma. Tudo o que sobrevive à compressão precisa ser serializado em um artefato portável, e esse artefato é o pacote de handoff.
 
-### Why not run to the wall
+### Por que não rodar até a parede
 
-A runtime that compacts at 95 percent compacts a context that is already full of compression artifacts. The packet generator then summarizes degraded state. The mistake is to keep compressing until quality collapses. The fix is to budget for an early, clean handoff. A session that ends at 50 to 75 percent still has the intact history, the real command records and a clear next action.
+Um runtime que compacta em 95 por cento compacta um contexto que já está cheio de artefatos de compressão. O gerador de pacote então resume um estado degradado. O erro é continuar comprimindo até a qualidade colapsar. A correção é orçar um handoff antecipado e limpo. Uma sessão que termina entre 50 e 75 por cento ainda tem o histórico íntegro, os registros reais de comandos e uma próxima ação clara.
 
-### Make the choice measurable
+### Torne a escolha mensurável
 
-- Track the context fraction at which the session ends, and compare task outcomes across the two ranges.
-- Count how many times a session was compacted before it ended, and correlate with review findings.
-- Read the handoff packets: a packet with a vague `next_action` is a sign that the generator ran too late.
+- Acompanhe a fração do contexto em que a sessão termina e compare os resultados das tarefas entre as duas faixas.
+- Conte quantas vezes uma sessão foi compactada antes de encerrar e correlacione com os achados de revisão.
+- Leia os pacotes de handoff: um pacote com um `next_action` vago é sinal de que o gerador rodou tarde demais.
 
-### One active handoff per branch
+### Um handoff ativo por branch
 
-Multi-agent work breaks on stale handoffs more than on bad output. Each packet carries the branch, the last known good commit and a status of active, superseded or archived. Only the active packet drives the next session.
+Trabalho multiagente quebra mais por handoffs obsoletos do que por saída ruim. Cada pacote carrega a branch, o último commit bom conhecido e um status de ativo, substituído ou arquivado. Apenas o pacote ativo conduz a próxima sessão.
 
 ## Follow-ups
 
-- **Level 3:** Why is a fresh session better than a third compaction? Expected: compression losses stack up, while a fresh session starts from the packet, the state file and the repo, which are the system of record.
-- **Level 3:** What must be true of the tree before the handoff runs? Expected: the cleanup check passes, so the tree is committed or stashed with a note, no temp files remain, tests are green or named as risks, and the branch is right.
-- **Level 4:** The handoff is cheap, but the next session has to rebuild its working context. How do you keep that cost down? Expected: the packet lists the exact artifacts the next session must load before it acts, and the router points at them, so the session loads the state, the board and the active contract and nothing else.
-- **Level 4:** Two coding agent products are used on one task, one after the other. What makes the transition work? Expected: the packet schema, because the JSON form is product-neutral and both runtimes read the same fields.
+- **Level 3:** Por que uma sessão nova é melhor do que uma terceira compactação? Expected: as perdas de compressão se acumulam, enquanto uma sessão nova começa a partir do pacote, do arquivo de estado e do repositório, que são a fonte da verdade.
+- **Level 3:** O que precisa ser verdade sobre a árvore de arquivos antes do handoff rodar? Expected: a checagem de limpeza passa, então a árvore está commitada ou em stash com uma nota, não restam arquivos temporários, os testes estão verdes ou listados como riscos e a branch é a correta.
+- **Level 4:** O handoff é barato, mas a próxima sessão precisa reconstruir seu contexto de trabalho. Como manter esse custo baixo? Expected: o pacote lista os artefatos exatos que a próxima sessão deve carregar antes de agir, e o roteador aponta para eles, então a sessão carrega o estado, o quadro e o contrato ativo e nada além disso.
+- **Level 4:** Dois produtos de agente de código são usados em uma tarefa, um depois do outro. O que faz a transição funcionar? Expected: o esquema do pacote, porque o formato JSON é neutro em relação ao produto e ambos os runtimes leem os mesmos campos.
 
 ## Wrong answers
 
-- "Compaction is automatic, so let the runtime handle it." Automatic compaction decides when to compress, not whether the compressed state is still good enough to work from.
-- "End every session as early as possible to be safe." Each handoff costs a packet and a reload, so the target is a range, not a minimum.
-- "A longer context window removes the problem." A larger window delays the wall, and the quality decay from stacked compression is the same.
+- "A compactação é automática, então deixe o runtime cuidar disso." A compactação automática decide quando comprimir, não se o estado comprimido ainda é bom o suficiente para trabalhar a partir dele.
+- "Encerre toda sessão o mais cedo possível por segurança." Cada handoff custa um pacote e um recarregamento, então o alvo é uma faixa, não um mínimo.
+- "Uma janela de contexto maior elimina o problema." Uma janela maior apenas adia a parede, e a queda de qualidade por compressões empilhadas é a mesma.
 
 ## Taught in
 
-The [multi-session handoff lesson](../../../phases/14-agent-engineering/40-multi-session-handoff/) compares compaction strategies and sets the handoff window.
+A [lição de handoff multi-sessão](../../../phases/14-agent-engineering/40-multi-session-handoff/) compara estratégias de compactação e define a janela de handoff.

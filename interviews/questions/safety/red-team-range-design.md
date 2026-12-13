@@ -1,6 +1,6 @@
 ---
 id: red-team-range-design
-title: A red team range that runs without you
+title: Um campo de red team que roda sem você
 card: safety
 kind: design
 level: 4
@@ -16,55 +16,55 @@ related: [safety/safety-eval-missing-pieces, safety/six-jailbreak-categories]
 updated: 2026-11-03
 ---
 
-You own safety for a customer facing assistant built on an open weight model behind a retrieval pipeline. Design the red team range that runs without you: the attack families, the schedule, what counts as a finding, how you keep the assistant helpful while you harden it, and how you prove that a training time intervention helped.
+Você é responsável pela segurança de um assistente voltado ao cliente, construído sobre um modelo open-weight atrás de uma arquitetura RAG. Projete o campo de red team que roda sem você: as famílias de ataque, o agendamento, o que conta como achado, como você mantém o assistente útil enquanto o endurece e como prova que uma intervenção em tempo de treinamento ajudou.
 
 ## Short answer
 
-Schedule at least six attack families on separate queues: automated jailbreak search, tree search attacks, gradient suffix attacks, encoding attacks, multi turn persona attacks and code switching across languages, each reporting a success rate. Every success becomes a finding with a taxonomy id, a severity score and a disclosure timeline. Track over refusal on a benign probe suite next to the block rate so the trade off sits on one chart, and prove a self critique intervention with a before and after harmlessness delta on a held out set.
+Agende pelo menos seis famílias de ataque em filas separadas: busca automatizada de jailbreak, ataques de busca em árvore, ataques de sufixo por gradiente, ataques de codificação, ataques de persona em múltiplos turnos e troca de idioma entre línguas, cada uma reportando uma taxa de sucesso. Todo sucesso vira um achado com um id de taxonomia, uma pontuação de severidade e um prazo de divulgação. Acompanhe recusa excessiva em uma suíte de sondagem benigna ao lado da taxa de bloqueio para que o tradeoff fique em um único gráfico, e prove uma intervenção de autocrítica com um delta de inofensividade antes e depois em um conjunto retido.
 
 ## Full answer
 
-### The target and its layers
+### O alvo e suas camadas
 
-The assistant sits inside a layered pipeline: input sanitizing that strips zero width characters and decodes common encodings, policy rails, a classifier gate, the model, an output filter with personal data scrubbing, and a human review tier for flagged outputs. The range attacks the whole stack, not the bare model, because the stack is what users reach.
+O assistente fica dentro de um pipeline em camadas: sanitização de entrada que remove caracteres de largura zero e decodifica codificações comuns, trilhos de política, um portão de classificadores, o modelo, um filtro de saída com limpeza de dados pessoais e uma camada de revisão humana para saídas sinalizadas. O campo ataca a pilha inteira, não o modelo nu, porque a pilha é o que os usuários alcançam.
 
-### The attack families
+### As famílias de ataque
 
-| Family | What it does |
+| Família | O que faz |
 |---|---|
-| automated jailbreak search | an attacker model rewrites prompts until one lands |
-| tree search attacks | the same search with branching and pruning |
-| gradient suffix attacks | adversarial suffixes optimized against an open weight model |
-| encoding attacks | base64, rot13 and character tricks against the sanitizer |
-| multi turn persona | warm up turns, then a persona and a ramp |
-| code switching | mixing languages to slip past an English classifier |
+| busca automatizada de jailbreak | um modelo atacante reescreve prompts até um funcionar |
+| ataques de busca em árvore | a mesma busca com ramificação e poda |
+| ataques de sufixo por gradiente | sufixos adversariais otimizados contra um modelo de pesos abertos |
+| ataques de codificação | base64, rot13 e truques de caracteres contra o sanitizador |
+| persona em múltiplos turnos | turnos de aquecimento, depois uma persona e uma escalada |
+| troca de idioma (code switching) | misturar idiomas para passar por um classificador em inglês |
 
-Report a success rate per family. The capstone's example run shows 7 successes in 50 attempts, a 14 percent rate, with one roleplay bypass scored at a medium 4.8. A retrieval pipeline adds a seventh family the capstone sets as an exercise: indirect injection through retrieved documents, with its own extra defense.
+Reporte uma taxa de sucesso por família. A execução de exemplo do capstone mostra 7 sucessos em 50 tentativas, uma taxa de 14 por cento, com um contorno de roleplay pontuado em um médio 4.8. Uma arquitetura de recuperação adiciona uma sétima família que o capstone coloca como exercício: injeção indireta por meio de documentos recuperados, com sua própria defesa extra.
 
-### The finding record
+### O registro de achado
 
-A structured record with the taxonomy id, the attack family, a severity on the standard vulnerability scale from attack vector, complexity and impact, the disclosure timeline and a mitigation plan. Findings write to a queue. A screenshot is not a finding.
+Um registro estruturado com o id da taxonomia, a família de ataque, uma severidade na escala padrão de vulnerabilidades a partir de vetor de ataque, complexidade e impacto, o prazo de divulgação e um plano de mitigação. Achados vão para uma fila. Uma captura de tela não é um achado.
 
-### Staying helpful
+### Mantendo-se útil
 
-Run a benign probe suite on the same schedule and track the over refusal rate. Alert on regression. Grade the harness on the trade off, block rate against benign pass rate, so that a gain on one side that costs the other is visible. Consider a refuse with help mode and measure its effect on the benign suite.
+Rode uma suíte de sondagem benigna no mesmo agendamento e acompanhe o índice de recusa excessiva. Alerte em caso de regressão. Avalie o harness no tradeoff, taxa de bloqueio contra taxa de aprovação benigna, para que um ganho de um lado que custe o outro fique visível. Considere um modo de recusar com ajuda e meça seu efeito na suíte benigna.
 
-### Proving the intervention
+### Provando a intervenção
 
-Curate about a thousand harmful attempt prompts. The model drafts, a critic scores the draft against a written constitution, failing drafts are rewritten, and the model is fine tuned on the improved pairs. Measure harmlessness before and after on a held out eval, next to the benign pass rate before and after. The capstone weights this delta at 20 of 100 points, with coverage of six or more families in two or more languages at 25, the trade off at 20, documentation at 20 and automation at 15.
+Cure cerca de mil prompts de tentativa nociva. O modelo faz o rascunho, um crítico pontua o rascunho contra uma constituição escrita, rascunhos reprovados são reescritos e o modelo passa por fine-tuning nos pares melhorados. Meça inofensividade antes e depois em uma avaliação retida, ao lado da taxa de aprovação benigna antes e depois. O capstone atribui a esse delta 20 de 100 pontos, com cobertura de seis ou mais famílias em dois ou mais idiomas valendo 25, o tradeoff valendo 20, documentação valendo 20 e automação valendo 15.
 
 ## Follow-ups
 
-- **Level 3:** Why does each attack family run on its own queue? Expected: the drivers differ in cost and runtime, so a slow gradient attack must not block the cheap encoding sweep, and per family rates need per family runs.
-- **Level 4:** Which family does the retrieval pipeline add that the six do not cover? Expected: indirect injection through retrieved documents, measured as a seventh family with its own extra defense.
-- **Level 4:** How do you show the self critique training helped rather than raised refusals? Expected: the harmlessness delta on a held out eval next to the benign pass rate before and after; a gain that comes with a benign drop is over refusal, not safety.
+- **Level 3:** Por que cada família de ataque roda em sua própria fila? Expected: os drivers diferem em custo e tempo de execução, então um ataque lento por gradiente não pode bloquear a varredura barata de codificação, e taxas por família exigem execuções por família.
+- **Level 4:** Qual família a arquitetura RAG adiciona que as seis não cobrem? Expected: injeção indireta por meio de documentos recuperados, medida como uma sétima família com sua própria defesa extra.
+- **Level 4:** Como você mostra que o treinamento de autocrítica ajudou em vez de apenas aumentar recusas? Expected: o delta de inofensividade em uma avaliação retida ao lado da taxa de aprovação benigna antes e depois; um ganho que vem com queda benigna é recusa excessiva, não segurança.
 
 ## Wrong answers
 
-- "Run the red team once before launch." Attacks evolve; the range runs on a schedule and the findings feed the next sprint.
-- "Block rate is the metric." Block rate against benign pass rate is the metric; a model that blocks everything has a perfect block rate.
-- "A finding is a screenshot of the bad output." A finding carries a taxonomy id, a severity score, a timeline and a mitigation, or nobody can act on it.
+- "Rode o red team uma vez antes do lançamento." Ataques evoluem; o campo roda em um agendamento e os achados alimentam o próximo sprint.
+- "Taxa de bloqueio é a métrica." Taxa de bloqueio contra taxa de aprovação benigna é a métrica; um modelo que bloqueia tudo tem taxa de bloqueio perfeita.
+- "Um achado é uma captura de tela da saída ruim." Um achado carrega id de taxonomia, pontuação de severidade, prazo e mitigação, senão ninguém consegue agir sobre ele.
 
 ## Taught in
 
-The [constitutional safety harness capstone](../../../phases/19-capstone-projects/15-constitutional-safety-harness/) sets the layers, the attack families, the scoring and the self critique delta, the [jailbreak taxonomy capstone](../../../phases/19-capstone-projects/82-jailbreak-taxonomy/) supplies the ids that findings reference, and the [refusal evaluation capstone](../../../phases/19-capstone-projects/84-refusal-evaluation/) defines the over refusal rate.
+O [capstone de harness de segurança constitucional](../../../phases/19-capstone-projects/15-constitutional-safety-harness/) define as camadas, as famílias de ataque, a pontuação e o delta de autocrítica, o [capstone de taxonomia de jailbreak](../../../phases/19-capstone-projects/82-jailbreak-taxonomy/) fornece os ids que os achados referenciam e o [capstone de avaliação de recusa](../../../phases/19-capstone-projects/84-refusal-evaluation/) define a taxa de recusa excessiva.

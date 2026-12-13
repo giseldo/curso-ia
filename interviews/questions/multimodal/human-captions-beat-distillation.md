@@ -1,6 +1,6 @@
 ---
 id: human-captions-beat-distillation
-title: Dense human captions or two million distilled ones
+title: Legendas humanas densas ou dois milhões destiladas
 card: multimodal
 kind: tradeoff
 level: 3
@@ -16,51 +16,51 @@ related: [multimodal/which-knob-first]
 updated: 2026-11-03
 ---
 
-You can spend your data budget on one of two things: have a strong proprietary model write captions for two million images, or pay people to describe seven hundred thousand images in detail by speaking for a minute or more about each one. Which do you choose for a new vision-language model, and what is the evidence?
+Você pode gastar seu orçamento de dados em uma de duas opções: fazer um modelo proprietário forte escrever legendas para dois milhões de imagens, ou pagar pessoas para descrever setecentas mil imagens em detalhes falando por um minuto ou mais sobre cada uma. Qual você escolhe para um novo modelo visão-linguagem, e qual é a evidência?
 
 ## Short answer
 
-Pay the people. The reference result is a model trained on 712K densely captioned images and no distilled captions that beat a much larger model on 11 of 11 benchmarks. Dense human captions carry 5 to 10 times the information of a short web caption and stay grounded in the image, while distilled captions inherit the hallucinations of the model that wrote them; about 12 percent of crawled pairs already describe things that are not in the image. Caption density beats caption quantity, which beats distillation convenience.
+Pague às pessoas. O resultado de referência é um modelo treinado em 712K imagens com legendas densas e nenhuma legenda destilada, que superou um modelo muito maior em 11 de 11 benchmarks. Descrições detalhadas feitas por humanos carregam de 5 a 10 vezes mais informação do que uma legenda curta da web e permanecem ancoradas na imagem, enquanto legendas destiladas herdam as alucinações do modelo que as escreveu; cerca de 12 por cento dos pares raspados da web já descrevem coisas que não estão na imagem. Densidade de legenda vence quantidade de legendas, que vence conveniência da destilação.
 
 ## Full answer
 
-### The evidence
+### A evidência
 
-- The dense-caption recipe: annotators described each image for one to three minutes in speech, transcribed to text, which gave 712K densely captioned images. The 72B model trained on them beat a 90B competitor on every one of 11 benchmarks. The difference was not architecture.
-- Two other datasets followed the same path with mixed human and synthetic captions, and the trend across them is that density wins.
-- The first visual instruction set was written by a text-only model from captions and boxes without seeing the image, 158k turns; it worked to unlock dialogue, with noise.
+- A receita de legendas densas: anotadores descreveram cada imagem por um a três minutos falando, transcrito para texto, o que gerou 712K imagens com legendas densas. O modelo de 72B treinado nelas superou um concorrente de 90B em todos os 11 benchmarks. A diferença não foi arquitetura.
+- Outros dois datasets seguiram o mesmo caminho com legendas humanas e sintéticas misturadas, e a tendência entre eles é que densidade vence.
+- O primeiro conjunto de instruções visuais foi escrito por um modelo só de texto a partir de legendas e caixas sem ver a imagem, 158k turnos; funcionou para destravar diálogo, com ruído.
 
-### Why density beats volume
+### Por que densidade vence volume
 
-A dense caption of 80 to 300 tokens names objects, counts, relations, text in the image and context; a web alt text names one thing. For alignment and instruction tuning the model learns from what the caption says about the image, so the information per image is the currency, not the image count.
+Uma legenda densa de 80 a 300 tokens nomeia objetos, contagens, relações, texto na imagem e contexto; um texto alternativo da web nomeia uma coisa. Para alinhamento e ajuste de instruções o modelo aprende com o que a legenda diz sobre a imagem, então a informação por imagem é a moeda, não a contagem de imagens.
 
-### Why distillation is risky
+### Por que destilação é arriscada
 
-The writing model does not see what it does not see. It hallucinates plausible content, and the student learns to hallucinate with the same confidence. A benchmark built from similar data does not punish it; production users do.
+O modelo escritor não vê o que não vê. Ele alucina conteúdo plausível, e o aluno aprende a alucinar com a mesma confiança. Um benchmark montado com dados semelhantes não pune isso; usuários em produção punem.
 
-### When distillation still has a place
+### Quando a destilação ainda tem lugar
 
-- Bootstrapping a new domain fast, before human data arrives.
-- Generating questions and answers from a human-written caption, which keeps the grounding in the caption.
-- Filtered: score each synthetic caption against the image with a contrastive checker and drop the ungrounded tail.
+- Para inicializar um novo domínio rápido, antes que os dados humanos cheguem.
+- Gerando perguntas e respostas a partir de uma legenda escrita por humanos, o que mantém a ancoragem na legenda.
+- Com filtragem: pontue cada legenda sintética contra a imagem com um verificador contrastivo e descarte a cauda sem ancoragem.
 
-### What to do with the budget
+### O que fazer com o orçamento
 
-Dense human captions for the alignment and instruction stages, task-specific instruction data on top, and synthetic data only where a human caption anchors it. Measure grounding on a held-out human-labelled set, not only benchmark accuracy.
+Descrições humanas detalhadas para os estágios de alinhamento e instrução, dados de instrução específicos da tarefa por cima, e dados sintéticos apenas onde uma legenda humana servir de âncora. Meça a ancoragem em um conjunto reservado rotulado por humanos, não apenas a acurácia em benchmarks.
 
 ## Follow-ups
 
-- **Level 3:** Why did the speech-based collection matter? Expected: people say far more in a minute than they type, so the captions are long and specific at a cost that scales.
-- **Level 3:** How do you check that a synthetic caption is grounded? Expected: embed the image and the caption with a contrastive checker and flag low similarity, then read a sample; drop or rewrite the tail.
-- **Level 4:** How would you prove to a skeptic that the gain is data and not model size? Expected: the reference comparison beat a larger model; replicate at one size with two data mixes and the same encoder, connector and schedule.
-- **Level 4:** Where in the three-stage pipeline do dense captions pay most? Expected: alignment and the first instruction stage, where the projector and the language model learn what an image contains; task-specific data pays in the last stage.
+- **Level 3:** Por que a coleta por fala importou? Expected: pessoas falam muito mais em um minuto do que digitam, então as legendas ficam longas e específicas a um custo que escala.
+- **Level 3:** Como verificar se uma legenda sintética está ancorada? Expected: gere embeddings da imagem e da legenda com um verificador contrastivo e sinalize baixa similaridade, depois leia uma amostra; descarte ou reescreva a cauda.
+- **Level 4:** Como provar para um cético que o ganho vem dos dados e não do tamanho do modelo? Expected: a comparação de referência superou um modelo maior; replique em um único tamanho com duas misturas de dados e o mesmo codificador, conector e agendamento.
+- **Level 4:** Onde no pipeline de três estágios as legendas densas pagam mais? Expected: no alinhamento e no primeiro estágio de instrução, onde o projetor e o modelo de linguagem aprendem o que uma imagem contém; dados específicos da tarefa pagam no último estágio.
 
 ## Wrong answers
 
-- "Two million captions beat seven hundred thousand; more data wins." The reference result beat a larger model with fewer, denser, grounded captions; volume of thin or hallucinated captions is no substitute.
-- "The strong model's captions are better than what annotators write." They are longer than web captions but not grounded; the model describes what it expects, and the student learns the same habit.
-- "Caption quality only matters for captioning tasks." The reference model gained on every benchmark, reasoning and reading included, because the alignment stage learned more about each image.
+- "Dois milhões de legendas vencem setecentas mil; mais dados sempre vencem." O resultado de referência superou um modelo maior com menos legendas, mais densas e ancoradas; volume de legendas rasas ou alucinadas não substitui isso.
+- "As legendas do modelo forte são melhores do que o que anotadores escrevem." Elas são mais longas que legendas da web, mas não são ancoradas; o modelo descreve o que espera ver, e o aluno aprende o mesmo hábito.
+- "Qualidade de legenda só importa para tarefas de legendagem." O modelo de referência ganhou em todo benchmark, incluindo raciocínio e leitura, porque o estágio de alinhamento aprendeu mais sobre cada imagem.
 
 ## Taught in
 
-The [open-weight recipes lesson](../../../phases/12-multimodal-ai/07-open-weight-vlm-recipes/) gives the dense-caption result and the data axis, the [vision-language models lesson](../../../phases/04-computer-vision/25-vision-language-models/) quantifies the ungrounded pairs, and the [LLaVA lesson](../../../phases/12-multimodal-ai/05-llava-visual-instruction-tuning/) shows the generated instruction data that started the field.
+A [lição de receitas open-weight](../../../phases/12-multimodal-ai/07-open-weight-vlm-recipes/) traz o resultado das legendas densas e o eixo de dados, a [lição de modelos visão-linguagem](../../../phases/04-computer-vision/25-vision-language-models/) quantifica os pares sem ancoragem, e a [lição de LLaVA](../../../phases/12-multimodal-ai/05-llava-visual-instruction-tuning/) mostra os dados de instrução gerados que iniciaram a área.

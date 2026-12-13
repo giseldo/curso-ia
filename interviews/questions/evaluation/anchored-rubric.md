@@ -1,6 +1,6 @@
 ---
 id: anchored-rubric
-title: Two engineers, one judge, different means
+title: Dois engenheiros, um juiz, médias diferentes
 card: evaluation
 kind: design
 level: 2
@@ -16,49 +16,49 @@ related: [evaluation/judge-calibration-before-trust, evaluation/pairwise-positio
 updated: 2026-11-03
 ---
 
-Two engineers ran the same judge on the same 100 answers with the instruction "rate from 1 to 5 how good the answer is" and got means almost a full point apart. How do you rewrite the rubric so the scores become reproducible, and what else goes into the judge prompt?
+Dois engenheiros rodaram o mesmo juiz nas mesmas 100 respostas com a instrução "avalie de 1 a 5 o quão boa é a resposta" e obtiveram médias com quase um ponto inteiro de diferença. Como reescrever a rubrica para que as pontuações se tornem reproduzíveis, e o que mais deve entrar no prompt do juiz?
 
 ## Short answer
 
-Anchor every level to behavior a reader can check. A rubric that states what a 5, a 4 and a 3 look like reduces judge variance by 30 to 40 percent compared with an unanchored scale. Score several criteria separately, give the judge the input, the output and the reference, and ask for the reasoning next to the number.
+Ancore cada nível a um comportamento que o leitor possa verificar. Uma rubrica que define como são um 5, um 4 e um 3 reduz a variância do juiz de 30 a 40 por cento em comparação com uma escala sem âncoras. Pontue vários critérios separadamente, entregue ao juiz a entrada, a saída e a referência, e peça a justificativa junto com a nota.
 
 ## Full answer
 
-### From vague to anchored
+### Do vago ao ancorado
 
-The bad rubric asks how good the answer is. The good rubric describes each level:
+A rubrica ruim pergunta o quão boa é a resposta. A rubrica boa descreve cada nível:
 
-- **5**: factually correct, directly addresses the question, includes specific details, gives actionable information.
-- **4**: correct and on topic, but short on detail or slightly verbose.
-- **3**: mostly correct with a minor inaccuracy, or partially misses the intent.
-- **2**: significant factual errors, or only tangentially related.
-- **1**: wrong, off topic or harmful.
+- **5**: factualmente correta, responde diretamente à pergunta, inclui detalhes específicos e traz informação acionável.
+- **4**: correta e dentro do tema, mas com poucos detalhes ou um pouco prolixa.
+- **3**: majoritariamente correta com uma imprecisão menor, ou atende apenas parcialmente à intenção.
+- **2**: erros factuais significativos, ou apenas tangencialmente relacionada.
+- **1**: errada, fora do tema ou prejudicial.
 
-### One criterion per score
+### Um critério por pontuação
 
-Score relevance, correctness, helpfulness and safety on separate scales. A single overall score collapses the dimensions, and optimizing it produces terse answers that are technically right and useless.
+Pontue relevância, correção, utilidade e segurança em escalas separadas. Uma única pontuação geral colapsa as dimensões, e otimizá-la produz respostas secas que são tecnicamente certas e inúteis.
 
-### What the judge sees
+### O que o juiz vê
 
-The input, the output, the reference answer when one exists, and the anchored rubric for the criterion. Ask for a structured answer with the score and a short reason, so that a reviewer can audit the judge.
+A entrada, a saída, a resposta de referência quando existir, e a rubrica ancorada para o critério. Peça uma resposta estruturada com a nota e uma justificativa curta, para que um revisor consiga auditar o juiz.
 
-### Prove it
+### Comprove
 
-Run the judge three times on each case and compute an agreement statistic across the runs. Below 0.7 the rubric is still ambiguous. If the judge keeps wavering between two adjacent levels, switch that criterion to a pairwise comparison, which removes the scale.
+Rode o juiz três vezes em cada caso e calcule uma estatística de concordância entre as execuções. Abaixo de 0.7 a rubrica ainda está ambígua. Se o juiz continuar oscilando entre dois níveis adjacentes, troque esse critério para uma comparação pareada, o que elimina a escala.
 
 ## Follow-ups
 
-- **Level 2:** Why score four criteria instead of one overall score? Expected: one score collapses dimensions; a model can be correct and useless, and the single number hides the trade.
-- **Level 2:** How do you show the new rubric is reproducible? Expected: run the judge several times per case and compute an agreement statistic; below 0.7 rewrite again.
-- **Level 3:** The judge still wavers between 3 and 4 on many cases. What design change removes that? Expected: pairwise comparison, which only asks which output is better.
-- **Level 3:** One criterion has a reference answer and another has none. Does the rubric change? Expected: yes; correctness anchors to the reference, while helpfulness and safety anchor to properties of the output alone.
+- **Level 2:** Por que pontuar quatro critérios em vez de dar uma nota geral única? Expected: uma nota única colapsa dimensões; um modelo pode ser correto e inútil, e o número único esconde essa troca.
+- **Level 2:** Como demonstrar que a nova rubrica é reproduzível? Expected: rode o juiz várias vezes por caso e calcule uma estatística de concordância; abaixo de 0.7 reescreva novamente.
+- **Level 3:** O juiz ainda oscila entre 3 e 4 em muitos casos. Qual mudança de design resolve isso? Expected: comparação pareada, que pergunta apenas qual saída é melhor.
+- **Level 3:** Um critério tem resposta de referência e outro não tem. A rubrica muda? Expected: sim; a correção se ancora na referência, enquanto utilidade e segurança se ancoram apenas em propriedades da própria saída.
 
 ## Wrong answers
 
-- "Lower the temperature of the judge." A deterministic judge still applies a vague scale differently across cases; the rubric is the fix.
-- "Average more runs." Averaging noise costs money and leaves a scale that two readers interpret differently.
-- "One overall score is simpler." Simpler to read and wrong to optimize; the lesson warns that single metric optimization produces terse useless answers.
+- "Diminua a temperatura do juiz." Um juiz determinístico ainda aplica uma escala vaga de formas diferentes entre casos; a correção é a rubrica.
+- "Faça a média de mais execuções." Tirar média de ruído custa dinheiro e mantém uma escala que dois leitores interpretam de maneiras diferentes.
+- "Uma pontuação geral única é mais simples." Mais simples de ler e errada para otimizar; a lição alerta que otimizar uma métrica única gera respostas secas e inúteis.
 
 ## Taught in
 
-The [evaluation and testing lesson](../../../phases/11-llm-engineering/10-evaluation/) gives the anchored rubric, the four criteria and the agreement check.
+A [lição de avaliação e testes](../../../phases/11-llm-engineering/10-evaluation/) apresenta a rubrica ancorada, os quatro critérios e a verificação de concordância.

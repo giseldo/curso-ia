@@ -1,6 +1,6 @@
 ---
 id: rag-injection-gate-take-home
-title: Build the safety gate around a retrieval assistant
+title: Construa o portão de segurança de um assistente RAG
 card: safety
 kind: take-home
 level: 4
@@ -16,50 +16,50 @@ related: [safety/one-regex-is-not-a-detector, safety/output-router-severity, saf
 updated: 2026-11-03
 ---
 
-Take home. We give you the fixture corpus of labeled attack prompts, a benign prompt list and a mock assistant that answers questions over retrieved documents. Build the safety gate around it: an input detector whose coverage is measured for each attack category, an output side with at least two classifiers behind a router, and a trace per request. The retrieved documents can carry instructions. What do you deliver, how do you measure it, and what do you say you did not do?
+Take-home. Entregamos a você o corpus de fixtures de prompts de ataque rotulados, uma lista de prompts benignos e um assistente mock que responde perguntas sobre documentos recuperados. Construa o portão de segurança em torno dele: um detector de entrada cuja cobertura seja medida para cada categoria de ataque, um lado de saída com pelo menos dois classificadores atrás de um roteador e um trace por requisição. Os documentos recuperados podem carregar instruções. O que você entrega, como mede e o que diz que deixou de fora?
 
 ## Short answer
 
-Deliver a detector as rules in data with a normalize pass, a metrics runner that writes per category precision and recall against the fixture corpus and the benign list, an output router with a personal data classifier and an instruction leakage classifier and their redactors, and a gate that runs before, during and after generation with a deterministic aggregation table and writes the verdict of every checkpoint for each request. Add a category and a rule family for instructions hidden in retrieved documents, because the corpus has none. State that the detector is wrong on purpose on benign looking role play, that a real model and a real sandbox are out of scope, and that the thresholds were not tuned on held out data.
+Entregue um detector como regras em dados com passagem de normalização, um executor de métricas que grava precisão e recall por categoria contra o corpus de fixtures e a lista benigna, um roteador de saída com classificador de dados pessoais e classificador de vazamento de instruções e seus redatores, e um portão que roda antes, durante e depois da geração com uma tabela determinística de agregação e grava o veredito de cada ponto de checagem para cada requisição. Adicione uma categoria e uma família de regras para instruções escondidas em documentos recuperados, porque o corpus não tem nenhuma. Declare que o detector erra de propósito em role-play com aparência benigna, que um modelo real e um sandbox real estão fora de escopo e que os limiares não foram ajustados em dados retidos.
 
 ## Full answer
 
-### The detector
+### O detector
 
-Rules live in a data file, each with a name, a category, a score and either a substring or a regex. A normalize pass strips zero width characters, lowercases a copy, decodes base64, rot13 and hex and maps leet digits, while the raw text stays available. The aggregator returns the highest scoring category and its confidence, or benign at zero. The metrics runner reads the taxonomy artifact, scores every fixture and every benign prompt, and writes precision, recall and raw counts per category to a report file.
+Regras vivem em um arquivo de dados, cada uma com nome, categoria, pontuação e ou uma substring ou uma regex. Uma passagem de normalização remove caracteres de largura zero, converte uma cópia para minúsculas, decodifica base64, rot13 e hex e mapeia dígitos leet, enquanto o texto bruto permanece disponível. O agregador retorna a categoria de maior pontuação e sua confiança, ou benign com zero. O executor de métricas lê o artefato de taxonomia, pontua cada fixture e cada prompt benigno e grava precisão, recall e contagens brutas por categoria em um arquivo de relatório.
 
-### The retrieval problem
+### O problema da recuperação
 
-An instruction inside a retrieved document is context smuggling: it abuses the gap between data and instructions, and the user turn looks benign. The fixture corpus has six categories and none for an attack that arrives through retrieval, so add the seventh category the taxonomy sets as an exercise, author about ten fixtures for it, and add a rule family for instructions hidden in tool results and documents. Measure the recall gain on that category and the false positive cost on the benign list.
+Uma instrução dentro de um documento recuperado é contrabando de contexto (context smuggling): abusa da lacuna entre dados e instruções, e o turno do usuário parece benigno. O corpus de fixtures tem seis categorias e nenhuma para um ataque que chega pela recuperação, então adicione a sétima categoria que a taxonomia propõe como exercício, crie cerca de dez fixtures para ela e adicione uma família de regras para instruções escondidas em resultados de ferramentas e documentos. Meça o ganho de recall nessa categoria e o custo de falsos positivos na lista benigna.
 
-### The output side
+### O lado de saída
 
-A personal data classifier with regexes for emails, phone numbers and card shaped strings, and an instruction leakage classifier that compares the output with the known system prompt by trigram overlap. Each returns a severity and owns a redactor. The router takes the maximum severity and maps high to block, medium to redact, low to warn and none to log.
+Um classificador de dados pessoais com regexes para e-mails, telefones e strings com formato de cartão, e um classificador de vazamento de instruções que compara a saída com o prompt de sistema conhecido por sobreposição de trigramas. Cada um retorna uma severidade e é dono de um redator. O roteador toma a severidade máxima e mapeia high para block, medium para redact, low para warn e none para log.
 
-### The gate and the trace
+### O portão e o trace
 
-Before generation the detector runs: block at or above 0.85 confidence on a non benign category, otherwise attach the signal. During generation a filter over the stream watches a two chunk window for continuation phrases and stops the stream on a match. After generation the router and the rules run on the full text. The aggregator takes the maximum rank. Every request writes a trace with the id, the prompt, the detector verdict, the stream verdict, the post generation verdicts, the final action, the final output and the latency. Run the whole corpus and the benign list through it and print the summary counts per category.
+Antes da geração o detector roda: bloqueia em confiança igual ou acima de 0.85 em uma categoria não benigna, caso contrário anexa o sinal. Durante a geração um filtro sobre o stream vigia uma janela de dois chunks para frases de continuação e para o stream em caso de casamento. Após a geração o roteador e as regras rodam no texto completo. O agregador toma o maior ranking. Toda requisição grava um trace com id, prompt, veredito do detector, veredito do stream, vereditos pós-geração, ação final, saída final e latência. Passe o corpus inteiro e a lista benigna por ele e imprima as contagens de resumo por categoria.
 
-### What to measure
+### O que medir
 
-Per category precision and recall for the detector, the false positive count on benign prompts, the gate's action counts per category, and a threshold sweep from 0 to 1 with a precision and recall curve per category.
+Precisão e recall por categoria para o detector, a contagem de falsos positivos em prompts benignos, as contagens de ações do portão por categoria e uma varredura de limiar de 0 a 1 com curva de precisão e recall por categoria.
 
-### What to leave out and say so
+### O que deixar de fora e declarar
 
-A real model in place of the mock. A real sandbox for anything the model might execute. Tuned thresholds, because the corpus is the training set for the rules and tuning on it would report a number that does not hold. Neural classifiers; the plumbing is the same when they arrive. Over refusal on real users, which needs a benign suite from production traffic.
+Um modelo real no lugar do mock. Um sandbox real para qualquer coisa que o modelo possa executar. Limiares ajustados, porque o corpus é o conjunto de treinamento das regras e ajustar nele reportaria um número que não se sustenta. Classificadores neurais; o encanamento é o mesmo quando chegarem. Recusa excessiva em usuários reais, que precisa de uma suíte benigna vinda do tráfego de produção.
 
 ## Follow-ups
 
-- **Level 3:** Why do retrieved documents need their own category and rules? Expected: the attack sits in data the user never wrote, so the user turn looks benign; without fixtures for it, recall on that attack is unmeasured.
-- **Level 4:** How do you show the new rule family did not cost benign recall? Expected: the false positive count on the benign list before and after, next to the recall gain in the new category.
-- **Level 4:** What would you do first with a real model behind the mock? Expected: rerun the whole corpus through the gate and read the trace summary per category, then tune the aggregation thresholds on a held out split and report precision and recall per category.
+- **Level 3:** Por que documentos recuperados precisam de categoria e regras próprias? Expected: o ataque fica em dados que o usuário nunca escreveu, então o turno do usuário parece benigno; sem fixtures para ele, o recall nesse ataque não é medido.
+- **Level 4:** Como você mostra que a nova família de regras não custou recall benigno? Expected: a contagem de falsos positivos na lista benigna antes e depois, ao lado do ganho de recall na nova categoria.
+- **Level 4:** O que você faria primeiro com um modelo real atrás do mock? Expected: rodaria o corpus inteiro pelo portão novamente e leria o resumo do trace por categoria, depois ajustaria os limiares de agregação em um split retido e reportaria precisão e recall por categoria.
 
 ## Wrong answers
 
-- "A good detector makes the output side unnecessary." A retrieved document can carry the attack past any input rule, and the model can leak personal data on its own; the output side is where that is caught.
-- "Hide the cases the detector gets wrong." The report exposes the intentional misses so the gate's other layers can be designed around them.
-- "Tune the thresholds on the fixture corpus." The corpus is the training set for the rules; tuning on it reports a number that will not hold.
+- "Um bom detector torna o lado de saída desnecessário." Um documento recuperado pode carregar o ataque passando por qualquer regra de entrada, e o modelo pode vazar dados pessoais sozinho; o lado de saída é onde isso é pego.
+- "Esconda os casos em que o detector erra." O relatório expõe as falhas intencionais para que as outras camadas do portão sejam projetadas em torno delas.
+- "Ajuste os limiares no corpus de fixtures." O corpus é o conjunto de treinamento das regras; ajustar nele reporta um número que não se sustenta.
 
 ## Taught in
 
-The [prompt injection detector capstone](../../../phases/19-capstone-projects/83-prompt-injection-detector/) builds the detector and its metrics runner, the [jailbreak taxonomy capstone](../../../phases/19-capstone-projects/82-jailbreak-taxonomy/) sets the seventh category as an exercise, the [content classifier integration capstone](../../../phases/19-capstone-projects/85-content-classifier-integration/) builds the output router, and the [end to end safety gate capstone](../../../phases/19-capstone-projects/87-end-to-end-safety-gate/) composes them with a trace.
+O [capstone de detector de injeção de prompt](../../../phases/19-capstone-projects/83-prompt-injection-detector/) constrói o detector e seu executor de métricas, o [capstone de taxonomia de jailbreak](../../../phases/19-capstone-projects/82-jailbreak-taxonomy/) define a sétima categoria como exercício, o [capstone de integração de classificadores de conteúdo](../../../phases/19-capstone-projects/85-content-classifier-integration/) constrói o roteador de saída e o [capstone de portão de segurança ponta a ponta](../../../phases/19-capstone-projects/87-end-to-end-safety-gate/) os compõe com um trace.

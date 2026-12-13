@@ -1,6 +1,6 @@
 ---
 id: flash-attention-is-exact
-title: Is a tiled attention kernel an approximation
+title: Um kernel de atenção em blocos é uma aproximação?
 card: transformers
 kind: concept
 level: 3
@@ -16,15 +16,15 @@ related: [transformers/count-attention-ops-with-cache]
 updated: 2026-11-03
 ---
 
-A colleague refuses to enable Flash Attention on a quality-sensitive model because "approximate attention changes the outputs". Is it an approximation? Explain what the kernel changes and what it keeps, with the memory argument that motivated it.
+Um colega se recusa a habilitar Flash Attention em um modelo sensível à qualidade porque "atenção aproximada muda as saídas". É uma aproximação? Explique o que o kernel muda e o que ele mantém, com o argumento de memória que o motivou.
 
 ## Short answer
 
-It is exact. The kernel tiles the computation so the full N by N score matrix never lands in the GPU's main memory; each tile is scored, exponentiated and accumulated in on-chip memory with a running maximum and a running sum, and the final normalization matches the single-pass softmax up to floating-point reordering. What changes is the memory traffic: three round trips to main memory become one write per output tile, and the footprint drops from N squared to N. The numbers that leave the kernel are the same as standard attention.
+Ele é exato. O kernel divide o cálculo em blocos (tiles) para que a matriz completa de scores N por N nunca chegue à memória principal da GPU; cada bloco é pontuado, exponenciado e acumulado em memória on-chip com um máximo corrente e uma soma corrente, e a normalização final bate com a softmax de passo único até a reordenação de ponto flutuante. O que muda é o tráfego de memória: três idas e vindas à memória principal viram uma escrita por bloco de saída, e o consumo de memória cai de N ao quadrado para N. Os números que saem do kernel são os mesmos da atenção padrão.
 
 ## Full answer
 
-### Why standard attention is slow
+### Por que a atenção padrão é lenta
 
 ```text
 S = Q @ K^T       read Q and K, write an N x N matrix
@@ -32,9 +32,9 @@ P = softmax(S)    read N x N, write N x N
 O = P @ V         read N x N and V, write N x d
 ```
 
-Three round trips through high-bandwidth memory. On the reference accelerator that memory moves about 3 TB/s while the on-chip memory moves about 30 TB/s, so every round trip is a factor-of-ten slowdown against keeping the data on chip. From about 2K tokens, attention becomes memory-bound before it becomes compute-bound, and classic kernels underuse the hardware by 4 to 10 times.
+Três idas e vindas pela memória de alta largura de banda (HBM). No acelerador de referência essa memória trafega cerca de 3 TB/s enquanto a memória on-chip trafega cerca de 30 TB/s, então cada ida e volta é uma desaceleração de um fator de dez em comparação a manter os dados no chip. A partir de cerca de 2K tokens, a atenção fica limitada por memória antes de ficar limitada por cômputo, e kernels clássicos subutilizam o hardware em 4 a 10 vezes.
 
-### The tiling
+### Tiling e execução por blocos
 
 ```text
 for each block of Q (about 128 x 128):
@@ -47,38 +47,38 @@ for each block of Q (about 128 x 128):
     write the output tile once
 ```
 
-The score matrix exists only one tile at a time. The backward pass recomputes some values instead of storing them, which is a second memory win.
+A matriz de scores existe apenas um bloco por vez. O backward pass recalcula alguns valores em vez de armazená-los, o que é um segundo ganho de memória.
 
-### Why the result is exact
+### Por que o resultado é exato
 
-The softmax needs the global maximum and the global sum over a row, and the kernel only sees one tile at a time. It keeps a running pair, maximum and sum, and whenever a new tile raises the maximum it rescales the earlier sum and the earlier partial output by the exponential of the old maximum minus the new one. At the end every term is expressed against the same global maximum and divided by the same global sum. The lesson's description is "bit-identical output to standard attention", with the caveat that 16-bit arithmetic is not associative, so reordering can move the last bits.
+A softmax precisa do máximo global e da soma global sobre uma linha, e o kernel só vê um bloco por vez. Ele mantém um par corrente, máximo e soma, e sempre que um novo bloco eleva o máximo ele reescalona a soma anterior e a saída parcial anterior pela exponencial do máximo antigo menos o novo. No final cada termo está expresso em relação ao mesmo máximo global e dividido pela mesma soma global. A descrição da lição é "saída bit a bit idêntica à atenção padrão", com a ressalva de que a aritmética de 16 bits não é associativa, então a reordenação pode mover os últimos bits.
 
-### Versions
+### Versões
 
-| Version | Year | Change | Speedup on the reference hardware |
+| Versão | Ano | Mudança | Aceleração no hardware de referência |
 |---|---|---|---|
-| Flash 1 | 2022 | tiled on-chip kernel | 2 times on the earlier accelerator |
-| Flash 2 | 2023 | better parallelism, causal-first ordering | 3 times on the same |
-| Flash 3 | 2024 | asynchrony and FP8 on the newer accelerator | 1.5 to 2 times |
-| Flash 4 | 2026 | five-stage pipeline for the latest generation | inference-first, forward pass only at launch |
+| Flash 1 | 2022 | kernel em blocos on-chip | 2 vezes no acelerador anterior |
+| Flash 2 | 2023 | melhor paralelismo, ordenação causal primeiro | 3 vezes no mesmo |
+| Flash 3 | 2024 | assincronia e FP8 no acelerador mais novo | 1.5 a 2 vezes |
+| Flash 4 | 2026 | pipeline de cinco estágios para a última geração | foco em inferência, apenas forward no lançamento |
 
-### What to tell the colleague
+### O que dizer ao colega
 
-Run the two kernels on the same inputs and compare the outputs. The difference is at the level of 16-bit rounding, the same noise you get from a different batch size, not a change to the model.
+Rode os dois kernels nas mesmas entradas e compare as saídas. A diferença está no nível de arredondamento de 16 bits, o mesmo ruído que você obtém com um batch size diferente, não uma alteração no modelo.
 
 ## Follow-ups
 
-- **Level 3:** Why does the kernel keep a running maximum and not just a running sum? Expected: numerical stability; exponentials of raw scores overflow, so every exponential is taken relative to the maximum seen so far and rescaled when it changes.
-- **Level 3:** Why recompute values during training instead of storing the softmax output? Expected: storing it would mean materializing the N by N matrix, which is the thing the kernel avoids.
-- **Level 4:** The newest version is forward-only at launch. What does that mean for your stack? Expected: serving can use it, training keeps the previous version until the backward kernel ships.
-- **Level 4:** Is the output identical across batch sizes? Expected: not bit for bit, because the reduction order changes in 16-bit arithmetic; that is a determinism question, not an approximation.
+- **Level 3:** Por que o kernel mantém um máximo corrente e não apenas uma soma corrente? Expected: estabilidade numérica; exponenciais de scores brutos dão overflow, então cada exponencial é calculada em relação ao máximo visto até o momento e reescalonada quando ele muda.
+- **Level 3:** Por que recalcular valores durante o treinamento em vez de armazenar a saída da softmax? Expected: armazená-la significaria materializar a matriz N por N, que é exatamente o que o kernel evita.
+- **Level 4:** A versão mais recente só tem forward no lançamento. O que isso significa para a sua pilha? Expected: o serving pode usá-la, o treinamento mantém a versão anterior até que o kernel de backward seja lançado.
+- **Level 4:** A saída é idêntica entre diferentes batch sizes? Expected: não bit a bit, porque a ordem de redução muda na aritmética de 16 bits; essa é uma questão de determinismo, não uma aproximação.
 
 ## Wrong answers
 
-- "It drops small attention weights to save work." Nothing is dropped; every key contributes through the running sum.
-- "It only helps at very long context." It helps whenever attention is memory-bound, and the lesson reports 2 to 4 times on the earlier accelerator for ordinary lengths.
-- "It reduces the FLOPs of attention." The arithmetic is the same; the saving is in memory traffic.
+- "Ele descarta pesos de atenção pequenos para economizar trabalho." Nada é descartado; toda chave contribui por meio da soma corrente.
+- "Ele só ajuda em contextos muito longos." Ele ajuda sempre que a atenção está limitada por memória, e a lição registra 2 a 4 vezes no acelerador anterior para comprimentos comuns.
+- "Ele reduz os FLOPs da atenção." A aritmética é a mesma; a economia está no tráfego de memória.
 
 ## Taught in
 
-The [KV cache and Flash Attention lesson](../../../phases/07-transformers-deep-dive/12-kv-cache-flash-attention/) explains the tiling, the running softmax and the version table.
+A [lição de KV cache e Flash Attention](../../../phases/07-transformers-deep-dive/12-kv-cache-flash-attention/) explica o particionamento em blocos, a softmax corrente e a tabela de versões.

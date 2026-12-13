@@ -1,6 +1,6 @@
 ---
 id: plan-you-would-reject
-title: What you check before you approve an execution plan
+title: O que verificar antes de aprovar um plano de execução
 card: behavioral
 kind: debug
 level: 2
@@ -16,53 +16,53 @@ related: [behavioral/leave-work-resumable, behavioral/split-that-only-looks-para
 updated: 2026-11-03
 ---
 
-A teammate, or a coding agent, hands you this plan for a change to a public API: update the endpoint, add tests, update the documentation. They want approval to start. What do you ask for before you say yes, and what would make you reject the plan outright?
+Um colega, ou um agente de código, entrega este plano para uma mudança em uma API pública: atualizar o endpoint, adicionar testes, atualizar a documentação. Eles querem aprovação para começar. O que você pede antes de dizer sim, e o que faria você rejeitar o plano de cara?
 
 ## Short answer
 
-That list repeats the request in future tense. I ask for five things on each item: a stable identifier, the smallest change, the repository facts that justify it, the items it depends on, and the exact check that closes it. I reject a plan with a duplicate identifier, an item without evidence or proof, a dependency on an unknown item, a cycle, or an irreversible step scheduled before the uncertainty it depends on is resolved.
+Essa lista repete o pedido no futuro. Eu peço cinco coisas em cada item: um identificador estável, a menor mudança, os fatos do repositório que a justificam, os itens dos quais ela depende e a verificação exata que a encerra. Rejeito um plano com identificador duplicado, um item sem evidência ou sem prova, uma dependência em item desconhecido, um ciclo, ou um passo irreversível agendado antes que a incerteza da qual depende seja resolvida.
 
 ## Full answer
 
-### Why the three-line plan fails
+### Por que o plano de três linhas falha
 
-Nothing in it says what was found in the repository, why those files are the right ones, which contract changes first, or what can run at the same time. Someone can complete every line and still create rework.
+Nada nele diz o que foi encontrado no repositório, por que aqueles arquivos são os certos, qual contrato muda primeiro ou o que pode rodar ao mesmo tempo. Alguém pode concluir todas as linhas e ainda gerar retrabalho.
 
-### The five commitments
+### Os cinco compromissos
 
-| Commitment | Purpose |
+| Compromisso | Propósito |
 |---|---|
-| Identifier | A stable reference for dependencies and handoff |
-| Change | The smallest behavior or contract change |
-| Evidence | Repository facts that justify the change |
-| Dependencies | Work that must be true first |
-| Proof | The exact check that closes the item |
+| Identificador | Referência estável para dependências e passagem de bastão |
+| Mudança | A menor mudança de comportamento ou contrato |
+| Evidência | Fatos do repositório que justificam a mudança |
+| Dependências | Trabalho que precisa estar verdadeiro antes |
+| Prova | A verificação exata que encerra o item |
 
-### Order by dependency, not by prose
+### Ordene por dependência, não por prosa
 
-When several surfaces depend on one behavior, the contract comes first. Tests, implementation and documentation then share one definition instead of inventing four. A dependency graph also shows safe concurrency: implementation and documentation can proceed together after the contract is fixed, and the integration gate waits for both.
+Quando várias superfícies dependem de um comportamento, o contrato vem primeiro. Testes, implementação e documentação então compartilham uma única definição em vez de inventar quatro. Um grafo de dependências também mostra concorrência segura: implementação e documentação podem avançar juntas após o contrato ser fixado, e o gate de integração espera por ambas.
 
-### Evidence must be able to change the plan
+### Evidência precisa poder mudar o plano
 
-An existing helper removes a planned abstraction. A compatibility test forces a migration step. A deployment constraint moves a schema change into another task. If a piece of evidence cannot change the plan, it is decoration, not evidence.
+Um helper existente remove uma abstração planejada. Um teste de compatibilidade força uma etapa de migração. Uma restrição de deploy move uma mudança de esquema para outra tarefa. Se uma evidência não pode mudar o plano, ela é enfeite, não evidência.
 
-### The rejection list
+### A lista de rejeição
 
-The first five checks are mechanical: duplicate identifiers, items without evidence, items without proof, unknown dependencies, cycles. The last check needs judgment: does the first irreversible action, such as a migration or a public release, happen before the relevant uncertainty is resolved? I call that one out explicitly in the review.
+As cinco primeiras verificações são mecânicas: identificadores duplicados, itens sem evidência, itens sem prova, dependências desconhecidas, ciclos. A última verificação exige julgamento: a primeira ação irreversível, como uma migração ou um lançamento público, acontece antes que a incerteza relevante seja resolvida? Eu aponto essa explicitamente na revisão.
 
 ## Follow-ups
 
-- **Level 2:** One item lists two proof commands. What do you do? Expected: split it into two items, because one item needs one clear completion proof.
-- **Level 2:** Two items depend on each other. What does that usually hide? Expected: an unresolved product or design disagreement; the cycle is the symptom, the missing decision is the cause.
-- **Level 3:** The plan sits in a chat thread as checked boxes. Why is that a problem? Expected: a session can end at any moment, and another person cannot see which proof ran or which item is now unblocked; the plan belongs next to the work.
-- **Level 3:** A migration item needs a human approval. How do you express that in the graph? Expected: as an explicit item with the approval as its proof, which every dependent item waits for.
+- **Level 2:** Um item lista dois comandos de prova. O que você faz? Expected: divida em dois itens, porque um item precisa de uma prova clara de conclusão.
+- **Level 2:** Dois itens dependem um do outro. O que isso costuma esconder? Expected: uma discordância não resolvida de produto ou design; o ciclo é o sintoma, a decisão ausente é a causa.
+- **Level 3:** O plano fica em uma thread de chat como caixas marcadas. Por que isso é um problema? Expected: uma sessão pode acabar a qualquer momento, e outra pessoa não consegue ver qual prova rodou nem qual item está desbloqueado; o plano pertence ao lado do trabalho.
+- **Level 3:** Um item de migração precisa de aprovação humana. Como expressar isso no grafo? Expected: como um item explícito com a aprovação como sua prova, pelo qual todo item dependente espera.
 
 ## Wrong answers
 
-- "Trust the author and review the result instead." Rework found at review time costs more than a plan rejected before editing.
-- "A longer plan is a better plan." Length adds nothing; evidence and proof on each item do.
-- "Dependencies are obvious from the order of the list." Prose order hides which steps can run together and which must wait.
+- "Confie no autor e revise o resultado no fim." Retrabalho descoberto na revisão custa mais que um plano rejeitado antes da edição.
+- "Um plano mais longo é um plano melhor." Comprimento não acrescenta nada; evidência e prova em cada item, sim.
+- "As dependências são óbvias pela ordem da lista." Ordem em prosa esconde quais passos podem rodar juntos e quais precisam esperar.
 
 ## Taught in
 
-The [evidence-backed plan lesson](../../../phases/14-agent-engineering/44-plan-from-evidence/) gives the five commitments and the validation rules.
+A [lição de plano baseado em evidências](../../../phases/14-agent-engineering/44-plan-from-evidence/) traz os cinco compromissos e as regras de validação.

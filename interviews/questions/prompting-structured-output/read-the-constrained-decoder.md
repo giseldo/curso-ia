@@ -1,6 +1,6 @@
 ---
 id: read-the-constrained-decoder
-title: Read the constrained generation loop
+title: Leia o laço de geração restrita
 card: prompting-structured-output
 kind: code-reading
 level: 2
@@ -16,7 +16,7 @@ related: [prompting-structured-output/answer-before-reasoning, prompting-structu
 updated: 2026-11-03
 ---
 
-Read this constrained generation loop from the lesson. Explain what the mask does to the probabilities, what the machine's state records, and why the loop can end up faster than unconstrained generation.
+Leia este laço de geração restrita da lição. Explique o que a máscara faz com as probabilidades, o que o estado da máquina registra e por que o laço pode acabar mais rápido do que a geração sem restrições.
 
 ```python
 def mask_logits(logits, valid_token_ids):
@@ -41,46 +41,46 @@ def generate_constrained(model, tokenizer, prompt, fsm):
 
 ## Short answer
 
-The mask sets the logit of every invalid token to negative infinity, so after the softmax those tokens carry zero probability and the sampler can only pick a token that keeps the output inside the grammar. The machine keeps the position in the grammar reached so far, and `valid_tokens` returns the tokens that advance it without leaving an accepting path. It can be faster because the search space shrinks, and because a position where only one token is valid needs no model call at all.
+A máscara define o logit de todo token inválido como infinito negativo, então após o softmax esses tokens ficam com probabilidade zero e o amostrador só consegue escolher um token que mantém a saída dentro da gramática. A máquina guarda a posição alcançada na gramática até agora, e `valid_tokens` retorna os tokens que avançam essa posição sem sair de um caminho de aceitação. Ele pode ser mais rápido porque o espaço de busca encolhe, e porque uma posição em que apenas um token é válido não precisa de chamada ao modelo.
 
 ## Full answer
 
-### Walk the loop
+### Passo a passo do laço
 
-1. Encode the prompt and start the machine in its initial state.
-2. Until the machine accepts: ask the model for the logits of the next token over the whole vocabulary.
-3. Ask the machine which token ids are valid in the current state.
-4. Replace every other logit with negative infinity; the valid ones keep their value.
-5. Sample from the masked logits, append the token, and move the machine to the next state.
-6. Decode the ids.
+1. Codifique o prompt e inicie a máquina em seu estado inicial.
+2. Até a máquina aceitar: peça ao modelo os logits do próximo token sobre todo o vocabulário.
+3. Pergunte à máquina quais ids de token são válidos no estado atual.
+4. Substitua todos os outros logits por infinito negativo; os válidos mantêm seu valor.
+5. Amostre a partir dos logits mascarados, anexe o token e mova a máquina para o próximo estado.
+6. Decodifique os ids.
 
-The piece between the model and the sampler is the logit processor. Nothing in the model changes; the edit is to one step's logits.
+A peça entre o modelo e o amostrador é o processador de logits. Nada no modelo muda; a edição é nos logits de um único passo.
 
-### Where the valid set comes from
+### De onde vem o conjunto válido
 
-A compiled grammar. A finite state machine built from a regex or a JSON Schema gives a constant-time lookup of the valid tokens per state. A context-free grammar engine handles recursion that a finite machine cannot express. Inference servers ship the same idea as guided decoding, with JSON, regex, choice and grammar modes.
+Uma gramática compilada. Uma máquina de estados finitos construída a partir de uma regex ou de um JSON Schema oferece consulta em tempo constante dos tokens válidos por estado. Um motor de gramática livre de contexto lida com recursão que uma máquina finita não consegue expressar. Servidores de inferência entregam a mesma ideia como decodificação guiada, com modos JSON, regex, escolha e gramática.
 
-### Why it can run faster
+### Por que pode rodar mais rápido
 
-Two reasons from the lesson. The next-token search space shrinks. And a clever implementation skips the model call for forced tokens: when the grammar leaves exactly one valid token, such as the scaffolding of a key name, the token is appended without generation. This code does not do that yet.
+Dois motivos da lição. O espaço de busca do próximo token encolhe. E uma implementação esperta pula a chamada ao modelo para tokens forçados: quando a gramática deixa exatamente um token válido, como a estrutura fixa de um nome de chave, o token é anexado sem geração. Este código ainda não faz isso.
 
-### What this code does not fix
+### O que este código não conserta
 
-A grammar that is too strict makes the model invent a value, because no valid token lets it say unknown. A huge enum compiles slowly. A recursive schema does not fit a finite machine. And a retry library that validates after generation does none of this; it never touches the logits.
+Uma gramática estrita demais faz o modelo inventar um valor, porque nenhum token válido permite dizer desconhecido. Um enum enorme compila devagar. Um schema recursivo não cabe em uma máquina finita. E uma biblioteca de retentativa que valida após a geração não faz nada disso; ela nunca toca nos logits.
 
 ## Follow-ups
 
-- **Level 2:** Where does `valid_tokens` get its answer? Expected: from the compiled grammar; a finite state machine gives a constant-time lookup per state.
-- **Level 2:** What does a production implementation do that this loop does not? Expected: skip forced tokens; when exactly one token is valid it is appended without a model call.
-- **Level 3:** Which schemas defeat a finite state machine? Expected: recursive ones, such as nested comments or a syntax tree, which need a context-free grammar engine.
-- **Level 3:** The grammar forces a strict date pattern and the source has no date. What does the loop produce? Expected: a well-formed invented date, because no valid token lets the model say unknown; allow null or a sentinel in the grammar.
+- **Level 2:** De onde `valid_tokens` tira sua resposta? Expected: da gramática compilada; uma máquina de estados finitos dá uma consulta em tempo constante por estado.
+- **Level 2:** O que uma implementação de produção faz que este laço não faz? Expected: pula tokens forçados; quando exatamente um token é válido ele é anexado sem chamada ao modelo.
+- **Level 3:** Quais schemas derrotam uma FSM? Expected: schemas recursivos, como comentários aninhados ou uma árvore sintática, que precisam de um motor de gramática livre de contexto.
+- **Level 3:** A gramática força um padrão estrito de data e a fonte não tem data. O que o laço produz? Expected: uma data inventada bem-formada, porque nenhum token válido deixa o modelo dizer desconhecido; permita null ou um sentinela na gramática.
 
 ## Wrong answers
 
-- "The mask changes the model's weights." It changes nothing in the model; it edits the logits of one step before sampling.
-- "Constrained decoding always slows generation down." The lesson calls it often faster: a smaller search space, and forced tokens that skip the model call.
-- "A retry library does the same thing." It formats the schema into the prompt and validates after the fact; it does not touch the logits.
+- "A máscara muda os pesos do modelo." Ela não muda nada no modelo; ela edita os logits de um passo antes da amostragem.
+- "Decodificação restrita sempre deixa a geração mais lenta." A lição a chama de frequentemente mais rápida: um espaço de busca menor, e tokens forçados que pulam a chamada ao modelo.
+- "Uma biblioteca de retentativa faz a mesma coisa." Ela formata o schema no prompt e valida depois do fato; ela não toca nos logits.
 
 ## Taught in
 
-The lesson [constrained decoding](../../../phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding/) gives this loop, the logit processor, the speed argument and the grammar pitfalls.
+A lição [decodificação restrita](../../../phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding/) traz este laço, o processador de logits, o argumento de velocidade e as armadilhas de gramática.

@@ -1,6 +1,6 @@
 ---
 id: hash-bucket-assignment
-title: Read the prompt router's experiment assignment
+title: Leia a atribuição de experimento no roteador de prompt
 card: production-mlops
 kind: code-reading
 level: 2
@@ -16,7 +16,7 @@ related: [production-mlops/split-ratio-mismatch, production-mlops/evals-or-ab-te
 updated: 2026-11-03
 ---
 
-This function from the production app picks the prompt version for a request. Explain what it does, why it hashes the user id together with the experiment name, and what the number 10 in the experiment config means for one user over a week.
+Esta função da aplicação de produção escolhe a versão do prompt para uma requisição. Explique o que ela faz, por que aplica hash ao identificador do usuário junto com o nome do experimento e o que o número 10 na configuração significa para um usuário ao longo de uma semana.
 
 ```python
 AB_EXPERIMENTS = {
@@ -48,45 +48,45 @@ def select_prompt(template_name, user_id, variables):
 
 ## Short answer
 
-The code hashes the user id plus the experiment name, takes the result modulo 100, and sends the users whose bucket falls below the traffic percentage to the variant. The hash is deterministic, so one user lands in the same arm on every request for the life of the experiment. The experiment name in the hash keeps the buckets of two experiments independent, so the users who saw the variant in one test are not the same users in the next. With a traffic percentage of 10, about a tenth of the users see the variant on every request all week, and the others never do.
+O código calcula o hash do id do usuário mais o nome do experimento, tira o módulo 100 do resultado e envia os usuários cujo bucket fica abaixo do percentual de tráfego para a variante. O hash é determinístico, então um usuário cai no mesmo braço em todas as requisições durante todo o experimento. O nome do experimento no hash mantém os buckets de dois experimentos independentes, de modo que os usuários que viram a variante em um teste não sejam os mesmos no próximo. Com percentual de tráfego de 10, cerca de um décimo dos usuários vê a variante em toda requisição durante a semana inteira, e os demais nunca a veem.
 
 ## Full answer
 
-### Line by line
+### Linha por linha
 
-1. The default version is `v1`, so a template with no experiment always resolves.
-2. The loop finds the experiment for this template and stops at the first match. One experiment per template at a time.
-3. The bucket is a hash of `user_id:exp_name`, read as an integer and reduced modulo 100. That gives a value from 0 to 99.
-4. A bucket below `traffic_pct` gets the variant, and every other bucket gets the control.
-5. The template renders with the request variables.
+1. A versão padrão é `v1`, então um template sem experimento sempre resolve.
+2. O laço encontra o experimento para esse template e para na primeira correspondência. Um experimento por template por vez.
+3. O bucket é um hash de `user_id:exp_name`, lido como inteiro e reduzido módulo 100. Isso gera um valor de 0 a 99.
+4. Um bucket abaixo de `traffic_pct` recebe a variante, e qualquer outro bucket recebe o controle.
+5. O template é renderizado com as variáveis da requisição.
 
-### Why the hash is deterministic
+### Por que o hash é determinístico
 
-The lesson is explicit: hash the user id, do not draw at random. A random draw per request would flip one user between the two prompts, so the user would see two behaviors and the per-user metrics would mix both arms. A stable arm per user also makes the exposure count a count of users, which the experiment analysis needs.
+A lição é explícita: calcule o hash do id do usuário, não sorteie ao acaso. Um sorteio aleatório por requisição alternaria o mesmo usuário entre os dois prompts, fazendo com que visse dois comportamentos e misturando ambos os braços nas métricas por usuário. Um braço estável por usuário também transforma a contagem de exposições em contagem de usuários, o que a análise do experimento exige.
 
-### Why the experiment name is in the key
+### Por que o nome do experimento está na chave
 
-Without it, the bucket of a user is the same in every experiment, so the same tenth of the users would be the variant group every time. Experiments would be correlated, and the effects of one would carry into the next. The experiment name acts as a salt that gives each experiment its own split.
+Sem ele, o bucket de um usuário seria o mesmo em todo experimento, então o mesmo décimo dos usuários formaria o grupo variante todas as vezes. Os experimentos ficariam correlacionados e os efeitos de um vazariam para o próximo. O nome do experimento funciona como um salt que dá a cada experimento sua própria divisão.
 
-### What to watch
+### O que observar
 
-- The modulo 100 gives steps of one percent. A smaller share needs a larger modulus.
-- The demo runs 1000 synthetic user ids through the selector and prints the control and variant shares. That is a cheap sample ratio check, and it belongs in a test.
-- The `break` means that a second experiment on the same template never runs. The config shape makes that visible, but nothing warns you.
+- O módulo 100 dá passos de um por cento. Uma fatia menor exige um módulo maior.
+- A demo passa 1000 ids de usuário sintéticos pelo seletor e imprime as fatias de controle e variante. Essa é uma checagem barata de sample ratio e pertence a um teste.
+- O `break` faz com que um segundo experimento no mesmo template nunca rode. O formato da configuração deixa isso visível, mas nada emite aviso.
 
 ## Follow-ups
 
-- **Level 2:** Why does a user stay in the same arm across requests? Expected: the hash of the same user id and experiment name gives the same bucket every time.
-- **Level 2:** Two experiments are configured for the same template. What happens? Expected: the loop takes the first match and breaks, so the second experiment never assigns anyone.
-- **Level 3:** Why not hash the user id alone? Expected: the same users would land in the variant of every experiment, so the experiments would be correlated and carry-over effects would mix the results.
-- **Level 3:** How does the demo check the split, and what would you add? Expected: it runs 1000 synthetic ids through the selector and prints both shares. Add the same check on real exposure logs as a sample ratio check.
+- **Level 2:** Por que um usuário permanece no mesmo braço entre requisições? Expected: o hash do mesmo id de usuário com o mesmo nome de experimento gera o mesmo bucket todas as vezes.
+- **Level 2:** Dois experimentos estão configurados para o mesmo template. O que acontece? Expected: o laço pega a primeira correspondência e dá break, então o segundo experimento nunca atribui ninguém.
+- **Level 3:** Por que não calcular o hash apenas do id do usuário? Expected: os mesmos usuários cairiam na variante de todos os experimentos, então os experimentos ficariam correlacionados e efeitos residuais misturariam os resultados.
+- **Level 3:** Como a demo verifica a divisão e o que você adicionaria? Expected: ela passa 1000 ids sintéticos pelo seletor e imprime as duas fatias. Adicione a mesma checagem nos logs reais de exposição como verificação de sample ratio.
 
 ## Wrong answers
 
-- "A random draw below the percentage would be simpler and the same." It assigns per request, so one user flips between arms and sees both prompts.
-- "The hash function is weak, so the assignment is broken." The hash is not a security control here. It only has to be deterministic and well spread.
-- "The percentage is the share of requests." It is the share of users, because the bucket is per user and stays fixed.
+- "Um sorteio aleatório abaixo do percentual seria mais simples e daria na mesma." Ele atribui por requisição, então um usuário alterna entre os braços e vê os dois prompts.
+- "A função de hash é fraca, então a atribuição está quebrada." O hash não é um controle de segurança aqui. Ele só precisa ser determinístico e bem distribuído.
+- "O percentual é a fatia de requisições." É a fatia de usuários, porque o bucket é por usuário e permanece fixo.
 
 ## Taught in
 
-The [production app lesson](../../../phases/11-llm-engineering/13-production-app/) builds the prompt router with hash-based experiment assignment and checks the split in its demo.
+A [lição da aplicação de produção](../../../phases/11-llm-engineering/13-production-app/) constrói o roteador de prompts com atribuição de experimento baseada em hash e verifica a divisão na sua demo.

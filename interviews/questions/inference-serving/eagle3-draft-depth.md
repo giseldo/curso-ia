@@ -1,6 +1,6 @@
 ---
 id: eagle3-draft-depth
-title: Pick the EAGLE3 draft depth for your concurrency
+title: Escolha a profundidade do rascunho EAGLE3 por concorrência
 card: inference-serving
 kind: tradeoff
 level: 3
@@ -16,23 +16,23 @@ related: []
 updated: 2026-11-03
 ---
 
-You turn on an EAGLE3 draft for Qwen/Qwen3-8B on one L4 and must set `num_speculative_tokens`. The draft config suggests a value, but you want to set it yourself. How do you choose, and how does the right value move with the number of users?
+Você ativa um rascunho EAGLE3 para Qwen/Qwen3-8B em uma L4 e precisa definir `num_speculative_tokens`. A configuração do rascunho sugere um valor, mas você quer defini-lo por conta própria. Como você escolhe e como o valor certo muda com o número de usuários?
 
 ## Short answer
 
-Set the depth yourself and sweep it at your real concurrency, because the depth that pays falls as more users share each step. On our clock-locked L4 at 32 users, depth 3 gave 333.6 output tokens per second against 208.8 with no speculation, and depth 5 fell back to 289.5, so the extra guesses cost more than they returned. At one user depths 3 and 5 tied, so start at 3 and move only on a measurement.
+Defina a profundidade por conta própria e faça a varredura na sua concorrência real, porque a profundidade que compensa cai conforme mais usuários dividem cada passo. Na nossa L4 com clock travado com 32 usuários, profundidade 3 deu 333.6 tokens de saída por segundo contra 208.8 sem especulação, e profundidade 5 recuou para 289.5, então os palpites extras custaram mais do que retornaram. Com um usuário as profundidades 3 e 5 empataram, então comece em 3 e mude apenas com medição.
 
 ## Full answer
 
-### Why the depth matters
+### Por que a profundidade importa
 
-A deeper draft can give more tokens for each pass of the target, but each guess also costs work in the check. With one user the GPU has spare compute in each step, so extra guesses are almost free. With many users each step is already full, and wrong guesses take compute from real tokens.
+Um rascunho mais profundo pode entregar mais tokens por passo do alvo, mas cada palpite também custa trabalho na checagem. Com um usuário a GPU tem cômputo sobrando em cada passo, então palpites extras são quase de graça. Com muitos usuários cada passo já está cheio, e palpites errados tomam cômputo de tokens reais.
 
-### The sweep
+### A varredura
 
-Depths 1, 3 and 5 against no speculation, with the clock locked at 900 MHz, 512 tokens in and 128 out, two seeds each:
+Profundidades 1, 3 e 5 contra sem especulação, com o clock travado em 900 MHz, 512 tokens de entrada e 128 de saída, duas seeds cada:
 
-| Users | Config | Median TPOT | Output tok/s | Median SM clock |
+| Usuários | Config | TPOT mediano | Output tok/s | Clock SM mediano |
 |---|---|---|---|---|
 | 32 | no speculation | 119.9 ms | 208.8 | 881 MHz |
 | 32 | depth 1 | 100.4 ms | 271.1 | 900 MHz |
@@ -42,40 +42,40 @@ Depths 1, 3 and 5 against no speculation, with the clock locked at 900 MHz, 512 
 | 1 | depth 3 | 27.8 ms | 31.3 | 900 MHz |
 | 1 | depth 5 | 26.2 ms | 31.7 | 900 MHz |
 
-At 32 users depth 3 gave 1.6 times the output of no speculation, and its seed range did not overlap with any other config. At one user depth 3 cut the time per token from 39.4 to 27.8 ms against depth 1, and depth 5 was the same within the seeds. The run with no speculation at one user fell to 210 MHz, below the lock, so the manual does not compare it.
+Em 32 usuários a profundidade 3 deu 1.6 vezes a saída sem especulação, e sua faixa de seeds não sobrepôs nenhuma outra configuração. Com um usuário a profundidade 3 reduziu o tempo por token de 39.4 para 27.8 ms contra a profundidade 1, e a profundidade 5 foi igual dentro das seeds. A execução sem especulação com um usuário caiu para 210 MHz, abaixo da trava, então o manual não a compara.
 
-### The stream gets lumpier
+### O fluxo fica mais irregular
 
-The median TPOT fell, but the gaps between token groups grew. At 32 users the median ITL rose from 84 ms with no speculation to 133 ms at depth 3. Each step now sends several tokens at once, so the stream arrives in larger and less frequent groups.
+O TPOT mediano caiu, mas os intervalos entre grupos de tokens cresceram. Em 32 usuários o ITL mediano subiu de 84 ms sem especulação para 133 ms na profundidade 3. Cada passo agora envia vários tokens de uma vez, então o fluxo chega em grupos maiores e menos frequentes.
 
-### The limits of the result
+### Os limites do resultado
 
-The gain holds for random prompts and outputs of 128 tokens. Other teams found that synthetic prompts overstate the gain on real prompts and that the best depth changes with the batch size. One study saw the acceptance length fall from about 3.7 to about 1.5 on answers that ran toward 20,000 tokens. The manual's own test up to 4,096 tokens did not see a steady fall; the acceptance stayed near 2.1 to 2.8 tokens per step. So test on your own long answers before you trust the gain.
+O ganho vale para prompts aleatórios e saídas de 128 tokens. Outras equipes descobriram que prompts sintéticos superestimam o ganho em prompts reais e que a melhor profundidade muda com o batch size. Um estudo viu o comprimento de aceitação cair de cerca de 3.7 para cerca de 1.5 em respostas que chegavam perto de 20,000 tokens. O próprio teste do manual até 4,096 tokens não viu uma queda contínua; a aceitação ficou perto de 2.1 a 2.8 tokens por passo. Portanto teste em suas próprias respostas longas antes de confiar no ganho.
 
-### Lock the clock before you compare
+### Trave o clock antes de comparar
 
-The first EAGLE3 runs had no lock. At one user the run with no speculation ran at 210 MHz and the EAGLE3 run at about 1,400 MHz. A gap that large hides the effect of speculation, so those runs were set aside. Lock the SM clock with the driver tool before a comparison and release it after, and compare two runs only at the same clock.
+As primeiras execuções de EAGLE3 não tinham trava. Com um usuário a execução sem especulação rodou a 210 MHz e a execução EAGLE3 perto de 1,400 MHz. Uma diferença desse tamanho esconde o efeito da especulação, então essas execuções foram descartadas. Trave o clock SM com a ferramenta do driver antes de uma comparação e libere depois, e compare duas execuções apenas no mesmo clock.
 
-### Choose
+### Escolha
 
-- Start at 3 for Qwen3-8B with this draft. It gave the best output at 32 users and tied at one.
-- For a busy server, sweep the depth on your own model; depth 5 lost output at 32 users here.
-- If the load changes a lot through the day, vLLM can set the depth by batch size with `num_speculative_tokens_per_batch_size`. The manual did not test it.
-- Read the two counters, `spec_decode_num_draft_tokens` and `spec_decode_num_accepted_tokens`, and divide; read the P99 ITL and the P99 TTFT, not only the median.
+- Comece em 3 para Qwen3-8B com esse rascunho. Ele deu a melhor saída em 32 usuários e empatou em um.
+- Para um servidor ocupado, faça a varredura da profundidade no seu próprio modelo; profundidade 5 perdeu saída em 32 usuários aqui.
+- Se a carga muda muito ao longo do dia, o vLLM pode definir a profundidade por batch size com `num_speculative_tokens_per_batch_size`. O manual não testou isso.
+- Leia os dois contadores, `spec_decode_num_draft_tokens` e `spec_decode_num_accepted_tokens`, e divida; leia o ITL P99 e o TTFT P99, não apenas a mediana.
 
 ## Follow-ups
 
-- **Level 3:** Why did depth 5 lose to depth 3 at 32 users but tie at one user? Expected: at one user the step has spare compute, so two more guesses are nearly free; at 32 users the step is full, and each rejected guess takes compute from real tokens.
-- **Level 3:** The median time per token fell and users still said the stream felt uneven. Why? Expected: each step now sends several tokens at once, so tokens arrive in larger and less frequent groups; the median ITL rose from 84 to 133 ms at depth 3 with 32 users.
-- **Level 4:** Your load swings from 2 users at night to 32 by day. What do you set? Expected: sweep the depth at both loads, because the depth that pays falls with the batch; vLLM can set the depth per batch size, which the manual did not test, so measure before you trust it.
+- **Level 3:** Por que a profundidade 5 perdeu para a profundidade 3 em 32 usuários mas empatou com um usuário? Expected: com um usuário o passo tem cômputo sobrando, então mais dois palpites são quase de graça; em 32 usuários o passo está cheio, e cada palpite rejeitado toma cômputo de tokens reais.
+- **Level 3:** O tempo mediano por token caiu e os usuários ainda disseram que o fluxo parecia irregular. Por quê? Expected: cada passo agora envia vários tokens de uma vez, então os tokens chegam em grupos maiores e menos frequentes; o ITL mediano subiu de 84 para 133 ms na profundidade 3 com 32 usuários.
+- **Level 4:** Sua carga oscila de 2 usuários à noite para 32 de dia. O que você configura? Expected: faça a varredura da profundidade nas duas cargas, porque a profundidade que compensa cai com o batch; o vLLM pode definir a profundidade por batch size, o que o manual não testou, então meça antes de confiar.
 
 ## Wrong answers
 
-- "Deeper is better, because more guesses mean more tokens per step." At 32 users depth 5 gave 289.5 tokens per second against 333.6 at depth 3; the extra guesses cost more compute than they returned.
-- "Leave the depth out and let the draft config decide." Then you do not know what runs; set it yourself so that the number in the command is the number you measured.
-- "Compare speculation with the baseline at one user and ship the ratio." The one-user baseline ran at 210 MHz while the EAGLE3 run ran near 1,400 MHz, so the ratio measured the clock; compare at the same clock and at the concurrency you serve.
-- "The gain on the random dataset transfers to chat." Synthetic prompts overstate the gain and the acceptance can fall on long answers; measure the acceptance on your own traffic with real output lengths and without ignore-eos.
+- "Mais profundo é melhor, porque mais palpites significam mais tokens por passo." Em 32 usuários a profundidade 5 deu 289.5 tokens por segundo contra 333.6 na profundidade 3; os palpites extras custaram mais cômputo do que retornaram.
+- "Deixe a profundidade de fora e deixe a configuração do rascunho decidir." Então você não sabe o que roda; defina você mesmo para que o número no comando seja o número que você mediu.
+- "Compare a especulação com a linha de base com um usuário e publique a razão." A linha de base de um usuário rodou a 210 MHz enquanto a execução EAGLE3 rodou perto de 1,400 MHz, então a razão mediu o clock; compare no mesmo clock e na concorrência que você atende.
+- "O ganho no dataset aleatório se transfere para o chat." Prompts sintéticos superestimam o ganho e a aceitação pode cair em respostas longas; meça a aceitação no seu próprio tráfego com comprimentos de saída reais e sem ignore-eos.
 
 ## Taught in
 
-[Speed up decode with EAGLE3](../../../manuals/vllm-101/sections/4-1-speed-up-decode-with-eagle3.md) has the depth sweep, the acceptance tables and the clock rule.
+[Acelere o decode com EAGLE3](../../../manuals/vllm-101/sections/4-1-speed-up-decode-with-eagle3.md) traz a varredura de profundidade, as tabelas de aceitação e a regra do clock.

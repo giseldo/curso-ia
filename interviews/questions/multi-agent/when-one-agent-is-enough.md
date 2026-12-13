@@ -1,6 +1,6 @@
 ---
 id: when-one-agent-is-enough
-title: Five agents for a task that one call handles
+title: Cinco agentes para uma tarefa que uma chamada resolve
 card: multi-agent
 kind: tradeoff
 level: 2
@@ -16,53 +16,53 @@ related: [multi-agent/the-single-agent-ceiling]
 updated: 2026-11-03
 ---
 
-A team proposes a five-agent pipeline, with a planner, a retriever, a writer, a critic and a formatter, for a summarization feature that one agent handles today in a dozen tool calls. The argument is that specialists produce better output. How do you decide, and what will the pipeline cost that the slide does not show?
+Uma equipe propõe um pipeline de cinco agentes, com um planejador, um recuperador, um redator, um crítico e um formatador, para uma funcionalidade de resumo que hoje um único agente resolve em uma dúzia de chamadas de ferramenta. O argumento é que especialistas produzem saídas melhores. Como você decide, e o que o pipeline custará que o slide não mostra?
 
 ## Short answer
 
-Keep the single agent unless the task fails one of three tests: it needs more context than one window holds, it needs different prompts at different stages, or it has work that can run at the same time. A dozen tool calls on a task that fits in one window passes none of them. The pipeline adds a lossy compression step at each of four boundaries, coordination logic that has its own bugs, at least five serial model calls of latency, and five times the token cost.
+Mantenha o agente único a menos que a tarefa falhe em um de três testes: precisa de mais contexto do que cabe em uma janela, precisa de prompts diferentes em estágios diferentes ou tem trabalho que pode rodar ao mesmo tempo. Doze chamadas de ferramenta em uma tarefa que cabe em uma janela não passam em nenhum deles. O pipeline adiciona um passo de compressão com perda em cada uma das quatro fronteiras, lógica de coordenação que tem seus próprios bugs, pelo menos cinco chamadas seriais de modelo em latência e cinco vezes o custo em tokens.
 
 ## Full answer
 
-### The three tests
+### Os três testes
 
-| Test | What it asks | This task |
+| Teste | O que pergunta | Esta tarefa |
 |---|---|---|
-| Context | Does the working data exceed one window, roughly 100k tokens? | No, a dozen tool calls fit |
-| Expertise | Do stages need different system prompts? | A summarizer and a formatter can share one prompt |
-| Parallelism | Can parts of the work run at the same time? | The stages are serial |
+| Contexto | Os dados de trabalho excedem uma janela, cerca de 100k tokens? | Não, cerca de doze chamadas cabem |
+| Especialidade | Os estágios precisam de prompts de sistema diferentes? | Um sumarizador e um formatador podem compartilhar um prompt |
+| Paralelismo | Partes do trabalho podem rodar ao mesmo tempo? | Os estágios são seriais |
 
-The lesson's rule of thumb is that a task under 20 tool calls and 100k tokens stays with one agent.
+A regra prática da lição é que uma tarefa abaixo de 20 chamadas de ferramenta e 100k tokens fica com um único agente.
 
-### The hidden costs
+### Os custos ocultos
 
-- **Lossy boundaries.** Every message between agents compresses the sender's full context into a message. Four boundaries are four places where the detail the critic needed is gone.
-- **Coordination bugs.** Who runs when, in which order, with which input is new code, and it fails in new ways.
-- **Latency.** Five agents are at least five serial model calls, more if the critic sends work back to the writer.
-- **Cost.** Each agent spends its own tokens, so the bill multiplies.
-- **Debugging.** One conversation becomes five, and a wrong answer has to be traced across the messages between them.
+- **Fronteiras com perda.** Toda mensagem entre agentes comprime o contexto completo do remetente em uma mensagem. Quatro fronteiras são quatro lugares onde o detalhe de que o crítico precisava desaparece.
+- **Bugs de coordenação.** Quem roda quando, em qual ordem, com qual entrada é código novo, e falha de maneiras novas.
+- **Latência.** Cinco agentes são pelo menos cinco chamadas seriais de modelo, mais ainda se o crítico devolver trabalho para o redator.
+- **Custo.** Cada agente gasta seus próprios tokens, então a conta se multiplica.
+- **Depuração.** Uma conversa vira cinco, e uma resposta errada precisa ser rastreada pelas mensagens entre elas.
 
-### When the slide would be right
+### Quando o slide estaria certo
 
-If the feature grows to summarize documents that do not fit in one window, split by document and merge. If the critic needs a prompt that argues against the writer, that is a real second role. If three sources can be read at once, fan out. Each of those is one of the three tests, and the split should match the test it passes, not add every role at once.
+Se a funcionalidade crescer para resumir documentos que não cabem em uma janela, divida por documento e mescle. Se o crítico precisar de um prompt que argumente contra o redator, esse é um segundo papel real. Se três fontes puderem ser lidas ao mesmo tempo, faça fan-out. Cada um desses casos é um dos três testes, e a divisão deve corresponder ao teste em que passa, não adicionar todos os papéis de uma vez.
 
-### How to settle it
+### Como resolver
 
-Run both on the same task set and measure quality, latency and tokens. The lesson's comparison shows the multi-agent version using more total tokens while each stage's context stays clean. If the quality gain does not pay for the latency and the cost, the single agent wins.
+Execute ambos no mesmo conjunto de tarefas e meça qualidade, latência e tokens. A comparação da lição mostra a versão multiagente usando mais tokens totais enquanto o contexto de cada estágio permanece limpo. Se o ganho de qualidade não pagar pela latência e pelo custo, o agente único vence.
 
 ## Follow-ups
 
-- **Level 2:** The critic sends the draft back to the writer. What does that do to the latency? Expected: each round adds two more serial model calls, so the loop must have a cap on rounds.
-- **Level 2:** Which single split would you accept first, if any? Expected: a critic with an adversarial prompt, because it is the one role that needs a different system prompt, and only if the eval shows a gain.
-- **Level 3:** Why is the boundary between agents described as lossy compression? Expected: the receiving agent sees only the message, not the sender's tool results and reasoning, so any detail that was not written into the message is gone.
-- **Level 3:** How does the choice change if the summaries must be produced under a strict latency target? Expected: serial stages are the enemy of latency, so stay single or fan out only the parts that run in parallel.
+- **Level 2:** O crítico devolve o rascunho para o redator. O que isso faz com a latência? Expected: cada rodada adiciona mais duas chamadas seriais de modelo, então o loop precisa ter um limite de rodadas.
+- **Level 2:** Qual única divisão você aceitaria primeiro, se aceitasse alguma? Expected: um crítico com prompt adversarial, porque é o único papel que precisa de um prompt de sistema diferente, e somente se a avaliação mostrar ganho.
+- **Level 3:** Por que a fronteira entre agentes é descrita como compressão com perda? Expected: o agente receptor vê apenas a mensagem, não os resultados de ferramentas nem o raciocínio do remetente, então qualquer detalhe não escrito na mensagem se perde.
+- **Level 3:** Como a escolha muda se os resumos precisarem ser produzidos sob uma meta rígida de latência? Expected: estágios seriais são inimigos da latência, então permaneça com um agente ou faça fan-out apenas das partes que rodam em paralelo.
 
 ## Wrong answers
 
-- "Specialists always beat a generalist." Specialists win when the task fails one of the three tests, and this task fails none.
-- "More agents means more checks, so quality goes up." Each boundary loses information, and a critic that never sees the sources cannot check them.
-- "Token cost does not matter at our scale." Five agents multiply the bill and the latency on every request, and that is a product decision, not a detail.
+- "Especialistas sempre vencem um generalista." Especialistas vencem quando a tarefa passa em um dos três testes, e esta tarefa não passa em nenhum.
+- "Mais agentes significa mais checagens, então a qualidade sobe." Cada fronteira perde informação, e um crítico que nunca vê as fontes não consegue checá-las.
+- "Custo de tokens não importa na nossa escala." Cinco agentes multiplicam a conta e a latência em toda requisição, e isso é uma decisão de produto, não um detalhe.
 
 ## Taught in
 
-The [why multi-agent lesson](../../../phases/16-multi-agent-and-swarms/01-why-multi-agent/) gives the three tests, the complexity cost and the rule of thumb.
+A [lição por que multiagente](../../../phases/16-multi-agent-and-swarms/01-why-multi-agent/) apresenta os três testes, o custo de complexidade e a regra prática.

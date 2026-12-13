@@ -1,6 +1,6 @@
 ---
 id: empty-cursor-stops-early
-title: The pagination loop that ends two pages short
+title: O loop de paginação que para duas páginas antes
 card: protocols
 kind: code-reading
 level: 2
@@ -16,7 +16,7 @@ related: [protocols/two-error-layers]
 updated: 2026-11-03
 ---
 
-A client collects the tool list of an MCP server with this loop:
+Um cliente coleta a lista de ferramentas de um servidor MCP com este loop:
 
 ```python
 tools = []
@@ -29,15 +29,15 @@ while True:
     cursor = result["nextCursor"]
 ```
 
-Against one server the client sees only the first page, and the trace shows a single request. Read the code and find the bug. Then name two more things a client must never do with a cursor.
+Contra um servidor o cliente vê só a página inicial, e o trace registra um único pedido. Leia o código e encontre o bug. Depois cite mais duas coisas que um cliente nunca deve fazer com um cursor.
 
 ## Short answer
 
-The loop tests the cursor for truthiness, and an empty string is a valid cursor. The server returned `""` after its first page, the test read it as false, and the loop stopped before the second request. Stop only when `nextCursor` is absent or `null`, and send the value back exactly as received. A client must also never decode a cursor or compare two cursors for order.
+O loop testa o cursor por veracidade (truthiness), e uma string vazia é um cursor válido. O servidor retornou `""` após sua primeira página, o teste leu isso como falso e o loop parou antes da segunda requisição. Pare apenas quando `nextCursor` estiver ausente ou for `null`, e envie o valor de volta exatamente como recebido. Um cliente também nunca deve decodificar um cursor nem comparar dois cursors para ordenação.
 
 ## Full answer
 
-### The one decision a client gets
+### A única decisão que cabe ao cliente
 
 ```python
 if result.get("nextCursor") is None:
@@ -45,29 +45,29 @@ if result.get("nextCursor") is None:
 cursor = result["nextCursor"]
 ```
 
-The server chooses the page size and the cursor format. The sample server in the lesson deliberately returns `""` after its first page, and the correct trace is one request with no cursor followed by one request with the cursor `""`.
+O servidor escolhe o tamanho da página e o formato do cursor. O servidor de exemplo na lição retorna deliberadamente `""` após a primeira página, e o trace correto é uma requisição sem cursor seguida de uma requisição com o cursor `""`.
 
-### Cursors are opaque
+### Cursors são opacos
 
-Do not decode a cursor, increment it, compare it with a prior cursor, or infer a page number from it. A server may sign a cursor, bind it to a catalog version, or map it to private state. That is the server's detail and may change without notice. An invalid cursor returns JSON-RPC invalid params, `-32602`.
+Não decodifique um cursor, não o incremente, não o compare com um cursor anterior nem infira um número de página a partir dele. Um servidor pode assinar um cursor, vinculá-lo a uma versão do catálogo ou mapeá-lo para estado privado. Isso é detalhe do servidor e pode mudar sem aviso. Um cursor inválido retorna invalid params do JSON-RPC, `-32602`.
 
-### Why the bug matters
+### Por que o bug importa
 
-The tool list is the first gate of the contract pipeline: discover, admit, invoke, execute, consume. A client that drops the last pages exposes a partial catalog to the model and may miss the descriptor it was asked to admit or reject. Discovery must be deterministic and complete before admission starts.
+A lista de ferramentas é o primeiro gate do pipeline de contrato: descobrir, admitir, invocar, executar, consumir. Um cliente que descarta as últimas páginas expõe um catálogo parcial ao modelo e pode perder o descritor que deveria admitir ou rejeitar. A descoberta precisa ser determinística e completa antes de a admissão começar.
 
 ## Follow-ups
 
-- **Level 2:** A page arrives with `nextCursor` present and an empty `tools` array. Do you continue? Expected: yes; continue whenever `nextCursor` is present and not `null`.
-- **Level 2:** A cursor looks like base64. May the client decode it to skip ahead? Expected: no; the value is opaque, and the server may sign it or bind it to a catalog version.
-- **Level 3:** What should a server put in a cursor so that a client cannot misuse it? Expected: a signed or server-mapped token, bound to a catalog version where needed, with an invalid or stale value rejected as `-32602`.
-- **Level 4:** What evidence proves complete paginated discovery for a gateway? Expected: the page trace, the admitted and rejected descriptor sets, and a check that repeated calls give the same logical order.
+- **Level 2:** Chega uma página com `nextCursor` presente e um array `tools` vazio. Você continua? Expected: sim; continue sempre que `nextCursor` estiver presente e não for `null`.
+- **Level 2:** Um cursor parece base64. O cliente pode decodificá-lo para pular páginas? Expected: não; o valor é opaco, e o servidor pode assiná-lo ou vinculá-lo a uma versão do catálogo.
+- **Level 3:** O que um servidor deve colocar em um cursor para que um cliente não possa usá-lo mal? Expected: um token assinado ou mapeado no servidor, vinculado a uma versão do catálogo quando necessário, com valor inválido ou obsoleto rejeitado como `-32602`.
+- **Level 4:** Qual evidência prova descoberta paginada completa para um gateway? Expected: o trace de páginas, os conjuntos de descritores admitidos e rejeitados, e uma checagem de que chamadas repetidas dão a mesma ordem lógica.
 
 ## Wrong answers
 
-- "An empty string means no more pages." It is a valid cursor. Only absence or `null` ends the loop.
-- "Parse the cursor to compute the page number." The format belongs to the server and may be signed or private state.
-- "Compare the new cursor with the old one to detect a loop." Clients must not compare cursors for ordering.
+- "Uma string vazia significa sem mais páginas." Ela é um cursor válido. Apenas ausência ou `null` encerra o loop.
+- "Faça parse do cursor para calcular o número da página." O formato pertence ao servidor e pode ser assinado ou estado privado.
+- "Compare o novo cursor com o antigo para detectar loop." Clientes não devem comparar cursors para ordenação.
 
 ## Taught in
 
-The [tool contracts lesson](../../../phases/13-tools-and-protocols/28-mcp-tool-contracts-and-content/) shows the two-request cursor trace and the opaque-cursor rule.
+A [lição de contratos de ferramentas](../../../phases/13-tools-and-protocols/28-mcp-tool-contracts-and-content/) mostra o trace de cursor de duas requisições e a regra do cursor opaco.

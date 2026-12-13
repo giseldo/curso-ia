@@ -1,6 +1,6 @@
 ---
 id: recall-at-k-first
-title: The first metric to read after a wrong answer
+title: A primeira métrica a ler após uma resposta errada
 card: rag
 kind: concept
 level: 1
@@ -16,47 +16,47 @@ related: [rag/diagnose-from-the-metric-table, rag/rag-or-fine-tune]
 updated: 2026-11-03
 ---
 
-A user reports that the document assistant gave a wrong answer. The pipeline has a chunker, a retriever, a reranker and a generator. You get one metric to look at before anything else. Which one, and why that one?
+Um usuário relata que o assistente de documentos deu uma resposta errada. O pipeline tem um chunker, um retriever, um reranker e um gerador. Você tem direito a olhar uma única métrica antes de qualquer outra coisa. Qual delas, e por que essa?
 
 ## Short answer
 
-Recall at k on the retrieval stage. If the gold chunk is not in the top k, no reranker can bring it back and the generator usually lacks the evidence for the right answer, unless another chunk happens to hold it, so the later metrics are hard to read. Recall comes first in the order, but it is not a gate: when recall holds, or when another retrieved chunk holds the evidence, move on to the rank position and then to the generated text, because a failure there stays hidden otherwise.
+Recall at k no estágio de recuperação. Se o chunk gabarito não está no top k, nenhum reranker consegue trazê-lo de volta e o gerador normalmente fica sem a evidência para a resposta certa, a menos que outro chunk por acaso a contenha, tornando as métricas seguintes difíceis de interpretar. O recall vem primeiro na ordem, mas não é um gate: quando o recall se mantém, ou quando outro chunk recuperado guarda a evidência, avance para a posição de rank e depois para o texto gerado, porque uma falha ali fica oculta de outro modo.
 
 ## Full answer
 
-### The two retrieval metrics
+### As duas métricas de recuperação
 
-Precision at k asks what share of the top k is gold. If the gold set has three documents and the top 3 returns two of them plus one wrong one, precision at 3 is 2 / 3. Recall at k asks what share of the gold set is in the top k. If the top 5 holds all three gold documents, recall at 5 is 1.0.
+Precision at k pergunta qual fatia do top k é gabarito. Se o conjunto gabarito tem três documentos e o top 3 retorna dois deles mais um errado, a precision at 3 é 2 / 3. Recall at k pergunta qual fatia do conjunto gabarito está no top k. Se o top 5 guarda todos os três documentos gabarito, o recall at 5 é 1.0.
 
-Production teams quote recall. The generator can ignore an extra chunk with ease. It cannot invent an answer from a chunk it never saw.
+Equipes em produção citam recall. O gerador consegue ignorar um chunk extra com facilidade. Ele não consegue inventar uma resposta a partir de um chunk que nunca viu.
 
-### The order of the checks
+### A ordem das checagens
 
-| Symptom | Likely cause | What to fix |
+| Sintoma | Causa provável | O que corrigir |
 |---|---|---|
-| Low recall and low precision | the chunker cut the answer or the retriever cannot find it | chunk boundaries or the retrieval modality |
-| Decent recall, low MRR | the right chunk is in the top k but not at position 1 | the reranker |
-| High MRR, low faithfulness | the generator invents content despite the right context | the generation prompt, cite or refuse |
-| High faithfulness, low relevance | the answer is grounded but off topic | the query rewriter or the prompt |
-| All four high, users still complain | the eval set does not represent real queries | add real user queries to the qrels |
+| Recall baixo e precision baixa | o chunker cortou a resposta ou o retriever não consegue encontrá-la | fronteiras de chunk ou a modalidade de recuperação |
+| Recall decente, MRR baixo | o chunk certo está no top k, mas não na posição 1 | o reranker |
+| MRR alto, fidelidade baixa | o gerador inventa conteúdo apesar do contexto certo | o prompt de geração, cite ou recuse |
+| Fidelidade alta, relevância baixa | a resposta é ancorada, mas fora do tópico | o reescritor de query ou o prompt |
+| Todos os quatro altos, usuários ainda reclamam | o conjunto de eval não representa queries reais | adicione queries reais de usuários aos qrels |
 
-### Keep the eval cheap
+### Mantenha a avaliação barata
 
-Tier the qrels: a smoke set of 20 queries that runs in CI, a regression set of 200 that runs nightly, and a deep set of 2000 that runs weekly. Treat a recall regression like a failing test.
+Divida os qrels em camadas: um conjunto smoke de 20 queries que roda no CI, um conjunto de regressão de 200 que roda toda noite e um conjunto profundo de 2000 que roda semanalmente. Trate uma regressão de recall como um teste falhando.
 
 ## Follow-ups
 
-- **Level 1:** What does precision at k add once recall is fine? Expected: it shows how much of the returned list is noise, which matters when a wrong chunk poisons the answer or wastes tokens.
-- **Level 2:** Recall at 5 is fine but the gold chunk sits at rank 4 or 5. Which metric shows that, and which stage do you fix? Expected: MRR, and the reranker.
-- **Level 3:** Recall averages 90 percent and one team still complains every day. What is hidden? Expected: one query class that always misses; slice the qrels by class, such as literal, paraphrased and multi-topic, and report each slice.
-- **Level 3:** How do you keep the eval fast enough to run on every change? Expected: tiers, with a smoke set of 20 queries in CI, 200 nightly and 2000 weekly.
+- **Level 1:** O que a precision at k acrescenta quando o recall está bom? Expected: ela mostra quanto da lista retornada é ruído, o que importa quando um chunk errado envenena a resposta ou desperdiça tokens.
+- **Level 2:** O recall at 5 está bom, mas o chunk gabarito fica no rank 4 ou 5. Qual métrica mostra isso, e qual estágio você corrige? Expected: MRR, e o reranker.
+- **Level 3:** O recall tem média de 90 por cento e uma equipe ainda reclama todo dia. O que está escondido? Expected: uma classe de query que sempre erra; fatie os qrels por classe, como literal, parafraseada e multi-tópico, e reporte cada fatia.
+- **Level 3:** Como você mantém a avaliação rápida o suficiente para rodar a cada mudança? Expected: camadas, com um conjunto smoke de 20 queries no CI, 200 toda noite e 2000 semanalmente.
 
 ## Wrong answers
 
-- "Read the answer and judge it." The answer alone cannot tell which of the four stages failed.
-- "Precision at k, because the noise caused the wrong answer." Precision matters once the right chunk is present; a missing chunk is the first thing to rule out.
-- "Faithfulness, because the model hallucinated." A faithful answer to the wrong chunks is still wrong; faithfulness only grades the generator against what it saw.
+- "Leia a resposta e julgue-a." A resposta sozinha não consegue dizer qual dos quatro estágios falhou.
+- "Precision at k, porque o ruído causou a resposta errada." A precision importa quando o chunk certo está presente; um chunk ausente é a primeira coisa a descartar.
+- "Fidelidade, porque o modelo alucinou." Uma resposta fiel aos chunks errados continua errada; a fidelidade só avalia o gerador contra o que ele viu.
 
 ## Taught in
 
-The lesson [RAG evaluation](../../../phases/19-capstone-projects/68-rag-eval-precision-recall/) defines the metrics and the diagnosis table, and the lesson [question answering](../../../phases/05-nlp-foundations-to-advanced/13-question-answering/) says to measure the retriever before the reader.
+A lição [avaliação de RAG](../../../phases/19-capstone-projects/68-rag-eval-precision-recall/) define as métricas e a tabela de diagnóstico, e a lição [question answering](../../../phases/05-nlp-foundations-to-advanced/13-question-answering/) diz para medir o retriever antes do leitor.

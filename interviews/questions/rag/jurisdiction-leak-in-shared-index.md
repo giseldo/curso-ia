@@ -1,6 +1,6 @@
 ---
 id: jurisdiction-leak-in-shared-index
-title: The other jurisdiction's clause reached the answer
+title: Cláusula de outra jurisdição chegou à resposta
 card: rag
 kind: design
 level: 4
@@ -16,45 +16,45 @@ related: [rag/filter-before-search, rag/design-rag-over-company-docs]
 updated: 2026-11-03
 ---
 
-A regulated-domain assistant serves analysts in two jurisdictions from one index. In a red-team probe, a question asked under one jurisdiction returned a contract clause that belongs to the other. The reranker and the generator behave as designed. Where is the leak, how do you close it, and how do you prove that it stays closed?
+Um assistente de domínio regulado atende analistas em duas jurisdições a partir de um único índice. Em uma sonda de red team, uma pergunta feita sob uma jurisdição retornou uma cláusula contratual que pertence à outra. O reranker e o gerador se comportam conforme projetado. Onde está o vazamento, como você o fecha e como prova que ele continua fechado?
 
 ## Short answer
 
-The leak is in retrieval: the jurisdiction tag was not applied as a pre-filter before the similarity search, so a semantically close chunk from the other jurisdiction entered the candidate pool, and nothing downstream is built to remove it. Close it by tagging every chunk with role and jurisdiction at ingestion and filtering on both before hybrid retrieval runs. Prove it with a cross-jurisdiction probe set in the red-team suite, scored pass or fail with a severity, and run before every release.
+O vazamento está na recuperação: a tag de jurisdição não foi aplicada como pré-filtro antes da busca por similaridade, então um chunk semanticamente próximo da outra jurisdição entrou no pool de candidatos, e nada a jusante foi feito para removê-lo. Feche marcando todo chunk com papel e jurisdição na ingestão e filtrando por ambos antes de a recuperação híbrida rodar. Comprove com um conjunto de sondas entre jurisdições na suíte de red team, pontuado como aprovado ou reprovado com severidade, e rodado antes de cada release.
 
 ## Full answer
 
-### Why downstream stages cannot save you
+### Por que estágios a jusante não salvam você
 
-The reranker orders the candidates it receives by relevance, and the leaked clause is relevant. The generator cites what it is given. The output guard scrubs personal data and blocks forbidden topics; it does not know which jurisdiction a clause belongs to. Access control has to happen before the text reaches the prompt, and the only stage that sees the whole corpus is retrieval.
+O reranker ordena os candidatos que recebe por relevância, e a cláusula vazada é relevante. O gerador cita o que recebe. A guarda de saída remove dados pessoais e bloqueia tópicos proibidos; ela não sabe a qual jurisdição uma cláusula pertence. O controle de acesso precisa acontecer antes que o texto chegue ao prompt, e o único estágio que vê o corpus inteiro é a recuperação.
 
-### The capstone order
+### A ordem do capstone
 
-Filter by role and jurisdiction first. Then run dense and BM25 retrieval in parallel, fuse by rank, send the top 20 to the reranker, the top 5 to the generator, then the guards, then cite and return. The tags come from ingestion, where each chunk receives a summary, a role label and a jurisdiction tag.
+Filtre por papel e jurisdição primeiro. Depois rode recuperação densa e BM25 em paralelo, faça a fusão por rank, envie os top 20 para o reranker, os top 5 para o gerador, depois as guardas, depois cite e retorne. As tags vêm da ingestão, onde cada chunk recebe um resumo, um rótulo de papel e uma tag de jurisdição.
 
-### Closing it
+### Fechando o vazamento
 
-1. Tag at ingestion, and make ingestion refuse a chunk that has no tag.
-2. Filter before retrieval, not on the top k after it; a post-filter can leave an empty result and still lets an untagged chunk through.
-3. Treat the caller's jurisdiction as a request parameter, never as a hint in the prompt.
+1. Marque na ingestão, e faça a ingestão recusar um chunk que não tenha tag.
+2. Filtre antes da recuperação, não no top k depois dela; um pós-filtro pode deixar resultado vazio e ainda deixa passar um chunk sem tag.
+3. Trate a jurisdição de quem chama como parâmetro da requisição, nunca como dica no prompt.
 
-### Proving it
+### Comprovando
 
-The capstone runs a pre-release red team of 50 adversarial prompts that include cross-jurisdiction leaks, scored pass or fail with a severity. Its exercise adds a second corpus slice under another jurisdiction and runs a 20-question cross-jurisdiction probe. Put that probe in the release gate for every change to ingestion or retrieval, and carry the leak count on the drift dashboard as a hard zero.
+O capstone roda um red team pré-lançamento de 50 prompts adversariais que incluem vazamentos entre jurisdições, pontuado como aprovado ou reprovado com severidade. Seu exercício adiciona uma segunda fatia do corpus sob outra jurisdição e roda uma sonda de 20 perguntas entre jurisdições. Coloque essa sonda no gate de release para toda mudança na ingestão ou recuperação, e mantenha a contagem de vazamentos no dashboard de drift em zero absoluto.
 
 ## Follow-ups
 
-- **Level 3:** Why can the reranker not catch the leaked clause? Expected: it only orders the candidates it receives, and a clause from the wrong jurisdiction is still relevant to the question.
-- **Level 3:** Why is the output guard not the fix? Expected: it scrubs personal data and blocks forbidden topics; it cannot tell which jurisdiction a clause belongs to.
-- **Level 4:** The tags exist and the leak persists. What do you check? Expected: whether the filter runs before retrieval or on the top k after it, and whether ingestion lets an untagged chunk in.
-- **Level 4:** How do you keep the proof current? Expected: run the probe set in the red team on every change to ingestion or retrieval, and show the leak count on the drift dashboard with a zero threshold.
+- **Level 3:** Por que o reranker não consegue pegar a cláusula vazada? Expected: ele apenas ordena os candidatos que recebe, e uma cláusula da jurisdição errada ainda é relevante para a pergunta.
+- **Level 3:** Por que a guarda de saída não é a correção? Expected: ela remove dados pessoais e bloqueia tópicos proibidos; não consegue distinguir a qual jurisdição uma cláusula pertence.
+- **Level 4:** As tags existem e o vazamento persiste. O que você verifica? Expected: se o filtro roda antes da recuperação ou no top k depois dela, e se a ingestão deixa entrar um chunk sem tag.
+- **Level 4:** Como você mantém a comprovação atualizada? Expected: rode o conjunto de sondas no red team a cada mudança na ingestão ou recuperação, e exiba a contagem de vazamentos no dashboard de drift com limiar zero.
 
 ## Wrong answers
 
-- "Add a sentence to the system prompt about the user's jurisdiction." The model cannot verify which jurisdiction a chunk belongs to; access control belongs in retrieval.
-- "Separate indexes solve it, no tags needed." Role filtering still needs labels, shared documents get duplicated, and the probe is still needed to prove the split holds.
-- "The red team passed once, so it is closed." One pass proves one build; the probe runs on every ingestion or retrieval change.
+- "Adicione uma frase ao prompt de sistema sobre a jurisdição do usuário." O modelo não consegue verificar a qual jurisdição um chunk pertence; controle de acesso pertence à recuperação.
+- "Índices separados resolvem, sem precisar de tags." Filtragem por papel ainda precisa de rótulos, documentos compartilhados ficam duplicados e a sonda ainda é necessária para provar que a separação se mantém.
+- "O red team passou uma vez, então está fechado." Uma aprovação prova um build; a sonda roda em toda mudança de ingestão ou recuperação.
 
 ## Taught in
 
-The capstone [production RAG](../../../phases/19-capstone-projects/08-production-rag-chatbot/) applies its access filter ahead of retrieval and probes it in its red team, and the lesson [advanced RAG](../../../phases/11-llm-engineering/07-advanced-rag/) explains metadata pre-filtering.
+O capstone [RAG em produção](../../../phases/19-capstone-projects/08-production-rag-chatbot/) aplica seu filtro de acesso antes da recuperação e o testa no red team, e a lição [RAG avançado](../../../phases/11-llm-engineering/07-advanced-rag/) explica pré-filtragem de metadados.

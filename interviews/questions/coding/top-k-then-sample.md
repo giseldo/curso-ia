@@ -1,6 +1,6 @@
 ---
 id: top-k-then-sample
-title: Write the sampling step of a generation loop
+title: Escreva o passo de amostragem de um loop de geração
 card: coding
 kind: take-home
 level: 2
@@ -16,15 +16,15 @@ related: [coding/temperature-knob, coding/top-p-crossing-token]
 updated: 2026-11-03
 ---
 
-Given the logits of the last position, a temperature, a value of k and a seeded random generator, write the function that draws the next token. State the order of the operations, how ties are broken, and how the draw uses exactly one random number.
+Dados os logits da última posição, uma temperatura, um valor de k e um gerador aleatório com seed, escreva a função que sorteia o próximo token. Declare a ordem das operações, como empates são resolvidos e como o sorteio usa exatamente um número aleatório.
 
 ## Short answer
 
-Divide the logits by the temperature, keep the k largest and set the rest to negative infinity, take the softmax, and draw one index from the result. Ties keep the lower index. The draw calls the generator once, takes the cumulative sum of the probabilities in vocabulary order, and returns the first index whose cumulative value exceeds the random number.
+Divida os logits pela temperatura, mantenha os k maiores e defina o resto como infinito negativo, aplique softmax e sorteie um índice do resultado. Empates mantêm o menor índice. O sorteio chama o gerador uma vez, calcula a soma acumulada das probabilidades na ordem do vocabulário e retorna o primeiro índice cujo valor acumulado ultrapassa o número aleatório.
 
 ## Full answer
 
-### The code
+### O código
 
 ```python
 def top_k_filter(logits, k):
@@ -50,35 +50,35 @@ def sample(logits, rng, temperature=1, top_k=None):
     return int(np.nonzero(probs > 0)[0][-1])
 ```
 
-### The order
+### A ordem
 
-Temperature first, then the filter, then the softmax. The filter has to see the scaled logits, because the scale changes which tokens hold the mass when a top-p cutoff is added later. The softmax runs last so that a removed token has probability exactly zero and the kept ones renormalize.
+Temperatura primeiro, depois o filtro, depois o softmax. O filtro precisa ver os logits escalados, porque a escala muda quais tokens detêm a massa quando um corte top-p é adicionado depois. O softmax roda por último para que um token removido tenha probabilidade exatamente zero e os mantidos se renormalizem.
 
-### Ties
+### Empates
 
-Sorting the negated logits with a stable sort keeps the lower index first among equal values. Sorting ascending and reversing the result flips that, so the higher index wins and the output differs from the reference on every tie.
+Ordenar os logits negados com ordenação estável mantém o menor índice primeiro entre valores iguais. Ordenar crescente e inverter o resultado inverte isso, então o maior índice vence e a saída difere da referência em todo empate.
 
-### One random number
+### Um número aleatório
 
-A seeded generator gives reproducible samples only if every call consumes the same number of draws. The function reads one uniform number, compares it with the cumulative sum, and returns the first crossing. Rounding can leave the last cumulative value a hair below one, so the fallback returns the last token with positive probability instead of failing.
+Um gerador com seed só entrega amostras reproduzíveis se toda chamada consumir o mesmo número de sorteios. A função lê um número uniforme, compara com a soma acumulada e retorna o primeiro cruzamento. Arredondamentos podem deixar o último valor acumulado um fio abaixo de um, então o fallback retorna o último token com probabilidade positiva em vez de falhar.
 
-### Do not change the input
+### Não altere a entrada
 
-The filter writes into a new array. Writing negative infinity into the caller's logits destroys the values that the next step, or a log, still needs.
+O filtro escreve em um novo array. Escrever infinito negativo nos logits do chamador destrói os valores de que o próximo passo, ou um log, ainda precisa.
 
 ## Follow-ups
 
-- **Level 2:** What does top-k one produce? Expected: greedy decoding, the argmax every time.
-- **Level 2:** Why must the filter run before the softmax and not after? Expected: zeroing probabilities after the softmax leaves a distribution that does not sum to one unless it is renormalized; masking the logits does that for free.
-- **Level 3:** The assembly lesson keeps the context inside a fixed length during generation. How? Expected: when the prompt plus generated tokens exceed the context length, the oldest tokens are dropped so the active window fits.
-- **Level 3:** How do you make two runs with one seed produce the same text? Expected: the same generator, one draw per step, the same tie rule and the same temperature; any extra draw shifts every later token.
+- **Level 2:** O que top-k igual a um produz? Expected: decodificação gulosa, o argmax toda vez.
+- **Level 2:** Por que o filtro precisa rodar antes do softmax e não depois? Expected: zerar probabilidades após o softmax deixa uma distribuição que não soma um a menos que seja renormalizada; mascarar os logits faz isso de graça.
+- **Level 3:** A lição de montagem mantém o contexto dentro de um comprimento fixo durante a geração. Como? Expected: quando o prompt mais os tokens gerados excedem o comprimento de contexto, os tokens mais antigos são descartados para que a janela ativa caiba.
+- **Level 3:** Como fazer duas execuções com uma mesma seed produzirem o mesmo texto? Expected: o mesmo gerador, um sorteio por passo, a mesma regra de empate e a mesma temperatura; qualquer sorteio extra desloca todo token posterior.
 
 ## Wrong answers
 
-- "Call the generator's choice function with the probabilities." It works, but it consumes draws differently across versions and breaks the one-draw contract that the tests pin.
-- "Apply the temperature after the filter." The filter then selects tokens at temperature one and the setting changes less than intended.
-- "Sort descending by reversing an ascending sort." Equal logits then keep the higher index, which contradicts the tie rule.
+- "Chame a função choice do gerador com as probabilidades." Funciona, mas consome sorteios de forma diferente entre versões e quebra o contrato de um sorteio que os testes fixam.
+- "Aplique a temperatura após o filtro." O filtro então seleciona tokens na temperatura um e o ajuste muda menos que o pretendido.
+- "Ordene decrescente invertendo uma ordenação crescente." Logits iguais então mantêm o maior índice, o que contradiz a regra de empate.
 
 ## Taught in
 
-The [GPT assembly lesson](../../../phases/19-capstone-projects/35-gpt-model-assembly/) describes the generation step as temperature, top-k mask, softmax and multinomial draw, and the [sampling practice](../../../practice/top-k-top-p-sampling/) pins the order, the tie rule and the single draw.
+A [lição de montagem do GPT](../../../phases/19-capstone-projects/35-gpt-model-assembly/) descreve o passo de geração como temperatura, máscara top-k, softmax e sorteio multinomial, e a [prática de amostragem](../../../practice/top-k-top-p-sampling/) fixa a ordem, a regra de empate e o sorteio único.

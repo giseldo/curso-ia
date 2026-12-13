@@ -1,6 +1,6 @@
 ---
 id: tokenizer-roundtrip-specials
-title: A byte-level tokenizer with protected special tokens
+title: Tokenizador em bytes com tokens especiais protegidos
 card: coding
 kind: take-home
 level: 4
@@ -16,59 +16,59 @@ related: [coding/bpe-train-loop, coding/bpe-merge-no-overlap]
 updated: 2026-11-03
 ---
 
-Design and implement a tokenizer for a small language model: train it on a corpus, encode fresh text, decode ids back, and reserve two special tokens for document boundaries and padding. State the guarantees the test suite must pin, and explain how the special tokens survive both training and inference without ever being merged.
+Projete e implemente um tokenizador para um pequeno modelo de linguagem: treine-o em um corpus, codifique texto novo, decodifique ids de volta e reserve dois tokens especiais para fronteiras de documento e padding. Declare as garantias que a suíte de testes precisa fixar, e explique como os tokens especiais sobrevivem tanto ao treino quanto à inferência sem nunca serem mesclados.
 
 ## Short answer
 
-The base symbols are the 256 raw bytes, so every input has an encoding before any merge and decoding always terminates in bytes. Training runs on pre-tokenized chunks that never contain the special strings, so no merge can produce or consume a special id. At inference a matcher splits the text on the special strings first, maps each one to its reserved id, and runs the merge table on the text between them in training order. The suite pins the round trip on unseen text, on text with multi-byte characters, and on text that contains a literal special string with the flag off.
+Os símbolos base são os 256 bytes brutos, então toda entrada tem codificação antes de qualquer merge e a decodificação sempre termina em bytes. O treino roda em chunks pré-tokenizados que nunca contêm as strings especiais, logo nenhum merge pode produzir ou consumir um id especial. Na inferência um casador divide o texto nas strings especiais primeiro, mapeia cada uma para seu id reservado e roda a tabela de merges no texto entre elas na ordem de treino. A suíte fixa a ida e volta em texto não visto, em texto com caracteres multi-byte e em texto que contém uma string especial literal com a flag desligada.
 
 ## Full answer
 
-### The pipeline
+### O pipeline
 
-1. Normalize the text to one Unicode form so that the same visible word gets the same bytes.
-2. Split on the special strings when the caller allows them, and map each match to its reserved id.
-3. Pre-tokenize the remaining text into chunks at whitespace and punctuation boundaries.
-4. Apply the merge table to each chunk's bytes in training order, with non-overlapping left-to-right replacement.
-5. Concatenate the ids.
+1. Normalize o texto para uma única forma Unicode para que a mesma palavra visível receba os mesmos bytes.
+2. Divida nas strings especiais quando o chamador permitir, e mapeie cada casamento para seu id reservado.
+3. Pré-tokenize o texto restante em chunks nas fronteiras de espaços e pontuação.
+4. Aplique a tabela de merges aos bytes de cada chunk na ordem de treino, com substituição sem sobreposição da esquerda para a direita.
+5. Concatene os ids.
 
-Decoding reverses steps two to five: expand each id to its bytes, where a merged id expands to the bytes of its two parents and a reserved special id expands to the UTF-8 bytes of its string, and decode the byte string. Normalization is not reversible. A decomposed accent comes back as the composed character, so the round trip is exact only for text that is already in the normalized form.
+A decodificação reverte os passos dois a cinco: expanda cada id para seus bytes, onde um id mesclado expande para os bytes de seus dois pais e um id especial reservado expande para os bytes UTF-8 de sua string, e decodifique a string de bytes. A normalização não é reversível. Um acento decomposto volta como caractere composto, então a ida e volta só é exata para texto que já está na forma normalizada.
 
-### Why pre-tokenization
+### Por que pré-tokenização
 
-Without the split, merges cross word boundaries and the vocabulary fills with common phrases that do not generalize. The split keeps merges inside a word. The chunk boundaries also stop a merge from spanning the end of one word and the start of the next at inference, which is how training and inference stay consistent.
+Sem a divisão, merges cruzam fronteiras de palavras e o vocabulário se enche de frases comuns que não generalizam. A divisão mantém merges dentro de uma palavra. As fronteiras de chunk também impedem um merge de atravessar o fim de uma palavra e o início da seguinte na inferência, mantendo treino e inferência consistentes.
 
-### Special tokens
+### Tokens especiais
 
-The ids after the byte block are reserved by hand. The training loop never sees the special strings, because the corpus is split and the strings are removed before pair counting, so no merge target can be a special id and no merge can include one. At inference the encoder takes a flag. With the flag off, the characters of a special string are ordinary bytes and tokenize as such. With the flag on, the exact string maps to its reserved id and is not subject to any merge. The matcher tries longer special strings first so that one string that contains another is matched whole.
+Os ids após o bloco de bytes são reservados manualmente. O loop de treino nunca vê as strings especiais, porque o corpus é dividido e as strings são removidas antes da contagem de pares, então nenhum alvo de merge pode ser um id especial e nenhum merge pode incluir um. Na inferência o codificador recebe uma flag. Com a flag desligada, os caracteres de uma string especial são bytes comuns e tokenizam como tal. Com a flag ligada, a string exata mapeia para seu id reservado e não sofre nenhum merge. O casador tenta strings especiais mais longas primeiro para que uma string que contém outra seja casada por inteiro.
 
-### The guarantees to pin
+### As garantias a fixar
 
-| Guarantee | Test |
+| Garantia | Teste |
 |---|---|
-| Round trip on unseen text | encode then decode returns the exact bytes of the normalized input |
-| Multi-byte characters | a sentence with a four-byte emoji round-trips |
-| Literal special string, flag off | the string decodes back as text, not as a boundary |
-| Special string, flag on | exactly one id, the reserved one, appears |
-| Merge order | the same merge list gives the same ids on repeated encodes |
-| Reserved range | no merge in the table has a special id as a parent or a child |
+| Ida e volta em texto não visto | codificar e decodificar devolve os bytes exatos da entrada normalizada |
+| Caracteres multi-byte | uma frase com emoji de quatro bytes faz ida e volta |
+| String especial literal, flag desligada | a string decodifica de volta como texto, não como fronteira |
+| String especial, flag ligada | exatamente um id, o reservado, aparece |
+| Ordem de merges | a mesma lista de merges gera os mesmos ids em codificações repetidas |
+| Faixa reservada | nenhum merge na tabela tem id especial como pai ou filho |
 
-### The compression curve
+### A curva de compressão
 
-The number of ids for a held-out sentence falls as the merge budget grows. Training with a target vocabulary of 300 and then of 600 ids on the lesson corpus shows the drop directly; that curve is the measurement that justifies the vocabulary size.
+O número de ids para uma frase separada cai conforme o orçamento de merges cresce. Treinar com vocabulário alvo de 300 e depois de 600 ids no corpus da lição mostra a queda diretamente; essa curva é a medição que justifica o tamanho do vocabulário.
 
 ## Follow-ups
 
-- **Level 3:** Why are the first 256 ids reserved for bytes rather than for the characters of the corpus? Expected: any input, including text in scripts the corpus never had, can then be encoded without an unknown token.
-- **Level 4:** Where do chat template markers fit in this design? Expected: they are special tokens like the boundary token, matched exactly before the merges, with fixed ids that the model was trained on; a wrong template puts the input outside the training distribution.
-- **Level 4:** How do you protect a deployed model from a tokenizer that drifts? Expected: hash the merge table and the special-token map, and check the hash in the pipeline before training and before serving; a different table decodes different ids.
+- **Level 3:** Por que os primeiros 256 ids são reservados para bytes em vez de para os caracteres do corpus? Expected: qualquer entrada, inclusive texto em escritas que o corpus nunca teve, pode então ser codificada sem token desconhecido.
+- **Level 4:** Onde marcadores de template de chat se encaixam nesse design? Expected: são tokens especiais como o token de fronteira, casados exatamente antes dos merges, com ids fixos nos quais o modelo foi treinado; um template errado coloca a entrada fora da distribuição de treino.
+- **Level 4:** Como você protege um modelo em produção contra um tokenizador que deriva? Expected: faça hash da tabela de merges e do mapa de tokens especiais, e verifique o hash no pipeline antes do treino e antes do serving; uma tabela diferente decodifica ids diferentes.
 
 ## Wrong answers
 
-- "Add the special tokens to the corpus so the model learns them." Then they can be merged with neighbors and stop being single ids.
-- "Match special strings after the merges." The merges have already split the string into byte pieces, so the matcher never sees it.
-- "Decode by looking up a string per id in a dictionary." Ids are bytes, and a multi-byte character can be split across ids; concatenate bytes first, then decode.
+- "Adicione os tokens especiais ao corpus para que o modelo os aprenda." Então eles podem ser mesclados com vizinhos e deixam de ser ids únicos.
+- "Case strings especiais depois dos merges." Os merges já dividiram a string em pedaços de bytes, então o casador nunca a vê.
+- "Decodifique buscando uma string por id em um dicionário." Ids são bytes, e um caractere multi-byte pode estar dividido entre ids; concatene os bytes primeiro e depois decodifique.
 
 ## Taught in
 
-The [BPE from scratch lesson](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) gives the byte floor, the reserved specials and the round-trip tests, the [production tokenizer lesson](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) adds normalization, pre-tokenization and exact matching of special strings, and the [BPE practice](../../../practice/bpe-merge-step/) is the merge step inside it.
+A [lição de BPE do zero](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) traz o piso de bytes, os especiais reservados e os testes de ida e volta, a [lição de tokenizador em produção](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) adiciona normalização, pré-tokenização e casamento exato de strings especiais, e a [prática de BPE](../../../practice/bpe-merge-step/) é o passo de merge dentro dela.

@@ -1,6 +1,6 @@
 ---
 id: bfloat16-or-float16-for-training
-title: Pick a 16-bit format for training and one for inference
+title: Um formato de 16 bits para treino e outro para inferência
 card: math-classical-ml
 kind: tradeoff
 level: 3
@@ -16,53 +16,53 @@ related: [math-classical-ml/variance-of-large-numbers, math-classical-ml/softmax
 updated: 2026-11-03
 ---
 
-Your training stack can run in float16 or in bfloat16. A teammate picks float16 because it keeps more digits. Which format do you pick for training, which for inference, and what extra mechanism does one of them need?
+Sua stack de treino pode rodar em float16 ou em bfloat16. Um colega escolhe float16 porque mantém mais dígitos. Qual formato você escolhe para treino, qual para inferência e de qual mecanismo extra um deles precisa?
 
 ## Short answer
 
-Pick bfloat16 for training. It has the same 8-bit exponent as float32, so it covers the same range up to about 3.4e38, and activations, logits and gradients that spike past 65,504 do not overflow. float16 has 10 mantissa bits and more precision, but its 5-bit exponent caps at 65,504 and underflows gradients below about 6e-8, so it needs loss scaling to train. For inference, where values are bounded and precision matters more, float16 is the usual choice.
+Escolha bfloat16 para treino. Ele tem o mesmo expoente de 8 bits do float32, portanto cobre o mesmo intervalo até cerca de 3.4e38, e ativações, logits e gradientes que dão pico acima de 65,504 não sofrem overflow. float16 tem 10 bits de mantissa e mais precisão, mas seu expoente de 5 bits limita em 65,504 e sofre underflow em gradientes abaixo de cerca de 6e-8, então precisa de loss scaling para treinar. Para inferência, onde os valores são limitados e a precisão importa mais, float16 é a escolha usual.
 
 ## Full answer
 
-### The two layouts
+### Os dois layouts
 
 ```text
 float16:   [1 sign] [5 exponent]  [10 mantissa]   max about 65,504
 bfloat16:  [1 sign] [8 exponent]  [7 mantissa]    max about 3.4e38
 ```
 
-The mantissa sets precision, the exponent sets range. Training needs range: a loss spike, a large logit or a tiny gradient all live far from 1. Inference values are bounded by the trained weights, so the extra three mantissa bits of float16 are worth more there.
+A mantissa define a precisão, o expoente define o intervalo. O treino precisa de intervalo: um pico de loss, um logit grande ou um gradiente minúsculo vivem todos longe de 1. Valores de inferência são limitados pelos pesos treinados, então os três bits extras de mantissa do float16 valem mais ali.
 
-### What goes wrong in float16
+### O que dá errado em float16
 
-- Overflow: an activation above 65,504 becomes inf, and inf poisons every value downstream.
-- Underflow: gradients are often around 1e-8 or smaller, and float16 rounds anything below about 6e-8 to zero. The weights stop moving, with no error.
+- Overflow: uma ativação acima de 65,504 vira inf, e inf envenena todo valor a jusante.
+- Underflow: gradientes frequentemente ficam em torno de 1e-8 ou menores, e float16 arredonda qualquer coisa abaixo de cerca de 6e-8 para zero. Os pesos param de se mover, sem erro.
 
 ### Loss scaling
 
-Mixed precision keeps a float32 master copy of the weights, runs the forward and backward passes in the 16-bit format, and computes the loss in float32. To keep float16 gradients above the underflow floor, multiply the loss by a large constant such as 1024 before backward, so every gradient is 1024 times larger, then divide the gradients by the same constant before the update. The update is unchanged. Dynamic loss scaling starts high, at 65536 in the lesson, halves the scale on the first inf gradient, and doubles it again after a run of clean steps.
+A precisão mista mantém uma cópia mestre dos pesos em float32, executa os passos forward e backward no formato de 16 bits e computa a loss em float32. Para manter gradientes em float16 acima do piso de underflow, multiplique a loss por uma constante grande como 1024 antes do backward, para que cada gradiente fique 1024 vezes maior, depois divida os gradientes pela mesma constante antes da atualização. A atualização fica inalterada. O dynamic loss scaling começa alto, em 65536 na lição, divide a escala pela metade no primeiro gradiente inf e dobra novamente após uma sequência de passos limpos.
 
-### Why bfloat16 skips most of this
+### Por que bfloat16 pula a maior parte disso
 
-bfloat16 is the top 16 bits of a float32: drop the low mantissa bits and the exponent is unchanged. Its range covers the gradient spectrum, so loss scaling is usually unnecessary, and conversion is a truncation. The cost is precision: about 2 to 3 decimal digits, against 3 to 4 for float16.
+bfloat16 são os 16 bits superiores de um float32: descarte os bits inferiores da mantissa e o expoente fica inalterado. Seu intervalo cobre o espectro de gradientes, logo loss scaling geralmente é desnecessário, e a conversão é um truncamento. O custo é precisão: cerca de 2 a 3 dígitos decimais, contra 3 a 4 para float16.
 
-### Symptoms that point here
+### Sintomas que apontam para cá
 
-The lesson's bug list has three entries with this cause: validation accuracy 1 to 3 percent below the paper after a switch to float16, gradient norms of 0.0 in some layers, and a run that diverges after moving from float32 to float16. The fixes are loss scaling or bfloat16.
+A lista de bugs da lição tem três entradas com essa causa: acurácia de validação 1 a 3 por cento abaixo do paper após uma troca para float16, normas de gradiente de 0.0 em algumas camadas e uma execução que diverge após mudar de float32 para float16. As correções são loss scaling ou bfloat16.
 
 ## Follow-ups
 
-- **Level 3:** Why do small gradients vanish in float16 and not in bfloat16? Expected: float16's smallest normal values sit near 6e-8 and smaller gradients round to 0; bfloat16's exponent reaches float32's range.
-- **Level 3:** What does dynamic loss scaling do when a gradient turns inf? Expected: skip the step, halve the scale, and double it again after a run of clean steps.
-- **Level 4:** You moved from float32 to float16 and validation accuracy fell by a few percent with no error. What happened? Expected: gradient underflow zeroed small updates; enable loss scaling or move to bfloat16.
-- **Level 4:** Why is bfloat16 cheap to convert from float32? Expected: it is the top 16 bits of a float32, so conversion drops the low mantissa bits and the exponent is unchanged.
+- **Level 3:** Por que gradientes pequenos desaparecem em float16 e não em bfloat16? Expected: os menores valores normais do float16 ficam perto de 6e-8 e gradientes menores arredondam para 0; o expoente do bfloat16 alcança o intervalo do float32.
+- **Level 3:** O que o dynamic loss scaling faz quando um gradiente vira inf? Expected: pula o passo, divide a escala pela metade e a dobra novamente após uma sequência de passos limpos.
+- **Level 4:** Você mudou de float32 para float16 e a acurácia de validação caiu alguns por cento sem erro. O que aconteceu? Expected: underflow de gradiente zerou atualizações pequenas; habilite loss scaling ou mude para bfloat16.
+- **Level 4:** Por que converter de float32 para bfloat16 é barato? Expected: ele é os 16 bits superiores de um float32, então a conversão descarta os bits inferiores da mantissa e o expoente fica inalterado.
 
 ## Wrong answers
 
-- "More mantissa bits means better training, so float16 wins." Training is limited by range; a logit spike past 65,504 becomes inf in float16 and is fine in bfloat16.
-- "Loss scaling changes the training result." Dividing the gradients by the same factor before the update gives the same update; the scale only lifts small values above the underflow floor.
-- "Use bfloat16 everywhere, inference included." Inference values are bounded and the extra float16 precision helps there; the lesson makes float16 the inference default.
+- "Mais bits de mantissa significam treino melhor, então float16 vence." O treino é limitado por intervalo; um pico de logit acima de 65,504 vira inf em float16 e fica bem em bfloat16.
+- "Loss scaling altera o resultado do treino." Dividir os gradientes pelo mesmo fator antes da atualização dá a mesma atualização; a escala apenas eleva valores pequenos acima do piso de underflow.
+- "Use bfloat16 em todo lugar, incluindo inferência." Valores de inferência são limitados e a precisão extra do float16 ajuda ali; a lição adota float16 como padrão de inferência.
 
 ## Taught in
 
-The [numerical stability lesson](../../../phases/01-math-foundations/13-numerical-stability/) compares the formats, explains loss scaling, and lists the mixed precision bugs.
+A [lição de estabilidade numérica](../../../phases/01-math-foundations/13-numerical-stability/) compara os formatos, explica loss scaling e lista os bugs de precisão mista.

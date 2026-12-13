@@ -1,6 +1,6 @@
 ---
 id: a2a-webhook-at-least-once
-title: A webhook that may fire twice or not at all
+title: Um webhook que pode disparar duas vezes ou nenhuma
 card: protocols
 kind: tradeoff
 level: 3
@@ -16,57 +16,57 @@ related: [protocols/a2a-stream-drop-resubscribe, protocols/retry-is-not-idempote
 updated: 2026-11-03
 ---
 
-A test run outlasts any connection your planner can hold open, so you want a webhook. Compare a webhook with polling and with streaming for this case. Then list the receiver's duties, given that the agent promises only to try each delivery at least once, and that the config operations return the stored webhook credentials to anyone who can call them.
+Uma execução de testes dura mais do que qualquer conexão que seu planejador consiga manter aberta, então você quer um webhook. Compare um webhook com polling e com streaming para esse caso. Em seguida, liste os deveres do receptor, dado que o agente promete apenas tentar cada entrega pelo menos uma vez e que os endpoints de cadastro devolvem as credenciais salvas do webhook a qualquer um que possa chamá-las.
 
 ## Short answer
 
-Register the config inline in `SendMessage` with `returnImmediately: true`, so that no event escapes before the config exists, and close the connection. Delivery is at least once, so a notification can arrive twice or, after an outage, not at all: the receiver answers 2xx, checks the task id, processes idempotently, and reads the task with `GetTask` before it acts. Put the secret your receiver checks in `authentication`, because `token` has no standard header, and restrict who can call the four config operations, because a read returns the credentials in clear.
+Registre a configuração inline em `SendMessage` com `returnImmediately: true`, para que nenhum evento escape antes de a configuração existir, e feche a conexão. A entrega é pelo menos uma vez, então uma notificação pode chegar duas vezes ou, após uma queda, nenhuma: o receptor responde 2xx, confere o id da tarefa, processa de forma idempotente e lê a tarefa com `GetTask` antes de agir. Coloque o segredo que seu receptor verifica em `authentication`, porque `token` não tem cabeçalho padrão, e restrinja quem pode chamar as quatro operações de configuração, porque uma leitura devolve as credenciais em texto claro.
 
 ## Full answer
 
-### Three ways to wait
+### Três jeitos de esperar
 
-| Mechanism | Holds a connection | Learns of a change | Cost when the client restarts |
+| Mecanismo | Mantém conexão | Fica sabendo de mudança | Custo quando o cliente reinicia |
 |---|---|---|---|
-| polling with `GetTask` | no | on the next poll | none, the task is stored |
-| `SendStreamingMessage` or `SubscribeToTask` | yes | at once | missed frames; subscribe again for a snapshot |
-| webhook | no | at once, when delivery succeeds | missed deliveries; read the task |
+| polling com `GetTask` | não | no próximo poll | nenhum, a tarefa está armazenada |
+| `SendStreamingMessage` ou `SubscribeToTask` | sim | na hora | quadros perdidos; assine de novo para um snapshot |
+| webhook | não | na hora, quando a entrega funciona | entregas perdidas; leia a tarefa |
 
-A webhook suits work that outlasts the caller. It moves the connection problem to the receiver and adds a second trust boundary.
+Um webhook combina com trabalho que dura mais que o chamador. Ele transfere o problema da conexão para o receptor e adiciona uma segunda fronteira de confiança.
 
-### What arrives
+### O que chega
 
-Each notification is one HTTP POST whose body is one `StreamResponse` in the HTTP+JSON form, with no JSON-RPC envelope. In the recorded run the first body was a `statusUpdate` with `TASK_STATE_WORKING`, under `Content-Type: application/a2a+json`, `Authorization: Bearer <secret>` and `X-A2A-Notification-Token`. The SDKs differ on the content type, on the token header, and on timeouts of 5 s or 30 s, and none of them retries. So accept both content types, read either token header, and handle every `StreamResponse` member, because the reference SDK also posts the first `Task`.
+Cada notificação é um HTTP POST cujo corpo é um `StreamResponse` no formato HTTP+JSON, sem envelope JSON-RPC. Na execução registrada o primeiro corpo era um `statusUpdate` com `TASK_STATE_WORKING`, sob `Content-Type: application/a2a+json`, `Authorization: Bearer <secret>` e `X-A2A-Notification-Token`. Os SDKs divergem no content type, no cabeçalho do token e nos timeouts de 5 s ou 30 s, e nenhum deles faz retry. Portanto aceite ambos os content types, leia qualquer um dos cabeçalhos de token e trate todo membro de `StreamResponse`, porque o SDK de referência também envia o primeiro `Task`.
 
-### The receiver's duties
+### Os deveres do receptor
 
-1. Answer with a 2xx status to confirm receipt.
-2. Check that the task id matches a task you expect.
-3. Process idempotently. A status update is safe to apply twice, keyed by task id and timestamp. An `artifactUpdate` with `append: true` is not, and no delivery id exists.
-4. Treat each notification as a signal and read the task with `GetTask` before you act.
-5. Check the `Authorization` value against the credential you put in `authentication`.
+1. Responda com um status 2xx para confirmar o recebimento.
+2. Confira se o id da tarefa corresponde a uma tarefa esperada.
+3. Processe de forma idempotente. Uma atualização de status é segura para aplicar duas vezes, chaveada por id da tarefa e timestamp. Um `artifactUpdate` com `append: true` não é, e não existe id de entrega.
+4. Trate cada notificação como um sinal e leia a tarefa com `GetTask` antes de agir.
+5. Confira o valor de `Authorization` contra a credencial que você colocou em `authentication`.
 
-### The agent's duties, and where they fail
+### Os deveres do agente, e onde eles falham
 
-The agent must put the configured credentials in the request headers and should validate the URL against server-side request forgery, rejecting private ranges such as `10.0.0.0/8` and `192.168.0.0/16`, loopback and link-local addresses. The reference SDK's validator does that only when the host turns it on. A config must stay until the task completes or a client deletes it, and a delete must be idempotent.
+O agente precisa colocar as credenciais configuradas nos cabeçalhos da requisição e deve validar a URL contra server-side request forgery, rejeitando faixas privadas como `10.0.0.0/8` e `192.168.0.0/16`, loopback e endereços link-local. O validador do SDK de referência faz isso apenas quando o host o ativa. Uma configuração precisa permanecer até a tarefa terminar ou um cliente apagá-la, e uma exclusão precisa ser idempotente.
 
-### The trade
+### A troca
 
-Inline registration costs one field and closes the gap between the first event and the config. The secret in `authentication` costs a per-run value and buys a check the receiver can make. The read-back of credentials in clear is the price of the four config operations, so scope them to the task's owner.
+O registro inline custa um campo e fecha a lacuna entre o primeiro evento e a configuração. O segredo em `authentication` custa um valor por execução e compra uma checagem que o receptor consegue fazer. A leitura de volta das credenciais em texto claro é o preço das quatro operações de configuração, então restrinja-as ao dono da tarefa.
 
 ## Follow-ups
 
-- **Level 3:** An `artifactUpdate` with `append: true` arrives twice. Why can you not apply it twice? Expected: it duplicates parts, and there is no delivery id to deduplicate on, so read the task instead.
-- **Level 3:** The receiver was down for a minute. What did it miss? Expected: possibly everything, because no SDK retries; read the task when the receiver returns.
-- **Level 4:** Why must the agent reject a webhook URL inside a private range? Expected: the agent calls that URL for every later event of the task, so an outside caller could aim the agent's requests at an internal service.
-- **Level 4:** Who may call `ListTaskPushNotificationConfigs`, and why? Expected: only the task's owner, because the reply returns `credentials` and `token` unchanged.
+- **Level 3:** Um `artifactUpdate` com `append: true` chega duas vezes. Por que você não pode aplicá-lo duas vezes? Expected: ele duplica partes, e não há id de entrega para deduplicar, então leia a tarefa em vez disso.
+- **Level 3:** O receptor ficou fora do ar por um minuto. O que ele perdeu? Expected: possivelmente tudo, porque nenhum SDK faz retry; leia a tarefa quando o receptor voltar.
+- **Level 4:** Por que o agente precisa rejeitar uma URL de webhook dentro de uma faixa privada? Expected: o agente chama essa URL para todo evento posterior da tarefa, então um chamador externo poderia direcionar as requisições do agente para um serviço interno.
+- **Level 4:** Quem pode chamar `ListTaskPushNotificationConfigs`, e por quê? Expected: apenas o dono da tarefa, porque a resposta devolve `credentials` e `token` inalterados.
 
 ## Wrong answers
 
-- "Register the webhook after the task starts with the create operation." Events before the config exists are lost. Inline registration leaves no gap.
-- "Authenticate on the token header." The specification gives `token` no transport, and the SDKs use two header names. Put the secret in `authentication` and check `Authorization`.
-- "Apply each notification as it arrives." Duplicates and lost deliveries both happen. The stored task is the source of truth.
+- "Registre o webhook depois que a tarefa começar com a operação de criação." Eventos antes de a configuração existir são perdidos. O registro inline não deixa lacuna.
+- "Autentique pelo cabeçalho do token." A especificação não dá transporte ao `token`, e os SDKs usam dois nomes de cabeçalho. Coloque o segredo em `authentication` e cheque `Authorization`.
+- "Aplique cada notificação conforme ela chega." Duplicatas e entregas perdidas acontecem. A tarefa armazenada é a fonte da verdade.
 
 ## Taught in
 
-The [push notification section](../../../manuals/a2a-101/sections/4-6-push-notification-configs.md) records the eight deliveries and the SDK table, and the [security requirements section](../../../manuals/a2a-101/sections/6-3-security-requirements.md) lists the webhook rules.
+A [seção de configurações de push notification](../../../manuals/a2a-101/sections/4-6-push-notification-configs.md) registra as oito entregas e a tabela de SDKs, e a [seção de requisitos de segurança](../../../manuals/a2a-101/sections/6-3-security-requirements.md) lista as regras de webhook.

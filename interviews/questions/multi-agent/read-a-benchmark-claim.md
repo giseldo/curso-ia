@@ -1,6 +1,6 @@
 ---
 id: read-a-benchmark-claim
-title: Read a multi-agent benchmark claim before you believe it
+title: Analise um resultado de benchmark multiagente
 card: multi-agent
 kind: concept
 level: 2
@@ -16,50 +16,50 @@ related: [multi-agent/five-agents-and-a-vote]
 updated: 2026-11-03
 ---
 
-A paper reports that its multi-agent coding system beats single agents by a wide margin on a well-known software engineering benchmark. Your team wants to adopt the architecture. What do you ask before you believe the number?
+Um artigo relata que seu sistema multiagente de programação supera agentes únicos por uma margem ampla em um benchmark conhecido de engenharia de software. Sua equipe quer adotar a arquitetura. O que você pergunta antes de acreditar no número?
 
 ## Short answer
 
-Ask which benchmark and which split, whether the benchmark was released after the model's training cutoff, what the comparison baseline was, how many trials were run, how many task types were covered, and what the result cost in tokens and wall-clock. The split matters most: frontier models score about 23 percent on the uncontaminated split of that benchmark against more than 70 percent on the older split, so a number without its split says nothing.
+Pergunte qual benchmark e qual split, se o benchmark foi lançado depois da data de corte de treinamento do modelo, qual foi a linha de base de comparação, quantas execuções foram rodadas, quantos tipos de tarefa foram cobertos e quanto o resultado custou em tokens e tempo de relógio. O split é o que mais importa: modelos de fronteira pontuam cerca de 23 por cento no split não contaminado desse benchmark contra mais de 70 por cento no split antigo, então um número sem o seu split não diz nada.
 
 ## Full answer
 
-### The checklist
+### O checklist
 
-| Question | Why it matters |
+| Pergunta | Por que importa |
 |---|---|
-| Which benchmark, which split | The newer split was built to resist contamination, and scores differ by a factor of three between splits |
-| Contamination | A benchmark released before the model's cutoff can have leaked into training, so the score can be inflated |
-| Baseline | Against a single-agent baseline, random, and prior multi-agent work, not against an untuned version of the same system |
-| Significance | Number of trials and a confidence interval, because frontier models are high-variance and single runs mislead |
-| Task diversity | One task or many, because production needs generalization |
-| Cost disclosure | Tokens per task and wall-clock, because a strong result at 20 times the cost is a business decision |
+| Qual benchmark, qual split | O split mais novo foi construído para resistir a contaminação, e as pontuações diferem por um fator de três entre splits |
+| Contaminação | Um benchmark lançado antes da data de corte do modelo pode ter vazado para o treinamento, então a pontuação pode estar inflada |
+| Linha de base | Contra uma linha de base de agente único, aleatório e trabalhos multiagente anteriores, não contra uma versão não ajustada do mesmo sistema |
+| Significância | Número de execuções e intervalo de confiança, porque modelos de fronteira têm alta variância e execuções únicas enganam |
+| Diversidade de tarefas | Uma tarefa ou várias, porque produção exige generalização |
+| Divulgação de custo | Tokens por tarefa e tempo de relógio, porque um resultado forte a 20 vezes o custo é uma decisão de negócio |
 
-### What the other benchmarks teach
+### O que os outros benchmarks ensinam
 
-The lesson surveys five benchmark families, and two of them are warnings. On a multimodal coordination benchmark with asymmetric information, frontier models struggle to beat a random baseline. On a medical benchmark with four task categories, multi-agent systems did not dominate a single model on most categories; decomposition helped where subtasks were separable and hurt where coordination cost exceeded the specialization gain. A topology benchmark found graph best for research, chain for stepwise coding, star for fast factual work, and a coordination tax past about 4 agents; cognitive planning added about 3 percent milestone achievement.
+A referência examina cinco categorias de benchmarks, e duas delas são alertas. Em um benchmark de coordenação multimodal com informação assimétrica, modelos de fronteira têm dificuldade para bater uma linha de base aleatória. Em um benchmark médico com quatro categorias de tarefas, sistemas multiagente não dominaram um único modelo na maioria das categorias; a decomposição ajudou onde subtarefas eram separáveis e prejudicou onde o custo de coordenação superou o ganho de especialização. Um benchmark de topologia descobriu que grafo é melhor para pesquisa, cadeia para programação passo a passo, estrela para trabalho factual rápido e uma taxa de coordenação acima de cerca de 4 agentes; planejamento cognitivo adicionou cerca de 3 por cento de conclusão de marcos.
 
-### What the number in the prompt may mean
+### O que o número do enunciado pode significar
 
-If it is on the uncontaminated split, agent-team scaffolding has produced a measurable delta there, in the range of 30 to 40 points, and that is one of the stronger empirical arguments for coordination. If it is on the older split, the result is no longer evidence of capability.
+Se estiver no split não contaminado, o scaffolding de equipe de agentes produziu um delta mensurável lá, na faixa de 30 a 40 pontos, e esse é um dos argumentos empíricos mais fortes para coordenação. Se estiver no split mais antigo, o resultado não é mais evidência de capacidade.
 
-### What no benchmark measures well
+### O que nenhum benchmark mede bem
 
-Long-horizon coordination over days, resilience to a malicious agent, drift under deployment, and cost-normalized performance. For the axis you care about, build an internal benchmark from your production distribution, include a random baseline in every comparison, report cost beside accuracy, and rebuild it quarterly.
+Coordenação de longo horizonte ao longo de dias, resiliência a um agente malicioso, deriva em produção e desempenho normalizado pelo custo. Para o eixo que importa para você, construa um benchmark interno a partir da sua distribuição de produção, inclua uma linha de base aleatória em toda comparação, reporte custo ao lado de acurácia e reconstrua-o trimestralmente.
 
 ## Follow-ups
 
-- **Level 2:** Why compare a coordination system against random guessing? Expected: if the system cannot beat random by a wide margin, the task may be ill-posed, as the multimodal coordination results showed.
-- **Level 2:** What does milestone achievement measure that final success does not? Expected: partial progress, so a system that gets most of the way is distinguished from one that fails at the start.
-- **Level 3:** How do you check contamination yourself? Expected: compare the benchmark's release date with the model's training cutoff, and withhold a slice of tasks from any tuning set in your own evaluations.
-- **Level 3:** The paper's score is reported without a primary source from the model's vendor. How do you treat it? Expected: as preliminary, and you do not make a production decision on it until an independent run reproduces it.
+- **Level 2:** Por que comparar um sistema de coordenação contra chute aleatório? Expected: se o sistema não consegue bater o aleatório por uma margem ampla, a tarefa pode estar mal formulada, como mostraram os resultados de coordenação multimodal.
+- **Level 2:** O que a conclusão de marcos mede que o sucesso final não mede? Expected: progresso parcial, para que um sistema que chega quase lá seja distinguido de um que falha logo no início.
+- **Level 3:** Como você verifica contaminação por conta própria? Expected: compare a data de lançamento do benchmark com a data de corte de treinamento do modelo e reserve uma fatia de tarefas fora de qualquer conjunto de ajuste nas suas próprias avaliações.
+- **Level 3:** A pontuação do artigo é reportada sem uma fonte primária do fornecedor do modelo. Como você a trata? Expected: como preliminar, e você não toma uma decisão de produção com base nela até que uma execução independente a reproduza.
 
 ## Wrong answers
 
-- "A wide margin on a known benchmark is enough to adopt." Without the split, the baseline, the trials and the cost, the margin is a headline, not evidence.
-- "Multi-agent always helps on coding tasks." The medical and multimodal results show domains where it did not, and the coding gain depends on the split and the scaffolding.
-- "Our internal benchmark is less rigorous than a public one." A public benchmark informs, and only an internal one reflects your production distribution and your cost constraints.
+- "Uma margem ampla em um benchmark conhecido já basta para adotar." Sem o split, a linha de base, as execuções e o custo, a margem é uma manchete, não uma evidência.
+- "Multiagente sempre ajuda em tarefas de programação." Os resultados médicos e multimodais mostram domínios em que não ajudou, e o ganho em programação depende do split e do scaffolding.
+- "Nosso benchmark interno é menos rigoroso que um público." Um benchmark público informa, e apenas um interno reflete a sua distribuição de produção e as suas restrições de custo.
 
 ## Taught in
 
-The [evaluation and coordination benchmarks lesson](../../../phases/16-multi-agent-and-swarms/24-evaluation-coordination-benchmarks/) lists the five benchmark families and the scrutiny checklist.
+A [lição de avaliação e benchmarks de coordenação](../../../phases/16-multi-agent-and-swarms/24-evaluation-coordination-benchmarks/) lista as cinco famílias de benchmarks e o checklist de análise crítica.

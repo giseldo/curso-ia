@@ -1,6 +1,6 @@
 ---
 id: span-kind-client-or-internal
-title: Which agent spans are CLIENT and which are INTERNAL
+title: Quais spans de agente são CLIENT e quais são INTERNAL
 card: production-mlops
 kind: concept
 level: 1
@@ -16,15 +16,15 @@ related: [production-mlops/read-this-span, production-mlops/trace-context-over-s
 updated: 2026-11-03
 ---
 
-You add tracing to an agent. In one run it calls a model API twice, runs two tools inside its own process and sends one request to a tool server on another machine. Which of these operations get a CLIENT span, which get an INTERNAL span, and why does anyone care?
+Você adiciona tracing a um agente. Em uma execução, ele chama uma API de modelo duas vezes, roda duas ferramentas dentro do próprio processo e envia uma requisição para um serviço remoto de ferramentas em outra máquina. Quais dessas operações recebem um span CLIENT, quais recebem um span INTERNAL e por que isso importa?
 
 ## Short answer
 
-A call that leaves the process gets a CLIENT span: the two model API calls and the request to the remote tool server. The agent loop step and a tool that runs in your own process get INTERNAL spans. The kind tells a backend the direction of each call, so it can show which operations left the process and which did not.
+Uma chamada que sai do processo recebe um span CLIENT: as duas chamadas à API do modelo e a requisição ao servidor remoto de ferramentas. A etapa do loop do agente e uma ferramenta que roda no seu próprio processo recebem spans INTERNAL. O kind informa ao backend a direção de cada chamada, para que ele mostre quais operações saíram do processo e quais não saíram.
 
 ## Full answer
 
-### The tree for this run
+### A árvore dessa execução
 
 ```text
 invoke_agent            INTERNAL
@@ -35,37 +35,37 @@ invoke_agent            INTERNAL
  └── chat               CLIENT
 ```
 
-Every span shares one trace id. Each child carries the id of its parent. That is what makes the run one tree instead of six loose records.
+Todo span compartilha um único trace id. Cada filho carrega o id do seu pai. É isso que transforma a execução em uma árvore em vez de seis registros soltos.
 
-### The rule
+### A regra
 
-CLIENT marks a call across a process boundary: a model provider, a tool server, a hosted agent service. INTERNAL marks the agent's own loop steps and any tool that runs in the same process. The conventions apply the same rule to the agent span itself: an agent that runs as a remote service is CLIENT from the caller, and an in-process agent framework is INTERNAL.
+CLIENT marca uma chamada através de uma fronteira de processo: um provedor de modelo, um servidor de ferramentas, um serviço hospedado de agente. INTERNAL marca as próprias etapas do loop do agente e qualquer ferramenta que roda no mesmo processo. As convenções aplicam a mesma regra ao próprio span do agente: um agente que roda como serviço remoto é CLIENT do ponto de vista do chamador, e um framework de agente em processo é INTERNAL.
 
-### The attributes that go with each kind
+### Os atributos que acompanham cada kind
 
-| Span | Attributes |
+| Span | Atributos |
 |---|---|
-| model call | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.response.id` |
-| tool call | `gen_ai.tool.name`, `gen_ai.tool.call.id` |
-| agent run | `gen_ai.agent.name`, `gen_ai.agent.id` |
+| chamada ao modelo | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.response.id` |
+| chamada de ferramenta | `gen_ai.tool.name`, `gen_ai.tool.call.id` |
+| execução do agente | `gen_ai.agent.name`, `gen_ai.agent.id` |
 
-### Why it matters
+### Por que importa
 
-Backends draw a waterfall from the kinds and the parent links. A CLIENT span with no response id cannot be matched to the provider log. A tool span with no parent is an orphan, and you can no longer see which agent step caused the call.
+Os backends desenham um waterfall a partir dos kinds e dos links com o pai. Um span CLIENT sem response id não pode ser associado ao log do provedor. Um span de ferramenta sem pai é um órfão, e você não consegue mais ver qual etapa do agente causou a chamada.
 
 ## Follow-ups
 
-- **Level 1:** What joins the spans into one tree? Expected: one shared trace id, and a parent span id on every child.
-- **Level 2:** The agent calls a hosted agent service instead of a local one. What kind is that span? Expected: CLIENT, because the agent runs in another process.
-- **Level 2:** Which attribute lets a dashboard split cost by provider? Expected: `gen_ai.provider.name`, and multi-provider dashboards break when it is missing.
-- **Level 3:** A sub-agent runs inside the same process. Does it start a new trace? Expected: no. It is a child span under the parent agent span, so the whole run stays in one trace.
+- **Level 1:** O que une os spans em uma única árvore? Expected: um trace id compartilhado e um parent span id em cada filho.
+- **Level 2:** O agente invoca um serviço remoto de agente em vez de um local. Qual é o kind desse span? Expected: CLIENT, porque o agente roda em outro processo.
+- **Level 2:** Qual atributo permite que um painel separe o custo por provedor? Expected: `gen_ai.provider.name`, e painéis multi-provedor quebram quando ele falta.
+- **Level 3:** Um subagente roda dentro do mesmo processo. Ele inicia um novo trace? Expected: não. Ele é um span filho sob o span do agente pai, então a execução inteira fica em um único trace.
 
 ## Wrong answers
 
-- "Every tool call is a CLIENT span." A tool that runs in your process is INTERNAL. Only the call that leaves the process is CLIENT.
-- "The kind is decoration." Backends read the kind to show direction, and the conventions set it per span category.
-- "Start a new trace for each tool call, for isolation." Separate traces lose the parent link, so you cannot see which step caused the call.
+- "Toda chamada de ferramenta é um span CLIENT." Uma ferramenta que roda no seu processo é INTERNAL. Só a chamada que sai do processo é CLIENT.
+- "O kind é apenas decoração." Backends leem o kind para mostrar direção, e as convenções o definem por categoria de span.
+- "Iniciar um novo trace para cada chamada de ferramenta, por isolamento." Traces separados perdem o link com o pai, então não dá para ver qual etapa causou a chamada.
 
 ## Taught in
 
-The [OpenTelemetry GenAI lesson](../../../phases/13-tools-and-protocols/20-opentelemetry-genai/) draws the span hierarchy, and the [conventions lesson](../../../phases/14-agent-engineering/23-otel-genai-conventions/) names the span categories and their kinds.
+A [lição de OpenTelemetry GenAI](../../../phases/13-tools-and-protocols/20-opentelemetry-genai/) desenha a hierarquia de spans, e a [lição de convenções](../../../phases/14-agent-engineering/23-otel-genai-conventions/) nomeia as categorias de span e seus kinds.

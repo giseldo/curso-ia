@@ -1,6 +1,6 @@
 ---
 id: demo-to-product-signals
-title: The signals that a demo has become a product
+title: Sinais de que uma demo virou um produto
 card: system-design
 kind: concept
 level: 1
@@ -16,52 +16,52 @@ related: [system-design/public-demo-controls, system-design/batched-inference-ap
 updated: 2026-11-03
 ---
 
-You built a small web demo of a model for reviewers. Three months later a colleague asks whether it is "production". How do you tell, and what changes when the answer is yes?
+Você construiu uma pequena demo web de um modelo para revisores. Três meses depois um colega pergunta se ela já está em "produção". Como você identifica isso, e o que muda quando a resposta é sim?
 
 ## Short answer
 
-A demo serves known people in short sessions from one process. It has become a product when people outside the team use it every week, when someone asks for an uptime target or reports an outage, when users want to sign in or see history, when the weekly model cost is a budget line, or when the input is covered by a contract or a law. At that point the demo moves onto the production stack with authentication, fallback models, tracing, and cost tracking per user.
+Uma demo atende pessoas conhecidas em sessões curtas a partir de um único processo. Ela virou um produto quando pessoas de fora do time a usam toda semana, quando alguém pede uma meta de disponibilidade ou reporta uma queda, quando usuários querem fazer login ou ver histórico, quando o custo semanal do modelo vira linha de orçamento, ou quando a entrada é coberta por um contrato ou uma lei. Nesse ponto a demo passa para a stack de produção com autenticação, modelos de fallback, tracing e rastreamento de custos por usuário.
 
 ## Full answer
 
-### The five signals
+### Os cinco sinais
 
-- People outside your team use it every week.
-- Someone asks for an uptime target, or reports an outage.
-- Users ask to sign in, save results, or see their history.
-- The weekly model cost is a line in a budget.
-- The input includes data that a contract or a law covers.
+- Pessoas fora do seu time a usam toda semana.
+- Alguém pede uma meta de disponibilidade, ou reporta uma queda.
+- Usuários pedem para fazer login, salvar resultados ou ver o histórico.
+- O custo semanal do modelo é uma linha em um orçamento.
+- A entrada inclui dados que um contrato ou uma lei cobre.
 
-### What changes
+### O que muda
 
-| Property | Demo | Product |
+| Propriedade | Demo | Produto |
 |---|---|---|
-| Users | Known people, short sessions | Unknown people, daily use |
-| State | None | Accounts, history, saved results |
-| Availability | Best effort, one process | A written target, replicas, an on-call owner |
-| Cost control | One daily usage cap | Per-user quotas and billing |
-| Observability | One log record per request | Traces, metrics, and alerts |
+| Usuários | Pessoas conhecidas, sessões curtas | Pessoas desconhecidas, uso diário |
+| Estado | Nenhum | Contas, histórico, resultados salvos |
+| Disponibilidade | Melhor esforço, um processo | Meta escrita, réplicas, responsável de plantão |
+| Controle de custo | Um teto diário de uso | Cotas por usuário e faturamento |
+| Observabilidade | Um registro de log por requisição | Traces, métricas e alertas |
 
-### What the demo already had
+### O que a demo já tinha
 
-A good demo already had the small versions of these controls: an input limit, a per-client rate limit, a daily cap, and a log that keeps the input length and not the text. The product stack adds real authentication at the gateway, a fallback model chain for provider failures, traces across the components, and cost accounting per request and per user. The input limit and the log privacy carry over unchanged.
+Uma boa demo já tinha as versões pequenas desses controles: limite de entrada, rate limit por cliente, teto diário e um log que guarda o tamanho da entrada e não o texto. A stack de produção adiciona autenticação real no gateway, cadeia de fallback de modelos para falhas de provedor, traces entre os componentes e contabilidade de custos por requisição e por usuário. O limite de entrada e a privacidade do log seguem iguais.
 
-### Why the question matters
+### Por que a pergunta importa
 
-The dangerous state is the middle: a demo with product traffic and demo controls. One daily cap does not stop one tenant from using the whole budget, and one process has no replica to take over when it dies.
+O estado perigoso é o meio-termo: uma demo com tráfego de produto e controles de demo. Um único teto diário não impede um tenant de consumir o orçamento inteiro, e um único processo não tem réplica para assumir quando cai.
 
 ## Follow-ups
 
-- **Level 1:** Which single signal is the strongest? Expected: an outage report, because it means someone depends on the demo and expects availability.
-- **Level 2:** The weekly model cost appears in a budget. What control replaces the daily cap? Expected: per-user quotas and billing, so the total is attributed and limited per tenant.
-- **Level 2:** Regulated data starts arriving in the input. What must the log do? Expected: keep no input text and no client address, with a retention period and access control on the records.
+- **Level 1:** Qual sinal isolado é o mais forte? Expected: um relato de queda, porque significa que alguém depende da demo e espera disponibilidade.
+- **Level 2:** O gasto por semana com o modelo aparece em um orçamento. Qual controle substitui o teto diário? Expected: cotas por usuário e faturamento, para que o total seja atribuído e limitado por tenant.
+- **Level 2:** Dados regulados começam a chegar na entrada. O que o log precisa fazer? Expected: não guardar texto de entrada nem endereço de cliente, com prazo de retenção e controle de acesso nos registros.
 
 ## Wrong answers
 
-- "It is production when it runs on a server instead of a laptop." Where it runs does not decide; who depends on it does.
-- "Add a disclaimer that it is a demo." A disclaimer does not stop traffic, cost or outages.
-- "Keep the demo and build the product separately later." The signals mean the demo already carries product risk now.
+- "É produção quando roda em um servidor em vez de um notebook." Onde roda não decide; quem depende dela decide.
+- "Adicione um aviso de que é uma demo." Um aviso não para tráfego, custo ou quedas.
+- "Mantenha a demo e construa o produto separado depois." Os sinais significam que a demo já carrega risco de produto agora.
 
 ## Taught in
 
-The [model demo interfaces lesson](../../../phases/17-infrastructure-and-production/29-model-demo-interfaces/) lists the signals and the demo-to-product table, and the [production LLM application lesson](../../../phases/11-llm-engineering/13-production-app/) describes the stack the demo moves onto.
+A [lição de interfaces de demo de modelo](../../../phases/17-infrastructure-and-production/29-model-demo-interfaces/) lista os sinais e a tabela demo-para-produto, e a [lição de aplicação LLM em produção](../../../phases/11-llm-engineering/13-production-app/) descreve a stack para a qual a demo migra.

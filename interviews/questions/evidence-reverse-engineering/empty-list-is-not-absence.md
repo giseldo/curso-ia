@@ -1,6 +1,6 @@
 ---
 id: empty-list-is-not-absence
-title: callers is empty and coverage says complete
+title: callers está vazio e coverage diz complete
 card: evidence-reverse-engineering
 kind: concept
 level: 1
@@ -16,39 +16,39 @@ related: [evidence-reverse-engineering/observed-derived-inferred]
 updated: 2026-11-03
 ---
 
-In the record, the dossier for the function `_grade` lists `callers: []` and `callees: []`, and its `relationship_coverage.status` reads `complete`. The agent writes "nothing calls grade". What does the record support, and what would make the agent's sentence true?
+No registro, o dossiê da função `_grade` lista `callers: []` e `callees: []`, e seu `relationship_coverage.status` lê `complete`. O agente escreve "nada chama grade". O que o registro sustenta, e o que tornaria a frase do agente verdadeira?
 
 ## Short answer
 
-`complete` means the engine returned every resolved call reference without a known read limit; the diagnostic beside it says that unresolved computed or indirect calls remain unknown. The one incoming reference is a `DATA` reference from the function starts table, not a call instruction, so the record supports "no resolved call instruction targets this function in this build". The design rule is that missing coverage is unknown, not absence, and the agent's sentence needs either a run or an argument that covers indirect calls, so the honest move is to record a residual unknown with the probe that would close it.
+`complete` significa que o motor retornou todas as referências de chamada resolvidas sem um limite de leitura conhecido; o diagnóstico ao lado diz que chamadas computadas ou indiretas não resolvidas permanecem desconhecidas. O único apontamento de entrada é uma referência `DATA` da tabela de inícios de função, não uma instrução de chamada, portanto o registro sustenta "nenhuma instrução de chamada resolvida tem esta função como alvo neste build". A regra de design é que cobertura ausente é unknown, não ausência, e a frase do agente precisa de uma execução ou de um argumento que cubra chamadas indiretas, logo a atitude honesta é registrar uma incógnita residual com a sonda que a fecharia.
 
 ## Full answer
 
-### Three values and a null
+### Três valores e um null
 
-`relationship_coverage` states how complete the caller and callee sets are: `complete`, `partial` with its limitations and the limited direction, or `unknown` with a reason, and `null` for an operation that reports no call relationships. Provider caveats stay in `limitations` and do not make the coverage partial. One part of a dossier does declare its coverage in numbers: the value flow reports whether it was truncated and how many operations, inputs and edges it omitted. A zero there is a count the tool stands behind; an empty array elsewhere is a count with no such statement.
+`relationship_coverage` declara quão completos estão os conjuntos de callers e callees: `complete`, `partial` com suas limitações e a direção limitada, ou `unknown` com um motivo, e `null` para uma operação que não relata relações de chamada. Ressalvas do provedor permanecem em `limitations` e não tornam a cobertura parcial. Uma parte de um dossiê declara sua cobertura em números: o fluxo de valores relata se foi truncado e quantas operações, entradas e arestas omitiu. Um zero ali é uma contagem pela qual a ferramenta se responsabiliza; um array vazio em outro lugar é uma contagem sem essa declaração.
 
-### The same lesson in two other empty lists
+### A mesma lição em outras duas listas vazias
 
-A bundle comparison across two builds lists ten records that are in one bundle only and classifies every one as `unknown` with the kind `unresolved_branch`, because a bundle has no marker that says it is complete. A summary view of a six-file application reports `semantic_unknowns: 118` and marks its coverage `unknown`. Each one proves that nothing was observed, never that nothing exists.
+Uma comparação de pacotes entre dois builds lista dez registros que estão em apenas um pacote e classifica cada um como `unknown` com o tipo `unresolved_branch`, porque um pacote não tem marcador que diga que está completo. Uma visão resumida de uma aplicação de seis arquivos relata `semantic_unknowns: 118` e marca sua cobertura como `unknown`. Cada uma prova que nada foi observado, nunca que nada existe.
 
-### The record for what is still open
+### O registro para o que ainda está aberto
 
-A residual unknown is a durable record with an `unk_` id, a revision chain, a status and the evidence that would close it. The id is a hash of the domain, the question with whitespace collapsed, and the scope digest of the target, so two analysts who ask the same question about the same file get the same id, and a second `record_unknown` answers `already-exists`. Every change is a new revision that names the digest of the one before, each mutation is itself an evidence record with authority `analyst-inference`, and only an observed record of the required authority can mark a resolution `verified`. The unknown for this dossier asks whether anything calls `_grade` at run time, and its probe is a run or a read of the computed targets.
+Uma incógnita residual é um registro durável com um id `unk_`, uma cadeia de revisões, um status e a evidência que a fecharia. O id é um hash do domínio, da pergunta com espaços colapsados e do digest de escopo do alvo, então dois analistas que fazem a mesma pergunta sobre o mesmo arquivo obtêm o mesmo id, e um segundo `record_unknown` responde `already-exists`. Cada alteração é uma nova revisão que nomeia o digest da anterior, cada mutação é em si um registro de evidência com autoridade `analyst-inference`, e apenas um registro observado da autoridade exigida pode marcar uma resolução como `verified`. A incógnita para este dossiê pergunta se algo chama `_grade` em tempo de execução, e sua sonda é uma execução ou uma leitura dos alvos computados.
 
 ## Follow-ups
 
-- **Level 1:** The dossier does list a single incoming reference. What is it? Expected: a `DATA` reference from the function starts entry, which the unwinder and crash reporter use, not a branch instruction.
-- **Level 2:** Why does a zero in the value-flow counts carry more weight than an empty callers array? Expected: the count is a declared statement about truncation that the tool stands behind, while the array has no completeness statement beyond resolved references.
-- **Level 2:** How do you write the open question down so it survives the session? Expected: `record_unknown` with the question, the required authority and confidence, and a recommended probe; the id derives from the question.
-- **Level 3:** Two analysts update the same unknown. What stops the second from overwriting the first? Expected: `update_unknown` takes `expected_revision` and answers `revision-conflict` when it is stale, so the second rereads the head and decides again.
+- **Level 1:** O dossiê lista uma única referência de entrada. O que ela é? Expected: uma referência `DATA` da entrada de inícios de função, que o unwinder e o relator de crashes usam, não uma instrução de desvio.
+- **Level 2:** Por que um zero nas contagens de fluxo de valores tem mais peso que um array callers vazio? Expected: a contagem é uma declaração explícita sobre truncamento pela qual a ferramenta se responsabiliza, enquanto o array não tem declaração de completude além das referências resolvidas.
+- **Level 2:** Como você registra a pergunta aberta para que ela sobreviva à sessão? Expected: `record_unknown` com a pergunta, a autoridade e confiança exigidas e uma sonda recomendada; o id deriva da pergunta.
+- **Level 3:** Dois analistas atualizam a mesma incógnita. O que impede o segundo de sobrescrever o primeiro? Expected: `update_unknown` recebe `expected_revision` e responde `revision-conflict` quando está obsoleto, então o segundo relê a cabeça e decide novamente.
 
 ## Wrong answers
 
-- "`complete` means every call that can happen." It means every resolved reference was returned; indirect and computed calls stay unknown.
-- "An empty list means none." It means none observed; the design rule says missing coverage is unknown.
-- "Close the unknown with a sentence in the report." A resolution needs evidence ids of the required confidence and authority, never prose.
+- "`complete` significa toda chamada que pode acontecer." Significa que toda referência resolvida foi retornada; chamadas indiretas e computadas permanecem desconhecidas.
+- "Uma lista vazia significa nenhuma." Significa nenhuma observada; a regra de design diz que cobertura ausente é unknown.
+- "Feche a incógnita com uma frase no relatório." Uma resolução precisa de ids de evidência com a confiança e autoridade exigidas, nunca prosa.
 
 ## Taught in
 
-The [coverage section](../../../manuals/reverse-engineering-101/sections/5-2-residual-unknowns-and-coverage.md) defines the field and the unknown record, the [agent investigation section](../../../manuals/reverse-engineering-101/sections/8-2-an-agent-investigation.md) shows the `DATA` reference trap, and the [evidence lesson](../../../phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns/) builds the revision chain.
+A [seção de cobertura](../../../manuals/reverse-engineering-101/sections/5-2-residual-unknowns-and-coverage.md) define o campo e o registro de incógnita, a [seção de investigação do agente](../../../manuals/reverse-engineering-101/sections/8-2-an-agent-investigation.md) mostra a armadilha da referência `DATA`, e a [lição de evidência](../../../phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns/) constrói a cadeia de revisões.

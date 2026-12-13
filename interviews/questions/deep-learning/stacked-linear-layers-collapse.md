@@ -1,6 +1,6 @@
 ---
 id: stacked-linear-layers-collapse
-title: Ten layers with no activation are one layer
+title: Dez camadas sem ativação são uma única camada
 card: deep-learning
 kind: concept
 level: 1
@@ -16,48 +16,48 @@ related: [deep-learning/xor-needs-a-hidden-layer, deep-learning/sigmoid-gradient
 updated: 2026-11-03
 ---
 
-A junior engineer removes every activation function from a 10 layer network to make it faster and reports that training still runs and the loss still falls. What did they build, and why will it fail on XOR or on a spiral dataset?
+Um engenheiro júnior remove todas as funções de ativação de uma rede de 10 camadas para deixá-la mais rápida e relata que o treino ainda roda e a loss ainda cai. O que ele construiu, e por que vai falhar em XOR ou em um dataset em espiral?
 
 ## Short answer
 
-Two linear layers compose into one: W2 (W1 x + b1) + b2 equals (W2 W1) x + (W2 b1 + b2), which is a single matrix and a single bias. Ten linear layers are one linear layer with extra parameters and the same decision boundary, a hyperplane. XOR and a spiral need a curved boundary, so the network cannot fit them at any width or depth.
+Duas camadas lineares se compõem em uma: W2 (W1 x + b1) + b2 é igual a (W2 W1) x + (W2 b1 + b2), que é uma única matriz e um único viés. Dez camadas lineares são uma camada linear com parâmetros extras e a mesma fronteira de decisão, um hiperplano. XOR e uma espiral precisam de uma fronteira curva, portanto a rede não consegue ajustá-los em nenhuma largura ou profundidade.
 
 ## Full answer
 
-### The substitution
+### A substituição
 
 ```text
 h = W1 x + b1
 y = W2 h + b2 = W2 W1 x + W2 b1 + b2 = A x + c
 ```
 
-Matrix products compose, so a stack of linear maps is one linear map. Repeat the substitution and ten layers fold into one matrix A and one vector c. Depth without a nonlinearity is an illusion: the model has the capacity of a single linear layer, it only costs more to run.
+Produtos matriciais se compõem, logo uma pilha de mapas lineares é um único mapa linear. Repita a substituição e dez camadas colapsam em uma matriz A e um vetor c. Profundidade sem não-linearidade é uma ilusão: o modelo tem a capacidade de uma única camada linear, apenas custa mais caro para rodar.
 
-### What an activation changes
+### O que uma ativação muda
 
-Insert a nonlinear function g between the layers, so that h = g(W1 x + b1). The substitution fails, because W2 g(W1 x + b1) + b2 does not reduce to A x + c. Each extra layer with an activation adds representational capacity. That is what lets a network bend its boundary around a spiral or separate the XOR points.
+Insira uma função não linear g entre as camadas, de modo que h = g(W1 x + b1). A substituição falha, porque W2 g(W1 x + b1) + b2 não se reduz a A x + c. Cada camada extra com uma ativação adiciona capacidade representacional. É isso que permite a uma rede curvar sua fronteira ao redor de uma espiral ou separar os pontos do XOR.
 
-### What to add back
+### O que colocar de volta
 
-The lesson's defaults: ReLU for a plain MLP or a CNN, GELU for a transformer, tanh inside recurrent cells. The output layer is the one place a missing activation is correct: a regression head emits any real number, a binary head uses a sigmoid, and a multi-class head uses a softmax.
+Os padrões da lição: ReLU para um MLP simples ou uma CNN, GELU para um transformer, tanh dentro de células recorrentes. A camada de saída é o único lugar em que uma ativação ausente é correta: uma cabeça de regressão emite qualquer número real, uma cabeça binária usa sigmoide e uma cabeça multiclasse usa softmax.
 
-### Why the loss still fell
+### Por que a loss ainda caiu
 
-A stack of linear layers only finds the best linear fit to the data. On XOR or a spiral that fit is close to chance, but it is better than random weights, so the loss moves. A falling loss is not evidence that the model can represent the target.
+Uma pilha de camadas lineares apenas encontra o melhor ajuste linear aos dados. Em XOR ou em uma espiral esse ajuste fica perto do acaso, mas é melhor que pesos aleatórios, então a loss se move. Uma loss em queda não é evidência de que o modelo consegue representar o alvo.
 
 ## Follow-ups
 
-- **Level 1:** Which layer is allowed to have no activation? Expected: the output layer of a regression model, which must produce any real number.
-- **Level 2:** Does the deep linear network train faster than one layer? Expected: no; it computes the same function with more parameters and more matrix multiplies.
-- **Level 2:** Which activation would you add back for a plain MLP and for a transformer? Expected: ReLU for the MLP and GELU for the transformer.
-- **Level 3:** Why is the collapse not a proof that depth is useless? Expected: with a nonlinearity between layers the substitution fails and each layer adds capacity; deep networks fit the same functions with fewer parameters than wide shallow ones.
+- **Level 1:** Qual camada tem permissão para não ter ativação? Expected: a camada de saída de um modelo de regressão, que deve produzir qualquer número real.
+- **Level 2:** A rede linear profunda treina mais rápido que uma camada? Expected: não; ela computa a mesma função com mais parâmetros e mais multiplicações matriciais.
+- **Level 2:** Qual ativação você colocaria de volta para um MLP simples e para um transformer? Expected: ReLU para o MLP e GELU para o transformer.
+- **Level 3:** Por que o colapso não é prova de que profundidade é inútil? Expected: com uma não-linearidade entre camadas a substituição falha e cada camada adiciona capacidade; redes profundas ajustam as mesmas funções com menos parâmetros do que redes rasas e largas.
 
 ## Wrong answers
 
-- "Ten layers are deeper, so they represent more." Without a nonlinearity the product of the matrices is one matrix; depth adds nothing.
-- "The biases make it nonlinear." A bias shifts the hyperplane; it does not bend it.
-- "The loss went down, so it is learning fine." It learns the best linear fit, which for XOR or a spiral is near chance.
+- "Dez camadas são mais profundas, então representam mais." Sem uma não-linearidade o produto das matrizes é uma matriz; profundidade não acrescenta nada.
+- "Os vieses tornam a rede não linear." Um viés desloca o hiperplano; ele não o curva.
+- "A loss caiu, então está aprendendo bem." Ela aprende o melhor ajuste linear, que para XOR ou uma espiral fica perto do acaso.
 
 ## Taught in
 
-The [activation functions lesson](../../../phases/03-deep-learning-core/04-activation-functions/) proves the collapse and gives the default activation for each architecture.
+A [lição de funções de ativação](../../../phases/03-deep-learning-core/04-activation-functions/) prova o colapso e dá a ativação padrão para cada arquitetura.

@@ -1,6 +1,6 @@
 ---
 id: prototype-became-production
-title: A prototype that quietly acquired real users
+title: Um protótipo que ganhou usuários reais em silêncio
 card: behavioral
 kind: debug
 level: 3
@@ -16,52 +16,52 @@ related: [behavioral/smallest-slice-that-decides, behavioral/decision-brief-afte
 updated: 2026-11-03
 ---
 
-You discover that a weekend prototype you shared internally is now used every day by another team, with production data, and someone just reported an outage to you. Walk me through what went wrong before this moment and what you do in the first week.
+Você descobre que um protótipo de fim de semana que compartilhou internamente agora é usado todo dia por outro time, com dados de produção, e alguém acabou de reportar uma queda para você. Explique o que deu errado antes desse momento e o que você faz na primeira semana.
 
 ## Short answer
 
-The system drifted across stages. It gained users, data and authority without gaining ownership, and nothing in the system itself marked it as a prototype. In the first week I make the stage observable in configuration, access control, telemetry and documentation, cut the production data path until a named owner accepts it, and decide with that team whether the right next stage is a bounded pilot or a stop.
+O sistema derivou entre estágios. Ele ganhou usuários, dados e autoridade sem ganhar dono, e nada no próprio sistema o marcava como protótipo. Na primeira semana eu torno o estágio observável em configuração, controle de acesso, telemetria e documentação, corto o caminho de dados de produção até que um dono nomeado o assuma, e decido com esse time se o próximo estágio certo é um piloto delimitado ou encerramento.
 
 ## Full answer
 
-### Three stages ask three questions
+### Três estágios fazem três perguntas
 
-| Stage | Primary question |
+| Estágio | Pergunta principal |
 |---|---|
-| Prototype | Can this mechanism produce the evidence at all? |
-| Pilot | Does it work safely with a bounded real audience and real conditions? |
-| Production | Can we own it continuously at the promised reliability and risk level? |
+| Protótipo | Esse mecanismo consegue sequer produzir a evidência? |
+| Piloto | Ele funciona com segurança com público real delimitado e condições reais? |
+| Produção | Conseguimos mantê-lo continuamente no nível prometido de confiabilidade e risco? |
 
-These are learning environments, not levels of polish. A prototype can be technically complete and still be disposable. Production begins when the organization accepts ongoing responsibility.
+Esses são ambientes de aprendizado, não níveis de acabamento. Um protótipo pode estar tecnicamente completo e ainda ser descartável. Produção começa quando a organização aceita responsabilidade contínua.
 
-### What went wrong
+### O que deu errado
 
-The prototype was built for one question and had no false operational guarantees, which was right. The failure was stage drift: it acquired an audience, real data and the authority to affect another team's work, and nobody acquired ownership. A warning banner would not have prevented this. The stage has to be enforced by the system: a configuration flag that blocks production data, access control that limits the audience, telemetry that shows who uses it, and documentation that says what it is.
+O protótipo foi construído para uma pergunta e não tinha garantias operacionais falsas, o que estava certo. A falha foi deriva de estágio: ele adquiriu público, dados reais e autoridade para afetar o trabalho de outro time, e ninguém adquiriu posse. Um aviso em banner não teria impedido isso. O estágio precisa ser imposto pelo sistema: uma flag de configuração que bloqueia dados de produção, controle de acesso que limita o público, telemetria que mostra quem usa e documentação que diz o que ele é.
 
-### The first week
+### A primeira semana
 
-1. Stop the bleeding: block the production data path with a technical control, not a message.
-2. Name the stage in the system so anyone can see it.
-3. Meet the other team with the pilot requirements: a named audience, a human owner, bounded duration and authority, audit and rollback, outcome and guardrail thresholds, and exit criteria for expand, revise or stop.
-4. Decide. If no one will own it, the honest outcome is a stop, and the evidence it produced still counts.
+1. Pare o sangramento: bloqueie o caminho de dados de produção com um controle técnico, não uma mensagem.
+2. Nomeie o estágio no sistema para que qualquer pessoa possa vê-lo.
+3. Reúna-se com o outro time com os requisitos de piloto: público nomeado, dono humano, duração e autoridade delimitadas, auditoria e rollback, limiares de resultado e guardrail e critérios de saída para expandir, revisar ou parar.
+4. Decida. Se ninguém assumir a posse, o desfecho honesto é parar, e a evidência produzida continua valendo.
 
-### What production would require
+### O que produção exigiria
 
-A service level objective, on-call and incident ownership, security and privacy review, cost and capacity controls, rollback and recovery, continuous monitoring, and a retirement path. Deployment is not production. Ownership is.
+Um objetivo de nível de serviço, posse de plantão e incidentes, revisão de segurança e privacidade, controles de custo e capacidade, rollback e recuperação, monitoramento contínuo e caminho de desativação. Deploy não é produção. Posse é.
 
 ## Follow-ups
 
-- **Level 3:** The other team says the outage shows the tool is valuable. How do you answer? Expected: value is a reason to run a bounded pilot with an owner, not a reason to keep an unowned system on production data.
-- **Level 3:** Which technical control would have prevented the drift? Expected: a configuration or access control that refuses production data unless the stage is set to pilot or production by an owner.
-- **Level 4:** What is the first operational responsibility that makes a build production? Expected: someone accepts an on-call or incident ownership commitment; before that, the system has users but no owner.
-- **Level 4:** The team wants to skip the pilot and go straight to production. What evidence would justify that? Expected: low consequence, operational readiness, and measured outcome and guardrail results from a bounded real audience.
+- **Level 3:** O outro time diz que a queda mostra que a ferramenta é valiosa. Como você responde? Expected: valor é motivo para rodar um piloto delimitado com dono, não motivo para manter um sistema sem dono em dados de produção.
+- **Level 3:** Qual controle técnico teria evitado a deriva? Expected: uma configuração ou controle de acesso que recusa dados de produção a menos que o estágio seja definido como piloto ou produção por um dono.
+- **Level 4:** Qual é a primeira responsabilidade operacional que torna uma entrega produção? Expected: alguém aceita o compromisso de plantão ou posse de incidentes; antes disso, o sistema tem usuários, mas não tem dono.
+- **Level 4:** O time quer pular o piloto e ir direto para produção. Qual evidência justificaria isso? Expected: baixa consequência, prontidão operacional e resultados medidos de desfecho e guardrail com um público real delimitado.
 
 ## Wrong answers
 
-- "Add a banner that says prototype." A banner does not stop data, users or authority from flowing in.
-- "Harden the prototype into the product since people already use it." Prototype code earned another stage only if the evidence says so; usage is not that evidence.
-- "Shut it down with no discussion." The evidence it produced is real; the decision owner needs options, not a surprise.
+- "Adicione um banner dizendo protótipo." Um banner não impede dados, usuários ou autoridade de entrarem.
+- "Endureça o protótipo para virar produto já que as pessoas já usam." Código de protótipo só conquista outro estágio se a evidência disser; uso não é essa evidência.
+- "Desligue sem conversar." A evidência produzida é real; o dono da decisão precisa de opções, não de uma surpresa.
 
 ## Taught in
 
-The [prototype, pilot or production lesson](../../../phases/14-agent-engineering/53-prototype-pilot-or-production/) gives the three stage questions, the pilot requirements and the stage drift controls.
+A [lição de protótipo, piloto ou produção](../../../phases/14-agent-engineering/53-prototype-pilot-or-production/) traz as três perguntas de estágio, os requisitos de piloto e os controles contra deriva de estágio.

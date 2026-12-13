@@ -1,6 +1,6 @@
 ---
 id: agent-decides-alone
-title: Decide which choices an agent may make alone
+title: Decida quais escolhas um agente faz sozinho
 card: behavioral
 kind: tradeoff
 level: 4
@@ -16,51 +16,51 @@ related: [behavioral/locked-bounded-delegated, behavioral/split-that-only-looks-
 updated: 2026-11-03
 ---
 
-Your organization wants to let coding agents merge changes without a human in the loop for a class of tasks. You are asked to write the policy that says which decisions an agent may make on its own. How do you draw that line, and how does it move over time?
+Sua organização quer deixar agentes de código fazerem merge de mudanças sem um humano no loop para uma classe de tarefas. Pediram para você escrever a política que diz quais decisões um agente pode tomar por conta própria. Como você traça essa linha, e como ela se move ao longo do tempo?
 
 ## Short answer
 
-The line follows consequence and reversibility, not task difficulty. A human keeps the choices that change public behavior, risk, authority or irreversible cost; an agent owns bounded investigation, implementation, verification and review. I express that as locked, bounded and delegated decisions in each task contract, and I widen the delegated set only where evidence and rollback are strong, which is calibrated autonomy rather than a fixed switch.
+A linha segue consequência e reversibilidade, não dificuldade da tarefa. Um humano mantém as escolhas que alteram comportamento público, risco, autoridade ou custo irreversível; um agente assume investigação delimitada, implementação, verificação e revisão. Expresso isso como decisões travadas, delimitadas e delegadas em cada contrato de tarefa, e só amplio o conjunto delegado onde evidência e rollback são fortes, o que é autonomia calibrada em vez de uma chave fixa.
 
 ## Full answer
 
-### Calibrated autonomy
+### Autonomia calibrada
 
-The system grants freedom where evidence and rollback are strong and requires a checkpoint where consequence is high. That is a property of each decision, so the policy is written per decision class, not per task or per model.
+O sistema concede liberdade onde evidência e rollback são fortes e exige um checkpoint onde a consequência é alta. Essa é uma propriedade de cada decisão, então a política é escrita por classe de decisão, não por tarefa ou por modelo.
 
-### Human-owned and agent-owned
+### Do humano e do agente
 
-| Human keeps | Agent may own |
+| Humano mantém | Agente pode assumir |
 |---|---|
-| Changes to public behavior or compatibility | Local structure, names, reversible refactors |
-| Changes to risk or safety posture | Bounded investigation that returns a fact table |
-| Grants of authority or access | Implementation inside exclusive paths with proof |
-| Irreversible cost: migrations, deletions, spend | Verification and read-only review of finished artifacts |
+| Mudanças em comportamento público ou compatibilidade | Estrutura local, nomes, refatorações reversíveis |
+| Mudanças na postura de risco ou segurança | Investigação delimitada que retorna uma tabela de fatos |
+| Concessões de autoridade ou acesso | Implementação dentro de caminhos exclusivos com prova |
+| Custo irreversível: migrações, exclusões, gasto | Verificação e revisão somente leitura de artefatos prontos |
 
-### The three modes make it executable
+### Os três modos tornam executável
 
-Each decision in a task contract is locked, bounded or delegated. Locked decisions carry a human checkpoint. Bounded decisions state the limits, such as a dependency allowlist or a retry range, and the agent proposes inside them. Delegated decisions require the agent to explain the choice and prove the result. The mode is chosen from consequence and reversibility, and the reason is recorded so a later team can revise it.
+Cada decisão em um contrato de tarefa é travada, delimitada ou delegada. Decisões travadas carregam um checkpoint humano. Decisões delimitadas declaram os limites, como uma allowlist de dependências ou uma faixa de retentativas, e o agente propõe dentro deles. Decisões delegadas exigem que o agente explique a escolha e prove o resultado. O modo é escolhido pela consequência e reversibilidade, e o motivo fica registrado para que um time futuro possa revisá-lo.
 
-### How the line moves
+### Como a linha se move
 
-Autonomy expands on evidence. When a class of delegated decisions has a strong proof layer, a clean rollback and a window without incidents, a bounded decision can become delegated. When an incident shows a missing control, the move goes the other way until the control exists. The policy itself is a control with an owner and a review date.
+A autonomia expande com evidência. Quando uma classe de decisões delegadas tem uma camada forte de prova, rollback limpo e uma janela sem incidentes, uma decisão delimitada pode virar delegada. Quando um incidente mostra um controle ausente, o movimento vai na direção contrária até o controle existir. A própria política é um controle com dono e data de revisão.
 
-### What never moves
+### O que nunca se move
 
-Proof must match the claim. A unit test does not prove a public interface path, and an agent's summary does not replace reading the proof output. The integrator reads the proof, not the story.
+A prova precisa corresponder à afirmação. Um teste unitário não prova um caminho de interface pública, e o resumo de um agente não substitui ler a saída da prova. O integrador lê a prova, não a história.
 
 ## Follow-ups
 
-- **Level 3:** An agent proposes a dependency outside the allowlist with a good argument. What happens? Expected: the bounded decision escalates to a human; the argument is input to the decision, not a permission.
-- **Level 4:** How do you widen autonomy for a decision class safely? Expected: show the proof layer, the rollback and an incident-free window for that class, then change the mode and record the evidence and the reviewer.
-- **Level 4:** What evidence would make you narrow autonomy again? Expected: an incident that a lower-level control did not catch, which shows the proof layer was weaker than the policy assumed.
+- **Level 3:** Um agente propõe uma dependência fora da allowlist com um bom argumento. O que acontece? Expected: a decisão delimitada escala para um humano; o argumento é insumo para a decisão, não uma permissão.
+- **Level 4:** Como você amplia a autonomia para uma classe de decisão com segurança? Expected: mostre a camada de prova, o rollback e uma janela sem incidentes para aquela classe, depois mude o modo e registre a evidência e o revisor.
+- **Level 4:** Qual evidência faria você estreitar a autonomia de novo? Expected: um incidente que um controle de nível inferior não pegou, o que mostra que a camada de prova era mais fraca do que a política assumia.
 
 ## Wrong answers
 
-- "Let the agent decide easy tasks and keep the hard ones." Difficulty is not the axis; a trivial deletion can be irreversible and a hard refactor can be reversible.
-- "Autonomy is a single setting per team." Each decision class has its own consequence and reversibility, so one switch is wrong in both directions.
-- "A passing test suite is enough to merge anything." The suite proves local contracts; public behavior, authority and irreversible cost need their own proof and a human checkpoint.
+- "Deixe o agente decidir tarefas fáceis e fique com as difíceis." Dificuldade não é o eixo; uma exclusão trivial pode ser irreversível e uma refatoração difícil pode ser reversível.
+- "Autonomia é uma configuração única por time." Cada classe de decisão tem sua própria consequência e reversibilidade, então uma chave única erra nos dois sentidos.
+- "Uma suíte de testes passando basta para fazer merge de qualquer coisa." A suíte prova contratos locais; comportamento público, autoridade e custo irreversível precisam de prova própria e checkpoint humano.
 
 ## Taught in
 
-The [delegation lesson](../../../phases/14-agent-engineering/45-delegate-with-isolation/) defines calibrated autonomy and the [specification lesson](../../../phases/14-agent-engineering/51-write-specifications-that-preserve-judgment/) gives the three decision modes.
+A [lição de delegação](../../../phases/14-agent-engineering/45-delegate-with-isolation/) define autonomia calibrada e a [lição de especificação](../../../phases/14-agent-engineering/51-write-specifications-that-preserve-judgment/) traz os três modos de decisão.

@@ -1,6 +1,6 @@
 ---
 id: logprob-gap-at-step-zero
-title: A step-0 gap several times the healthy range
+title: Uma lacuna no passo 0 várias vezes acima da faixa saudável
 card: post-training
 kind: debug
 level: 3
@@ -16,19 +16,19 @@ related: [post-training/grpo-groups-teach-nothing]
 updated: 2026-11-03
 ---
 
-You start a GRPO run with a new model checkpoint. At step 0, the metric that compares the trainer's log-probabilities with the rollout engine's reads several times higher than on your earlier runs with the same model family. A colleague suggests turning on the engine's deterministic mode to close it. What do you do?
+Você inicia uma execução de GRPO com um novo checkpoint de modelo. No passo 0, a métrica que compara as log-probabilidades do treinador com as do motor de rollout marca várias vezes acima das suas execuções anteriores com a mesma família de modelos. Um colega sugere ligar o modo determinístico do motor para fechá-la. O que você faz?
 
 ## Short answer
 
-Stop the run before it trains on wrong numbers. At step 0 both sides hold the same weights, so a value far above your healthy range means the two sides do not compute the same model: a wrong checkpoint path on one side, or a format that one side reads differently. Deterministic inference does not help; in the manual's runs it left the gap unchanged at about 0.015 and made the engine repeat itself, which is a different property. Fix the setup, then compare the step-0 value with the range of your healthy runs.
+Pare a execução antes que ela treine em números errados. No passo 0 ambos os lados mantêm os mesmos pesos, então um valor muito acima da sua faixa saudável significa que os dois lados não calculam o mesmo modelo: um caminho de checkpoint errado em um lado, ou um formato que um lado lê diferente. Inferência determinística não ajuda; nas execuções do manual ela deixou a lacuna inalterada em cerca de 0.015 e fez o motor se repetir, o que é outra propriedade. Corrija a configuração, depois compare o valor do passo 0 com a faixa das suas execuções saudáveis.
 
 ## Full answer
 
-### What step 0 proves
+### O que o passo 0 prova
 
-No training has happened yet. The trainer scores the sampled tokens with the weights the engine used, so every difference comes from the setup. Two values must be exactly 0 at step 0: `train/ppo_kl`, the KL between the trainer's old and new probabilities, and `train/pg_clipfrac`, the share of clipped tokens. The gap itself, `train/train_rollout_logprob_abs_diff`, is never 0 outside the bit-exact mode, because the two sides run different kernels. It must still sit inside your range.
+Nenhum treino aconteceu ainda. O treinador pontua os tokens amostrados com os pesos que o motor usou, então toda diferença vem da configuração. Dois valores precisam ser exatamente 0 no passo 0: `train/ppo_kl`, a KL entre as probabilidades antiga e nova do treinador, e `train/pg_clipfrac`, a parcela de tokens cortados. A lacuna em si, `train/train_rollout_logprob_abs_diff`, nunca é 0 fora do modo exato em bits, porque os dois lados rodam kernels diferentes. Ela ainda precisa ficar dentro da sua faixa.
 
-### The ranges in the manual
+### As faixas no manual
 
 | Setup | Gap at step 0 |
 |---|---|
@@ -36,36 +36,36 @@ No training has happened yet. The trainer scores the sampled tokens with the wei
 | Qwen3-0.6B, top-p 0.95 and top-k 64 | 0.0136 |
 | Qwen3-1.7B | 0.0109 |
 
-The gap depends on the model and the sampler, so build the range from your own seeds. A value several times the range points at the model, not at the kernels.
+A lacuna depende do modelo e do sampler, então construa a faixa a partir das suas próprias seeds. Um número muito superior ao intervalo esperado aponta para o modelo, não para os kernels.
 
-### Why deterministic mode is the wrong tool
+### Por que a inferência determinística não resolve
 
-Deterministic inference makes the engine give the same result for a request, whatever the batch around it. In four 12-step runs with one seed, the median gap was 0.01526 with the default engine and 0.01518, 0.01520 and 0.01515 with deterministic kernels on two attention backends. Two deterministic runs repeated the step-0 gap to six decimal places, 0.015404. So the mode buys repeatability, not agreement, and it cost 40 to 45 percent more rollout time on clean steps.
+A inferência determinística faz o motor dar o mesmo resultado para uma requisição, qualquer que seja o batch ao redor dela. Em quatro execuções de 12 passos com uma seed, a lacuna mediana foi 0.01526 com o motor padrão e 0.01518, 0.01520 e 0.01515 com kernels determinísticos em dois backends de atenção. Duas execuções determinísticas repetiram a lacuna do passo 0 até seis casas decimais, 0.015404. Então o modo compra repetibilidade, não concordância, e custou de 40 a 45 por cento a mais de tempo de rollout em passos limpos.
 
-### The checks, in order
+### As verificações, em ordem
 
-1. The checkpoint paths of both sides. With the trainer the manual uses, both sides load from one argument; a split layout or a low-precision engine loads two files, and they must hold the same model.
-2. The model format: a conversion step that one side applies and the other does not.
-3. The weight equality check on a two-step run after the first update, with the quantization tolerance on when the engine runs in low precision.
-4. The sampler. A top-p or top-k setting on one run and not on the other moves the gap, as the table shows.
+1. Os caminhos de checkpoint de ambos os lados. Com o treinador que o manual usa, ambos os lados carregam de um único argumento; um layout separado ou um motor de baixa precisão carrega dois arquivos, e eles precisam conter o mesmo modelo.
+2. O formato do modelo: uma etapa de conversão que um lado aplica e o outro não.
+3. A verificação de igualdade de pesos em uma execução de dois passos após a primeira atualização, com a tolerância de quantização ligada quando o motor roda em baixa precisão.
+4. O sampler. Uma configuração de top-p ou top-k em uma execução e não na outra desloca a lacuna, como a tabela mostra.
 
-### What a healthy gap does over a run
+### O que uma lacuna saudável faz ao longo de uma execução
 
-It stays flat. In the manual's three baseline seeds, every step over 48 steps stayed between 0.0136 and 0.0164, and the KL between the two sides stayed between 0.00063 and 0.00076. A gap that jumps and stays high after a weight update means the two sides no longer hold the same weights.
+Ela permanece plana. Nas três seeds de linha de base do manual, todo passo ao longo de 48 passos ficou entre 0.0136 e 0.0164, e a KL entre os dois lados ficou entre 0.00063 e 0.00076. Uma lacuna que salta e permanece alta após uma atualização de pesos significa que os dois lados não mantêm mais os mesmos pesos.
 
 ## Follow-ups
 
-- **Level 3:** Why is the gap never zero in a normal run? Expected: the two sides add the same numbers in a different order, with different kernels; across many layers and a large vocabulary the rounding adds up.
-- **Level 3:** What does the deterministic mode buy, then? Expected: the same rollout for the same seed, which is what you need to test a reward function on identical samples.
-- **Level 4:** Which levers move the floor of the gap itself? Expected: the precision on both sides, the tensor-parallel size of the engine, and kernels that add in one fixed order; each costs speed or work.
-- **Level 4:** The gap is fine at step 0 and grows step after step. What is different from the step-0 failure? Expected: the weights diverge after updates, so the weight update path is the suspect, not the checkpoint; read the update logs and run the weight equality check.
+- **Level 3:** Por que a lacuna nunca é zero em uma execução normal? Expected: os dois lados somam os mesmos números em uma ordem diferente, com kernels diferentes; ao longo de muitas camadas e um vocabulário grande o arredondamento se acumula.
+- **Level 3:** Qual é o ganho real do modo determinístico, então? Expected: o mesmo rollout para a mesma seed, que é o que você precisa para testar uma função de recompensa em amostras idênticas.
+- **Level 4:** Quais alavancas movem o piso da própria lacuna? Expected: a precisão nos dois lados, o tamanho de tensor-parallel do motor e kernels que somam em uma ordem fixa; cada uma custa velocidade ou trabalho.
+- **Level 4:** A lacuna está boa no passo 0 e cresce passo após passo. O que é diferente da falha no passo 0? Expected: os pesos divergem após atualizações, então o caminho de atualização de pesos é o suspeito, não o checkpoint; leia os logs de atualização e execute a verificação de igualdade de pesos.
 
 ## Wrong answers
 
-- "Turn on deterministic inference to close the gap." The manual's four runs show the same gap with and without it; it makes the engine repeat itself and costs rollout time.
-- "A gap is normal; keep training and watch the reward." A step-0 value several times the healthy range means the trainer scores a different model than the one that sampled, so the run trains on wrong numbers from the first update.
-- "Add an importance-sampling correction." A reweighting hides a gap that comes from a setup error; remove the cause first.
+- "Ligue a inferência determinística para fechar a lacuna." As quatro execuções do manual mostram a mesma lacuna com e sem ela; ela faz o motor se repetir e custa tempo de rollout.
+- "Uma lacuna é normal; continue treinando e observe a recompensa." Um número no passo 0 bem superior ao intervalo saudável significa que o treinador pontua um modelo diferente do que amostrou, então a execução treina em números errados desde a primeira atualização.
+- "Adicione uma correção de importance sampling." Uma reponderação esconde uma lacuna que vem de um erro de configuração; remova a causa primeiro.
 
 ## Taught in
 
-[Section 5.2 of Miles 101](../../../manuals/miles-101/sections/5-2-check-the-first-step.md) gives the step-0 checks and ranges, [section 4.5](../../../manuals/miles-101/sections/4-5-use-deterministic-inference.md) measures what the deterministic mode does and does not fix, and [section 7.1](../../../manuals/miles-101/sections/7-1-troubleshoot-by-symptom.md) lists the symptom.
+A [seção 5.2 de Miles 101](../../../manuals/miles-101/sections/5-2-check-the-first-step.md) traz as verificações e faixas do passo 0, a [seção 4.5](../../../manuals/miles-101/sections/4-5-use-deterministic-inference.md) mede o que o modo determinístico corrige e o que não corrige, e a [seção 7.1](../../../manuals/miles-101/sections/7-1-troubleshoot-by-symptom.md) lista o sintoma.

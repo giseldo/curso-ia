@@ -1,6 +1,6 @@
 ---
 id: reward-model-pairwise
-title: Why reward models learn from pairs, not scores
+title: Por que modelos de recompensa aprendem por pares
 card: post-training
 kind: concept
 level: 2
@@ -16,51 +16,51 @@ related: [post-training/kl-penalty-purpose, post-training/reward-up-humans-flat]
 updated: 2026-11-03
 ---
 
-You need a reward model for a helpfulness objective. A product manager suggests asking raters to score each answer from one to ten and regressing on the scores. Why do most pipelines collect pairwise comparisons instead, and what loss do you train with?
+Você precisa construir um modelo que pontue utilidade. Um gerente de produto sugere pedir aos avaliadores que pontuem cada resposta de um a dez e fazer regressão nas pontuações. Por que a maioria dos pipelines coleta comparações pareadas em vez disso e com qual loss você treina?
 
 ## Short answer
 
-People are poor at absolute scores and good at relative judgments, so pipelines show two answers to one prompt and ask which is better. The reward model is the SFT model with its vocabulary head replaced by a scalar head. It trains with the Bradley-Terry loss, the negative log of the sigmoid of the reward difference between the preferred and the rejected answer. The difference in reward becomes a log-odds of preference, which turns many relative judgments into one consistent scale.
+Pessoas são ruins em pontuações absolutas e boas em julgamentos relativos, então pipelines mostram duas respostas para um mesmo prompt e perguntam qual é melhor. O modelo de recompensa é o modelo SFT com sua cabeça de vocabulário substituída por uma cabeça escalar. Ele treina com a loss de Bradley-Terry, o log negativo da sigmoide da diferença de recompensa entre a resposta preferida e a rejeitada. A diferença de recompensa vira uma razão de chances logarítmica de preferência, o que transforma muitos julgamentos relativos em uma única escala consistente.
 
 ## Full answer
 
-### The loss
+### A loss
 
 ```text
 loss = -log( sigmoid( r(x, y_preferred) - r(x, y_rejected) ) )
 ```
 
-The sigmoid of the difference is the probability that the preferred answer wins. Training pushes the preferred reward up and the rejected reward down. The model reads the hidden state at the last position, because causal attention has seen the whole prompt and answer there, and projects it to one number.
+A sigmoide da diferença é a probabilidade de que a resposta preferida vença. O treino empurra a recompensa preferida para cima e a rejeitada para baixo. O modelo lê o estado oculto na última posição, porque a atenção causal já viu todo o prompt e a resposta ali, e o projeta para um único número.
 
-### What accuracy to expect
+### Qual acurácia esperar
 
-A random reward model ranks half of the pairs right. The reference pipeline in the RLHF lesson trained its reward model on 33,000 comparisons from 40 raters, about 5 minutes each, and reached about 72 percent accuracy on held-out pairs. That sounds low, but the raters agreed with each other about 73 percent of the time. That agreement estimates the noise in the labels. It is not a hard bound, but a score far above it is a reason to look for a leak.
+Um modelo de recompensa aleatório acerta metade dos pares. O pipeline de referência na lição de RLHF treinou seu modelo de recompensa em 33,000 comparações de 40 avaliadores, cerca de 5 minutos cada, e atingiu cerca de 72 por cento de acurácia em pares reservados. Isso parece baixo, mas os avaliadores concordaram entre si cerca de 73 por cento das vezes. Essa concordância estima o ruído nos rótulos. Não é um limite rígido, mas uma pontuação muito acima dela é motivo para procurar um vazamento.
 
-### Noise in the labels
+### Ruído nos rótulos
 
-Roughly 30 percent of human labels are noisy or ambiguous. Filter pairs by rater agreement, or add a temperature to the sigmoid. Pairs where both answers are bad still teach the model which one is less bad.
+Cerca de 30 por cento dos rótulos humanos são ruidosos ou ambíguos. Filtre pares pela concordância dos avaliadores ou adicione uma temperatura à sigmoide. Pares onde ambas as respostas são ruins ainda ensinam ao modelo qual delas é menos ruim.
 
-### Size
+### Tamanho
 
-A reward model that is too small cannot score the policy's outputs faithfully. The lesson's table lists a 6B reward model for a 175B policy in one pipeline, and a 52B reward model trained on 22,000 comparisons in another. Larger reward models gave more stable signals to the RL stage.
+Um modelo de recompensa pequeno demais não consegue pontuar fielmente as saídas da política. A tabela da lição lista um modelo de recompensa de 6B para uma política de 175B em um pipeline, e um modelo de recompensa de 52B treinado em 22,000 comparações em outro. Modelos de recompensa maiores entregaram sinais mais estáveis para o estágio de RL.
 
-### Where the reward model lives later
+### Onde o modelo de recompensa vive depois
 
-The same scalar head powers best-of-N sampling at decode time and the reward side of reasoning pipelines. It is the entry to the whole alignment stack.
+A mesma cabeça escalar alimenta a amostragem best-of-N na decodificação e o lado da recompensa em pipelines de raciocínio. Ela é a porta de entrada para toda a pilha de alinhamento.
 
 ## Follow-ups
 
-- **Level 2:** Why read the last token's hidden state and not a mean over positions? Expected: with a causal mask the last position has attended to the whole sequence, so it holds the most complete summary; mean pooling is an alternative worth a test.
-- **Level 2:** Your reward model ranks 90 percent of the test pairs right. Good news? Expected: suspicious; with rater agreement near 73 percent, that score suggests a leak or a shortcut such as length, so check what the model keys on.
-- **Level 3:** How do you turn comparisons into a reward for several criteria at once? Expected: one reward model per criterion, such as helpfulness and safety, combined with weights; a single model learns a blur of the criteria.
-- **Level 4:** Why does the reward model need protection from the policy later? Expected: it saw only in-distribution answers; a policy under optimization moves off that distribution and finds answers that score high for the wrong reasons, which is why the RL stage carries a KL penalty.
+- **Level 2:** Por que ler o estado oculto do último token e não uma média sobre as posições? Expected: com uma máscara causal a última posição atendeu à sequência inteira, então ela guarda o resumo mais completo; mean pooling é uma alternativa que vale testar.
+- **Level 2:** O modelo ranqueia 90 por cento dos pares de teste corretamente. Boa notícia? Expected: suspeito; com concordância entre avaliadores perto de 73 por cento, essa pontuação sugere um vazamento ou um atalho como comprimento, então verifique em que o modelo se apoia.
+- **Level 3:** Como você transforma comparações em uma recompensa para vários critérios ao mesmo tempo? Expected: um modelo de recompensa por critério, como utilidade e segurança, combinados com pesos; um único modelo aprende um borrão dos critérios.
+- **Level 4:** Por que o modelo de recompensa precisa de proteção contra a política depois? Expected: ele viu apenas respostas dentro da distribuição; uma política sob otimização sai dessa distribuição e encontra respostas que pontuam alto pelos motivos errados, razão pela qual o estágio de RL carrega uma penalidade KL.
 
 ## Wrong answers
 
-- "Regress on a one-to-ten score; it is more information per label." Absolute scores drift between raters and sessions; a pairwise judgment is cheap and consistent, and the Bradley-Terry fit recovers a scale from it.
-- "72 percent accuracy means the reward model is broken." The raters agreed only about 73 percent of the time; the model is near the agreement of its labels.
-- "Use a small reward model to save compute." A reward model that cannot represent the policy's outputs gives a noisy signal, and the policy exploits its blind spots.
+- "Faça regressão em uma pontuação de um a dez; é mais informação por rótulo." Pontuações absolutas variam entre avaliadores e sessões; um julgamento pareado é barato e consistente, e o ajuste de Bradley-Terry recupera uma escala a partir dele.
+- "72 por cento de acurácia significa que o modelo de recompensa está quebrado." Os avaliadores concordaram apenas cerca de 73 por cento das vezes; o modelo está próximo da concordância de seus rótulos.
+- "Use um modelo de recompensa pequeno para economizar computação." Um modelo de recompensa que não consegue representar as saídas da política dá um sinal ruidoso, e a política explora seus pontos cegos.
 
 ## Taught in
 
-The [RLHF lesson](../../../phases/10-llms-from-scratch/07-rlhf/) builds the reward model and its pairwise loss, and the [reward modeling lesson](../../../phases/09-reinforcement-learning/09-reward-modeling-rlhf/) places it in the full pipeline.
+A [lição de RLHF](../../../phases/10-llms-from-scratch/07-rlhf/) constrói o modelo de recompensa e sua loss pareada, e a [lição de modelagem de recompensa](../../../phases/09-reinforcement-learning/09-reward-modeling-rlhf/) o posiciona no pipeline completo.

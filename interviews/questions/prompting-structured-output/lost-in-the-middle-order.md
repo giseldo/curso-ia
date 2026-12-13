@@ -1,6 +1,6 @@
 ---
 id: lost-in-the-middle-order
-title: Where each part of the context goes, and why
+title: Onde cada parte do contexto vai e por quê
 card: prompting-structured-output
 kind: concept
 level: 2
@@ -16,53 +16,53 @@ related: [prompting-structured-output/tool-budget-fifty-tools, prompting-structu
 updated: 2026-11-03
 ---
 
-You assemble a prompt from a system message, ten retrieved documents, the chat history so far and the user question. In which order do you place them, and what evidence decides it?
+Você monta um prompt a partir de uma mensagem de sistema, dez documentos recuperados, o histórico do chat até agora e a pergunta do usuário. Em qual ordem você os posiciona, e qual evidência decide isso?
 
 ## Short answer
 
-Put the system prompt and the critical instructions first, the current question and the most relevant context last, and the lowest-priority material in the middle. The evidence is the lost-in-the-middle finding: with one relevant document among 20, accuracy was 85 to 90 percent when it sat first or last and fell to 60 to 70 percent in the middle. If a key point has to sit in the middle, repeat it at the end.
+Coloque o prompt de sistema e as instruções críticas primeiro, a pergunta atual e o contexto mais relevante por último, e o material de menor prioridade no meio. A evidência é o achado de "perdido no meio" (lost-in-the-middle): com um documento relevante entre 20, a acurácia foi de 85 a 90 por cento quando ele ficou no início ou no fim e caiu para 60 a 70 por cento no meio. Se um ponto-chave precisar ficar no meio, repita-o no final.
 
 ## Full answer
 
-### The finding
+### O achado
 
-Models attend best to the start and the end of the context. The study placed one relevant document among 20 irrelevant ones and moved it. First or last, 85 to 90 percent accuracy. In the middle, 60 to 70 percent. The lesson generalizes it as a 10 to 20 percent drop for information at 40 to 70 percent of the way through the context.
+Modelos prestam atenção melhor no início e no fim do contexto. O estudo colocou um documento relevante entre 20 irrelevantes e o moveu. Primeiro ou último, 85 a 90 por cento de acurácia. No meio, 60 a 70 por cento. A lição generaliza isso como uma queda de 10 a 20 por cento para informação posicionada entre 40 e 70 por cento do caminho ao longo do contexto.
 
-### The budget
+### O orçamento
 
-| Component | Typical size |
+| Componente | Tamanho típico |
 |---|---|
-| System prompt | about 500 tokens |
-| Tool definitions | 2K to 8K tokens |
-| Retrieved context | 2K to 10K tokens |
-| Conversation history | 2K to 20K tokens |
-| Few-shot examples | 1K to 3K tokens |
-| User query | 100 to 500 tokens |
-| Generation reserve | 2K to 8K tokens |
+| Prompt de sistema | cerca de 500 tokens |
+| Especificações de ferramentas | 2K a 8K tokens |
+| Contexto recuperado | 2K a 10K tokens |
+| Histórico de conversa | 2K a 20K tokens |
+| Exemplos few-shot | 1K a 3K tokens |
+| Query do usuário | 100 a 500 tokens |
+| Reserva de geração | 2K a 8K tokens |
 
-Every token in the window displaces a token that could carry more signal. A 10K prompt that is 90 percent signal beats a 100K prompt that is 10 percent signal.
+Todo token na janela desloca um token que poderia carregar mais sinal. Um prompt de 10K que é 90 por cento sinal supera um prompt de 100K que é 10 por cento sinal.
 
-### Do not include all ten documents
+### Não inclua todos os dez documentos
 
-Bad retrieval is worse than none; it fills the window with noise and misleads the model. Score each document against the query and drop those below a threshold. If you retrieved 10 chunks and 3 are relevant, keep the 3.
+Recuperação ruim é pior que nenhuma; ela enche a janela de ruído e confunde o modelo. Pontue cada documento contra a query e descarte os que ficarem abaixo de um limiar. Se você recuperou 10 chunks e 3 são relevantes, mantenha os 3.
 
-### The reorder
+### A reordenação
 
-The lesson's function sorts the documents by score, sends the odd ranks to the front in order and the even ranks to the back in reverse, so the best sit at both ends and the weakest in the middle. Then the history, compressed into a summary when it passes a threshold, then the question last, with 2,000 to 4,000 tokens reserved for the answer.
+A função da lição ordena os documentos por score, envia os ranks ímpares para a frente em ordem e os ranks pares para trás em ordem inversa, para que os melhores fiquem nas duas pontas e os mais fracos no meio. Depois o histórico, comprimido em um resumo quando passa de um limiar, depois a pergunta por último, com 2,000 a 4,000 tokens reservados para a resposta.
 
 ## Follow-ups
 
-- **Level 2:** Why not include all ten retrieved documents? Expected: bad retrieval is worse than none; score each against the query, drop those below a threshold, and keep the 3 relevant ones over 10 mediocre ones.
-- **Level 2:** What do you reserve at the end of the window, and how much? Expected: the generation budget, at least 2,000 to 4,000 tokens, or the model has no room to answer.
-- **Level 3:** How does the lesson's reorder place five scored documents? Expected: sorted by score, the odd ranks go to the front in order and the even ranks go to the back in reverse, so the best sit at both ends.
-- **Level 3:** The same system prompt is sent on every turn. What does that imply for its size? Expected: every word is paid on every call, so keep it tight; the lesson cites a coding assistant with about 6,000 tokens of system prompt and tool definitions.
+- **Level 2:** Por que não enviar os dez docs recuperados de uma vez? Expected: recuperação ruim é pior que nenhuma; pontue cada um contra a query, descarte os abaixo de um limiar e fique com os 3 relevantes em vez de 10 medíocres.
+- **Level 2:** O que você reserva no fim da janela, e quanto? Expected: o orçamento de geração, pelo menos de 2,000 a 4,000 tokens, ou o modelo não tem espaço para responder.
+- **Level 3:** Como a reordenação da lição posiciona cinco documentos pontuados? Expected: ordenados por score, os ranks ímpares vão para a frente em ordem e os pares vão para trás em ordem inversa, para que os melhores fiquem nas duas pontas.
+- **Level 3:** O mesmo prompt de sistema é enviado em todo turno. O que isso implica para o seu tamanho? Expected: cada palavra é paga em toda chamada, então mantenha-o enxuto; a lição cita um assistente de código com cerca de 6,000 tokens de prompt de sistema e especificações das ferramentas.
 
 ## Wrong answers
 
-- "The window is huge, more context is always better." A 10K prompt that is 90 percent signal beats a 100K prompt that is 10 percent signal; more context is more noise for attention to filter.
-- "Put the question first so the model knows what to look for." The end of the context gets high attention too; the lesson places the current query last and the instructions first.
-- "Order does not matter, attention sees everything." The measured drop in the middle is 10 to 20 percent.
+- "A janela é enorme, mais contexto é sempre melhor." Um prompt de 10K com 90 por cento de sinal vence um de 100K com 10 por cento de sinal; mais contexto é mais ruído para a atenção filtrar.
+- "Coloque a pergunta primeiro para o modelo saber o que procurar." O fim do contexto também recebe atenção alta; a lição coloca a query atual por último e as instruções primeiro.
+- "Ordem não importa, a atenção vê tudo." A queda medida no meio é de 10 a 20 por cento.
 
 ## Taught in
 
-The lesson [context engineering](../../../phases/11-llm-engineering/05-context-engineering/) gives the lost-in-the-middle numbers, the budget table and the reorder function.
+A lição [engenharia de contexto](../../../phases/11-llm-engineering/05-context-engineering/) traz os números do lost-in-the-middle, a tabela de orçamento e a função de reordenação.

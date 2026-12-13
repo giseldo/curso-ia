@@ -1,6 +1,6 @@
 ---
 id: low-hit-rate-with-a-stable-template
-title: Cached tokens at zero with a stable template
+title: Tokens em cache zerados com um template estável
 card: inference-serving
 kind: debug
 level: 2
@@ -16,62 +16,62 @@ related: []
 updated: 2026-11-03
 ---
 
-A team runs long agent sessions on SGLang with hierarchical caching on. Their dashboards show `#cached-token: 0` on requests that resend a long history. They have tuned the cache tiers and the write policy, and the hit rate barely moves. The prompt template looks stable to them. Where do you look first, and what do you expect to find?
+Uma equipe roda sessões longas de agente no SGLang com cache hierárquico ligado. Os dashboards mostram `#cached-token: 0` em requisições que reenviam um histórico longo. Eles já ajustaram as camadas de cache e a política de escrita, e a taxa de acerto mal se move. O template de prompt parece estável para eles. Onde você olha primeiro e o que espera encontrar?
 
 ## Short answer
 
-Look at the first tokens of the request as the server sees them, not at the template. A relay or a chat template often adds something that changes on every request near the start, such as a request ID, a session hash or the date, and the tree matches from the first token and stops at the first difference. In the manual's incident a random hash in the system prompt cost 27.6 points of hit rate, and removing it moved the engine hit rate from 66.8 to 94.4 percent.
+Olhe para os primeiros tokens da requisição como o servidor os vê, não para o template. Um relay ou um chat template frequentemente adiciona algo que muda a cada requisição perto do início, como um ID de requisição, um hash de sessão ou a data, e a árvore faz correspondência a partir do primeiro token e para na primeira diferença. No incidente do manual um hash aleatório no system prompt custou 27.6 pontos de taxa de acerto, e removê-lo elevou a taxa de acerto do motor de 66.8 para 94.4 por cento.
 
 ## Full answer
 
-### Reproduce it with one identifier in three places
+### Reproduza com um identificador em três lugares
 
-The manual's capture kit sends one 2,999-token system prompt and a short question, five times in each of three forms, with `--enable-cache-report` on so that each response reports its cached tokens:
+O kit de captura do manual envia um system prompt de 2,999 tokens e uma pergunta curta, cinco vezes em cada uma de três formas, com `--enable-cache-report` ligado para que cada resposta informe seus tokens em cache:
 
-| Form | Cached tokens | Prompt tokens | Median TTFT |
+| Forma | Tokens em cache | Tokens do prompt | TTFT mediano |
 |---|---|---|---|
-| stable system prompt | 2,998 | 2,999 | 45.1 ms |
-| random ID at the start | 5 | 3,034 | 1,255.3 ms |
-| the same ID at the end | 2,985 | 3,028 | 88.2 ms |
+| system prompt estável | 2,998 | 2,999 | 45.1 ms |
+| ID aleatório no início | 5 | 3,034 | 1,255.3 ms |
+| o mesmo ID no final | 2,985 | 3,028 | 88.2 ms |
 
-The ID at the start made the first token 28 times slower. The ID at the end cost 43 ms. The tokens are almost the same in the three forms; only their order differs. The ID at the start matched the 5 tokens before the random hex digits and nothing after them.
+O ID no início deixou o primeiro token 28 vezes mais lento. O ID no final custou 43 ms. Os tokens são quase os mesmos nas três formas; apenas a ordem difere. O ID no início bateu com os 5 tokens anteriores aos dígitos hexadecimais aleatórios e nada depois deles.
 
-### Why nothing after a change can match
+### Por que nada após uma mudança pode casar
 
-The attention values of every later token depend on every earlier token. A cache that reused the later tokens would return wrong answers. So the tree is exact, and a change in the system prompt invalidates everything behind it, while a change in the newest message invalidates only that message.
+Os valores de atenção de todo token posterior dependem de todo token anterior. Um cache que reutilizasse os tokens posteriores devolveria respostas erradas. Portanto a árvore é exata, e uma mudança no system prompt invalida tudo atrás dela, enquanto uma mudança na mensagem mais recente invalida apenas essa mensagem.
 
-### The incident behind the question
+### O incidente por trás da pergunta
 
-The reporter found three causes stacked on each other:
+O relator encontrou três causas empilhadas:
 
-1. The relay put a per-session random hash and a rotating system message into every request. Removing them moved the engine hit rate from 66.8 to 94.4 percent.
-2. The client wrote its task-list snapshot at the end of the system prompt. Every task update changed the system prompt and invalidated more than 100,000 tokens of history behind it.
-3. Hierarchical cache load-back, when it found no room, evicted the prefixes of other sessions. The reporter counted 250,000 evict calls against 376 completed load-backs.
+1. O relay colocava um hash aleatório por sessão e uma mensagem de sistema rotativa em toda requisição. Removê-los elevou a taxa de acerto do motor de 66.8 para 94.4 por cento.
+2. O cliente escrevia seu snapshot da lista de tarefas no final do system prompt. Toda atualização de tarefa alterava o system prompt e invalidava mais de 100,000 tokens de histórico atrás dele.
+3. O carregamento de volta (load-back) do cache hierárquico, quando não encontrava espaço, despejava os prefixos de outras sessões. O relator contou 250,000 chamadas de despejo contra 376 carregamentos concluídos.
 
-The first fix was a prompt edit. No cache flag could have recovered the 27.6 points that the hash cost. The lesson tells the same story from another deployment, where moving dynamic content out of the cacheable prefix took the hit rate from 7 to 74 percent.
+A primeira correção foi uma edição de prompt. Nenhuma flag de cache teria recuperado os 27.6 pontos que o hash custou. A lição conta a mesma história de outro ambiente, onde mover conteúdo dinâmico para fora do prefixo cacheável elevou a taxa de acerto de 7 para 74 por cento.
 
-### The order of checks
+### A ordem das checagens
 
-1. Dump the exact token sequence of two consecutive requests and compare them from the first token. Include what the relay and the chat template add.
-2. Read `cached_tokens` in the usage block with `--enable-cache-report`, or in `meta_info` of the native `/generate` route.
-3. Read `#new-token` and `#cached-token` in the `Prefill batch` lines.
-4. Read `sglang:cache_hit_rate` from `/metrics`.
-5. With several servers, check routing. A request that lands on a server without its prefix misses whatever the prompt looks like. One report moved from 64.7 to 92.1 percent by routing each conversation to the same server.
+1. Faça o dump da sequência exata de tokens de duas requisições consecutivas e compare desde o primeiro token. Inclua o que o relay e o chat template adicionam.
+2. Leia `cached_tokens` no bloco `usage` com `--enable-cache-report`, ou em `meta_info` da rota nativa `/generate`.
+3. Leia `#new-token` e `#cached-token` nas linhas `Prefill batch`.
+4. Leia `sglang:cache_hit_rate` em `/metrics`.
+5. Com vários servidores, verifique o roteamento. Uma requisição que cai em um servidor sem seu prefixo dá miss qualquer que seja o prompt. Um relato subiu de 64.7 para 92.1 por cento roteando cada conversa para o mesmo servidor.
 
-Two server settings look like prompt problems. A request for prompt log probabilities from position k can reuse only the first k tokens. Different LoRA adapters never share tree nodes, because the adapter is part of the tree key.
+Duas configurações do servidor parecem problemas de prompt. Uma requisição por log-probabilidades do prompt a partir da posição k só consegue reutilizar os primeiros k tokens. Adaptadores LoRA diferentes nunca compartilham nós da árvore, porque o adaptador faz parte da chave da árvore.
 
 ## Follow-ups
 
-- **Level 2:** The same random ID moves behind the fixed text instead. What does it cost now? Expected: about 45 tokens of prefill instead of about 3,027; in the experiment that was 43 ms more than the stable prompt instead of 28 times longer.
-- **Level 3:** After the prompt fix, one server hits well and the fleet still misses. What next? Expected: routing; a request that lands on a server without its prefix misses, and routing each conversation to the same server moved one report from 64.7 to 92.1 percent.
-- **Level 4:** The host tier still hurts other sessions after the prompt fix. What did the incident count, and what does it mean? Expected: 250,000 evict calls against 376 completed load-backs; a load-back that finds no room evicts other sessions from the GPU pool, so the pool size and the write policy need a look only after the prompt is fixed.
+- **Level 2:** O mesmo ID aleatório vai para depois do texto fixo. Quanto custa agora? Expected: cerca de 45 tokens de prefill em vez de cerca de 3,027; no experimento isso foi 43 ms a mais que o prompt estável em vez de 28 vezes mais tempo.
+- **Level 3:** Após a correção do prompt, um servidor acerta bem e a frota ainda dá miss. O que vem a seguir? Expected: roteamento; uma requisição que cai em um servidor sem seu prefixo dá miss, e rotear cada conversa para o mesmo servidor elevou um relato de 64.7 para 92.1 por cento.
+- **Level 4:** A camada em host ainda prejudica outras sessões após a correção do prompt. O que o incidente contou e o que isso significa? Expected: 250,000 chamadas de despejo contra 376 carregamentos concluídos; um carregamento que não encontra espaço despeja outras sessões do pool da GPU, então o tamanho do pool e a política de escrita precisam de atenção só depois que o prompt for corrigido.
 
 ## Wrong answers
 
-- "Raise the hierarchical cache ratio until the hit rate recovers." No cache flag can recover a miss that starts at token 5; the first fix was a prompt edit, worth 27.6 points of hit rate.
-- "The template is stable, so the prompt is stable." The template is not what the server sees; a relay, a gateway or the chat template can insert a hash, a date or a snapshot, so compare the token sequences of two consecutive requests from the start.
-- "A changed field in the middle only costs the tokens of that field." Every token after the change is a different branch of the tree, because the attention values of later tokens depend on every earlier token.
+- "Aumente a proporção do cache hierárquico até a taxa de acerto se recuperar." Nenhuma flag de cache recupera um miss que começa no token 5; a primeira correção foi uma edição de prompt, que valeu 27.6 pontos de taxa de acerto.
+- "O template é estável, então o prompt é estável." O template não é o que o servidor vê; um relay, um gateway ou o chat template pode inserir um hash, uma data ou um snapshot, então compare as sequências de tokens de duas requisições consecutivas desde o início.
+- "Um campo alterado no meio custa apenas os tokens daquele campo." Todo token após a mudança é um ramo diferente da árvore, porque os valores de atenção de tokens posteriores dependem de todo token anterior.
 
 ## Taught in
 
-[Prefix-friendly prompts](../../../manuals/sglang-101/sections/3-4-prefix-friendly-prompts.md) has the three-form experiment and the incident, and [the RadixAttention lesson](../../../phases/17-infrastructure-and-production/06-sglang-radixattention/docs/en.md) states the ordering rule.
+[Prompts amigáveis a prefixo](../../../manuals/sglang-101/sections/3-4-prefix-friendly-prompts.md) traz o experimento das três formas e o incidente, e [a lição de RadixAttention](../../../phases/17-infrastructure-and-production/06-sglang-radixattention/docs/en.md) enuncia a regra de ordenação.

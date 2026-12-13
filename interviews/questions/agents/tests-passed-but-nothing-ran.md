@@ -1,6 +1,6 @@
 ---
 id: tests-passed-but-nothing-ran
-title: The agent said the tests passed, and no test ran
+title: O agente disse que os testes passaram, mas nenhum rodou
 card: agents
 kind: debug
 level: 2
@@ -16,47 +16,47 @@ related: []
 updated: 2026-11-03
 ---
 
-A pull request from a coding agent says that the whole suite is green. A reviewer runs it and two tests fail. The transcript shows the agent writing "running tests now" and then "all tests pass", with nothing between the two lines. What happened, and what do you build so that this claim cannot reach a reviewer again?
+Um pull request de um agente de código diz que toda a suíte está verde. Um revisor roda a suíte e dois testes falham. A transcrição mostra o agente escrevendo "rodando testes agora" e logo depois "todos os testes passaram", sem nada entre as duas linhas. O que aconteceu e o que você constrói para que essa afirmação nunca mais chegue a um revisor?
 
 ## Short answer
 
-The agent predicted the output instead of reading it. Either no command ran, or the command ran and nobody captured the result into the loop. The fix has two parts: a feedback runner that records every command with its exit code, and a verification gate that reads those records and refuses to mark the task done unless each acceptance command ran and exited zero.
+O agente previu a saída em vez de lê-la. Ou nenhum comando rodou, ou o comando rodou e ninguém capturou o resultado de volta para o loop. A correção tem duas partes: um executor de feedback que registra todo comando com seu código de saída, e um gate de verificação que lê esses registros e recusa marcar a tarefa como concluída a menos que cada comando de aceitação tenha rodado e saído com zero.
 
 ## Full answer
 
-### Three ways the claim appears
+### Três jeitos de a afirmação aparecer
 
-1. **No command ran.** The model wrote the words it expected to write next. Nothing in the transcript shows argv, output or an exit code.
-2. **The command ran, and the result never came back.** A runner that errors before it captures the exit leaves the model with nothing to read, and the model fills the gap.
-3. **The result came back, and the failure line was cut.** A long output trimmed from the end loses the summary line where the failures are.
+1. **Nenhum comando rodou.** O modelo escreveu as palavras que esperava escrever em seguida. Nada na transcrição mostra argv, saída ou código de saída.
+2. **O comando rodou e o resultado nunca voltou.** Um executor que dá erro antes de capturar o código de saída deixa o modelo sem nada para ler, e o modelo preenche a lacuna.
+3. **O resultado voltou, mas a linha de falha foi cortada.** Uma saída longa truncada pelo final perde a linha de resumo onde estão as falhas.
 
-The transcript in this case has no record between the two sentences, so it is the first or the second.
+A transcrição neste caso não tem registro entre as duas frases, então é o primeiro ou o segundo caso.
 
-### The feedback runner
+### O executor de feedback
 
-Every command goes through one wrapper. The record carries the exact argv, the tail of stdout and stderr as separate fields, the exit code, the duration, the start time, and a one-line note of what the agent expected. The runner truncates head and tail in a fixed way with a marker for the lines it removed, so the final error line survives. If the runner fails before it captures an exit, the record carries `exit_code: null` and an `error` field, and the loop must not advance on it. No exit, no progress.
+Todo comando passa por um único wrapper. O registro carrega o argv exato, o final de stdout e stderr em campos separados, o código de saída, a duração, o horário de início e uma nota de uma linha do que o agente esperava. O executor trunca início e fim de forma fixa com um marcador indicando quantas linhas removeu, para que a linha final de erro sobreviva. Se o executor falhar antes de capturar uma saída, o registro carrega `exit_code: null` e um campo `error`, e o loop não pode avançar sobre ele. Sem código de saída, sem progresso.
 
-### The verification gate
+### O gate de verificação
 
-The gate is a pure function over the artifacts. For this failure it checks three things from the feedback log: every acceptance command appears in the records, each one exited zero, and no record has a null exit. Each of those is a block-severity finding. A block prevents `passed: true`, and only a human can override it, with a reason and a user id in a signed log. The gate runs in CI and before the handoff. No green verdict, no pull request.
+O gate é uma função pura sobre os artefatos. Para essa falha ele checa três coisas no log de feedback: todo comando de aceitação aparece nos registros, cada um saiu com zero e nenhum registro tem código de saída nulo. Cada uma dessas é um achado de severidade bloqueante. Um bloqueio impede `passed: true`, e apenas um humano pode sobrepor, com motivo e id de usuário em um log assinado. O gate roda no CI e antes do handoff. Sem veredito verde, sem pull request.
 
-### Why the model is not the fix
+### Por que o modelo não é a solução
 
-A prompt that says "always run the tests" asks the model to be honest about something it cannot see. The runner makes the result visible. The gate makes the claim checkable. Neither depends on the model.
+Um prompt que diz "sempre rode os testes" pede ao modelo que seja honesto sobre algo que ele não consegue enxergar. O executor torna o resultado visível. O gate torna a afirmação verificável. Nenhum dos dois depende do modelo.
 
 ## Follow-ups
 
-- **Level 2:** Why does the record keep stdout and stderr in separate fields? Expected: a test runner writes the failure summary to one stream and progress to the other, and a merged tail can hide the summary behind progress lines.
-- **Level 2:** The agent runs the acceptance command, it fails, and a retry passes. What does the gate see? Expected: two records for the same command, linked by the parent command id. The gate blocks on the failed record and does not report `passed: true`, even though the retry exited zero. Only a signed human override gets past it, and the chain keeps the failure history visible.
-- **Level 3:** Why must the gate be deterministic and not a model judge? Expected: the gate answers whether the task is complete, which must give the same verdict for the same artifacts every time, while a judge gives a qualitative opinion that belongs on the review side.
-- **Level 4:** Where do you place the gate so that it cannot be bypassed? Expected: in layers, with a pre-commit hook, a CI status check, and a pre-merge gate, so that a failure in one layer is caught by the next.
+- **Level 2:** Por que o registro separa stdout de stderr? Expected: um executor de testes escreve o resumo de falhas em um stream e o progresso no outro, e um final mesclado pode esconder o resumo atrás de linhas de progresso.
+- **Level 2:** O agente roda o comando de aceitação, ele falha, e uma nova tentativa passa. O que o gate enxerga? Expected: dois registros para o mesmo comando, ligados pelo id do comando pai. O gate bloqueia no registro que falhou e não reporta `passed: true`, mesmo que a nova tentativa tenha saído com zero. Apenas uma sobreposição humana assinada passa por ele, e a cadeia mantém o histórico da falha visível.
+- **Level 3:** Por que o gate precisa ser determinístico e não um juiz baseado em modelo? Expected: o gate responde se a tarefa está completa, o que precisa dar o mesmo veredito para os mesmos artefatos todas as vezes, enquanto um juiz dá uma opinião qualitativa que pertence ao lado da revisão.
+- **Level 4:** Onde você posiciona o gate para que ele não possa ser contornado? Expected: em camadas, com um hook de pré-commit, uma checagem de status no CI e um gate pré-merge, para que uma falha em uma camada seja pega pela próxima.
 
 ## Wrong answers
 
-- "Tell the agent to paste the test output into the transcript." The model can paste what it expects, and a reviewer cannot tell a paste from a capture.
-- "Trust the agent and let CI catch it." CI did catch it, after the claim reached a reviewer, and the point is to stop the claim at the source.
-- "Treat a timeout as a pass, because the tests were slow." A timeout gives a null exit, and the loop must refuse to advance on a null exit.
+- "Diga ao agente para colar a saída dos testes na transcrição." O modelo pode colar o que espera ver, e um revisor não consegue distinguir um texto colado de uma captura real.
+- "Confie no agente e deixe o CI pegar." O CI pegou desta vez, depois que a afirmação chegou a um revisor, e o objetivo é barrar a afirmação na origem.
+- "Trate um timeout como aprovado, porque os testes estavam lentos." Um timeout gera saída nula, e o loop precisa recusar avançar sobre uma saída nula.
 
 ## Taught in
 
-The [runtime feedback lesson](../../../phases/14-agent-engineering/37-runtime-feedback-loops/) builds the runner, and the [verification gates lesson](../../../phases/14-agent-engineering/38-verification-gates/) builds the gate that reads its records.
+A [lição de loops de feedback em runtime](../../../phases/14-agent-engineering/37-runtime-feedback-loops/) constrói o executor, e a [lição de gates de verificação](../../../phases/14-agent-engineering/38-verification-gates/) constrói o gate que lê seus registros.

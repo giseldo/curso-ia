@@ -1,6 +1,6 @@
 ---
 id: peeking-at-an-ab-test
-title: Stopping an experiment on the first good morning
+title: Parar um experimento na primeira manhã positiva
 card: production-mlops
 kind: tradeoff
 level: 3
@@ -16,46 +16,46 @@ related: [production-mlops/evals-or-ab-test, production-mlops/split-ratio-mismat
 updated: 2026-11-03
 ---
 
-A product manager reads the experiment dashboard every morning and wants to end the test on the first day the variant looks significant. Twenty other experiments run this quarter under the same plan. What is wrong with it, and what do you offer instead?
+Um product manager olha o painel do experimento toda manhã e quer encerrar o teste no primeiro dia em que a variante parecer significativa. Outros vinte experimentos rodam neste trimestre sob o mesmo plano. O que há de errado nisso e o que você oferece no lugar?
 
 ## Short answer
 
-A fixed-sample test assumes one look at a sample size chosen in advance. Looking every day and stopping at the first significant result gives noise many chances to cross the line, so the false positive rate climbs. Offer a sequential test, which stays valid under repeated looks and still allows an early stop on a clear winner. Across many experiments, correct for multiple comparisons, and reduce variance with pre-experiment data so each test needs fewer samples.
+Um teste de amostra fixa pressupõe uma única olhada em um tamanho de amostra escolhido antes. Olhar todo dia e parar no primeiro resultado significativo dá ao ruído muitas chances de cruzar a linha, então a taxa de falsos positivos sobe. Ofereça um teste sequencial, que continua válido sob olhadas repetidas e ainda permite parar cedo diante de um vencedor claro. Entre vários experimentos, aplique correção para múltiplos testes e reduza a variância com dados pré-experimento para que cada teste precise de menos amostras.
 
 ## Full answer
 
-### The peeking problem
+### O problema de espiar
 
-Classical A/B analysis assumes the sample size is fixed before the test. Each extra look is another test, and a stop at the first significant look selects the noise. The manager's plan is not wrong because it looks often. It is wrong because it decides on a procedure that was not built for repeated decisions.
+A análise A/B clássica pressupõe que o tamanho da amostra é fixado antes do teste. Cada olhada extra é outro teste, e parar na primeira olhada significativa seleciona o ruído. O plano do gestor não é errado por olhar com frequência. Ele é errado por decidir usando um procedimento que não foi construído para decisões repetidas.
 
-### Sequential testing
+### Testes sequenciais
 
-Always-valid sequential procedures, such as the mixture sequential probability ratio test and confidence sequences, control the false positive rate under repeated looks. You can check daily and stop early on a clear winner, and the error rate stays what you set. The lesson's simulator shows the fixed and the sequential boundaries side by side.
+Procedimentos sequenciais sempre válidos, como o mixture sequential probability ratio test e sequências de confiança, controlam a taxa de falsos positivos sob olhadas repetidas. Você pode checar diariamente e parar cedo diante de um vencedor claro, e a taxa de erro permanece onde você definiu. O simulador da lição mostra as fronteiras fixa e sequencial lado a lado.
 
-### Twenty experiments
+### Vinte experimentos
 
-At 95 percent confidence, 20 experiments produce about one false positive by chance. Two corrections exist. Bonferroni divides the error rate by the number of tests, which is strict. Benjamini-Hochberg controls the false discovery rate and is less conservative. Choose by the cost of one false launch against the cost of missing a real win.
+Com 95 por cento de confiança, 20 experimentos produzem cerca de um falso positivo ao acaso. Existem duas correções. Bonferroni divide a taxa de erro pelo número de testes, o que é rigoroso. Benjamini-Hochberg controla a taxa de falsas descobertas e é menos conservador. Escolha conforme o custo de um lançamento falso frente ao custo de perder um ganho real.
 
-### Variance reduction
+### Redução de variância
 
-CUPED regresses out the variance that pre-experiment data explains. The lesson gives a typical reduction of 30 to 70 percent, which raises the effective sample size at no cost in traffic. That is the honest way to shorten a test.
+O CUPED faz regressão da variância que os dados pré-experimento explicam. A lição cita uma redução típica de 30 a 70 por cento, o que aumenta o tamanho efetivo da amostra sem custo adicional de tráfego. Esse é o jeito honesto de encurtar um teste.
 
-### Two more checks
+### Mais duas checagens
 
-A sample ratio mismatch check catches a broken assignment before you read any result. Non-determinism in model output lowers the effective sample size, so the lesson multiplies the required sample by about 1.3 to 1.5.
+Uma verificação de sample ratio mismatch detecta uma atribuição quebrada antes de você ler qualquer resultado. O não determinismo na saída do modelo reduz o tamanho efetivo da amostra, então a lição multiplica a amostra necessária por cerca de 1.3 a 1.5.
 
 ## Follow-ups
 
-- **Level 3:** Bonferroni or Benjamini-Hochberg for the quarter? Expected: Bonferroni when any false launch is costly, Benjamini-Hochberg when you accept a controlled share of false discoveries in exchange for power.
-- **Level 3:** What does CUPED need, and what does it give? Expected: it needs a pre-period metric for each unit, and it gives a tighter estimate from the same traffic.
-- **Level 4:** A new model needs a larger sample than the quarter allows. What do you change? Expected: pick a primary metric with lower variance, apply CUPED, or extend the test. Do not shorten it by stopping early under a fixed-sample procedure.
+- **Level 3:** Bonferroni ou Benjamini-Hochberg para o trimestre? Expected: Bonferroni quando qualquer lançamento falso custa caro, Benjamini-Hochberg quando você aceita uma fatia controlada de falsas descobertas em troca de poder estatístico.
+- **Level 3:** Do que o CUPED precisa e o que ele entrega? Expected: ele precisa de uma métrica pré-período para cada unidade e entrega uma estimativa mais justa a partir do mesmo tráfego.
+- **Level 4:** Um modelo novo precisa de uma amostra maior do que o trimestre comporta. O que você muda? Expected: escolha uma métrica primária com menor variância, aplique CUPED ou estenda o teste. Não o encurte parando cedo sob um procedimento de amostra fixa.
 
 ## Wrong answers
 
-- "Stopping early is fine when the p-value is small." Under a fixed-sample test, a small p-value on the first day is partly selected noise. Only a sequential procedure keeps that stop valid.
-- "Run all the tests at 95 percent and ship the winners." About one winner is a false positive by chance. Correct for multiple comparisons.
-- "A longer test is always more reliable." Longer helps only if the assignment is sound. Check the sample ratio first.
+- "Parar cedo é válido quando o p-value é pequeno." Sob um teste de amostra fixa, um p-value pequeno no primeiro dia é em parte ruído selecionado. Só um procedimento sequencial mantém essa parada válida.
+- "Rodar todos os testes a 95 por cento e lançar os vencedores." Cerca de um vencedor é falso positivo por acaso. Aplique correção para múltiplos testes.
+- "Um teste mais longo é sempre mais confiável." Mais tempo só ajuda se a atribuição estiver correta. Verifique o sample ratio primeiro.
 
 ## Taught in
 
-The [A/B testing lesson](../../../phases/17-infrastructure-and-production/21-ab-testing-llm-features/) covers sequential tests, CUPED, SRM checks and multiple-comparison corrections.
+A [lição de testes A/B](../../../phases/17-infrastructure-and-production/21-ab-testing-llm-features/) cobre testes sequenciais, CUPED, checagens de SRM e correções para múltiplas comparações.

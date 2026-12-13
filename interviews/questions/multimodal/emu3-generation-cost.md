@@ -1,6 +1,6 @@
 ---
 id: emu3-generation-cost
-title: What one generated image costs in codes and seconds
+title: Quanto custa gerar uma imagem em códigos e segundos
 card: multimodal
 kind: estimate
 level: 2
@@ -16,60 +16,60 @@ related: [multimodal/early-or-late-fusion]
 updated: 2026-11-03
 ---
 
-A unified next-token model generates a 512 by 512 image as a sequence of discrete codes. Estimate how long one image takes at a typical decode speed, compare it with a diffusion model, and say what a four-second video clip at low resolution costs in codes. Then name the levers that change the answer.
+Um modelo unificado de próximo token gera uma imagem 512 por 512 como uma sequência de códigos discretos. Estime quanto tempo uma imagem leva em uma velocidade típica de decodificação, compare com um modelo de difusão e diga quanto custa em códigos um clipe de vídeo de quatro segundos em baixa resolução. Em seguida, cite as alavancas que mudam essa resposta.
 
 ## Short answer
 
-The reference model's tokenizer reduces 8 by 8 pixels to one code, so a 512 by 512 image is 4096 codes; at about 30 codes per second that is about 2 minutes per image, against 2 to 5 seconds for a diffusion model of the same quality tier. A 4-second clip at 8 frames per second is 32 frames; with the same 8 times spatial reduction and a 4-frame temporal reduction, a 256 by 256 clip is 32 times 32 times 8, which is 8,192 codes. The levers are the codes per image, the decode speed through speculative decoding or the KV cache, and a different decoding scheme such as masked parallel decoding, which needs about 16 passes instead of one pass per code.
+O tokenizador do modelo de referência reduz 8 por 8 pixels para um código, então uma imagem 512 por 512 tem 4096 códigos; a cerca de 30 códigos por segundo isso dá cerca de 2 minutos por imagem, contra 2 a 5 segundos para um modelo de difusão da mesma faixa de qualidade. Um clipe de 4 segundos a 8 quadros por segundo tem 32 quadros; com a mesma redução espacial de 8 vezes e redução temporal de 4 quadros, um clipe 256 por 256 tem 32 vezes 32 vezes 8, ou seja, 8,192 códigos. As alavancas são a quantidade de códigos por imagem, a velocidade de decodificação via amostragem especulativa ou KV cache, e um esquema diferente de decodificação como decodificação paralela mascarada, que precisa de cerca de 16 passadas em vez de uma passada por código.
 
 ## Full answer
 
-### The image
+### A imagem
 
 ```text
-512 / 8 = 64 codes per side
-64 x 64 = 4096 codes per image
-4096 codes at about 30 per second = about 2 minutes
+512 / 8 = 64 códigos por lado
+64 x 64 = 4096 códigos por imagem
+4096 códigos a cerca de 30 por segundo = cerca de 2 minutos
 ```
 
-A diffusion model samples a continuous latent in a few dozen steps and finishes in 2 to 5 seconds. Autoregressive image generation is compute-heavy by construction: one pass per code.
+Um modelo de difusão amostra um latente contínuo em algumas dezenas de passos e termina em 2 a 5 segundos. A geração autorregressiva de imagens é pesada em computação por construção: uma passada por código.
 
-### The video
+### O vídeo
 
-The video tokenizer is three-dimensional: one code covers 4 frames by 8 by 8 pixels.
+O tokenizador de vídeo é tridimensional: um código cobre 4 quadros por 8 por 8 pixels.
 
 ```text
-frames: 4 s x 8 per second = 32
-codes: (256 / 8) x (256 / 8) x (32 / 4) = 32 x 32 x 8 = 8,192
+quadros: 4 s x 8 por segundo = 32
+códigos: (256 / 8) x (256 / 8) x (32 / 4) = 32 x 32 x 8 = 8,192
 ```
 
-### Why the model pays this price
+### Por que o modelo paga esse preço
 
-The same weights do image generation, image understanding and video with one next-token loss, no diffusion schedule and no separate text encoder. The tokenizer's quality is the ceiling: the reference reports a reconstruction of 30.5 dB against about 32 for a continuous latent space, with four times the codes and four times the codebook of the earlier early-fusion model.
+Os mesmos pesos fazem geração de imagem, compreensão de imagem e vídeo com uma única loss de próximo token, sem agendamento de difusão e sem codificador de texto separado. A qualidade do tokenizador é o teto: a referência relata uma reconstrução de 30.5 dB contra cerca de 32 de um espaço latente contínuo, com quatro vezes mais códigos e quatro vezes o codebook do modelo early-fusion anterior.
 
-### The inference knobs
+### Os botões de inferência
 
-- Classifier-free guidance: generate with and without the caption and mix the logits with a weight, typically 3.0 to 7.0; it doubles the forward passes per code.
-- Temperature: 0.8 for image generation and 1.0 for understanding in the reference recipe.
-- Speculative decoding narrows the gap to diffusion, and so does the KV cache, but neither closes it.
+- Classifier-free guidance: gerar com e sem a legenda e misturar os logits com um peso, tipicamente de 3.0 a 7.0; isso dobra as passadas forward por código.
+- Temperatura: 0.8 para geração de imagem e 1.0 para compreensão na receita de referência.
+- Amostragem especulativa reduz a distância até a difusão, assim como o KV cache, mas nenhum dos dois a elimina.
 
-### A different decoding scheme
+### Um esquema diferente de decodificação
 
-Masked parallel decoding keeps discrete codes but predicts all masked positions at once and commits the most confident ones, in about 16 passes for an image, against about 20 for continuous diffusion and one pass per code for plain next-token generation.
+A decodificação paralela mascarada mantém códigos discretos, mas prevê todas as posições mascaradas de uma vez e confirma as mais confiantes, em cerca de 16 passadas para uma imagem, contra cerca de 20 para difusão contínua e uma passada por código para geração simples de próximo token.
 
 ## Follow-ups
 
-- **Level 2:** Why does guidance double the cost? Expected: each step needs a conditional and an unconditional forward pass to mix.
-- **Level 2:** What happens to the per-image time at 1024 by 1024? Expected: four times the codes at the same reduction, so about four times the decode time; the lesson's exercise asks for that count.
-- **Level 3:** Where does the quality ceiling of this model sit, and what moved it up from the first shared-vocabulary model? Expected: in the tokenizer's reconstruction; four times the codes per image and a four times larger codebook lifted it to 30.5 dB.
-- **Level 3:** When do you still pick this over a diffusion model? Expected: when one model must understand and generate across image, video and text with one loss, and the latency budget allows minutes per image or a batch pipeline.
+- **Level 2:** Por que o guidance dobra o custo? Expected: cada passo precisa de uma passada condicional e uma incondicional para misturar.
+- **Level 2:** O que acontece com o tempo por imagem em 1024 por 1024? Expected: quatro vezes mais códigos na mesma redução, logo cerca de quatro vezes o tempo de decodificação; o exercício da lição pede essa conta.
+- **Level 3:** Onde fica o teto de qualidade desse modelo e o que o elevou em relação ao primeiro modelo de vocabulário compartilhado? Expected: na reconstrução do tokenizador; quatro vezes mais códigos por imagem e um codebook quatro vezes maior elevaram para 30.5 dB.
+- **Level 3:** Quando você ainda escolhe isso em vez de um modelo de difusão? Expected: quando um único modelo precisa compreender e gerar entre imagem, vídeo e texto com uma única loss, e o orçamento de latência comporta minutos por imagem ou um pipeline em lote.
 
 ## Wrong answers
 
-- "An image is a few hundred tokens, like a VLM input." Those are projected encoder tokens for understanding; generation needs discrete codes at the tokenizer's density, 4096 for this image size.
-- "Diffusion is slower because it iterates." Diffusion takes a few dozen passes over all pixels at once; next-token generation takes one pass per code, thousands per image.
-- "A larger codebook makes generation faster." It raises the reconstruction quality; the pass count is set by the number of codes, not by the codebook size.
+- "Uma imagem tem algumas centenas de tokens, como uma entrada de VLM." Esses são tokens projetados de codificador para compreensão; geração precisa de códigos discretos na densidade do tokenizador, 4096 para esse tamanho de imagem.
+- "Difusão é mais lenta porque itera." Difusão faz algumas dezenas de passadas sobre todos os pixels de uma vez; geração de próximo token faz uma passada por código, milhares por imagem.
+- "Um codebook maior acelera a geração." Ele eleva a qualidade da reconstrução; a contagem de passadas é definida pelo número de códigos, não pelo tamanho do codebook.
 
 ## Taught in
 
-The [Emu3 lesson](../../../phases/12-multimodal-ai/12-emu3-next-token-for-generation/) counts the image and video codes and gives the decode cost, and the [Show-o lesson](../../../phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified/) compares the pass counts of the three decoding schemes.
+A [lição de Emu3](../../../phases/12-multimodal-ai/12-emu3-next-token-for-generation/) conta os códigos de imagem e vídeo e dá o custo de decodificação, e a [lição de Show-o](../../../phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified/) compara as contagens de passadas dos três esquemas de decodificação.

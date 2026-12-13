@@ -1,6 +1,6 @@
 ---
 id: perplexity-padding-and-shift
-title: Perplexity improves when the batch grows
+title: A perplexidade melhora quando o lote cresce
 card: evaluation
 kind: code-reading
 level: 3
@@ -16,15 +16,15 @@ related: [evaluation/perplexity-health-check]
 updated: 2026-11-03
 ---
 
-A colleague's perplexity eval computes the cross entropy at every position of every padded batch, averages it over the batch, exponentiates, and then averages the per batch values. The reported perplexity looks very good and gets better whenever the batch size grows. Read the description, name the bugs and give the correct computation.
+A eval de perplexidade de um colega calcula a entropia cruzada em cada posição de cada lote com padding, tira a média no lote, aplica a exponencial e depois tira a média dos valores por lote. A perplexidade relatada parece muito boa e melhora sempre que o tamanho do lote cresce. Leia a descrição, nomeie os bugs e dê o cálculo correto.
 
 ## Short answer
 
-There are three bugs: pad positions sit in the denominator, so the loss is diluted and the number improves with more padding, which is what a larger batch brings. Averaging per batch gives each token of a short batch more weight than each token of a long batch. And the targets must shift by one, because the logits at a position predict the next token. Sum the loss over real target positions across the corpus, count those positions, divide once, and exponentiate.
+Há três bugs: posições de padding ficam no denominador, então a loss é diluída e o número melhora com mais padding, que é o que um lote maior traz. Tirar a média por lote dá a cada token de um lote curto mais peso do que a cada token de um lote longo. E os alvos precisam ser deslocados em um passo, porque os logits em uma posição preveem o próximo token. Some a loss nas posições reais de alvo em todo o corpus, conte essas posições, divida uma vez e aplique a exponencial.
 
 ## Full answer
 
-### The correct accounting
+### A contabilidade correta
 
 ```python
 pred = logits[:, :-1, :]
@@ -36,30 +36,30 @@ total_tokens += target_mask.sum()
 ppl = exp(total_nll / total_tokens)
 ```
 
-The shift aligns a prediction with the token that follows it. The mask removes pad targets from the numerator and from the denominator. The division happens once, at the end, over the whole corpus. The calibration capstone wraps the same rule in a function that takes per sequence negative log likelihoods and token counts and divides the two sums.
+O deslocamento alinha uma predição com o token que a segue. A máscara remove alvos de padding do numerador e do denominador. A divisão acontece uma vez, no final, sobre todo o corpus. O capstone de calibração encapsula a mesma regra em uma função que recebe as log-verossimilhanças negativas por sequência e as contagens de tokens e divide as duas somas.
 
-### Why each bug matters
+### Por que cada bug importa
 
-- **Padding in the denominator.** A pad target contributes zero loss after masking but still counts as a position. The mean falls as padding grows, so a larger batch with more padding reports a better model.
-- **Mean of per batch values.** A batch of short sequences and a batch of long ones get equal weight, so short sequences count more per token than long ones. The sum then divide form weights every real token the same.
-- **No shift.** The loss still falls during training if the targets are misaligned, so the bug is silent there. In the metric it means the number is not next token likelihood.
+- **Padding no denominador.** Um alvo de padding contribui com loss zero após a máscara, mas ainda conta como posição. A média cai conforme o padding cresce, então um lote maior com mais padding relata um modelo melhor.
+- **Média de valores por lote.** Um lote de sequências curtas e um lote de sequências longas recebem peso igual, então sequências curtas contam mais por token do que sequências longas. A forma somar e depois dividir dá a todo token real o mesmo peso.
+- **Sem deslocamento.** A loss ainda cai durante o treino se os alvos estiverem desalinhados, então o bug fica silencioso lá. Na métrica, isso significa que o número não é verossimilhança do próximo token.
 
-### Contract checks
+### Verificações de contrato
 
-A perplexity below one is impossible; the total loss is negative, which most often means the adapter returned log p instead of negative log p. Zero real tokens must not divide; the capstone returns not a number for that case and lets the runner decide.
+Uma perplexidade abaixo de um é impossível; a loss total é negativa, o que na maioria das vezes significa que o adaptador retornou log p em vez de menos log p. Zero tokens reais não podem dividir; o capstone retorna não numérico para esse caso e deixa o executor decidir.
 
 ## Follow-ups
 
-- **Level 3:** Why is the off by one silent during training but fatal in the metric? Expected: the model still learns from misaligned targets and the loss keeps going down, but the metric no longer measures next token likelihood.
-- **Level 3:** The adapter returns per sequence means. Can the harness combine them? Expected: only with the token counts; a mean of means weights sequences equally instead of tokens.
-- **Level 4:** Perplexity on the held out set is far lower than on production text. What do you suspect? Expected: a tokenizer mismatch or a leak of the held out text into training; check both before you claim quality.
+- **Level 3:** Por que o erro de deslocamento por um fica silencioso no treino mas é fatal na métrica? Expected: o modelo ainda aprende com alvos desalinhados e a loss continua caindo, mas a métrica deixa de medir a verossimilhança do próximo token.
+- **Level 3:** O adaptador retorna médias por sequência. O harness consegue combiná-las? Expected: apenas com as contagens de tokens; uma média de médias dá peso igual às sequências em vez dos tokens.
+- **Level 4:** A perplexidade no conjunto reservado é bem menor do que no texto de produção. Do que você suspeita? Expected: incompatibilidade de tokenizador ou vazamento do texto reservado para o treino; verifique ambos antes de afirmar qualidade.
 
 ## Wrong answers
 
-- "Masking the loss is enough." The mask must also leave the denominator; counting pad positions dilutes the mean.
-- "Averaging per batch perplexities is close enough." It gives short sequences more weight per token and depends on the batch composition; the sum then divide form is the definition.
-- "A lower number is always a better model." It is a better fit to this text; it says nothing about the task.
+- "Mascarar a loss já basta." A máscara também precisa sair do denominador; contar posições de padding dilui a média.
+- "Tirar a média das perplexidades por lote já chega perto." Isso dá mais peso por token a sequências curtas e depende da composição do lote; a forma somar e depois dividir é a definição.
+- "Um número menor é sempre um modelo melhor." É um ajuste melhor a este texto; não diz nada sobre a tarefa.
 
 ## Taught in
 
-The [eval pipeline capstone](../../../phases/19-capstone-projects/41-eval-pipeline/) names the two traps and the correct accounting, and the [perplexity and calibration capstone](../../../phases/19-capstone-projects/73-perplexity-calibration/) gives the corpus level function and its contract.
+O [capstone de pipeline de avaliação](../../../phases/19-capstone-projects/41-eval-pipeline/) nomeia as duas armadilhas e a contabilidade correta, e o [capstone de perplexidade e calibração](../../../phases/19-capstone-projects/73-perplexity-calibration/) traz a função no nível do corpus e seu contrato.

@@ -1,6 +1,6 @@
 ---
 id: two-agents-hand-off-forever
-title: Two agents hand off to each other until the cap
+title: Dois agentes fazem handoff entre si até o limite
 card: multi-agent
 kind: debug
 level: 2
@@ -16,49 +16,49 @@ related: []
 updated: 2026-11-03
 ---
 
-A support system uses handoff-driven orchestration: each agent is a prompt plus a set of tools, and one of the tools returns another agent. The trace shows the triage agent handing a user to billing, billing handing the user back to triage, and the two repeating until the round cap ends the run. The user never got an answer. Why does this happen, and what is the cheap fix?
+Um sistema de suporte usa orquestração orientada a handoff: cada agente é um prompt mais um conjunto de ferramentas, e uma das ferramentas retorna outro agente. O trace mostra o agente de triagem passando o usuário para cobrança, cobrança devolvendo o usuário para triagem, e os dois repetindo até o limite de rodadas encerrar a execução. O usuário nunca recebeu uma resposta. Por que isso acontece e qual é a correção barata?
 
 ## Short answer
 
-In this pattern the routing lives in the prompts, and the current agent picks its successor with a tool call. The triage prompt says that a billing question goes to billing, and the billing prompt says that anything outside its tools returns to triage, and the user's message satisfies both. Nothing persists between handoffs, so the new agent starts from its prompt and the history and does not know that the same handoff already failed. The cheap fix is a loop detector on the last few handoffs that forces an exit to a fallback agent, plus a trace event for every handoff.
+Nesse padrão, o roteamento mora nos prompts, e o agente atual escolhe seu sucessor com uma chamada de ferramenta. O prompt de triagem diz que uma dúvida de cobrança vai para cobrança, o prompt de cobrança diz que qualquer coisa fora de suas ferramentas volta para triagem, e a mensagem do usuário satisfaz ambos. Nada persiste entre handoffs, então o novo agente começa do seu prompt e do histórico e não sabe que o mesmo handoff já falhou. A correção barata é um detector de loop nos últimos handoffs que força a saída para um agente de fallback, mais um evento de trace para cada handoff.
 
 ## Full answer
 
-### Why the pattern loops
+### Por que o padrão entra em loop
 
-The two primitives are the routine, a system prompt that defines a role and its tools, and the handoff, a tool that returns the next agent. The framework's only job is to see the agent-valued return and switch. There is no graph and no state machine. The routing is whatever the prompts say, and two prompts can describe a cycle without anyone writing one. The pattern is stateless between runs, and within a run the only memory is the message history, which the agents do not read for a repeated pattern.
+As duas primitivas são a rotina, um prompt de sistema que define um papel e suas ferramentas, e o handoff, uma ferramenta que retorna o próximo agente. O único trabalho do framework é ver o retorno com valor de agente e trocar. Não há grafo nem máquina de estados. O roteamento é o que os prompts dizem, e dois prompts podem descrever um ciclo sem que ninguém tenha escrito um. O padrão é stateless entre execuções e, dentro de uma execução, a única memória é o histórico de mensagens, que os agentes não leem procurando um padrão repetido.
 
-### Find it in the trace
+### Encontre no trace
 
-A handoff loop is two agents alternating with no user turn and no tool result between them. Read the handoff events for the pair. If each handoff carries the same reason, the prompts disagree about who owns the case.
+Um loop de handoff são dois agentes alternando sem nenhum turno de usuário nem resultado de ferramenta entre eles. Leia os eventos de handoff do par. Se cada handoff carregar o mesmo motivo, os prompts discordam sobre quem é dono do caso.
 
-### The cheap fix
+### A correção barata
 
-1. **Loop detection.** Keep the last few handoffs in a ring. When the same two agents have handed off three times in a row, force an exit.
-2. **A fallback agent.** The exit goes to a safe default that can answer or escalate to a human. The same fallback catches a handoff to an agent that does not exist.
-3. **Handoff logging.** Every handoff writes an event with the sender, the receiver and a context snapshot, so the loop is visible before the cap.
+1. **Detecção de loop.** Mantenha os últimos handoffs em um buffer circular. Quando os mesmos dois agentes fizerem handoff três vezes seguidas, force uma saída.
+2. **Um agente de fallback.** A saída vai para um padrão seguro que pode responder ou escalar para um humano. O mesmo fallback captura um handoff para um agente que não existe.
+3. **Log de handoffs.** Todo handoff grava um evento com o remetente, o destinatário e um snapshot de contexto, para que o loop fique visível antes do limite.
 
-### The real fix
+### A correção real
 
-Fix the prompts so that exactly one agent owns each case, and give the billing agent a tool that handles the case instead of a reason to send it back. Decide what context transfers on each handoff: the full history is expensive, the last N messages lose the reason, and a summary written by the outgoing agent is the usual middle. The production successor of this pattern adds sessions, guardrails and tracing around the same primitive, and a handoff filter that controls what the incoming agent sees.
+Ajuste os prompts para que exatamente um agente seja dono de cada caso e dê ao agente de cobrança uma ferramenta que trate o caso em vez de um motivo para devolvê-lo. Decida qual contexto é transferido em cada handoff: o histórico completo é caro, as últimas N mensagens perdem o motivo, e um resumo escrito pelo agente de saída é o meio-termo usual. O sucessor de produção desse padrão adiciona sessões, guardrails e tracing em torno da mesma primitiva, e um filtro de handoff que controla o que o agente que entra vê.
 
-### The security angle
+### O ângulo de segurança
 
-A handoff to an agent with different tool permissions must be authenticated, because a message that the user did not write, such as text pulled from a document, can ask for a handoff to a more capable agent. Treat a handoff as a permission change, not a routing detail.
+Um handoff para um agente com permissões de ferramenta diferentes precisa ser autenticado, porque uma mensagem que o usuário não escreveu, como texto puxado de um documento, pode pedir um handoff para um agente mais capaz. Trate um handoff como uma mudança de permissão, não como um detalhe de roteamento.
 
 ## Follow-ups
 
-- **Level 2:** Why does the billing agent not notice that it already sent this user back once? Expected: it is stateless and starts from its prompt plus the history, and nothing in the loop reads the history for a repeated handoff.
-- **Level 2:** What should the fallback agent do? Expected: answer with what it can, or hand the case to a human with the trace, and never hand off to either agent in the loop.
-- **Level 3:** How do you choose what context moves on a handoff? Expected: full history when the case is short, a summary written by the outgoing agent when it is long, and never nothing, because the incoming agent then repeats the questions.
-- **Level 3:** How does a group chat with a selector avoid this specific loop? Expected: the selector sits outside the agents and can see the alternation, while in the handoff pattern the agent that is looping is the one making the decision.
+- **Level 2:** Por que o agente de cobrança não percebe que já mandou esse usuário de volta uma vez? Expected: ele é stateless e começa do seu prompt mais o histórico, e nada no loop lê o histórico procurando um handoff repetido.
+- **Level 2:** O que o agente de fallback deve fazer? Expected: responder com o que puder, ou passar o caso para um humano com o trace, e nunca fazer handoff para nenhum dos agentes do loop.
+- **Level 3:** Como você escolhe qual contexto vai junto em um handoff? Expected: histórico completo quando o caso é curto, um resumo escrito pelo agente de saída quando é longo, e nunca nada, porque o agente que entra então repete as perguntas.
+- **Level 3:** Como um chat em grupo com seletor evita esse loop específico? Expected: o seletor fica fora dos agentes e consegue ver a alternância, enquanto no padrão de handoff o agente que está em loop é quem toma a decisão.
 
 ## Wrong answers
 
-- "Raise the round cap so the agents have time to settle." The cap is what ended the loop, and more rounds give more of the same two handoffs.
-- "Tell triage never to accept a handoff from billing." That blocks a legitimate return when billing really cannot help, and the fix is clear ownership plus a detector.
-- "Switch to a graph framework and the problem disappears." A graph can encode the same cycle with two edges, and the loop detector is useful in both.
+- "Aumente o limite de rodadas para os agentes terem tempo de se resolver." O limite foi o que encerrou o loop, e mais rodadas geram mais dos mesmos dois handoffs.
+- "Diga à triagem para nunca aceitar um handoff de cobrança." Isso bloqueia um retorno legítimo quando cobrança realmente não pode ajudar, e a correção é propriedade clara mais um detector.
+- "Mude para um framework de grafo e o problema desaparece." Um grafo pode codificar o mesmo ciclo com duas arestas, e o detector de loop é útil em ambos.
 
 ## Taught in
 
-The [handoffs and routines lesson](../../../phases/16-multi-agent-and-swarms/11-handoffs-and-routines/) builds the handoff loop and lists loop detection and the fallback agent in its checklist.
+A [lição de handoffs e rotinas](../../../phases/16-multi-agent-and-swarms/11-handoffs-and-routines/) constrói o loop de handoff e lista a detecção de loop e o agente de fallback no seu checklist.

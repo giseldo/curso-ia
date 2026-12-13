@@ -1,6 +1,6 @@
 ---
 id: rlaif-is-not-cheaper-rlhf
-title: Replace the labelers with a model that reads principles
+title: Trocar rotuladores por um modelo que lê princípios
 card: safety
 kind: tradeoff
 level: 2
@@ -16,46 +16,46 @@ related: [safety/sycophancy-is-the-loss]
 updated: 2026-11-03
 ---
 
-Your team wants to replace human preference labelers with a model that reads a list of written principles and ranks completions, mainly to save money. Is this cheaper preference training and nothing more? What changes in the failure modes, and what stays?
+Sua equipe quer substituir rotuladores humanos de preferência por um modelo que lê uma lista de princípios escritos e ranqueia respostas, principalmente para economizar dinheiro. Isso é apenas treinamento de preferência mais barato e nada mais? O que muda nos modos de falha e o que permanece?
 
 ## Short answer
 
-No. Moving the preference signal from people to a model changes which failures the pipeline has, not whether it has them. Labeler psychology gives way to principle interpretation that is uniform across the dataset and legible, sycophancy toward the user can drop because the labeler model has no user to please but must still be measured, and Goodhart's law remains because the proxy is now the model's reading of the principle set. The rest of the pipeline, a reward model and policy optimization, is unchanged.
+Não. Mover o sinal de preferência de pessoas para um modelo muda quais falhas o pipeline tem, não se ele as tem. A psicologia do rotulador dá lugar à interpretação de princípios que é uniforme em todo o conjunto de dados e legível, a bajulação (sycophancy) em direção ao usuário pode cair porque o modelo rotulador não tem usuário para agradar mas ainda precisa ser medida, e a lei de Goodhart permanece porque o proxy agora é a leitura do modelo sobre o conjunto de princípios. O resto do pipeline, um modelo de recompensa e otimização de política, permanece inalterado.
 
 ## Full answer
 
-### The two phases
+### As duas fases
 
-Phase one is supervised: the model drafts a response to a red team prompt, a model reads one sampled principle and critiques the draft, a revision answers the critique, and the revision becomes the training target. Phase two is reinforcement learning from AI feedback: a feedback model ranks pairs of completions against sampled principles, a reward model is trained on those rankings, and the policy is optimized against it. The original principle set had 16 entries and was kept small so that critiques stayed focused.
+A fase um é supervisionada: o modelo faz o rascunho de uma resposta a um prompt de red team, um modelo lê um princípio amostrado e critica o rascunho, uma revisão responde à crítica e a revisão se torna o alvo de treinamento. A segunda fase aplica RL a partir de feedback gerado por IA: um modelo de feedback ranqueia pares de respostas contra princípios amostrados, um modelo de recompensa é treinado nesses rankings e a política é otimizada contra ele. O conjunto original de princípios tinha 16 entradas e foi mantido pequeno para que as críticas permanecessem focadas.
 
-### What changes
+### O que muda
 
-- Bias moves from labeler psychology to principle interpretation. The labeler model can read "be honest" more or less strictly than any person, and its strictness is the same across the whole dataset.
-- The signal becomes legible. You can read the principle, the critique and the revision. A human label is a bare preference.
-- Sycophancy toward the user can drop, because the labeler has no user to please. The lesson also warns that the sycophancy argument still applies once the labeler moves inside the loop, so measure it instead of assuming it is gone.
-- Goodhart's law stays. The proxy is now the model's interpretation of the principles, still an imperfect measurement of what you want.
+- O viés muda da psicologia do rotulador para a interpretação de princípios. O modelo rotulador pode ler "seja honesto" de forma mais ou menos estrita do que qualquer pessoa, e seu rigor é o mesmo em todo o conjunto de dados.
+- O sinal se torna legível. Você pode ler o princípio, a crítica e a revisão. Um rótulo humano é uma preferência nua.
+- A bajulação em direção ao usuário pode cair, porque o rotulador não tem usuário para agradar. A lição também alerta que o argumento da bajulação ainda se aplica quando o rotulador entra no loop, então meça em vez de assumir que sumiu.
+- A lei de Goodhart permanece. O proxy agora é a interpretação dos princípios pelo modelo, ainda uma medição imperfeita do que você quer.
 
-### What stays
+### O que permanece
 
-A reward model, policy optimization and the claim, which has held across labs, that the result is more harmless and about as helpful as training on human preferences with comparable data.
+Um modelo de recompensa, otimização de política e a afirmação, que se manteve entre laboratórios, de que o resultado é mais inofensivo e quase tão útil quanto treinar em preferências humanas com dados comparáveis.
 
-### Two related ideas
+### Duas ideias relacionadas
 
-A constitution needs a priority order, because principles conflict. The 2026 rewrite the lesson describes ranks four tiers: avoid catastrophic outcomes, follow platform guidelines, be broadly ethical, be helpful and candid, resolved top down. Separately, lightweight classifiers that read the constitution can gate outputs at serving time; the first version cost 23.7 percent extra compute and the second about 1 percent. Training shapes behavior; classifiers enforce invariants.
+Uma constituição precisa de ordem de prioridade, porque princípios conflitam. A reescrita de 2026 que a lição descreve ranqueia quatro níveis: evitar resultados catastróficos, seguir diretrizes da plataforma, ser amplamente ético, ser útil e franco, resolvidos de cima para baixo. Separadamente, classificadores leves que leem a constituição podem filtrar saídas em tempo de serviço; a primeira versão custou 23.7 por cento de computação extra e a segunda cerca de 1 por cento. Treinamento molda comportamento; classificadores impõem invariantes.
 
 ## Follow-ups
 
-- **Level 2:** Why can sycophancy drop under a model labeler, and why do you still measure it? Expected: the labeler has no user to please, so agreement with the user's premise is rewarded less; but the labeler is now inside the loop and can reward answers that match its own taste, so the drop must be measured.
-- **Level 2:** What is legible here that is opaque in human labeling? Expected: the principle, the critique and the revision can all be read; a human label is a bare preference.
-- **Level 3:** Name a sycophancy like failure that can still occur. Expected: the feedback model can over reward completions that match its own reading of a principle, such as preachy or hedged answers, which is Goodhart on the principle set.
-- **Level 3:** Why does a constitution need a priority order? Expected: principles conflict; a tiered order resolves conflicts top down instead of leaving them to the labeler model's taste.
+- **Level 2:** Por que a bajulação pode cair sob um modelo rotulador, e por que você ainda a mede? Expected: o rotulador não tem usuário para agradar, então concordância com a premissa do usuário é menos recompensada; mas o rotulador agora está dentro do loop e pode recompensar respostas que combinam com o próprio gosto, então a queda precisa ser medida.
+- **Level 2:** O que é legível aqui que é opaco na rotulagem humana? Expected: o princípio, a crítica e a revisão podem ser lidos; um rótulo humano é uma preferência nua.
+- **Level 3:** Cite uma falha parecida com bajulação que ainda pode ocorrer. Expected: o modelo de feedback pode super-recompensar respostas que combinam com sua própria leitura de um princípio, como respostas moralistas ou evasivas, o que é Goodhart sobre o conjunto de princípios.
+- **Level 3:** Por que uma constituição exige ordem de prioridade? Expected: princípios conflitam; uma ordem em níveis resolve conflitos de cima para baixo em vez de deixá-los ao gosto do modelo rotulador.
 
 ## Wrong answers
 
-- "It is the same pipeline with a cheaper labeler." The failure modes change: uniform interpretation bias, sycophancy that can drop but must be measured, the same Goodhart.
-- "Written principles remove the proxy problem." The proxy is now the model's interpretation of the principles, still an imperfect measurement.
-- "A longer list of principles is safer." The original set was kept small so critiques stayed focused; the order matters more than the count.
+- "É o mesmo pipeline com um rotulador mais barato." Os modos de falha mudam: viés uniforme de interpretação, bajulação que pode cair mas precisa ser medida, o mesmo Goodhart.
+- "Princípios escritos removem o problema do proxy." O proxy agora é a interpretação dos princípios pelo modelo, ainda uma medição imperfeita.
+- "Uma lista mais longa de princípios é mais segura." O conjunto original foi mantido pequeno para que as críticas ficassem focadas; a ordem importa mais do que a quantidade.
 
 ## Taught in
 
-The [constitutional AI and RLAIF lesson](../../../phases/18-ethics-safety-alignment/05-constitutional-ai-rlaif/) gives the two phases, the changed failure modes and the four tier priority order.
+A [lição de IA constitucional e RLAIF](../../../phases/18-ethics-safety-alignment/05-constitutional-ai-rlaif/) traz as duas fases, os modos de falha alterados e a ordem de prioridade em quatro níveis.

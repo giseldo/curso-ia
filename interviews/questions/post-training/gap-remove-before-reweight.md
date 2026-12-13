@@ -1,6 +1,6 @@
 ---
 id: gap-remove-before-reweight
-title: Remove a cause of the gap before you reweight it
+title: Remova uma causa da lacuna antes de reponderar
 card: post-training
 kind: tradeoff
 level: 3
@@ -16,17 +16,17 @@ related: [post-training/logprob-gap-at-step-zero]
 updated: 2026-11-03
 ---
 
-Your RL run shows a steady disagreement between trainer and rollout engine on the probability of each sampled token. One engineer wants to turn on a capped importance weighting right away. Another says it is a kernel artifact and should be ignored. Lay out how you decide, and what you would try first.
+Sua execução de RL mostra uma discordância constante entre o treinador e o motor de rollout sobre a probabilidade de cada token amostrado. Um engenheiro quer ligar imediatamente uma ponderação por importância limitada. Outro diz que é um artefato de kernel e deve ser ignorado. Explique como você decide e o que tentaria primeiro.
 
 ## Short answer
 
-Match the method to the source of the gap. Five sources exist: tokens re-encoded between turns, expert routing on a mixture model, a sampler that cuts the vocabulary, numeric differences between kernels or precisions, and stale samples. The first three have corrections that remove the cause; try those first, because a reweighting such as truncated importance sampling leaves the gap in place and adds variance to the gradient. A flat gap on a dense model with plain sampling is the kernel floor of that setup; measure it, keep it inside your range, and reweight only what remains after the causes are gone.
+Case o método com a origem da lacuna. Existem cinco origens: tokens recodificados entre turnos, roteamento de especialistas em um modelo mixture, um sampler que corta o vocabulário, diferenças numéricas entre kernels ou precisões, e amostras defasadas. As três primeiras têm correções que removem a causa; tente essas primeiro, porque uma reponderação como importance sampling truncado deixa a lacuna no lugar e adiciona variância ao gradiente. Uma lacuna plana em um modelo denso com amostragem simples é o piso de kernel daquela configuração; meça-o, mantenha-o dentro da sua faixa e repondere apenas o que restar depois que as causas forem removidas.
 
 ## Full answer
 
-### Two kinds of method
+### Dois tipos de método
 
-A method that removes a cause makes both sides compute the same thing, and that part of the gap is gone. A method that reweights leaves the gap and changes how much each token counts in the loss. Remove causes first.
+Um método que remove uma causa faz ambos os lados calcularem a mesma coisa, e aquela parte da lacuna desaparece. Um método que repondera deixa a lacuna e altera o quanto cada token conta na loss. Remova causas primeiro.
 
 | Method | Kind | Cause |
 |---|---|---|
@@ -37,35 +37,35 @@ A method that removes a cause makes both sides compute the same thing, and that 
 | Truncated importance sampling | reweights | any remaining gap |
 | A sample age limit | drops | samples from older weights |
 
-### What the manual measured
+### O que o manual mediu
 
-Sampling replay on one seed lowered the median gap from 0.0153 to 0.0135, 11.5 percent. No step of the replay run reached the lowest step of the plain run, and the reward stayed in the same range. The sampler part is not noise: a top-p cut raises the engine's log-probability of a kept token by minus the log of the kept mass, which at a top-p of 0.9 was a median shift of about 0.053 in a check outside the training framework. Deterministic inference removed nothing, because it is not a correction.
+O sampling replay em uma seed reduziu a lacuna mediana de 0.0153 para 0.0135, 11.5 por cento. Nenhum passo da execução com replay atingiu o menor passo da execução simples, e a recompensa permaneceu na mesma faixa. A parte do sampler não é ruído: um corte top-p eleva a log-probabilidade do motor de um token mantido em menos o log da massa mantida, o que em um top-p de 0.9 foi um deslocamento mediano de cerca de 0.053 em uma verificação fora do framework de treino. Inferência determinística não removeu nada, porque não é uma correção.
 
-### The kernel floor
+### O piso de kernel
 
-On a dense model in BF16 on both sides, the manual's gap stayed at about 0.015 per token in every healthy run. That is the floor of one setup, not a law. A check with FP16 on both sides cut the median gap about 7.8 times, from 0.0073 to 0.00094 on a serving engine against a reference forward pass, and the worst token fell from 0.355 to 0.033. FP16 on one side only did not help. Precision is a lever that removes a cause, and it costs numeric range.
+Em um modelo denso em BF16 nos dois lados, a lacuna do manual ficou em cerca de 0.015 por token em toda execução saudável. Esse é o piso de uma configuração, não uma lei. Uma verificação com FP16 nos dois lados cortou a lacuna mediana cerca de 7.8 vezes, de 0.0073 para 0.00094 em um motor de serving contra um forward pass de referência, e o pior token caiu de 0.355 para 0.033. FP16 em apenas um lado não ajudou. Precisão é uma alavanca que remove uma causa, e custa faixa numérica.
 
-### When to reweight
+### Quando reponderar
 
-Truncated importance sampling weights each token by the ratio of the trainer probability to the engine probability and caps the ratio, with `--use-tis --tis-clip 2.0` as the manual's example. Use it for a gap you cannot remove: a low-precision rollout, where FP8 rounding has no kernel fix, or a mixture model after routing replay. Pair it with the step-0 check, so that the reweighting never hides a setup error.
+O importance sampling truncado pondera cada token pela razão entre a probabilidade do treinador e a do motor e limita a razão, com `--use-tis --tis-clip 2.0` como exemplo do manual. Use-o para uma lacuna que você não consegue remover: um rollout em baixa precisão, onde arredondamento FP8 não tem correção de kernel, ou um modelo mixture após routing replay. Combine-o com a verificação do passo 0, para que a reponderação nunca esconda um erro de configuração.
 
-### How to run the comparison
+### Como rodar a comparação
 
-Same seed, same steps, one change per run, and the gap read at every step. A method that helps shows a lower gap on the same steps. A gap that grows after a change names the cause you added.
+Mesma seed, mesmos passos, uma mudança por execução, e a lacuna lida a cada passo. Um método que ajuda mostra uma lacuna menor nos mesmos passos. Uma lacuna que cresce após uma mudança nomeia a causa que você adicionou.
 
 ## Follow-ups
 
-- **Level 3:** Why does a reweighting add variance? Expected: tokens with a large ratio get a large weight, so a few tokens dominate the update; the cap limits that, but does not remove it.
-- **Level 3:** Replay needs both a top-k and a top-p set. Why is the top-k needed? Expected: the framework requires a positive top-k for replay, so a run with top-p alone changes the sampler without replaying the kept set.
-- **Level 4:** FP16 on the engine and BF16 on the trainer did not close the gap. Why? Expected: each side's own rounding sets a floor; the gap closes only when both sides round the same way, so the precision must match on both sides.
-- **Level 4:** When is the bit-exact mode the right answer, and when is it not available? Expected: when you need a gap of zero and your model and GPU are in its contract; it pins one attention kernel and batch-invariant operations for specific dense models on one GPU generation, and refuses the rest.
+- **Level 3:** Por que uma reponderação adiciona variância? Expected: tokens com uma razão grande recebem um peso grande, então poucos tokens dominam a atualização; o teto limita isso, mas não remove.
+- **Level 3:** O replay precisa tanto de top-k quanto de top-p definidos. Por que o top-k é necessário? Expected: o framework exige um top-k positivo para o replay, então uma execução apenas com top-p muda o sampler sem reproduzir o conjunto mantido.
+- **Level 4:** FP16 no motor e BF16 no treinador não fecharam a lacuna. Por quê? Expected: o arredondamento próprio de cada lado define um piso; a lacuna fecha apenas quando ambos os lados arredondam da mesma forma, então a precisão precisa casar nos dois lados.
+- **Level 4:** Quando o modo exato em bits é a resposta certa, e quando não está disponível? Expected: quando você precisa de lacuna zero e seu modelo e GPU estão no contrato dele; ele fixa um kernel de atenção e operações invariantes ao batch para modelos densos específicos em uma geração de GPU, e recusa o restante.
 
 ## Wrong answers
 
-- "Turn on importance sampling first; it is cheap." It leaves every cause in place, adds variance, and hides a setup error that the step-0 check would show.
-- "The gap is a kernel artifact, so it never matters." The sampler part was measurable and removable, and a gap that grows after a change is a cause you added.
-- "Deterministic inference is a correction method." It makes the engine repeat itself and leaves the gap where it was; the manual's four runs show the same gap with it on and off.
+- "Ligue importance sampling primeiro; é barato." Ele deixa todas as causas no lugar, adiciona variância e esconde um erro de configuração que a verificação do passo 0 mostraria.
+- "A lacuna é um artefato de kernel, então nunca importa." A parte do sampler foi mensurável e removível, e uma lacuna que cresce após uma mudança é uma causa que você adicionou.
+- "Inferência determinística é um método de correção." Ela faz o motor se repetir e deixa a lacuna onde estava; as quatro execuções do manual mostram a mesma lacuna com ela ligada e desligada.
 
 ## Taught in
 
-[Section 8.2 of Miles 101](../../../manuals/miles-101/sections/8-2-the-correction-methods.md) matches each correction to its cause, [section 4.4](../../../manuals/miles-101/sections/4-4-lower-the-logprob-gap.md) measures sampling replay, and [section 8.3](../../../manuals/miles-101/sections/8-3-why-true-on-policy-is-a-contract.md) measures the precision lever.
+A [seção 8.2 de Miles 101](../../../manuals/miles-101/sections/8-2-the-correction-methods.md) casa cada correção com sua causa, a [seção 4.4](../../../manuals/miles-101/sections/4-4-lower-the-logprob-gap.md) mede o sampling replay, e a [seção 8.3](../../../manuals/miles-101/sections/8-3-why-true-on-policy-is-a-contract.md) mede a alavanca de precisão.

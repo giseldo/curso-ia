@@ -1,6 +1,6 @@
 ---
 id: output-projection-missing
-title: Attention heads that never mix
+title: Cabeças de atenção que nunca se misturam
 card: coding
 kind: debug
 level: 3
@@ -16,7 +16,7 @@ related: [coding/split-heads-reshape, coding/gqa-repeat-not-tile]
 updated: 2026-11-03
 ---
 
-A multi-head attention forward passes the split and merge tests but fails the end-to-end test against a reference, and a trained checkpoint loaded into it generates nonsense:
+Um forward de atenção multi-head passa nos testes de split e merge, mas falha no teste ponta a ponta contra uma referência, e um checkpoint treinado carregado nele gera texto sem sentido:
 
 ```python
 def multi_head_attention(x, w_q, w_k, w_v, w_o, n_heads):
@@ -27,23 +27,23 @@ def multi_head_attention(x, w_q, w_k, w_v, w_o, n_heads):
     return merge_heads(weights @ V), weights
 ```
 
-Find both defects and explain what each one does to the model.
+Encontre ambos os defeitos e explique o que cada um faz com o modelo.
 
 ## Short answer
 
-The softmax normalizes over the query axis instead of the key axis, so each column sums to one and a query's weights no longer form a distribution over the keys. The output projection is also missing: the merged heads are returned without the multiplication by `w_o`, which is the only place where heads exchange information. Normalize over the last axis and multiply the merged result by the output matrix.
+O softmax normaliza sobre o eixo de query em vez do eixo de key, então cada coluna soma um e os pesos de uma query deixam de formar uma distribuição sobre as chaves. A projeção de saída também está ausente: as cabeças mescladas são retornadas sem a multiplicação por `w_o`, que é o único lugar onde as cabeças trocam informação. Normalize sobre o último eixo e multiplique o resultado mesclado pela matriz de saída.
 
 ## Full answer
 
-### Defect one: the softmax axis
+### Defeito um: o eixo do softmax
 
-Scores have shape batch, heads, queries, keys. Each query row must become a distribution over the keys, so the softmax runs over the last axis. Over the second-to-last axis each key column sums to one across queries instead, and the weighted sum of values no longer means "what this token attends to".
+As pontuações têm shape batch, cabeças, queries, chaves. Cada linha de query precisa virar uma distribuição sobre as chaves, então o softmax roda sobre o último eixo. Sobre o penúltimo eixo cada coluna de chave soma um entre queries, e a soma ponderada de valores deixa de significar "a que este token atende".
 
-### Defect two: the output projection
+### Defeito dois: a projeção de saída
 
-Each head computes attention in its own subspace and the heads never interact during the attention computation itself. The concatenation followed by the output matrix is where the heads mix. Without it, the model's output is a stack of independent per-head results, the next layer sees a different function than the one the weights were trained for, and a loaded checkpoint produces noise.
+Cada cabeça calcula atenção em seu próprio subespaço e as cabeças nunca interagem durante o cálculo da atenção em si. A concatenação seguida da matriz de saída é onde as cabeças se misturam. Sem ela, a saída do modelo é uma pilha de resultados independentes por cabeça, a camada seguinte vê uma função diferente daquela para a qual os pesos foram treinados e um checkpoint carregado produz ruído.
 
-### The corrected function
+### A função corrigida
 
 ```python
 def multi_head_attention(x, w_q, w_k, w_v, w_o, n_heads):
@@ -56,26 +56,26 @@ def multi_head_attention(x, w_q, w_k, w_v, w_o, n_heads):
     return merge_heads(weights @ V) @ w_o, weights
 ```
 
-### Why the reshape tests passed
+### Por que os testes de reshape passaram
 
-Both defects live after the split and before the merge, or after the merge. The reshape helpers are correct, and the shapes of the final output match the reference because `w_o` is square. Only a value comparison against a reference, or a real checkpoint, exposes them.
+Ambos os defeitos vivem depois do split e antes do merge, ou depois do merge. Os helpers de reshape estão corretos, e os shapes da saída final batem com a referência porque `w_o` é quadrada. Apenas uma comparação de valores contra uma referência, ou um checkpoint real, os expõe.
 
-### Why the scale is still right
+### Por que a escala ainda está certa
 
-The division uses the head size, not the full width. That part of the submission is correct; dividing by the square root of the full width is a third common error that the practice also tests.
+A divisão usa o tamanho da cabeça, não a largura completa. Essa parte da submissão está correta; dividir pela raiz quadrada da largura completa é um terceiro erro comum que a prática também testa.
 
 ## Follow-ups
 
-- **Level 3:** Why does the output projection have shape full width by full width? Expected: it maps the concatenation of all heads, which has the full width, back to the model width, and it is the one matrix that reads from every head.
-- **Level 3:** Which test would you add to catch the missing projection early? Expected: a case where `w_o` is not the identity, so the projected and unprojected outputs differ.
-- **Level 4:** A probing study finds one head attends to the previous token. Where in this code does that head's result reach the residual stream? Expected: only through its block of columns in the concatenation and the rows of `w_o` that read it; `w_o` decides how much of that head the next layer sees.
+- **Level 3:** Por que a projeção de saída tem shape largura completa por largura completa? Expected: ela mapeia a concatenação de todas as cabeças, que tem a largura completa, de volta para a largura do modelo, e é a única matriz que lê de todas as cabeças.
+- **Level 3:** Qual teste você adicionaria para pegar a projeção ausente cedo? Expected: um caso em que `w_o` não seja a identidade, para que as saídas projetada e não projetada difiram.
+- **Level 4:** Um estudo de sondagem descobre que uma cabeça atende ao token anterior. Onde neste código o resultado dessa cabeça chega ao fluxo residual? Expected: apenas pelo seu bloco de colunas na concatenação e pelas linhas de `w_o` que o leem; `w_o` decide quanto dessa cabeça a próxima camada vê.
 
 ## Wrong answers
 
-- "The softmax axis does not matter because the scores are symmetric." Scores are query by key and not symmetric; the two normalizations differ for every real input.
-- "Skip the output projection to save parameters; the merge already recombines the heads." The merge only concatenates; without the projection the heads never interact.
-- "Use the identity for the output projection when a checkpoint lacks one." A trained checkpoint always has one; a missing tensor means the name map is wrong.
+- "O eixo do softmax não importa porque as pontuações são simétricas." Pontuações são query por chave e não são simétricas; as duas normalizações diferem para toda entrada real.
+- "Pule a projeção de saída para economizar parâmetros; o merge já recombina as cabeças." O merge apenas concatena; sem a projeção as cabeças nunca interagem.
+- "Use a identidade para a projeção de saída quando um checkpoint não tiver uma." Um checkpoint treinado sempre tem uma; um tensor ausente significa que o mapa de nomes está errado.
 
 ## Taught in
 
-The [multi-head attention lesson](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) explains that heads only mix through the output projection, and the [split and merge practice](../../../practice/multi-head-split-merge/) checks the softmax axis and the projection.
+A [lição de atenção multi-head](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) explica que cabeças só se misturam pela projeção de saída, e a [prática de split e merge](../../../practice/multi-head-split-merge/) verifica o eixo do softmax e a projeção.

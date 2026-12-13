@@ -1,6 +1,6 @@
 ---
 id: hidden-state-drafts
-title: Why a draft that reads hidden states accepts more
+title: Por que um draft que lê estados ocultos aceita mais
 card: tokenization-decoding
 kind: concept
 level: 3
@@ -16,15 +16,15 @@ related: [tokenization-decoding/speedup-from-alpha]
 updated: 2026-11-03
 ---
 
-Walk the line from a separate small draft model to the current generation of hidden-state drafts. What limitation did each step remove, and why does feeding the draft the verifier's internal features help so much?
+Percorra a evolução de um modelo draft pequeno separado até a geração atual de drafts de estado oculto. Qual limitação cada etapa removeu, e por que alimentar o draft com as features internas do verificador ajuda tanto?
 
 ## Short answer
 
-A separate small model from the same family accepts around 0.6 of its tokens, because its distribution drifts from the verifier's. The first hidden-state draft replaces it with a one or two layer network that reads the verifier's last-layer features, so the draft starts from the verifier's own representation and acceptance rises to 0.7 to 0.8. The second generation proposes a tree of candidates and verifies every branch in one pass with a tree-shaped attention mask, lifting acceptance per accepted-path token above 0.85. The third drops the feature-matching loss, trains on direct token prediction, and feeds the draft its own previous outputs during training, which removes exposure bias and reaches 0.88 to 0.92.
+Um modelo pequeno separado da mesma família aceita em torno de 0.6 dos seus tokens, porque sua distribuição diverge da do verificador. O primeiro draft de estado oculto o substitui por uma rede de uma ou duas camadas que lê as features da última camada do verificador, fazendo o draft partir da própria representação do verificador e elevando a aceitação para 0.7 a 0.8. A segunda geração propõe uma árvore de candidatos e verifica todos os ramos em uma passada com uma máscara de atenção em árvore, elevando a aceitação por token de caminho aceito acima de 0.85. A terceira abandona a loss de casamento de features, treina em predição direta de tokens e alimenta o draft com suas próprias saídas anteriores durante o treino, o que remove o exposure bias e atinge de 0.88 a 0.92.
 
 ## Full answer
 
-### The progression
+### A progressão
 
 | Generation | Draft | Acceptance | Training cost |
 |---|---|---|---|
@@ -34,35 +34,35 @@ A separate small model from the same family accepts around 0.6 of its tokens, be
 | Dynamic draft tree | the same plus a tree of candidates | 0.80 to 0.88 | about 60B tokens |
 | Multi-layer features plus training-time test | fuses several verifier layers; trained on its own outputs | 0.88 to 0.92 | about 60 to 200B tokens |
 
-### Why the hidden state helps
+### Por que o estado oculto ajuda
 
-A separate draft re-derives from raw tokens what the verifier has already computed. The verifier's last hidden state at position t is a rich summary of the prefix, and a tiny network that reads it predicts the verifier's next token far better than a small model that reads only the token ids. The draft becomes a reader of the verifier instead of an imitation of it.
+Um draft separado rederiva a partir de tokens brutos o que o verificador já calculou. O último estado oculto do verificador na posição t é um resumo rico do prefixo, e uma rede minúscula que o lê prevê o próximo token do verificador muito melhor do que um modelo pequeno que lê apenas os ids dos tokens. O draft se torna um leitor do verificador em vez de uma imitação dele.
 
-### What the tree adds
+### O que a árvore adiciona
 
-A linear chain of drafts dies at the first miss. A tree proposes several candidates at each depth, grows wider where the draft is uncertain and stays narrow where it is confident, and the verifier scores every node in one forward pass with a mask that lets each node attend only to its ancestors. The longest accepted path wins. Verification cost barely moves, because it is still one forward pass.
+Uma cadeia linear de drafts morre no primeiro erro. Uma árvore propõe vários candidatos em cada profundidade, cresce mais larga onde o draft está incerto e permanece estreita onde está confiante, e o verificador pontua cada nó em um único forward pass com uma máscara que permite que cada nó atenda apenas aos seus ancestrais. O caminho aceito mais longo vence. O custo de verificação mal se move, porque continua sendo um único forward pass.
 
-### What the third generation fixes
+### O que a terceira geração corrige
 
-The earlier hidden-state drafts were trained to match the verifier's features, which capped how much extra data could help. The third generation trains on token prediction directly, and during training it feeds the draft its own previous predictions over several steps, the way it runs at inference. That aligns the training inputs with the inference inputs and stops error accumulation, the same fix that scheduled sampling gave sequence models. The paper reports up to 6.5 times end-to-end on chat and a 38 percent throughput gain at a batch of 64 on a production engine.
+Os drafts de estado oculto anteriores eram treinados para casar com as features do verificador, o que limitava o quanto dados extras conseguiam ajudar. A terceira geração treina diretamente em predição de tokens e, durante o treino, alimenta o draft com suas próprias predições anteriores ao longo de vários passos, da mesma forma como roda na inferência. Isso alinha as entradas de treino com as de inferência e interrompe o acúmulo de erros, a mesma correção que scheduled sampling deu a modelos sequenciais. O artigo relata até 6.5 vezes ponta a ponta em chat e um ganho de 38 por cento de throughput em batch de 64 em um motor de produção.
 
-### The draft is only as good as its traffic
+### O draft é tão bom quanto seu tráfego
 
-A general-purpose draft head trained on chat data drops to 0.4 to 0.6 acceptance on code, medical or legal traffic. A domain-specific head recovers it, and training one is a light job next to fine-tuning the verifier.
+Uma cabeça de draft de propósito geral treinada em dados de chat cai para 0.4 a 0.6 de aceitação em tráfego de código, médico ou jurídico. Uma cabeça específica de domínio recupera isso, e treinar uma é um job leve perto de fazer fine-tuning no verificador.
 
 ## Follow-ups
 
-- **Level 3:** Why did matching the verifier's features cap the first generations? Expected: the feature loss asks the draft to reproduce hidden states rather than predict tokens, so more training data stopped helping; the third generation trains on tokens.
-- **Level 3:** What is exposure bias in this setting? Expected: the draft was trained on teacher-forced verifier inputs and run on its own outputs; the mismatch compounds over the draft steps.
-- **Level 4:** What does the tree cost? Expected: a non-causal attention mask that follows the tree topology, extra stored keys and values for the tree nodes, and scheduler complexity; the verifier still runs once.
-- **Level 4:** How do you compare the extra-heads design with the hidden-state draft? Expected: no second model to deploy and simpler serving, against a somewhat lower acceptance and a supervised fine-tuning stage on the verifier.
+- **Level 3:** Por que imitar os estados do verificador limitou as primeiras gerações? Expected: a loss de features pede que o draft reproduza estados ocultos em vez de prever tokens, então mais dados de treino pararam de ajudar; a terceira geração treina em tokens.
+- **Level 3:** O que é exposure bias nesse contexto? Expected: o draft foi treinado em entradas do verificador com teacher forcing e executado sobre suas próprias saídas; a incompatibilidade se acumula ao longo dos passos do draft.
+- **Level 4:** O que a árvore custa? Expected: uma máscara de atenção não causal que segue a topologia da árvore, chaves e valores extras armazenados para os nós da árvore e complexidade no scheduler; o verificador ainda roda uma vez.
+- **Level 4:** Como você compara o design de cabeças extras com o draft de estado oculto? Expected: nenhum segundo modelo para implantar e serving mais simples, contra uma aceitação um pouco menor e um estágio de fine-tuning supervisionado no verificador.
 
 ## Wrong answers
 
-- "A larger separate draft model is the main lever." Alignment with the verifier matters more than size; a one-layer draft on hidden states beats a far larger independent model.
-- "The hidden-state draft changes the verifier's output distribution to gain acceptance." The rejection rule keeps the output exact; the draft only changes how often it is right.
-- "A tree needs one verifier pass per branch." All branches are verified in one pass under the tree mask.
+- "Um modelo draft separado maior é a alavanca principal." O alinhamento com o verificador importa mais que o tamanho; um draft de uma camada sobre estados ocultos vence um modelo independente muito maior.
+- "O draft de estado oculto altera a distribuição de saída do verificador para ganhar aceitação." A regra de rejeição mantém a saída exata; o draft só muda com que frequência ele acerta.
+- "Uma árvore precisa de uma passada do verificador por ramo." Todos os ramos são verificados em uma passada sob a máscara em árvore.
 
 ## Taught in
 
-The [EAGLE-3 lesson](../../../phases/10-llms-from-scratch/15-speculative-decoding-eagle3/) walks the progression and the training-time test, the [Phase 10 speculative decoding lesson](../../../phases/10-llms-from-scratch/25-speculative-decoding/) explains feature reuse and tree verification, the [Phase 7 lesson](../../../phases/07-transformers-deep-dive/16-speculative-decoding/) introduces the draft families, and the [production EAGLE-3 lesson](../../../phases/17-infrastructure-and-production/05-eagle3-speculative-decoding/) covers domain drift.
+A [lição de EAGLE-3](../../../phases/10-llms-from-scratch/15-speculative-decoding-eagle3/) percorre a progressão e o teste em tempo de treino, a [lição de decodificação especulativa da Fase 10](../../../phases/10-llms-from-scratch/25-speculative-decoding/) explica o reuso de features e a verificação em árvore, a [lição da Fase 7](../../../phases/07-transformers-deep-dive/16-speculative-decoding/) apresenta as famílias de draft, e a [lição de EAGLE-3 em produção](../../../phases/17-infrastructure-and-production/05-eagle3-speculative-decoding/) cobre o drift de domínio.

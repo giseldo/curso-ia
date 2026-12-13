@@ -1,6 +1,6 @@
 ---
 id: design-a-chat-service-on-l4s
-title: Design a chat service on a fleet of L4 cards
+title: Projete um serviço de chat em uma frota de placas L4
 card: inference-serving
 kind: design
 level: 4
@@ -16,62 +16,62 @@ related: []
 updated: 2026-11-03
 ---
 
-Design the serving layer for a chat product on a fleet of L4 cards with Qwen/Qwen3-8B. The target is a first token within 1 second and 100 ms or less per token for the P99 user. Every request shares a 2,048-token system prompt, and sessions run for several turns. How many users per card, which precision, which caps, and what do you measure before launch?
+Projete a camada de serving para um produto de chat em uma frota de placas L4 com Qwen/Qwen3-8B. A meta é primeiro token em até 1 segundo e 100 ms ou menos por token para o usuário P99. Toda requisição compartilha um system prompt de 2,048 tokens e as sessões duram vários turnos. Quantos usuários por placa, qual precisão, quais limites e o que você mede antes do lançamento?
 
 ## Short answer
 
-Size from the pool and the knee, not from throughput. In BF16 the 24,094-token pool on an L4 holds about 37 requests of 640 tokens, and with a cache reset the P99 gap between tokens at 16 users was already 522 ms, so a BF16 replica meets the target for well under 16 users; the FP8 checkpoint with an FP8 cache grows the pool to 142,369 tokens and served 2.88 requests per second within the same target at 64 users, where BF16 served none. So I would serve FP8 after an accuracy check on our prompts, put the shared system prompt first so that the cache holds it, keep the pool large enough for the sessions that return, cap users per replica at the measured knee in the gateway, and run the sweep with a flush, a clock record and a mixed length distribution before launch.
+Dimensione pelo pool e pelo joelho da curva, não pelo throughput. Em BF16 o pool de 24,094 tokens em uma L4 comporta cerca de 37 requisições de 640 tokens, e com reset de cache o intervalo P99 entre tokens em 16 usuários já foi 522 ms, então uma réplica BF16 atende à meta para bem menos de 16 usuários; o checkpoint FP8 com cache FP8 aumenta o pool para 142,369 tokens e atendeu 2.88 requisições por segundo dentro da mesma meta em 64 usuários, onde BF16 atendeu zero. Portanto eu serviria FP8 após uma checagem de acurácia nos nossos prompts, colocaria o system prompt compartilhado primeiro para o cache mantê-lo, manteria o pool grande o suficiente para as sessões que retornam, limitaria usuários por réplica no joelho medido no gateway e rodaria a varredura com limpeza (flush), registro de clock e uma distribuição mista de comprimentos antes do lançamento.
 
 ## Full answer
 
-### Users per card
+### Usuários por placa
 
-The knee on an L4 in BF16 sits between 8 and 16 users once the prefix cache is reset before each run. With the reset, 50 percent of requests met the target at 8 users against 75 to 81 percent without it, and at 16 users the share fell from about 65 percent to 25 percent, with a P99 ITL of 522 ms against 82 to 84 ms unflushed. The median first token with the reset was about 650 ms at 4 users, 951 to 978 ms at 8, and 1,550 to 1,587 ms at 16. Under a fixed arrival rate, both precisions met the target for every request up to 1 request per second; BF16 held 0.88 requests per second within target at 2 offered and none from 4, while FP8 held 3.18 at 4 offered. So a BF16 replica carries a handful of chat users, and an FP8 replica several times more; the sweep decides the exact count.
+O joelho em uma L4 em BF16 fica entre 8 e 16 usuários depois que o prefix cache é zerado antes de cada execução. Com o reset, 50 por cento das requisições atingiram a meta em 8 usuários contra 75 a 81 por cento sem ele, e em 16 usuários a parcela caiu de cerca de 65 por cento para 25 por cento, com ITL P99 de 522 ms contra 82 a 84 ms sem limpeza. O primeiro token mediano com o reset foi cerca de 650 ms em 4 usuários, 951 a 978 ms em 8 e 1,550 a 1,587 ms em 16. Sob uma taxa fixa de chegada, ambas as precisões atingiram a meta para toda requisição até 1 requisição por segundo; BF16 manteve 0.88 requisições por segundo dentro da meta a 2 oferecidas e zero a partir de 4, enquanto FP8 manteve 3.18 a 4 oferecidas. Logo uma réplica BF16 carrega um punhado de usuários de chat, e uma réplica FP8 várias vezes mais; a varredura decide a contagem exata.
 
-### Precision
+### Precisão
 
-On the same L4 the FP8 checkpoint with an FP8 cache changed the shape of the whole curve:
+Na mesma L4 o checkpoint FP8 com cache FP8 mudou o formato de toda a curva:
 
-| Concurrency | BF16 output tok/s | FP8 output tok/s | BF16 median TTFT | FP8 median TTFT |
+| Concorrência | BF16 output tok/s | FP8 output tok/s | BF16 TTFT mediano | FP8 TTFT mediano |
 |---|---|---|---|---|
 | 1 | 13.62 | 24.62 | 188.24 ms | 140.99 ms |
 | 16 | 201.45 | 315.23 | 214.71 ms | 150.28 ms |
 | 32 | 271.17 | 508.70 | 2,931.30 ms | 201.08 ms |
 | 64 | 255.40 | 736.22 | 18,328.23 ms | 307.02 ms |
 
-The pool explains it: 24,094 tokens against 142,369. At 64 users the BF16 server ran at most 38 requests at a token usage of 0.96 with 26 in the queue; the FP8 server ran all 64 at 0.29 with an empty queue. Goodput at the target was 0 for BF16 at 32 and 64 users and 2.88 requests per second for FP8 at 64. The accuracy check on 500 GSM8K questions gave overlapping intervals for every FP8 configuration, with a KV scale of 1.0 because this model has no scales; run the same check on your own prompts, and read the scale warning in the startup log.
+O pool explica isso: 24,094 tokens contra 142,369. Em 64 usuários o servidor BF16 rodou no máximo 38 requisições a um uso de tokens de 0.96 com 26 na fila; o servidor FP8 rodou todas as 64 a 0.29 com fila vazia. Goodput na meta foi 0 para BF16 em 32 e 64 usuários e 2.88 requisições por segundo para FP8 em 64. A checagem de acurácia em 500 questões do GSM8K deu intervalos sobrepostos para toda configuração FP8, com escala de KV de 1.0 porque esse modelo não tem escalas; rode a mesma checagem nos seus próprios prompts e leia o aviso de escala no log de inicialização.
 
-### The shared prompt and the sessions that return
+### O prompt compartilhado e as sessões que retornam
 
-Put the shared system prompt first and keep it byte-identical, with the tool list in a fixed order and nothing that changes per request before the user turn. The pool must then hold the working set. On the L4 with a 2,048-token prompt per group of users, the 24,094-token BF16 pool held about 11 such prompts: at 4 groups the median first token was 360 ms, at 16 groups the GPU-only server evicted prompts it needed again and the first token rose to 2,147 ms, and at 32 groups to 3,458 ms. A host tier held the evicted prompts and gave 362 ms at 16 groups and 336 at 32; at 64 groups the prompts needed more than the GPU and host pools together and the host tier only cut the wait to 2,609 ms from 5,047. With FP8 the pool holds far more prompts, so the first fix for the working set is the pool, and the host tier comes after.
+Coloque o system prompt compartilhado primeiro e mantenha-o idêntico byte a byte, com a lista de ferramentas em ordem fixa e nada que mude por requisição antes do turno do usuário. O pool então precisa comportar o working set ativo. Na L4 com um prompt de 2,048 tokens por grupo de usuários, o pool BF16 de 24,094 tokens comportou cerca de 11 desses prompts: em 4 grupos o primeiro token mediano foi 360 ms, em 16 grupos o servidor só em GPU despejou prompts de que precisava de novo e o primeiro token subiu para 2,147 ms, e em 32 grupos para 3,458 ms. Uma camada em host segurou os prompts despejados e deu 362 ms em 16 grupos e 336 em 32; em 64 grupos os prompts precisavam de mais do que os pools de GPU e host juntos e a camada em host só reduziu a espera para 2,609 ms de 5,047. Com FP8 o pool comporta muito mais prompts, então a primeira correção para o conjunto de trabalho é o pool, e a camada em host vem depois.
 
-Multi-turn sessions add the same problem over time. In an 8,192-token pool a trace of 24 sessions made the default eviction thrash: the hit rate fell to about 1.5 percent at turns 5 and 6, and a different policy only lifted it to 25 to 34 percent there. A 16,384-token pool reached 0.69 over the whole trace with every policy. Grow the pool before you change the policy, and route each session to the same replica so that its prefix is where it returns.
+Sessões multi-turno adicionam o mesmo problema ao longo do tempo. Em um pool de 8,192 tokens um traço de 24 sessões fez o despejo padrão entrar em thrashing: a taxa de acerto caiu para cerca de 1.5 por cento nos turnos 5 e 6, e outra política só a elevou para 25 a 34 por cento ali. Um pool de 16,384 tokens alcançou 0.69 ao longo de todo o traço com todas as políticas. Aumente o pool antes de mudar a política e roteie cada sessão para a mesma réplica para que seu prefixo esteja onde ela retorna.
 
-### Caps
+### Limites
 
-Enforce the knee in the gateway, not only in the engine. The engine admits until memory runs out, and a cap on the engine only chooses who waits: at 32 users on the L4 a cap of 16 moved the median first token from 1.8 to 12.3 s and cut output by 38 percent. Set the gateway limit one or two steps below the measured knee, and shed or queue above it. A second guard on the engine at the same count does no harm.
+Imponha o joelho da curva no gateway, não apenas no motor. O motor admite até acabar a memória, e um limite no motor só decide qual requisição fica na fila: em 32 usuários na L4 um limite de 16 moveu o primeiro token mediano de 1.8 para 12.3 s e cortou a vazão em 38 por cento. Defina o limite do gateway um ou dois passos abaixo do joelho medido, e descarte ou enfileire acima dele. Uma segunda trava no motor na mesma contagem não faz mal.
 
-### Before launch
+### Antes do lançamento
 
-1. Sweep concurrency with a flush and a new seed before every run, and record the cached tokens. The unflushed sweep put the knee between 16 and 32 users; the flushed one put it between 8 and 16.
-2. Record the SM clock and the temperature of every run, cool the card between runs, and set aside runs under a clock floor. Under an open-loop overload the L4 fell from 1,320 to 540 MHz with 70 percent of samples in thermal slowdown, so overload costs throughput as well as latency.
-3. Run your real length mix. Fixed lengths form waves and gave a median time to first token of 1,835 ms with a P99 ITL of 81 ms at 16 users; mixed lengths gave 287 ms and 299 ms. The two shapes measure two different servers.
-4. Run a fixed arrival rate as well as the closed loop, because real users do not wait for each other.
-5. Choose the limit from goodput at the target, and read the P99 ITL next to the first token.
+1. Varra a concorrência com limpeza e uma nova seed antes de cada execução, e registre os tokens em cache. A varredura sem limpeza colocou o joelho entre 16 e 32 usuários; a com limpeza colocou entre 8 e 16.
+2. Registre o clock SM e a temperatura de cada execução, resfrie a placa entre execuções e descarte execuções abaixo de um piso de clock. Sob sobrecarga open-loop a L4 caiu de 1,320 para 540 MHz com 70 por cento das amostras em desaceleração térmica, então sobrecarga custa throughput além de latência.
+3. Rode sua mistura real de comprimentos. Comprimentos fixos formam ondas e deram um tempo mediano até o primeiro token de 1,835 ms com ITL P99 de 81 ms em 16 usuários; comprimentos mistos deram 287 ms e 299 ms. Os dois formatos medem dois servidores diferentes.
+4. Rode uma taxa fixa de chegada além do loop fechado, porque usuários reais não esperam uns pelos outros.
+5. Escolha o limite pelo goodput na meta e leia o ITL P99 ao lado do primeiro token.
 
 ## Follow-ups
 
-- **Level 3:** Why not take the user count from the throughput peak of the sweep? Expected: throughput peaked at 32 users while no request met the target there, and the knee with a reset was between 8 and 16 users; goodput at the target sets the limit and throughput only explains it.
-- **Level 4:** The product adds long sessions that return after minutes. What changes? Expected: the working set grows past the GPU pool, the default eviction drops each session just before it returns, and the hit rate collapses, about 1.5 percent at later turns in an 8,192-token pool; grow the pool first, route each session to the same replica, and add a host tier only when the working set is larger than the GPU pool and smaller than the GPU and host pools together.
-- **Level 4:** Traffic doubles for an hour. What protects the users? Expected: a limit at the gateway that sheds or queues above the knee, because the engine admits until memory runs out and a cap on the engine only moves the wait to the first token, and because a passively cooled L4 under overload also loses clock, from 1,320 to 540 MHz, so overload costs throughput as well as latency.
+- **Level 3:** Por que não pegar a contagem de usuários do pico de throughput da varredura? Expected: o throughput atingiu o pico em 32 usuários enquanto nenhuma requisição atingiu a meta ali, e o joelho com reset ficou entre 8 e 16 usuários; o goodput na meta define o limite e o throughput apenas o explica.
+- **Level 4:** O produto adiciona sessões longas que retornam após minutos. O que muda? Expected: o conjunto de trabalho cresce além do pool da GPU, o despejo padrão descarta cada sessão logo antes de ela retornar e a taxa de acerto colapsa, cerca de 1.5 por cento em turnos posteriores em um pool de 8,192 tokens; aumente o pool primeiro, roteie cada sessão para a mesma réplica e adicione uma camada em host apenas quando o conjunto de trabalho for maior que o pool da GPU e menor que os pools de GPU e host juntos.
+- **Level 4:** O tráfego dobra por uma hora. O que protege os usuários? Expected: um limite no gateway que descarta ou enfileira acima do joelho, porque o motor admite até acabar a memória e um limite no motor apenas move a espera para o primeiro token, e porque uma L4 com resfriamento passivo sob sobrecarga também perde clock, de 1,320 para 540 MHz, então sobrecarga custa throughput além de latência.
 
 ## Wrong answers
 
-- "Run 32 users per card; the sweep showed 275 tokens per second there." No request met the target at 32 users, where the P99 ITL was 613 ms; the knee with a cache reset was between 8 and 16 users.
-- "Keep BF16, FP8 is a quality risk we cannot take." On 500 GSM8K questions every FP8 interval overlapped BF16, and FP8 was the difference between zero and 2.88 requests per second within target at 64 users; run the check on your prompts and decide on evidence.
-- "Set the engine cap at the knee and you are done." The engine cap only chooses who waits and moved the first token to 12.3 s at 32 users; enforce the knee in the gateway and shed load above it.
-- "Benchmark with fixed 512-token prompts, that is the standard." Fixed lengths form waves and gave a first token of 1,835 ms with a P99 ITL of 81 ms, while mixed lengths gave 287 and 299 ms; test your real length mix before you set the limit.
+- "Rode 32 usuários por placa; a varredura mostrou 275 tokens por segundo ali." Nenhuma requisição atingiu a meta em 32 usuários, onde o ITL P99 foi 613 ms; o joelho com reset de cache ficou entre 8 e 16 usuários.
+- "Mantenha BF16, FP8 é um risco de qualidade que não podemos correr." Em 500 questões do GSM8K todo intervalo de FP8 sobrepôs BF16, e FP8 foi a diferença entre zero e 2.88 requisições por segundo dentro da meta em 64 usuários; rode a checagem nos seus prompts e decida com base em evidência.
+- "Defina o limite do motor no joelho e pronto." O limite do motor só decide qual requisição fica na fila e moveu o primeiro token para 12.3 s em 32 usuários; imponha o joelho no gateway e descarte carga acima dele.
+- "Faça benchmark com prompts fixos de 512 tokens, esse é o padrão." Comprimentos fixos formam ondas e deram primeiro token de 1,835 ms com ITL P99 de 81 ms, enquanto comprimentos mistos deram 287 e 299 ms; teste sua mistura real de comprimentos antes de definir o limite.
 
 ## Taught in
 
-[Tune chat for many users](../../../manuals/vllm-101/sections/3-1-tune-chat-for-many-users.md) finds the knee, [the SGLang quantization section](../../../manuals/sglang-101/sections/4-3-quantization.md) measures FP8 on the same card, [the SGLang benchmark section](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md) gives the goodput method, and [Eviction policies and HiCache](../../../manuals/sglang-101/sections/3-5-eviction-policies-and-hicache.md) sizes the working set.
+[Ajuste o chat para muitos usuários](../../../manuals/vllm-101/sections/3-1-tune-chat-for-many-users.md) encontra o joelho da curva, [a seção de quantização do SGLang](../../../manuals/sglang-101/sections/4-3-quantization.md) mede FP8 na mesma placa, [a seção de benchmark do SGLang](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md) traz o método de goodput, e [Políticas de despejo e HiCache](../../../manuals/sglang-101/sections/3-5-eviction-policies-and-hicache.md) dimensiona o conjunto de trabalho.

@@ -1,6 +1,6 @@
 ---
 id: which-knob-first
-title: Three runs to close a VLM benchmark gap
+title: Três execuções para fechar lacuna em benchmark VLM
 card: multimodal
 kind: tradeoff
 level: 3
@@ -16,57 +16,57 @@ related: [multimodal/llm-size-sets-ceiling]
 updated: 2026-11-03
 ---
 
-You lead a small team training an open vision-language model. The first run lands well below the open-weight models of its size on a general benchmark and on a document-reading benchmark. You can afford three more full runs. Which three changes do you make, in what order, and what do you expect each to move?
+Você lidera uma equipe pequena treinando um modelo visão-linguagem aberto. A primeira execução fica bem abaixo dos modelos open-weight do mesmo tamanho em uma avaliação geral e em uma suíte de leitura de documentos. Você pode pagar mais três execuções completas. Quais três mudanças você faz, em qual ordem e o que espera que cada uma mova?
 
 ## Short answer
 
-Order the runs by the variance each axis explains. First, the resolution schedule and the token count: ramp from a low resolution to a high one and add image splitting for the document benchmark, where moving from 448 to 980 pixels added 3 to 5 points in the ablations. Second, the encoder: swap the common contrastive encoder for the stronger one, which added 3 or more points on the general benchmark, and concatenate a self-supervised encoder if grounding matters. Third, the data: replace distilled synthetic captions with dense human-written ones, which beat the distilled set on every benchmark in the reference comparison; leave the connector alone, because at a fixed token count it moves scores by about a point.
+Ordene as execuções pela variância que cada eixo explica. Primeiro, o agendamento de resolução e a contagem de tokens: faça rampa de uma resolução baixa para uma alta e adicione divisão de imagem para o benchmark de documentos, onde ir de 448 para 980 pixels somou de 3 a 5 pontos nas ablações. Segundo, o codificador: troque o codificador contrastivo comum pelo mais forte, o que somou 3 ou mais pontos no benchmark geral, e concatene um codificador autossupervisionado se ancoragem importar. Terceiro, os dados: substitua legendas sintéticas destiladas por legendas densas escritas por humanos, que venceram o conjunto destilado em todos os benchmarks na comparação de referência; deixe o conector quieto, porque para um número fixo de tokens ele move as notas em cerca de um ponto.
 
 ## Full answer
 
-### The evidence behind the order
+### A evidência por trás da ordem
 
-| Axis | What the ablations found | Expected move |
+| Eixo | O que as ablações encontraram | Movimento esperado |
 |---|---|---|
-| Visual tokens and resolution | about 60 percent of the variance; 384 to 448 adds 1 to 2 points; 448 to 980 with splitting adds 3 to 5 on reading tasks | the document benchmark |
-| Encoder | about 20 percent; a stronger contrastive encoder adds 3 or more; self-supervised features lead vision-centric tests by 5 to 7 | the general benchmark, counting and grounding |
-| Data | dense human captions beat distillation on 11 of 11 benchmarks in the reference comparison | both benchmarks, grounded detail most |
-| Connector | about 5 percent; within 1 point at a fixed token count | nothing worth a run |
-| Language model | 7B to 13B adds 2 to 4 points | both, if the budget allows a larger model |
+| Tokens visuais e resolução | cerca de 60 por cento da variância; 384 para 448 soma 1 a 2 pontos; 448 para 980 com divisão soma 3 a 5 em tarefas de leitura | o benchmark de documentos |
+| Codificador | cerca de 20 por cento; um codificador contrastivo mais forte soma 3 ou mais; features autossupervisionadas lideram testes centrados em visão por 5 a 7 | o benchmark geral, contagem e ancoragem |
+| Dados | descrições humanas densas vencem destilação em 11 de 11 benchmarks na comparação de referência | ambos os benchmarks, principalmente detalhe ancorado |
+| Conector | cerca de 5 por cento; dentro de 1 ponto para um número fixo de tokens | nada que valha uma execução |
+| Modelo de linguagem | 7B para 13B soma 2 a 4 pontos | ambos, se o orçamento permitir um modelo maior |
 
-### Run 1: resolution and tokens
+### Execução 1: resolução e tokens
 
-Flat low-resolution training plateaus at medium accuracy. Ramp from 224 to 448 or native, then add splitting for reading tasks up to about 1280 pixels on the long side. The token count explains the most variance, and documents need pixels.
+Treino plano em baixa resolução estagna em acurácia média. Faça rampa de 224 para 448 ou nativa, depois adicione divisão para tarefas de leitura até cerca de 1280 pixels no lado maior. A contagem de tokens explica a maior variância, e documentos precisam de pixels.
 
-### Run 2: encoder
+### Execução 2: codificador
 
-Swap to the stronger contrastive encoder at native resolution. If the benchmark includes counting or spatial questions, concatenate a self-supervised encoder's features, as the vision-centric recipes do. Retrain the projector; the language model keeps its adapters.
+Troque para o codificador contrastivo mais forte em resolução nativa. Se o benchmark incluir contagem ou perguntas espaciais, concatene features de um codificador autossupervisionado, como fazem as receitas centradas em visão. Retreine o projetor; o modelo de linguagem mantém seus adaptadores.
 
-### Run 3: data
+### Execução 3: dados
 
-Replace distilled captions with dense human captions where you can get them, and top up with task-specific instruction data for the document questions. The reference result: a model trained on 712K densely captioned images with no distilled data beat a much larger competitor on every benchmark listed. Caption density beats caption quantity, which beats distillation convenience.
+Substitua legendas destiladas por descrições humanas densas onde conseguir obtê-las, e complete com dados de instrução específicos da tarefa para as perguntas de documentos. O resultado de referência: um modelo treinado em 712K imagens com legendas densas e sem dados destilados superou um concorrente muito maior em todos os benchmarks listados. Densidade de legenda vence quantidade de legendas, que vence conveniência da destilação.
 
-### What you do not run
+### O que você não roda
 
-A connector ablation. Several controlled studies put it within a point at a fixed token count; the token count is the knob, and run 1 already turned it.
+Uma ablação de conector. Vários estudos controlados o colocam dentro de um ponto para um número fixo de tokens; a contagem de tokens é o botão, e a execução 1 já o girou.
 
-### How to keep the runs comparable
+### Como manter as execuções comparáveis
 
-One axis per run, the same eval, the same seed where the framework allows it, and a record of the data mix and the resolution schedule for each. A run that changed two things cannot be credited to either.
+Um eixo por execução, a mesma eval, a mesma semente onde o framework permitir, e registro da mistura de dados e do agendamento de resolução para cada uma. Uma execução que mudou duas coisas não pode ser atribuída a nenhuma das duas.
 
 ## Follow-ups
 
-- **Level 3:** Why does the document benchmark respond to resolution and the general one less? Expected: reading needs pixels per character; general questions need semantics that the encoder already carries at a low resolution.
-- **Level 3:** What does a resolution ramp buy over a flat high resolution? Expected: faster alignment early and a higher end point; the ablations show that flat schedules plateau at medium accuracy.
-- **Level 4:** You cannot get human captions in time. What is the next best data move? Expected: filter the distilled captions for grounding against the image with a contrastive checker and drop the ungrounded tail; density matters, but ungrounded density teaches hallucination.
-- **Level 4:** If a fourth run appears, is it the connector or the language model? Expected: the language model, if memory allows a larger one; it lifts reasoning by points, where the connector moves a fraction of one.
+- **Level 3:** Por que a avaliação de leitura responde à resolução e a geral responde menos? Expected: leitura precisa de pixels por caractere; perguntas gerais precisam de semântica que o codificador já carrega em baixa resolução.
+- **Level 3:** O que uma rampa de resolução compra em relação a uma alta resolução plana? Expected: alinhamento mais rápido no início e ponto final mais alto; as ablações mostram que agendamentos planos estagnam em acurácia média.
+- **Level 4:** Você não consegue legendas humanas a tempo. Qual é a próxima melhor jogada de dados? Expected: filtre as legendas destiladas por ancoragem contra a imagem com um verificador contrastivo e descarte a cauda sem ancoragem; densidade importa, mas densidade sem ancoragem ensina alucinação.
+- **Level 4:** Se surgir uma quarta execução, ela vai para o conector ou para o LLM? Expected: para o modelo de linguagem, se a memória permitir um maior; ele eleva o raciocínio em pontos, enquanto o conector move uma fração de ponto.
 
 ## Wrong answers
 
-- "Start with the connector; it is the cheapest to retrain." Cheap and useless: at a fixed token count it moves scores by about a point in every controlled study.
-- "Generate more captions with a stronger proprietary model." Distilled captions inherit hallucinations; the reference comparison shows dense human captions beating distillation across the board.
-- "Train longer at the same settings." The ablations put the gap in resolution, encoder and data, not in steps; more steps at a flat low resolution plateau.
+- "Comece pelo conector; é o mais barato de retreinar." Barato e inútil: em uma contagem fixa de tokens ele move as notas em cerca de um ponto em todo estudo controlado.
+- "Gere mais legendas com um modelo proprietário mais forte." Legendas destiladas herdam alucinações; a comparação de referência mostra legendas humanas densas vencendo a destilação em toda a linha.
+- "Treine por mais tempo com as mesmas configurações." As ablações colocam a lacuna em resolução, codificador e dados, não em passos; mais passos em baixa resolução plana estagnam.
 
 ## Taught in
 
-The [open-weight recipes lesson](../../../phases/12-multimodal-ai/07-open-weight-vlm-recipes/) gives the five-axis design space and the ablation tables, and the [LLaVA lesson](../../../phases/12-multimodal-ai/05-llava-visual-instruction-tuning/) shows the tiling scheme that the resolution run adds.
+A [lição de receitas open-weight](../../../phases/12-multimodal-ai/07-open-weight-vlm-recipes/) apresenta o espaço de design de cinco eixos e as tabelas de ablação, e a [lição de LLaVA](../../../phases/12-multimodal-ai/05-llava-visual-instruction-tuning/) mostra o esquema de recorte em grade que a execução de resolução adiciona.

@@ -1,6 +1,6 @@
 ---
 id: show-o-parallel-decoding
-title: Three ways to generate an image from one transformer
+title: Três formas de gerar imagem em um transformer
 card: multimodal
 kind: tradeoff
 level: 3
@@ -16,53 +16,53 @@ related: [multimodal/emu3-generation-cost, multimodal/vq-tokenizer-ceiling]
 updated: 2026-11-03
 ---
 
-Your team needs one open model for answering questions about images, text-to-image generation and inpainting, with a usable generation latency. One candidate generates images one code at a time; another denoises continuous patches; a third stays with discrete codes and fills them in parallel over a few passes. Compare the three on passes, training complexity and what comes for free.
+Sua equipe precisa de um único modelo aberto para responder perguntas sobre imagens, geração texto-para-imagem e inpainting, com uma latência de geração utilizável. Um candidato gera imagens um código por vez; outro remove ruído de patches contínuos; um terceiro permanece com códigos discretos e os preenche em paralelo ao longo de poucas passadas. Compare os três em número de passadas, complexidade de treino e o que vem de graça.
 
 ## Short answer
 
-Next-token generation over codes needs one pass per code, 1024 to 4096 passes per image, with one simple loss. Continuous diffusion in a shared transformer needs about 20 passes, but it trains two losses on different scales. Masked discrete decoding keeps codes and one cross-entropy loss, predicts all masked positions at once and commits the most confident ones each pass, so an image takes about 16 passes; inpainting is free, because the training objective is to fill masked codes from the rest. For a product that wants all three tasks in one open model at a usable latency, the masked discrete design is the fit, and the continuous design is the pick when fidelity is paramount.
+A geração de próximo token sobre códigos precisa de uma passada por código, 1024 a 4096 passadas por imagem, com uma única loss simples. A difusão contínua em um transformer compartilhado precisa de cerca de 20 passadas, mas treina duas losses em escalas diferentes. A decodificação discreta mascarada mantém códigos e uma única loss de entropia cruzada, prevê todas as posições mascaradas de uma vez e confirma as mais confiantes a cada passada, então uma imagem leva cerca de 16 passadas; o inpainting sai de graça, porque o objetivo de treino é preencher códigos mascarados a partir do restante. Para um produto que quer todas as três tarefas em um modelo aberto com latência utilizável, o design discreto mascarado é o encaixe certo, e o design contínuo é a escolha quando a fidelidade é prioridade máxima.
 
 ## Full answer
 
-### How masked discrete decoding works
+### Como funciona a decodificação discreta mascarada
 
-Training samples a masking ratio uniformly, masks that share of an image's codes, and trains the transformer to recover them. That generalizes next-token prediction: for text only the last position is masked, for an image a random subset is. At inference, start from a fully masked grid, predict every masked position in parallel, keep the most confident predictions, re-mask the rest, and repeat on a schedule. A cosine schedule, the mask ratio as the cosine of pi times the step over twice the total steps, concentrates the work at mid-range ratios where predictions are most informative.
+O treino amostra uma taxa de mascaramento uniformemente, mascara essa parcela dos códigos de uma imagem e treina o transformer para recuperá-los. Isso generaliza a predição de próximo token: para texto apenas a última posição é mascarada, para uma imagem um subconjunto aleatório é mascarado. Na inferência, comece de uma grade totalmente mascarada, preveja toda posição mascarada em paralelo, mantenha as predições mais confiantes, mascare novamente o restante e repita em um agendamento. Um agendamento por cosseno, com a taxa de máscara igual ao cosseno de pi vezes o passo sobre duas vezes o total de passos, concentra o trabalho nas taxas intermediárias onde as predições são mais informativas.
 
-### The attention mask
+### A máscara de atenção
 
-Text tokens are causal. Image codes attend to every other code of the same image, so a masked position can see all of its neighbors. Text attends to prior images, and image codes attend to prior text.
+Tokens de texto são causais. Códigos de imagem atendem a todos os outros códigos da mesma imagem, para que uma posição mascarada enxergue todos os seus vizinhos. Texto atende a imagens anteriores, e códigos de imagem atendem ao texto anterior.
 
-### The comparison
+### A comparação
 
-| Design | Passes per image | Losses | Free extras |
+| Design | Passadas por imagem | Losses | Extras gratuitos |
 |---|---|---|---|
-| Next-token over codes | one per code, 1024 to 4096 | one cross-entropy | video with a 3D tokenizer; one stack for everything |
-| Continuous diffusion in the transformer | about 20 | cross-entropy plus a diffusion loss on patches | the highest fidelity, no quantizer |
-| Masked discrete decoding | about 16 | one cross-entropy on masked positions | inpainting; one checkpoint for answering, writing and generating |
+| Próximo token sobre códigos | uma por código, 1024 a 4096 | uma entropia cruzada | vídeo com tokenizador 3D; uma pilha para tudo |
+| Difusão contínua no transformer | cerca de 20 | entropia cruzada mais uma loss de difusão em patches | a maior fidelidade, sem quantizador |
+| Decodificação discreta mascarada | cerca de 16 | uma entropia cruzada em posições mascaradas | inpainting; um checkpoint para responder, escrever e gerar |
 
-Per pass, the masked design is cheaper than continuous diffusion, because it emits discrete logits rather than a continuous regression at every patch.
+Por passada, o design mascarado é mais barato do que a difusão contínua, porque emite logits discretos em vez de uma regressão contínua em cada patch.
 
-### What the masked design pays
+### O que o design mascarado paga
 
-It keeps the tokenizer ceiling of every discrete design: the image can be no better than the quantizer's reconstruction. Unmasking everything in one pass fails, because the codes are predicted independently and the result is incoherent; the schedule exists so that committed codes condition the rest.
+Ele mantém o teto de tokenizador de todo design discreto: a imagem não pode ser melhor do que a reconstrução do quantizador. Desmascarar tudo em uma única passada falha, porque os códigos são previstos de forma independente e o resultado fica incoerente; o agendamento existe para que códigos já confirmados condicionem o restante.
 
-### Inpainting for free
+### Inpainting de graça
 
-Mask the codes of a region, feed the rest plus a text prompt, and predict the masked ones. No new objective and no new head: the training task was exactly this.
+Mascare os códigos de uma região, forneça o restante mais um prompt de texto e preveja os mascarados. Nenhum novo objetivo e nenhuma nova cabeça: a tarefa de treino era exatamente essa.
 
 ## Follow-ups
 
-- **Level 3:** Why can the model not unmask everything in one pass? Expected: each masked position is predicted from a marginal that ignores the others, so the sampled codes do not agree; committing the confident ones first gives the rest conditioning.
-- **Level 3:** Why does a cosine schedule beat a linear one? Expected: it spends more steps at the mid-range ratios where each prediction is most informative, while a linear schedule plateaus earlier.
-- **Level 4:** Where does the per-step cost differ between masked discrete and continuous diffusion? Expected: both are full transformer passes, but the discrete head emits logits over the codebook while the continuous head regresses a velocity for every patch; the discrete pass is cheaper per step.
-- **Level 4:** What would make you give up the one-model simplicity for a specialist? Expected: a fidelity requirement above the tokenizer ceiling, or a latency budget that even sixteen full passes cannot meet, where a dedicated continuous generator wins.
+- **Level 3:** Por que o modelo não revela todas as posições de uma só vez? Expected: cada posição mascarada é prevista a partir de uma marginal que ignora as demais, então os códigos amostrados não concordam entre si; confirmar os mais confiantes primeiro dá condicionamento ao restante.
+- **Level 3:** Por que uma curva cosseno supera a linear? Expected: ele gasta mais passos nas taxas intermediárias onde cada predição é mais informativa, enquanto um agendamento linear estagna mais cedo.
+- **Level 4:** Onde o custo por passo difere entre discreto mascarado e difusão contínua? Expected: ambos são passadas completas do transformer, mas a cabeça discreta emite logits sobre o codebook enquanto a cabeça contínua regride uma velocidade para cada patch; a passada discreta é mais barata por passo.
+- **Level 4:** O que faria você abrir mão da simplicidade de um único modelo por um especialista? Expected: um requisito de fidelidade acima do teto do tokenizador, ou um orçamento de latência que nem dezesseis passadas completas consigam atender, caso em que um gerador contínuo dedicado vence.
 
 ## Wrong answers
 
-- "Masked decoding is diffusion, so it needs a noise schedule." It is discrete: positions are masked, not noised, and the schedule sets how many codes to commit per pass.
-- "Next-token generation is the fastest because each pass is small." Each pass is a full transformer pass over the sequence, and there are thousands of them per image.
-- "Inpainting needs a separate model." The masked objective is inpainting; masking a region at inference is the task the model trained on.
+- "Decodificação mascarada é difusão, então precisa de um agendamento de ruído." Ela é discreta: posições são mascaradas, não recebem ruído, e o agendamento define quantos códigos confirmar por passada.
+- "Geração de próximo token é a mais rápida porque cada passada é pequena." Cada passada é uma passada completa do transformer sobre a sequência, e há milhares delas por imagem.
+- "Inpainting precisa de um modelo separado." O objetivo mascarado já é inpainting; mascarar uma região na inferência é a tarefa na qual o modelo treinou.
 
 ## Taught in
 
-The [Show-o lesson](../../../phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified/) walks the masked decoding, the schedule and the task list, the [Emu3 lesson](../../../phases/12-multimodal-ai/12-emu3-next-token-for-generation/) gives the per-code cost, and the [Transfusion lesson](../../../phases/12-multimodal-ai/13-transfusion-autoregressive-diffusion/) gives the continuous alternative.
+A [lição de Show-o](../../../phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified/) percorre a decodificação mascarada, o agendamento e a lista de tarefas, a [lição de Emu3](../../../phases/12-multimodal-ai/12-emu3-next-token-for-generation/) dá o custo por código, e a [lição de Transfusion](../../../phases/12-multimodal-ai/13-transfusion-autoregressive-diffusion/) apresenta a alternativa contínua.

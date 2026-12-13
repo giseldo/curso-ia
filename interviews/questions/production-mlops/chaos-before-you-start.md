@@ -1,6 +1,6 @@
 ---
 id: chaos-before-you-start
-title: What must exist before the first chaos experiment
+title: O que precisa existir antes do primeiro caos
 card: production-mlops
 kind: concept
 level: 1
@@ -16,43 +16,43 @@ related: [production-mlops/budget-burn-pauses-chaos, production-mlops/rollback-w
 updated: 2026-11-03
 ---
 
-A new team wants to run its first chaos experiment against the model service next week. What do you check for before you agree, and what goes wrong when one piece is missing?
+Uma equipe nova quer rodar seu primeiro experimento de caos no serviço de modelo na próxima semana. O que você verifica antes de concordar e o que dá errado quando uma peça falta?
 
 ## Short answer
 
-Five things have to be in place: service level indicators with objectives, observability with traces, metrics and logs, an automated rollback, structured runbooks and an on-call owner. Each one lets you measure the experiment, stop it or repair the damage. When one is missing, the experiment is not a test. It is an incident that you scheduled.
+Cinco itens precisam estar prontos: indicadores de nível de serviço com objetivos, observabilidade com traces, métricas e logs, rollback automatizado, runbooks estruturados e um responsável de plantão. Cada item permite medir o experimento, interrompê-lo ou reparar o dano. Quando um deles falta, o experimento não é um teste, é um incidente que você agendou.
 
 ## Full answer
 
-### The five prerequisites
+### Os cinco pré-requisitos
 
-1. **SLI and SLO.** Without a target you cannot say whether the experiment hurt anything.
-2. **Observability.** Traces, metrics and logs on a dashboard. You must see the effect while it happens.
-3. **Automated rollback.** The policy-flag rollback from the progressive delivery lesson. A rollback that needs a redeploy is too slow for an experiment.
-4. **Runbooks.** Structured sections: symptom, hypothesis, verify, act. The on-call reads them under pressure.
-5. **On-call.** Someone who responds when the experiment finds something.
+1. **SLI e SLO.** Sem uma meta você não consegue dizer se o experimento prejudicou algo.
+2. **Observabilidade.** Traces, métricas e logs em um painel. Você precisa ver o efeito enquanto ele acontece.
+3. **Rollback automatizado.** O rollback por flag de política da lição de entrega progressiva. Um rollback que exige redeploy é lento demais para um experimento.
+4. **Runbooks.** Seções estruturadas: sintoma, hipótese, verificar, agir. O plantão os lê sob pressão.
+5. **Plantão.** Alguém que responde quando o experimento encontra um problema.
 
-### The first experiments
+### Por onde começar
 
-Start with one pod kill of a decode replica under steady traffic, and watch the rerouting and the recovery. If that looks safe, graduate to network chaos. The first model-specific experiment is one provider returning rate-limit errors for a few minutes, to see the fallback engage. Most teams learn here that their fallback was never fully tested.
+Comece derrubando um pod de réplica de decode sob tráfego estável e observe o roteamento e a recuperação. Se parecer seguro, avance para caos de rede. O teste inicial específico de modelo é fazer um provedor retornar erros de rate limit por alguns minutos, para ver o fallback entrar em ação. A maioria das equipes descobre aqui que o fallback nunca foi totalmente testado.
 
-### The cadence
+### A cadência
 
-Weekly small experiments in staging or on a small share of production. Monthly game day on one scenario with a postmortem. Quarterly cross-team audit with a dependency map.
+Experimentos pequenos semanais em staging ou em uma pequena fatia da produção. Game day mensal em um cenário com postmortem. Auditoria trimestral entre equipes com mapa de dependências.
 
 ## Follow-ups
 
-- **Level 1:** Which experiment goes first, and why? Expected: kill one decode replica under steady traffic, because it tests rerouting and recovery with a small blast radius.
-- **Level 2:** Name one failure a generic network chaos tool cannot reproduce for a model service. Expected: a KV cache eviction storm under burst load, or a prompt that stalls the tokenizer.
-- **Level 2:** Why does the rollback matter more than the dashboard during an experiment? Expected: the dashboard shows the harm, and the rollback stops it. Without the rollback the harm continues until someone fixes it by hand.
-- **Level 3:** The team wants staging only. When is production the right place? Expected: when staging cannot reproduce the traffic shape, the cache state or the provider behavior, and only with the safety guards in place.
+- **Level 1:** Qual experimento vem primeiro e por quê? Expected: derrubar uma réplica de decode sob tráfego estável, porque testa roteamento e recuperação com um blast radius pequeno.
+- **Level 2:** Cite uma falha que uma ferramenta genérica de caos de rede não reproduz para um serviço de modelo. Expected: uma tempestade de despejo de KV cache sob pico de carga, ou um prompt que trava o tokenizador.
+- **Level 2:** Por que o rollback importa mais do que o painel durante um experimento? Expected: o painel mostra o dano e o rollback o interrompe. Sem o rollback, o dano continua até alguém corrigir manualmente.
+- **Level 3:** A equipe quer rodar só em staging. Quando a produção é o lugar certo? Expected: quando staging não reproduz o formato do tráfego, o estado do cache ou o comportamento do provedor, e somente com as proteções de segurança ativas.
 
 ## Wrong answers
 
-- "Skip the prerequisites and learn by doing." Without an SLO, a rollback and an on-call owner, the experiment is an outage that you caused on purpose.
-- "A dashboard is observability." Chaos needs traces, metrics and logs with trace-id correlation, so that you can tell experiment failures from natural ones.
-- "Run the biggest experiment first to find the biggest risk." Start with one replica kill, then grow the blast radius.
+- "Pular os pré-requisitos e aprender fazendo." Sem SLO, rollback e responsável de plantão, o experimento é uma indisponibilidade que você causou de propósito.
+- "Um painel já é observabilidade." Caos precisa de traces, métricas e logs com correlação por trace id, para diferenciar falhas do experimento de falhas naturais.
+- "Rodar o maior experimento primeiro para achar o maior risco." Comece derrubando uma réplica e depois aumente o blast radius.
 
 ## Taught in
 
-The [chaos engineering lesson](../../../phases/17-infrastructure-and-production/24-chaos-engineering-llm/) lists the five prerequisites, the four planes and the first experiments.
+A [lição de engenharia do caos](../../../phases/17-infrastructure-and-production/24-chaos-engineering-llm/) lista os cinco pré-requisitos, os quatro planos e os primeiros experimentos.

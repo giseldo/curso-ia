@@ -1,6 +1,6 @@
 ---
 id: mtp-sequential-vs-parallel
-title: Which multi-token design gives a free draft
+title: Qual design multi-token entrega um draft gratuito
 card: tokenization-decoding
 kind: concept
 level: 3
@@ -16,17 +16,17 @@ related: [tokenization-decoding/hidden-state-drafts]
 updated: 2026-11-03
 ---
 
-A pretraining team wants to supervise each position on more than the next token. One design puts several independent output heads on the backbone. Another chains small modules, one per extra depth. Which design gives you a usable speculative draft at inference, and what does it cost during training?
+Uma equipe de pré-treino quer supervisionar cada posição em mais do que o próximo token. Um design coloca várias cabeças de saída independentes no backbone. Outro encadeia módulos pequenos, um por profundidade extra. Qual design entrega um draft especulativo utilizável na inferência e o que ele custa durante o treino?
 
 ## Short answer
 
-The chained design. Module k takes the previous depth's hidden state and the embedding of the actual next token, runs its own small transformer block, and reuses the shared embedding and the shared output head, so its prediction of the token at t plus k plus 1 is conditioned on the token at t plus k, which is the same causal chain a decoder follows and lets the module draft tokens at inference with acceptance at depth one of 80 percent or more for about 1.8 times throughput. Independent heads all read the same hidden state and cannot condition on each other. The training cost is about 10 percent slower pretraining and about 14 h squared parameters per module, with a loss weight of 0.3 early and 0.1 later.
+O design encadeado. O módulo k recebe o estado oculto da profundidade anterior e o embedding do próximo token real, executa seu próprio bloco transformer pequeno e reutiliza o embedding compartilhado e a cabeça de saída compartilhada, de modo que sua predição do token em t mais k mais 1 é condicionada no token em t mais k, que é a mesma cadeia causal que um decoder segue e permite ao módulo rascunhar tokens na inferência com aceitação na profundidade um de 80 por cento ou mais para cerca de 1.8 vezes o throughput. Cabeças independentes leem todas o mesmo estado oculto e não podem se condicionar umas nas outras. O custo de treino é um pré-treino cerca de 10 por cento mais lento e cerca de 14 h ao quadrado parâmetros por módulo, com peso de loss de 0.3 no início e 0.1 depois.
 
 ## Full answer
 
-### The sequential recipe
+### A receita sequencial
 
-For a prefix through position i, depth zero is the main backbone, and depth k builds on depth k minus 1:
+Para um prefixo até a posição i, a profundidade zero é o backbone principal, e a profundidade k se constrói sobre a profundidade k menos 1:
 
 ```text
 h_i^(k) = T_k( M_k · concat( RMSNorm(h_i^(k-1)), RMSNorm(E(t_{i+k})) ) )
@@ -35,22 +35,22 @@ L_k = cross-entropy( logits_{i+k+1}, t_{i+k+1} )
 L_MTP = (lambda / D) · sum over k of L_k
 ```
 
-`E` is the embedding table and `Out` is the output head, both shared with the main model. `M_k` folds the previous hidden state and the next token's embedding into one vector. `T_k` is one transformer block. The total loss is the main next-token loss plus `L_MTP`, with lambda at 0.3 for the first 10 percent of training and 0.1 afterward.
+`E` é a tabela de embeddings e `Out` é a cabeça de saída, ambas compartilhadas com o modelo principal. `M_k` dobra o estado oculto anterior e o embedding do próximo token em um único vetor. `T_k` é um bloco transformer. A loss total é a loss principal do próximo token mais `L_MTP`, com lambda em 0.3 nos primeiros 10 por cento do treino e 0.1 depois.
 
-### Why the chain matters
+### Por que a cadeia importa
 
-To predict two tokens ahead, module one sees what the next token actually was. At inference you feed it the drafted token instead, and it predicts the one after. That is exactly how a hidden-state draft works, so the trained module is a draft network for free. Parallel heads fire from one hidden state, so head two cannot use head one's answer. A verifier can still check their guesses, but they are accepted less often.
+Para prever dois tokens à frente, o módulo um vê qual foi o próximo token real. Na inferência você fornece a ele o token rascunhado em vez disso, e ele prevê o seguinte. É exatamente assim que um draft de estado oculto funciona, então o módulo treinado é uma rede de draft gratuita. Cabeças paralelas disparam a partir de um único estado oculto, então a cabeça dois não pode usar a resposta da cabeça um. Um verificador ainda pode checar os palpites delas, mas eles são aceitos com menos frequência.
 
-### The accounting
+### A contabilidade
 
-Per module: the projection is `2 h^2`, the block is about `12 h^2` for attention and a gated MLP, so about `14 h^2`. At a hidden size of 7168 and one module that is about 720M on paper; the published figure is 14B on a 671B main model, about 2 percent, because the module's MLP inherits the expert structure of the main model. The embedding and head add nothing, because they are shared.
+Por módulo: a projeção é `2 h^2`, o bloco é cerca de `12 h^2` para atenção e uma MLP com gate, dando cerca de `14 h^2`. Em um tamanho oculto de 7168 e um módulo isso dá cerca de 720M no papel; o número publicado é 14B em um modelo principal de 671B, cerca de 2 por cento, porque a MLP do módulo herda a estrutura de especialistas do modelo principal. O embedding e a cabeça não adicionam nada, porque são compartilhados.
 
-### What you get
+### O que você ganha
 
-1. A denser training signal: every hidden state is supervised on D plus 1 targets, and the report shows consistent gains on reasoning, math and code evaluations.
-2. A draft at inference with 80 percent or more acceptance at depth one, for about 1.8 times generation throughput, and the training-time cost is paid back the first time the model serves.
+1. Um sinal de treino mais denso: cada estado oculto é supervisionado em D mais 1 alvos, e o relato mostra ganhos consistentes em avaliações de raciocínio, matemática e código.
+2. Um draft na inferência com 80 por cento ou mais de aceitação na profundidade um, para cerca de 1.8 vezes o throughput de geração, e o custo em tempo de treino é pago de volta na primeira vez que o modelo serve.
 
-### Against a post-hoc draft
+### Contra um draft pós-treino
 
 | | Post-hoc hidden-state draft | Baked-in modules |
 |---|---|---|
@@ -60,20 +60,20 @@ Per module: the projection is `2 h^2`, the block is about `12 h^2` for attention
 | Acceptance | 0.88 to 0.92 | 0.80 and above at depth one |
 | Benefit beyond speed | none | denser training signal |
 
-Use the baked-in design when you control pretraining and the hidden size is at least 4096; at a 1B scale the overhead hurts more than it helps. Use the post-hoc draft when the weights already exist.
+Use o design embutido quando você controla o pré-treino e o tamanho oculto é pelo menos 4096; na escala de 1B o overhead prejudica mais do que ajuda. Use o draft pós-treino quando os pesos já existem.
 
 ## Follow-ups
 
-- **Level 3:** Why share the embedding and the output head with the main model? Expected: no extra parameters, and the module predicts in the same vocabulary space as the backbone.
-- **Level 3:** Why is the published parameter overhead larger than the `14 h^2` estimate? Expected: the module's MLP has the same expert structure as the main model, which multiplies its parameters.
-- **Level 4:** With two modules, what does the second one take as input? Expected: the first module's hidden state and the embedding of the token two ahead, to predict the token three ahead.
-- **Level 4:** A team wants to add this to an existing dense model by fine-tuning a new head. Your answer? Expected: the module is not trained and the backbone was not shaped by the extra loss; the lesson's position is that it needs a pretraining run, and a post-hoc draft is the right tool for existing weights.
+- **Level 3:** Por que compartilhar o embedding e a cabeça de saída com o modelo principal? Expected: sem parâmetros extras, e o módulo prevê no mesmo espaço de vocabulário do backbone.
+- **Level 3:** Por que o overhead de parâmetros publicado é maior que a estimativa de `14 h^2`? Expected: a MLP do módulo tem a mesma estrutura de especialistas do modelo principal, o que multiplica seus parâmetros.
+- **Level 4:** Com dois módulos, o que o segundo recebe como entrada? Expected: o estado oculto do primeiro módulo e o embedding do token dois passos à frente, para prever o token três passos à frente.
+- **Level 4:** Uma equipe quer adicionar isso a um modelo denso existente fazendo fine-tuning de uma nova cabeça. Qual é a sua resposta? Expected: o módulo não está treinado e o backbone não foi moldado pela loss extra; a posição da lição é que isso exige uma execução de pré-treino, e um draft pós-treino é a ferramenta certa para pesos existentes.
 
 ## Wrong answers
 
-- "The extra loss replaces next-token prediction." It is added to the main loss with a small weight; the main objective stays.
-- "The module can be bolted onto a trained model with a quick fine-tune." The design is a pretraining choice; existing weights get a post-hoc draft instead.
+- "A loss extra substitui a predição do próximo token." Ela é somada à loss principal com um peso pequeno; o objetivo principal permanece.
+- "O módulo pode ser acoplado a um modelo treinado com um fine-tuning rápido." O design é uma escolha de pré-treino; pesos existentes recebem um draft pós-treino em vez disso.
 
 ## Taught in
 
-The [multi-token prediction lesson](../../../phases/10-llms-from-scratch/18-multi-token-prediction/) gives the sequential recipe, the loss, the parameter accounting and the comparison with post-hoc drafts.
+A [lição de predição multi-token](../../../phases/10-llms-from-scratch/18-multi-token-prediction/) traz a receita sequencial, a loss, a contabilidade de parâmetros e a comparação com drafts pós-treino.

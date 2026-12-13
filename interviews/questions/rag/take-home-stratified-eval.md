@@ -1,6 +1,6 @@
 ---
 id: take-home-stratified-eval
-title: Build the eval that picks a retrieval configuration
+title: Monte a avaliação que escolhe a configuração de busca
 card: rag
 kind: take-home
 level: 3
@@ -16,46 +16,46 @@ related: [rag/chunk-size-by-query-type, rag/recall-at-k-first]
 updated: 2026-11-03
 ---
 
-Take-home. You receive a corpus of a few hundred internal documents and a retrieval pipeline with two chunkers and two retrievers behind flags. Build the evaluation that tells the team which configuration to ship, and write up what the numbers mean. You have one evening.
+Take-home. Você recebe um corpus de algumas centenas de documentos internos e um pipeline de recuperação com dois chunkers e dois retrievers atrás de flags. Construa a avaliação que diz à equipe qual configuração colocar em produção, e escreva o que os números significam. Você tem uma noite.
 
 ## Short answer
 
-Build a labeled query set first, stratified by query type, with gold document ids and gold answer text for each query. Run every configuration against the same set and report recall at 5 for each slice, plus MRR and the share of queries whose top 5 holds a chunk with the gold answer text, and read the spread between configurations. Label at document level so the same labels grade every chunker; if you label at chunk level, record the chunker in the qrels and relabel after any change of chunker.
+Monte primeiro um conjunto de queries rotulado, estratificado por tipo de pergunta, com ids dos documentos gabarito e o texto da resposta gabarito para cada query. Rode todas as configurações contra o mesmo conjunto e reporte recall at 5 para cada fatia, além de MRR e da parcela de queries cujo top 5 contém um chunk com o texto da resposta gabarito, e leia a diferença entre configurações. Rotule em nível de documento para que os mesmos rótulos avaliem todo chunker; se rotular em nível de chunk, registre o chunker nos qrels e rerotule após qualquer troca de chunker.
 
 ## Full answer
 
-### The deliverable
+### O entregável
 
-1. **A qrels file.** One record per query with the query text, the gold document ids, a graded relevance map and the gold answer substring. Label at document level, not at chunk level, so the labels survive a chunker change.
-2. **A stratified set.** The chunking lesson uses a 50-query set split across factoid, analytical and multi-hop questions. Multi-hop queries reveal different winners than factoid queries, and one average hides the losing class.
-3. **The run matrix.** Two chunkers times two retrievers, every cell against the same qrels, same k values.
-4. **The metrics.** Recall at 5 as the primary number, precision at k beside it, MRR for the position of the first hit, nDCG if the labels are graded, and an answer hit at 5 that counts a query only when a top-five chunk contains the gold answer substring. Document-level recall cannot tell two chunkers apart when both return chunks of the gold document and only one of them returns the chunk with the answer. The answer hit measures exact-span coverage only: a multi-hop answer spread across several chunks can miss it while the top five still supports the answer, so read it beside recall and not as a full retrieval score.
-5. **The report.** One table with one row per configuration and one column per slice, then a recommendation and the reason, then what you would measure next.
+1. **Um arquivo de qrels.** Um registro por query com o texto da query, os ids dos documentos gabarito, um mapa de relevância graduada e a substring da resposta gabarito. Rotule em nível de documento, não em nível de chunk, para que os rótulos sobrevivam a uma troca de chunker.
+2. **Um conjunto estratificado.** A lição de chunking usa um conjunto de 50 queries dividido entre perguntas factuais, analíticas e multi-hop. Queries multi-hop revelam vencedores diferentes das queries factuais, e uma média única esconde a classe perdedora.
+3. **A matriz de execução.** Dois chunkers vezes dois retrievers, cada célula contra os mesmos qrels, mesmos valores de k.
+4. **As métricas.** Recall at 5 como número principal, precision at k ao lado, MRR para a posição do primeiro acerto, nDCG se os rótulos forem graduados, e um acerto de resposta at 5 que conta uma query apenas quando um chunk do top cinco contém a substring da resposta gabarito. Recall em nível de documento não consegue diferenciar dois chunkers quando ambos retornam chunks do documento gabarito e apenas um deles retorna o chunk com a resposta. O acerto de resposta mede apenas cobertura de trecho exato: uma resposta multi-hop espalhada por vários chunks pode errá-lo enquanto o top cinco ainda sustenta a resposta, então leia-o ao lado do recall e não como um score completo de recuperação.
+5. **O relatório.** Uma tabela com uma linha por configuração e uma coluna por fatia, depois uma recomendação e o motivo, depois o que você mediria em seguida.
 
-### What to expect
+### O que esperar
 
-The chunking comparison lesson shows the pattern: the structural header splitter wins on markdown, semantic clustering wins on plain prose, and recursive splitting holds its own on a mixed corpus. The hybrid retriever beats the lexical baseline on recall. Your corpus decides which of these holds.
+Os testes comparando métodos de divisão de texto mostram o padrão: o divisor estrutural por cabeçalhos vence em markdown, clustering semântico vence em prosa simples, e divisão recursiva se sustenta em um corpus misto. O retriever híbrido supera a baseline lexical em recall. O seu corpus decide o que se confirma.
 
-### Guards that graders look for
+### Travas que avaliadores procuram
 
-- The labeling level is recorded in the qrels header, and chunk-level gold ids name the chunker they were produced against.
-- Any training pairs for a reranker are disjoint from the eval queries.
-- The per-query results are persisted, not only the averages.
-- The write-up names what this eval cannot tell: answer quality, which needs faithfulness and relevance judged by a model from another family or by hand.
+- O nível de rotulagem é registrado no cabeçalho dos qrels, e ids gabarito em nível de chunk nomeiam o chunker contra o qual foram produzidos.
+- Quaisquer pares de treino para um reranker são disjuntos das queries de eval.
+- Os resultados por query são persistidos, não apenas as médias.
+- O texto nomeia o que esta avaliação não consegue dizer: qualidade da resposta, que exige métricas de ancoragem e pertinência julgadas por um modelo de outra família ou manualmente.
 
 ## Follow-ups
 
-- **Level 3:** Why split the queries by type? Expected: factoid and multi-hop queries reveal different winners, and one average hides the class that loses.
-- **Level 3:** The labels were produced with chunker A. Can you reuse them for chunker B? Expected: only if the labels are at document or span level; chunk ids change with the boundaries, so record the chunker in the qrels and relabel otherwise.
-- **Level 4:** How do you justify the query count in the write-up? Expected: a 50-query stratified set for the first decision, then tiers of 20 queries in CI, 200 nightly and 2000 weekly, with a note on what each tier can and cannot detect.
-- **Level 4:** What do you refuse to conclude after one evening? Expected: anything about answer quality, because the eval grades retrieval; faithfulness and relevance need a judge, and a judge from the generator's own family is biased.
+- **Level 3:** Por que dividir as queries por tipo? Expected: perguntas factuais e multi-hop revelam vencedores diferentes, e uma média única esconde a classe que perde.
+- **Level 3:** Os rótulos foram produzidos com o chunker A. Você pode reutilizá-los para o chunker B? Expected: apenas se os rótulos estiverem em nível de documento ou de trecho; ids de chunk mudam com as fronteiras, então registre o chunker nos qrels e rerotule caso contrário.
+- **Level 4:** Como você justifica a contagem de queries no relatório? Expected: uma amostra estratificada de 50 queries para a primeira decisão, depois camadas de 20 queries no CI, 200 toda noite e 2000 semanalmente, com uma nota sobre o que cada camada consegue ou não detectar.
+- **Level 4:** O que você se recusa a concluir após uma noite? Expected: qualquer coisa sobre qualidade da resposta, porque a avaliação mede recuperação; ancoragem e pertinência precisam de um juiz, e um juiz da própria família do gerador é enviesado.
 
 ## Wrong answers
 
-- "I wrote ten questions myself and ran each configuration." Ten questions of one type cannot separate four configurations or expose a class that always misses.
-- "Here is the average recall for each configuration." One average hides per-slice winners and the class that fails.
-- "I changed the chunker and reused the chunk-level labels." Chunk ids no longer line up with the new chunks; label at document level, or relabel and record the chunker in the qrels header.
+- "Eu mesmo escrevi dez perguntas e rodei cada configuração." Dez perguntas de um tipo não conseguem separar quatro configurações nem expor uma classe que sempre erra.
+- "Aqui está o recall médio de cada configuração." Uma média única esconde vencedores por fatia e a classe que falha.
+- "Troquei o chunker e reutilizei os rótulos em nível de chunk." Os ids de chunk não alinham mais com os novos chunks; rotule em nível de documento, ou rerotule e registre o chunker no cabeçalho dos qrels.
 
 ## Taught in
 
-The lesson [chunking strategies](../../../phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag/) sets the 50-query stratified set, the lesson [RAG evaluation](../../../phases/19-capstone-projects/68-rag-eval-precision-recall/) defines the qrels and the tiers, and the lesson [chunking comparison](../../../phases/19-capstone-projects/64-chunking-strategies-advanced/) shows which splitter wins on which corpus.
+A lição [estratégias de chunking](../../../phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag/) define o conjunto estratificado de 50 queries, a lição [avaliação de RAG](../../../phases/19-capstone-projects/68-rag-eval-precision-recall/) define os qrels e as camadas, e a lição [comparação de chunking](../../../phases/19-capstone-projects/64-chunking-strategies-advanced/) mostra qual splitter vence em qual corpus.

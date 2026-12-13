@@ -1,6 +1,6 @@
 ---
 id: bi-encoder-vs-cross-encoder
-title: The retriever model and the reranker model
+title: O modelo retriever e o modelo reranker
 card: rag
 kind: concept
 level: 1
@@ -16,43 +16,43 @@ related: [rag/rerank-pool-size, rag/cross-encoder-passes-per-query]
 updated: 2026-11-03
 ---
 
-A retrieval pipeline uses one model to find candidate chunks and a second model to order them. Explain what each model sees as input, and why the second model does not run over the whole corpus.
+Um pipeline de recuperação usa um modelo para encontrar chunks candidatos e um segundo modelo para ordená-los. Explique o que cada modelo vê como entrada e por que o segundo modelo não roda sobre todo o corpus.
 
 ## Short answer
 
-A bi-encoder embeds the query and each document on their own and compares the vectors, so every document vector is computed once at index time. A cross-encoder reads the query and one document together as a single sequence and outputs one relevance score, so it can see how the two texts interact. That score costs one forward pass for each pair, so the cross-encoder runs only on a short candidate list.
+Um bi-encoder gera o embedding da query e de cada documento separadamente e compara os vetores, então cada vetor de documento é calculado uma única vez no momento da indexação. Um cross-encoder lê a query e um documento juntos como uma única sequência e gera um score de relevância, permitindo que ele veja como os dois textos interagem. Esse score custa um forward pass para cada par, por isso o cross-encoder roda apenas sobre uma lista curta de candidatos.
 
 ## Full answer
 
-### Input shape
+### Formato de entrada
 
-The bi-encoder maps a text to a vector. The query vector and the document vectors live in the same space, and the rank is the cosine between them. The two encodings never see each other, so the model has to compress all that is useful about a document into one vector without knowing the question.
+O bi-encoder mapeia um texto para um vetor. O vetor da query e os vetores dos documentos vivem no mesmo espaço, e o ranqueamento é o cosseno entre eles. Os dois encodings nunca se veem, então o modelo precisa comprimir tudo o que é útil sobre um documento em um único vetor sem saber qual será a pergunta.
 
-The cross-encoder takes `[CLS] query_tokens [SEP] document_tokens [SEP]` as one sequence. Attention runs across the join, so every document token can attend to every query token. The output at the first position goes into one linear head that gives one number.
+O cross-encoder recebe `[CLS] query_tokens [SEP] document_tokens [SEP]` como uma única sequência. A atenção roda ao longo da junção, então cada token do documento pode atender a cada token da query. A saída na primeira posição vai para uma cabeça linear que produz um único número.
 
-### Cost
+### Custo
 
-The bi-encoder embeds once and answers queries for ever. The cross-encoder runs once per pair. On a 10 million document corpus that is 10 million forward passes for one query, which no request budget allows. The advanced RAG lesson puts the gap at 100 to 1000 times slower than a bi-encoder.
+O bi-encoder faz o embedding uma vez e responde a queries para sempre. O cross-encoder roda uma vez por par. Em um corpus de 10 milhões de documentos, isso dá 10 milhões de forward passes para uma única query, o que nenhum orçamento de requisição comporta. A lição de RAG avançado estima a diferença entre 100 e 1000 vezes mais lento que um bi-encoder.
 
-### Staging
+### Estágios
 
-Retrieve the top N with the cheap model, then rerank N down to K with the expensive one. N is small, 50 to 200. The quality is the cross-encoder quality, capped by the recall of the first stage at N. A low N caps quality, not only latency.
+Recupere os top N com o modelo barato e depois faça o rerank de N para K com o modelo caro. N é pequeno, de 50 a 200. A qualidade final é a do cross-encoder, limitada pelo recall do primeiro estágio em N. Um N baixo limita a qualidade, não apenas a latência.
 
-The production point is a cross-encoder of about 22M parameters. Larger rerankers are kept for offline work or for a very small K.
+O ponto ideal de produção é um cross-encoder com cerca de 22M de parâmetros. Rerankers maiores ficam restritos a trabalho offline ou a um K muito pequeno.
 
 ## Follow-ups
 
-- **Level 1:** Which of the two outputs can you compute before any query arrives? Expected: the bi-encoder document vectors; a cross-encoder score depends on the query.
-- **Level 2:** What caps the quality of the two-stage pipeline? Expected: the recall of the first stage at N, because the reranker can only reorder what the retriever returned.
-- **Level 2:** Does the order of the two texts in the pair matter? Expected: yes, the cross-encoder is not symmetric; feed the query first, or recall collapses.
-- **Level 3:** A team promises a p95 under 100 ms with a 22M parameter reranker. What do you plan first? Expected: memory, because the weights take 88 MB at float32, and batching, because scoring the N candidates one by one multiplies the latency by N.
+- **Level 1:** Qual das duas saídas você consegue calcular antes de qualquer query chegar? Expected: os vetores de documentos do bi-encoder; o score de um cross-encoder depende da query.
+- **Level 2:** O que limita a qualidade do pipeline em dois estágios? Expected: o recall do primeiro estágio em N, porque o reranker só consegue reordenar o que o retriever retornou.
+- **Level 2:** A ordem dos dois textos no par importa? Expected: sim, o cross-encoder não é simétrico; passe a query primeiro, ou o recall despenca.
+- **Level 3:** Uma equipe promete um p95 abaixo de 100 ms com um reranker de 22M parâmetros. O que você planeja primeiro? Expected: memória, porque os pesos ocupam 88 MB em float32, e batching, porque pontuar os N candidatos um por um multiplica a latência por N.
 
 ## Wrong answers
 
-- "The cross-encoder is a better embedding model." It does not produce an embedding; it produces one score for one query and one document.
-- "Run the cross-encoder over every chunk for the best quality." On a 10 million document corpus that is 10 million forward passes per query.
-- "A larger reranker always wins." The 22M parameter class is the production point; larger models lose more latency than they gain and are kept for offline reranking or a very small K.
+- "O cross-encoder é um modelo de embedding melhor." Ele não produz um embedding; ele produz um único score para uma query e um documento.
+- "Rode o cross-encoder em todos os chunks para ter a melhor qualidade." Em um corpus de 10 milhões de documentos, isso dá 10 milhões de forward passes por query.
+- "Um reranker maior sempre vence." A classe de 22M parâmetros é o ponto de produção; modelos maiores perdem mais latência do que ganham qualidade e ficam para reranking offline ou um K muito pequeno.
 
 ## Taught in
 
-The lesson [cross-encoder](../../../phases/19-capstone-projects/66-reranker-cross-encoder/) builds the two-stage pipeline, and the lesson [advanced RAG](../../../phases/11-llm-engineering/07-advanced-rag/) gives the cost gap.
+A lição [cross-encoder](../../../phases/19-capstone-projects/66-reranker-cross-encoder/) constrói o pipeline em dois estágios, e a lição [RAG avançado](../../../phases/11-llm-engineering/07-advanced-rag/) mostra a diferença de custo.

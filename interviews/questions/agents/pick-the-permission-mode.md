@@ -1,6 +1,6 @@
 ---
 id: pick-the-permission-mode
-title: Pick the permission mode for the task in front of you
+title: Escolha o modo de permissão para a tarefa à sua frente
 card: agents
 kind: tradeoff
 level: 2
@@ -16,50 +16,50 @@ related: []
 updated: 2026-11-03
 ---
 
-A coding agent offers six permission modes, from one that asks before every action to one that approves everything. A colleague runs every task in the mode that approves everything, because the prompts are annoying. Give the rule you use to pick a mode, and say which tasks go where.
+Um agente de código oferece seis modos de permissão, de um que pergunta antes de cada ação até um que aprova tudo. Um colega roda toda tarefa no modo que aprova tudo, porque confirmar cada ação incomoda. Dê a regra que você usa para escolher um modo e diga quais tarefas vão em cada um.
 
 ## Short answer
 
-Pick the mode from the task, not from the annoyance. Start an unfamiliar or production-adjacent task in plan mode, where reading the plan is cheaper than undoing a bad run. Use the default mode for most interactive sessions, and the mode that auto-approves file writes for a known refactor across many files. Reserve the classifier-driven auto mode for unattended runs inside a workspace whose reach you have measured, and reserve the approve-everything mode for a disposable container.
+Escolha o modo pela tarefa, não pelo incômodo. Comece uma tarefa desconhecida ou próxima de produção no modo de planejamento, onde ler o plano é mais barato do que desfazer uma execução ruim. Use o modo padrão na maioria das sessões interativas e o modo que aprova escritas em arquivo para uma refatoração conhecida em vários arquivos. Reserve o modo automático guiado por classificador para execuções autônomas dentro de um workspace cujo alcance você mediu, e reserve o modo que aprova tudo para um container descartável.
 
 ## Full answer
 
-### The ladder
+### A escada
 
-| Mode | Behavior | Fits |
+| Modo | Comportamento | Combina com |
 |---|---|---|
-| `plan` | The agent proposes a plan, and every action is reviewed before it runs | An unfamiliar task, code near production, the first run on a repo |
-| `default` | Actions run, and the agent asks on anything risky such as shell, destructive operations or network | Most interactive sessions |
-| `acceptEdits` | File writes are approved, and shell and network still ask | A refactor across many files |
-| `auto` | A separate classifier model reviews each action and blocks escalation beyond the request | A long unattended run in a constrained workspace |
-| `dontAsk` | Never prompts, and anything not pre-approved by a rule is denied | Ephemeral sandboxes, CI jobs |
-| `bypassPermissions` | Approves everything | Only a container you are willing to throw away |
+| `plan` | O agente propõe um plano e cada ação é revisada antes de rodar | Uma tarefa desconhecida, código perto de produção, a primeira execução em um repo |
+| `default` | Ações rodam e o agente pergunta em qualquer coisa arriscada como shell, operações destrutivas ou rede | Maioria das sessões interativas |
+| `acceptEdits` | Escritas em arquivo são aprovadas, enquanto shell e rede continuam perguntando | Uma refatoração em vários arquivos |
+| `auto` | Um modelo classificador separado revisa cada ação e bloqueia escalada além do pedido | Uma execução autônoma longa em um workspace restrito |
+| `dontAsk` | Nunca pergunta, e qualquer coisa não pré-aprovada por regra é negada | Sandboxes efêmeros, jobs de CI |
+| `bypassPermissions` | Aprova tudo | Apenas um container que você aceita jogar fora |
 
-### What the classifier mode adds and misses
+### O que o modo com classificador acrescenta e o que ele deixa passar
 
-The auto mode moves approval off the user's path. A separate model judges each proposed action against the declared task and the session state, and a blocked action falls back to the user. It catches plain prompt injection that maps to a known risky action shape, repeated tool loops where action N+1 looks like action N five times in a row, and shell commands that are out of place in a file-edit session. It misses subtle injection that changes behavior without one flagged action, and it misses a harmful trajectory made of individually safe actions, because it judges the action and does not re-derive the user's intent. Availability depends on plan, organization, model and provider, and the documentation is explicit that the classifier is a layer, not a solution.
+O modo automático tira a aprovação do caminho do usuário. Um modelo separado julga cada ação proposta contra a tarefa declarada e o estado da sessão, e uma ação bloqueada cai de volta para o usuário. Ele pega injeção de prompt óbvia que mapeia para um formato de ação arriscado conhecido, loops repetidos de ferramenta em que a ação N+1 se parece com a ação N cinco vezes seguidas, e comandos de shell fora de lugar em uma sessão de edição de arquivos. Ele deixa passar injeção sutil que muda o comportamento sem uma ação isolada marcada, e deixa passar uma trajetória prejudicial feita de ações individualmente seguras, porque julga a ação e não rederiva a intenção do usuário. A disponibilidade depende de plano, organização, modelo e provedor, e a documentação deixa explícito que o classificador é uma camada, não uma solução completa.
 
-### Budgets travel with the mode
+### Orçamentos viajam junto com o modo
 
-Whatever the mode, set the budget controls: a cap on turns, a dollar cap that aborts the session, and action-count limits per tool. In the unattended case, add an allowlist, an isolated workspace with no credentials and no production mounts, and a trajectory audit afterwards.
+Qualquer que seja o modo, configure as travas de gasto: um limite de turnos, um teto em dólares que aborta a sessão e limites de contagem de ações por ferramenta. No caso autônomo, adicione uma allowlist, um workspace isolado sem credenciais e sem montagens de produção, e uma auditoria de trajetória depois.
 
-### The answer to the colleague
+### A resposta ao colega
 
-The approve-everything mode is documented for a disposable container. On a laptop with credentials, a browser session and an open terminal, the attack surface is everything the agent can reach. The prompts are the control, and the fix for too many prompts is a mode one step up the ladder, not the top of it.
+O modo que aprova tudo é documentado para um container descartável. Em um notebook com credenciais, sessão de navegador e terminal aberto, a superfície de ataque é tudo o que o agente consegue alcançar. Os prompts de confirmação são o controle, e a solução para confirmações demais é um modo um degrau acima na escada, não o topo dela.
 
 ## Follow-ups
 
-- **Level 2:** Why does the refactor mode still ask on shell commands? Expected: a file write is reversible from version control, while a shell command can delete, send or install, so the mode approves the cheap-to-undo class only.
-- **Level 2:** How does the never-prompt mode differ from the top of the ladder? Expected: the never-prompt mode denies anything that a rule did not pre-approve, while the approve-everything mode approves it.
-- **Level 3:** An unattended run needs a 24-hour budget. What do you set? Expected: a turn cap, a dollar cap, per-tool action caps and an allowlist, each with a reason, inside a workspace with no credentials and no egress you did not opt into.
-- **Level 3:** The classifier approved every action and the run still exfiltrated data. How? Expected: a sequence of allowed actions, such as writing data you own to a file and then pushing to a public repository, where the composition is the problem and no single action was flagged.
+- **Level 2:** Por que o modo de refatoração ainda pergunta em comandos de shell? Expected: uma escrita em arquivo é reversível pelo controle de versão, enquanto um comando de shell pode apagar, enviar ou instalar, então o modo aprova apenas a classe barata de desfazer.
+- **Level 2:** Como o modo sem prompts difere do topo da escada? Expected: o modo que nunca pergunta nega tudo que não foi pré-aprovado por regra, enquanto o modo que aprova tudo aprova.
+- **Level 3:** Uma execução autônoma precisa de um orçamento de 24 horas. O que você configura? Expected: um limite de turnos, um teto em dólares, limites por ferramenta e uma allowlist, cada um com justificativa, dentro de um workspace sem credenciais e sem saída de rede não autorizada.
+- **Level 3:** O classificador aprovou cada ação e a execução mesmo assim exfiltrou dados. Como? Expected: uma sequência de ações permitidas, como gravar dados próprios em um arquivo e depois dar push em um repositório público, onde a composição é o problema e nenhuma ação isolada foi sinalizada.
 
 ## Wrong answers
 
-- "Approve everything, because the agent is in version control anyway." Version control covers file writes, and the risk is in shell, network and credentials, which no commit reverts.
-- "The classifier mode is safe for anything, because a model reviews each step." The classifier judges actions, not trajectories, and the documentation pairs it with budgets, allowlists and isolation.
-- "Plan mode is for beginners." Plan mode is for the task where a wrong run costs more than a read, and that is a property of the task, not of the operator.
+- "Aprove tudo, porque o agente está no controle de versão mesmo." Controle de versão cobre escritas em arquivo, e o risco está em shell, rede e credenciais, que nenhum commit reverte.
+- "O modo com classificador é seguro para qualquer coisa, porque um modelo revisa cada passo." O classificador julga ações, não trajetórias, e a documentação o combina com orçamentos, allowlists e isolamento.
+- "O modo de planejamento é para iniciantes." O modo de planejamento é para tarefas em que uma execução errada custa mais que uma leitura, e isso é propriedade da tarefa, não do operador.
 
 ## Taught in
 
-The [permission modes lesson](../../../phases/15-autonomous-systems/10-claude-code-permission-modes/) lays out the six modes, the classifier and the budget controls.
+A [lição de modos de permissão](../../../phases/15-autonomous-systems/10-claude-code-permission-modes/) detalha os seis modos, o classificador e os controles de orçamento.

@@ -1,6 +1,6 @@
 ---
 id: missing-zero-grad
-title: A training loop whose loss swings after a few steps
+title: Um loop de treino cuja loss oscila após poucos passos
 card: deep-learning
 kind: code-reading
 level: 3
@@ -16,7 +16,7 @@ related: [deep-learning/overfit-one-batch-first, deep-learning/weight-matrix-row
 updated: 2026-11-03
 ---
 
-This loop trains a small network with plain SGD at a small learning rate on a fixed batch.
+Este loop treina uma rede pequena com SGD simples e passo pequeno em um batch fixo.
 
 ```python
 for step in range(50):
@@ -26,47 +26,47 @@ for step in range(50):
     optimizer.step()
 ```
 
-The loss falls for a few steps and then swings up and down. Read the loop, name the bug, explain the mechanism, and say where the fix goes.
+A loss cai por alguns passos e depois oscila para cima e para baixo. Leia o loop, nomeie o bug, explique o mecanismo e diga onde entra a correção.
 
 ## Short answer
 
-The loop never zeroes the gradients, so each backward call adds the new gradient on top of all the earlier ones. The step applies a growing sum, which acts like a learning rate that rises at every step, and the loss oscillates. Add the optimizer's zero_grad call before backward, which is where the lesson's correct loop puts it.
+O loop nunca zera os gradientes, portanto cada chamada backward soma o novo gradiente em cima de todos os anteriores. O passo aplica uma soma crescente, que age como uma taxa de aprendizado que sobe a cada passo, e a loss oscila. Adicione a chamada zero_grad do otimizador antes do backward, que é onde o loop correto da lição a coloca.
 
 ## Full answer
 
-### Why the gradient grows
+### Por que o gradiente cresce
 
-Gradient storage is an accumulator by design. A parameter used in several places sums its contributions, and a backward call adds into the stored gradient rather than replacing it. In the mini framework the Linear layer's backward does exactly that, with a plus-equals into the weight gradients, and the optimizer's zero_grad sets every gradient container back to 0.0. A framework does the same. Without the reset, step one applies g1, step two applies g1 plus g2, step three applies the sum of three, and so on. The direction stays roughly right for a while and the magnitude climbs until the updates overshoot.
+O armazenamento de gradientes é um acumulador por design. Um parâmetro usado em vários lugares soma suas contribuições, e uma chamada backward soma no gradiente armazenado em vez de substituí-lo. No mini framework o backward da camada Linear faz exatamente isso, com um mais-igual nos gradientes dos pesos, e o zero_grad do otimizador define cada contêiner de gradiente de volta para 0.0. Um framework faz o mesmo. Sem a reinicialização, o passo um aplica g1, o passo dois aplica g1 mais g2, o passo três aplica a soma de três, e assim por diante. A direção permanece aproximadamente certa por um tempo e a magnitude sobe até que as atualizações ultrapassem o alvo.
 
-### The lesson's order
+### A ordem da lição
 
 ```text
 zero_grad, forward, loss, backward, (clip), step, (schedule)
 ```
 
-The debugging lesson lists a forgotten zero_grad first among the bugs that waste the most hours, with this symptom: gradients accumulate across batches and the loss oscillates. Its demo reproduces the exact loop above and reports it. The optimizers lesson adds the ordering rule for the two trailing calls: the scheduler steps after the optimizer, and swapping them is a subtle bug.
+A lição de depuração lista um zero_grad esquecido em primeiro lugar entre os bugs que mais desperdiçam horas, com esse sintoma: gradientes acumulam entre batches e a loss oscila. Sua demo reproduz exatamente o loop acima e o relata. A lição de otimizadores adiciona a regra de ordenação para as duas chamadas finais: o scheduler avança após o otimizador, e trocá-los é um bug sutil.
 
-### How to see it in logs
+### Como ver nos logs
 
-On a fixed batch the gradient norm should fall or hold as the loss falls. With this bug it grows step after step while the loss first improves and then swings with increasing amplitude. The overfit one batch test, which this loop resembles, would fail to reach a near zero loss.
+Em um batch fixo a norma do gradiente deve cair ou se manter conforme a loss cai. Com esse bug ela cresce passo após passo enquanto a loss primeiro melhora e depois oscila com amplitude crescente. O teste de overfit em um batch, ao qual este loop se assemelha, falharia em atingir uma loss perto de zero.
 
-### When accumulation is on purpose
+### Quando a acumulação é intencional
 
-Gradient accumulation across several small batches emulates one large batch: run backward on each micro batch without zeroing, then take one step and one zero_grad for the group, with the loss scaled by the group size. That is an exercise in the framework lesson. The difference from the bug is the single step per group and the division.
+A acumulação de gradientes ao longo de vários batches pequenos emula um batch grande: rode backward em cada micro-batch sem zerar, depois dê um passo e um zero_grad para o grupo, com a loss escalada pelo tamanho do grupo. Esse é um exercício na lição de framework. A diferença em relação ao bug é o passo único por grupo e a divisão.
 
 ## Follow-ups
 
-- **Level 3:** Why do frameworks accumulate gradients instead of overwriting them? Expected: a parameter used in several places sums its contributions, and accumulation across micro batches emulates a larger batch; the reset is left to the caller.
-- **Level 3:** Where do clipping and the schedule go in the order? Expected: zero_grad, forward, loss, backward, clip, step, schedule; the scheduler steps after the optimizer.
-- **Level 4:** How would you detect this bug from logs without reading the code? Expected: the gradient norm grows step after step on a fixed batch where it should shrink or hold, and the loss oscillates with growing amplitude.
-- **Level 4:** When is skipping zero_grad on some steps correct? Expected: deliberate accumulation over several micro batches, with one step and one zero_grad after the group and the loss scaled by the group size.
+- **Level 3:** Por que frameworks acumulam gradientes em vez de sobrescrevê-los? Expected: um parâmetro usado em vários lugares soma suas contribuições, e a acumulação entre micro-batches emula um batch maior; o reset fica por conta do chamador.
+- **Level 3:** Onde entram o clipping e o schedule na ordem? Expected: zero_grad, forward, loss, backward, clip, step, schedule; o scheduler avança após o otimizador.
+- **Level 4:** Como detectar esse bug pelos logs sem ler o código? Expected: a norma do gradiente cresce passo após passo em um batch fixo onde deveria encolher ou se manter, e a loss oscila com amplitude crescente.
+- **Level 4:** Quando pular zero_grad em alguns passos é correto? Expected: acumulação deliberada ao longo de vários micro-batches, com um passo e um zero_grad após o grupo e a loss escalada pelo tamanho do grupo.
 
 ## Wrong answers
 
-- "The learning rate is too high." The rate is small; the accumulated gradient is what grows.
-- "Reset the gradients only every few steps to smooth them." That is accumulation without the division; the step size scales with the group size and the loss swings.
-- "Detach the loss each step to stop the buildup." Detaching stops the graph, not the stored gradients; the gradient buffers still hold the sum.
+- "A taxa de aprendizado é alta demais." A taxa é pequena; o gradiente acumulado é o que cresce.
+- "Zere os gradientes apenas a cada poucos passos para suavizá-los." Isso é acumulação sem a divisão; o tamanho do passo escala com o tamanho do grupo e a loss oscila.
+- "Faça detach da loss a cada passo para parar o acúmulo." Fazer detach interrompe o grafo, não os gradientes armazenados; os buffers de gradiente ainda guardam a soma.
 
 ## Taught in
 
-The [debugging lesson](../../../phases/03-deep-learning-core/13-debugging-neural-networks/) reproduces this bug and lists it first among common training loop mistakes, and the [mini framework lesson](../../../phases/03-deep-learning-core/10-mini-framework/) shows why gradients accumulate and what zero_grad resets.
+A [lição de depuração](../../../phases/03-deep-learning-core/13-debugging-neural-networks/) reproduz esse bug e o lista primeiro entre os erros comuns de loop de treino, e a [lição de mini framework](../../../phases/03-deep-learning-core/10-mini-framework/) mostra por que gradientes acumulam e o que zero_grad zera.

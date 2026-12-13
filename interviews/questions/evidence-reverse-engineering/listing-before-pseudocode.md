@@ -1,6 +1,6 @@
 ---
 id: listing-before-pseudocode
-title: Four tests pass and the rebuild is 26 bytes long
+title: Quatro testes passam e o rebuild tem 26 bytes
 card: evidence-reverse-engineering
 kind: debug
 level: 2
@@ -16,50 +16,50 @@ related: [evidence-reverse-engineering/observed-derived-inferred]
 updated: 2026-11-03
 ---
 
-From the decompiler's pseudocode, an agent rebuilds `percent_change`. The pseudocode reads `undefined1 [16] percent_change(int param_1, int param_2, ulong param_3)` with `lVar1 = (long)((param_2 - param_1) * 100)`. The rebuild is `(int)(((long)after - before) * 100 / before)`, and four hand-written tests pass. The listing of the same record reads `IMUL EAX, ESI, 0x64`, `CDQ`, `IDIV EDI`. What went wrong, and what is the rule?
+A partir do pseudocódigo do descompilador, um agente reconstrói `percent_change`. O pseudocódigo lê `undefined1 [16] percent_change(int param_1, int param_2, ulong param_3)` com `lVar1 = (long)((param_2 - param_1) * 100)`. O rebuild é `(int)(((long)after - before) * 100 / before)`, e quatro testes escritos à mão passam. A listagem do mesmo registro lê `IMUL EAX, ESI, 0x64`, `CDQ`, `IDIV EDI`. O que deu errado e qual é a regra?
 
 ## Short answer
 
-The 16-byte return and the third parameter are the decompiler's inference, not the program: `idiv` writes the pair `EDX:EAX`, the zero path leaves `EDX` untouched, so the decompiler modelled a 16-byte result and read `%rdx` as an input. The listing says every operation is 32 bits wide, so the honest rebuild is `100 * (after - before) / before` in `int`; the `long` version divides the unwrapped product and fails 26 of the overflow cells while compiling to 26 bytes where the original has 16. The rule is to read the listing before the pseudocode, write the rebuild from the operation widths, and cite the record id it came from.
+O retorno de 16 bytes e o terceiro parâmetro são inferência do descompilador, não do programa: `idiv` escreve o par `EDX:EAX`, o caminho zero deixa `EDX` intacto, então o descompilador modelou um resultado de 16 bytes e leu `%rdx` como entrada. A listagem diz que toda operação tem 32 bits de largura, logo o rebuild honesto é `100 * (after - before) / before` em `int`; a versão `long` divide o produto sem wrap e falha em 26 das células de overflow enquanto compila para 26 bytes onde o original tem 16. A regra é ler a listagem antes do pseudocódigo, escrever o rebuild a partir das larguras de operação e citar o id do registro de onde ele veio.
 
 ## Full answer
 
-### Instruction or guess, line by line
+### Instrução ou palpite, linha por linha
 
-| Difference | Verdict |
+| Diferença | Veredicto |
 |---|---|
-| return type `undefined1 [16]` against `int` | guess; `idivl` writes two registers and no caller fixes the width |
-| `param_3` | guess that follows from the first; `%rdx` is read on the zero path only because the return width was guessed |
-| `lVar1 / (long)param_1 & 0xffffffff` against `/ param_1` | instruction; `cltd` plus `idivl` is a sign-extended 32-bit division, and both texts describe it |
-| `if (param_1 != 0)` first | instruction order; the branch jumps to the zero return, and either arm may be printed first |
+| tipo de retorno `undefined1 [16]` contra `int` | palpite; `idivl` escreve dois registradores e nenhum chamador fixa a largura |
+| `param_3` | palpite que decorre do primeiro; `%rdx` é lido no caminho zero apenas porque a largura de retorno foi chutada |
+| `lVar1 / (long)param_1 & 0xffffffff` contra `/ param_1` | instrução; `cltd` mais `idivl` é uma divisão de 32 bits com extensão de sinal, e ambos os textos a descrevem |
+| `if (param_1 != 0)` primeiro | ordem de instrução; o desvio salta para o retorno zero, e qualquer braço pode ser impresso primeiro |
 
-A difference with an instruction behind it is a presentation choice. A difference with no instruction behind it is a guess, and the guess can be on either side.
+Uma diferença com uma instrução por trás é uma escolha de apresentação. Uma diferença sem instrução por trás é um palpite, e o palpite pode estar de qualquer lado.
 
-### Why four tests passed
+### Por que quatro testes passaram
 
-The naive cases avoid every hard class. The wrapped and unwrapped products agree whenever `(after - before) * 100` fits in 32 bits, so a test that never crosses that line sees two equal functions. On a grid with overflow cells, the `long` rebuild fails 26 cells, every one with `|before| > 1`; for `before` equal to 1 or -1 the 64-bit quotient truncates back to the wrapped value and the two agree by accident.
+Os casos ingênuos evitam toda classe difícil. O produto com wrap e o produto sem wrap concordam sempre que `(after - before) * 100` cabe em 32 bits, portanto um teste que nunca cruza essa linha vê duas funções iguais. Em uma grade com células de overflow, o rebuild com `long` falha em 26 células, cada uma com `|before| > 1`; para `before` igual a 1 ou -1 o quociente de 64 bits trunca de volta para o valor com wrap e os dois concordam por acaso.
 
-### The size told you first
+### O tamanho avisou primeiro
 
-Compiled with the original flags, the `long` rebuild is 26 bytes: `movslq`, `imulq`, `cqto` and `idivq` replaced the 32-bit forms. Size is a diagnostic and never an acceptance, and the listing had shown the widths before any compile.
+Compilado com as flags originais, o rebuild com `long` tem 26 bytes: `movslq`, `imulq`, `cqto` e `idivq` substituíram as formas de 32 bits. Tamanho é um diagnóstico e nunca uma aceitação, e a listagem já havia mostrado as larguras antes de qualquer compilação.
 
-### What the research says about this pattern
+### O que a pesquisa diz sobre esse padrão
 
-A 2026 study of decompilation systems found candidates that passed every test in a benchmark and still diverged on fuzzed inputs. The strongest refinement model raised the build rate from 75 to 90 percent while the behavioural match rate fell from 74 to 62 percent, and the cause was invented fields, types, callees and guards that replaced the visible unknowns a decompiler leaves in its text. The `long` rebuild is an invented type.
+Um estudo de 2026 sobre sistemas de descompilação encontrou candidatos que passaram em todos os testes de um benchmark e ainda divergiram em entradas de fuzzing. O modelo de refinamento mais forte elevou a taxa de build de 75 para 90 por cento enquanto a taxa de correspondência comportamental caiu de 74 para 62 por cento, e a causa foram campos, tipos, callees e guardas inventados que substituíram as incógnitas visíveis que um descompilador deixa em seu texto. O rebuild com `long` é um tipo inventado.
 
 ## Follow-ups
 
-- **Level 2:** Why did the four tests not catch it? Expected: none of them made the product exceed 32 bits, and the two versions agree everywhere the product fits.
-- **Level 3:** Which inputs expose the difference, and which hide it by accident? Expected: overflow cells with `|before| > 1` fail; `before` of 1 or -1 agree because the wide quotient truncates to the wrapped value.
-- **Level 3:** What did the 26-byte size tell you before any run? Expected: wider instruction forms replaced the 32-bit ones, so the candidate computes in a different width than the listing.
-- **Level 4:** How does the refinement-model finding change how you read clean pseudocode? Expected: a clean signature is right for the wrong reason when it fills an unknown; keep the ugly honest form and record what no instruction supports.
+- **Level 2:** Por que os quatro testes não pegaram isso? Expected: nenhum deles fez o produto exceder 32 bits, e as duas versões concordam em todo lugar onde o produto cabe.
+- **Level 3:** Quais entradas expõem a diferença e quais a escondem por acaso? Expected: células de overflow com `|before| > 1` falham; `before` de 1 ou -1 concordam porque o quociente largo trunca para o valor com wrap.
+- **Level 3:** O que o tamanho de 26 bytes disse antes de qualquer execução? Expected: formas de instrução mais largas substituíram as de 32 bits, então o candidato computa em uma largura diferente da listagem.
+- **Level 4:** Como a descoberta sobre modelos de refinamento muda a leitura de um pseudocódigo limpo? Expected: uma assinatura limpa está certa pelo motivo errado quando preenche uma incógnita; mantenha a forma feia e honesta e registre o que nenhuma instrução sustenta.
 
 ## Wrong answers
 
-- "The decompiler is broken; ignore its output." Its instructions were right; only the parts the instructions leave open were guessed, and the listing in the same record is the correction.
-- "The `& 0xffffffff` is a decompiler bug." It describes the truncation of a sign-extended division correctly.
-- "Ten tests pass, ship it." A grid with overflow, negative, rounding and trap cells is the test; the ten cases avoided every hazard.
+- "O descompilador está quebrado; ignore a saída dele." As instruções dele estavam certas; apenas as partes que as instruções deixam abertas foram chutadas, e a listagem no mesmo registro é a correção.
+- "O `& 0xffffffff` é um bug do descompilador." Ele descreve corretamente o truncamento de uma divisão com extensão de sinal.
+- "Dez testes passam, pode publicar." Uma grade com células de overflow, negativo, arredondamento e armadilha é o teste; os dez casos evitaram todo risco.
 
 ## Taught in
 
-The [lifting lesson](../../../phases/13-tools-and-protocols/34-lifting-to-pseudocode/) fills the difference table, the [rebuild lesson](../../../phases/13-tools-and-protocols/36-rebuild-and-prove-equal/) runs the grid, and the [proof harness section](../../../manuals/reverse-engineering-101/sections/7-2-a-proof-harness-outside-rea.md) records the 26 failing cells and the 26-byte candidate.
+A [lição de lifting](../../../phases/13-tools-and-protocols/34-lifting-to-pseudocode/) preenche a tabela de diferenças, a [lição de rebuild](../../../phases/13-tools-and-protocols/36-rebuild-and-prove-equal/) executa a grade, e a [seção do harness de prova](../../../manuals/reverse-engineering-101/sections/7-2-a-proof-harness-outside-rea.md) registra as 26 células que falham e o candidato de 26 bytes.

@@ -1,6 +1,6 @@
 ---
 id: tokenizer-drift-ci
-title: The weights did not change and the score fell
+title: Os pesos não mudaram e a pontuação caiu
 card: tokenization-decoding
 kind: debug
 level: 3
@@ -16,19 +16,19 @@ related: [tokenization-decoding/chat-template-garbage, tokenization-decoding/pre
 updated: 2026-11-03
 ---
 
-After a routine dependency upgrade, an evaluation score for a deployed model fell sharply. No model weights changed. Give me a diagnosis plan that starts at the tokenizer, and the control you add so it cannot happen again.
+Após uma atualização rotineira de dependência, uma pontuação de avaliação de um modelo implantado caiu drasticamente. Nenhum peso do modelo mudou. Dê um plano de diagnóstico que comece no tokenizer e o controle que você adiciona para que isso não aconteça de novo.
 
 ## Short answer
 
-A model trained with one vocabulary and served with another gets different ids for the same text and produces garbage, so first hash the tokenizer file in both environments and compare. If the hashes match, check the settings that change ids without changing the vocabulary: whether special tokens are added, whether a prefix space is added, and the normalization step, because a leading space or a ligature that normalizes differently moves whole tokens. Then freeze the tokenizer hash in CI and keep golden token ids for a fixed corpus so any change fails a test before it ships.
+Um modelo treinado com um vocabulário e servido com outro recebe ids diferentes para o mesmo texto e produz lixo, então primeiro faça o hash do arquivo do tokenizer nos dois ambientes e compare. Se os hashes coincidirem, verifique as configurações que mudam ids sem mudar o vocabulário: se tokens especiais são adicionados, se um espaço de prefixo é adicionado e a etapa de normalização, porque um espaço inicial ou uma ligadura que normaliza diferente desloca tokens inteiros. Depois congele o hash do tokenizer no CI e mantenha ids de token de referência para um corpus fixo para que qualquer mudança falhe um teste antes de ir ao ar.
 
 ## Full answer
 
-### Step one: the file
+### Passo um: o arquivo
 
-The merge table and the vocabulary are the tokenizer. A library upgrade can pull a different file, or resolve a model name to a newer revision. Compare the hash of the tokenizer file in the evaluation environment with the one the model was trained with.
+A tabela de merges e o vocabulário são o tokenizer. Uma atualização de biblioteca pode baixar um arquivo diferente, ou resolver o nome de um modelo para uma revisão mais nova. Compare o hash do arquivo do tokenizer no ambiente de avaliação com aquele com que o modelo foi treinado.
 
-### Step two: the settings around the file
+### Passo dois: as configurações ao redor do arquivo
 
 | Setting | What changes | Symptom |
 |---|---|---|
@@ -37,36 +37,36 @@ The merge table and the vocabulary are the tokenizer. A library upgrade can pull
 | Normalization | a ligature such as the two-letter "fi" becomes two characters, or a fullwidth letter becomes ASCII | the same word gets different pieces in the two environments |
 | Pre-tokenizer engine | the Unicode-aware pattern falls back to ASCII classes | non-Latin text splits differently |
 
-Each of these is a default that a library version can change. None of them touches the vocabulary file, so the hash alone does not catch them.
+Cada um desses é um padrão que uma versão de biblioteca pode alterar. Nenhum deles toca no arquivo de vocabulário, então o hash sozinho não os pega.
 
-### Step three: prove it
+### Passo três: prove
 
-Take a fixed sample of prompts from the evaluation. Encode them in both environments and diff the id lists. The first position that differs tells you which setting moved. Decode the differing ids to see the pieces.
+Pegue uma amostra fixa de prompts da avaliação. Codifique-os nos dois ambientes e faça o diff das listas de ids. A primeira posição que difere diz qual configuração mudou. Decodifique os ids divergentes para ver os pedaços.
 
-### The controls
+### Os controles
 
-1. Pin the tokenizer file by hash in the deployment and fail the build when it changes.
-2. Store golden token ids for a fixed corpus that covers English, non-Latin scripts, code, emoji and a prompt with a leading space; the test encodes the corpus and compares.
-3. Assert a round trip, encode then decode, on the same corpus. Compare against the text that the configured normalizer produces, and require byte-exact equality for text that the normalizer leaves unchanged.
-4. Record the tokenizer settings next to the weights, so the serving config cannot drift from the training config.
+1. Fixe o arquivo do tokenizer por hash na implantação e falhe o build quando ele mudar.
+2. Armazene ids de token de referência para um corpus fixo que cubra inglês, escritas não latinas, código, emoji e um prompt com espaço inicial; o teste codifica o corpus e compara.
+3. Garanta um round trip, codificar e depois decodificar, no mesmo corpus. Compare contra o texto que o normalizador configurado produz e exija igualdade exata em bytes para o texto que o normalizador deixa inalterado.
+4. Registre as configurações do tokenizer junto aos pesos, para que a configuração de serving não possa divergir da de treino.
 
-### The validation plan from the lesson
+### O plano de validação da lição
 
-Average tokens per word on a held-out set, the unknown rate, the compression ratio and the round-trip equality. Those four numbers, tracked over time, show drift before an evaluation does.
+Média de tokens por palavra em um conjunto reservado, taxa de desconhecidos, razão de compressão e igualdade no round-trip. Esses quatro números, acompanhados ao longo do tempo, mostram drift antes de uma avaliação.
 
 ## Follow-ups
 
-- **Level 3:** How does a prefix space change the ids? Expected: the space is part of the word-initial token, so with it the first word gets one id and without it another, and the shift can continue through the merges.
-- **Level 3:** What does the compatibility normalization do, and when is it harmful? Expected: it maps compatibility characters to their plain forms, such as a ligature to two letters or a fullwidth letter to ASCII; it is lossy, so code or text that depends on the exact form changes meaning.
-- **Level 4:** The hashes match and the ids still differ on non-Latin text only. What moved? Expected: the pre-tokenizer engine; the environment without the Unicode-aware module fell back to the ASCII pattern.
-- **Level 4:** Design the CI gate in two sentences. Expected: a test that encodes a fixed multilingual corpus and compares against stored golden ids and a stored tokenizer hash; any difference fails the build and prints the first differing position.
+- **Level 3:** Como um espaço de prefixo muda os ids? Expected: o espaço faz parte do token de início de palavra, então com ele a primeira palavra recebe um id e sem ele outro, e o deslocamento pode continuar pelos merges.
+- **Level 3:** O que a normalização de compatibilidade faz e quando ela é prejudicial? Expected: ela mapeia caracteres de compatibilidade para suas formas simples, como uma ligadura para duas letras ou uma letra de largura total para ASCII; ela tem perda, então código ou texto que depende da forma exata muda de significado.
+- **Level 4:** Os hashes coincidem e os ids ainda diferem apenas em texto não latino. O que mudou? Expected: o motor de pré-tokenizer; o ambiente sem o módulo ciente de Unicode recuou para o padrão ASCII.
+- **Level 4:** Projete a barreira no CI em duas frases. Expected: um teste que codifica um corpus multilíngue fixo e compara contra ids de referência armazenados e um hash armazenado do tokenizer; qualquer diferença falha o build e imprime a primeira posição divergente.
 
 ## Wrong answers
 
-- "The weights did not change, so the model is the same." The model is the weights and the mapping from text to ids; change the mapping and the model sees different inputs.
-- "Retrain the model on the new tokenizer." A multi-week fix for a configuration bug; restore the training-time tokenizer and settings.
-- "Lowercase everything so the normalization does not matter." That changes the ids again and throws away information the model was trained with.
+- "Os pesos não mudaram, então o modelo é o mesmo." O modelo são os pesos e o mapeamento de texto para ids; mude o mapeamento e o modelo vê entradas diferentes.
+- "Retreine o modelo no novo tokenizer." Uma correção de várias semanas para um bug de configuração; restaure o tokenizer e as configurações da época do treino.
+- "Passe tudo para minúsculas para que a normalização não importe." Isso muda os ids novamente e joga fora informação com a qual o modelo foi treinado.
 
 ## Taught in
 
-The [subword tokenization lesson](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) lists the drift and whitespace pitfalls and the validation plan, and the [tokenizer build lesson](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) covers normalization and the regex engines.
+A [lição de tokenização por subpalavras](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) lista as armadilhas de drift e espaço em branco e o plano de validação, e a [lição de construção de tokenizer](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) cobre normalização e os motores de regex.

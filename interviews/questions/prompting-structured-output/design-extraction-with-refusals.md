@@ -1,6 +1,6 @@
 ---
 id: design-extraction-with-refusals
-title: Design an extraction service for purchase-order emails
+title: Projete extração de e-mails de pedidos de compra
 card: prompting-structured-output
 kind: design
 level: 3
@@ -16,58 +16,58 @@ related: [prompting-structured-output/three-failure-modes-structured, prompting-
 updated: 2026-11-03
 ---
 
-Design the extraction service for purchase-order emails. The input is free text; the output is a typed record with a customer, line items and a total. Cover the schema, the enforcement mode, the retry and refusal handling, and how you prove it works before it touches the accounting system.
+Projete o serviço de extração para e-mails de pedidos de compra. A entrada é texto livre; a saída é um registro tipado com cliente, itens de linha e total. Cubra o schema, o modo de aplicação, o tratamento de retentativas e recusas, e como você comprova que funciona antes de tocar o sistema contábil.
 
 ## Short answer
 
-Write one JSON Schema 2020-12 with the constraints that matter: required fields, enums for closed sets, a minimum of zero on the total, additional properties forbidden, and any reasoning field ahead of any decision field. Run it in the provider's strict schema mode so that a response that finishes cannot have a parse error or a schema violation, check the stop reason so that a response cut at the token limit goes to the error path, and treat a refusal as a typed outcome that goes to a review queue. Prove it with a labeled set of real emails scored per field, a refusal check on inputs that must not extract, and a run beside the human process before any record is written.
+Escreva um JSON Schema 2020-12 com as restrições que importam: campos obrigatórios, enums para conjuntos fechados, mínimo de zero no total, propriedades adicionais proibidas e qualquer campo de raciocínio antes de qualquer campo de decisão. Rode no modo estrito de schema do provedor para que uma resposta concluída não tenha erro de parse nem violação de schema, verifique o motivo de parada (stop reason) para que uma resposta cortada no limite de tokens vá para o caminho de erro, e trate uma recusa como um resultado tipado que vai para uma fila de revisão. Comprove com um conjunto rotulado de e-mails reais pontuado por campo, uma checagem de recusa em entradas que não devem extrair e uma execução paralela ao processo humano antes que qualquer registro seja gravado.
 
 ## Full answer
 
-### The schema
+### O schema
 
-- `type`, `properties` and `required` for the shape; every property listed as required, with null allowed where the source can lack a value.
-- `enum` for closed sets such as currency or status; `minimum` on the total; `pattern`, `minLength` and `maxLength` on identifiers; `items` for the line items.
-- `additionalProperties: false` everywhere, which blocks invented fields and which strict mode demands.
-- Field order as logic: any `reasoning` field before `total` or `status`, because the model commits to the first field it writes.
+- `type`, `properties` e `required` para o formato; toda propriedade listada como obrigatória, com null permitido onde a fonte pode não ter o valor.
+- `enum` para conjuntos fechados como moeda ou status; `minimum` no total; `pattern`, `minLength` e `maxLength` em identificadores; `items` para os itens de linha.
+- `additionalProperties: false` em toda parte, o que bloqueia campos inventados e o modo estrito exige.
+- Ordem dos campos como lógica: qualquer campo `reasoning` antes de `total` ou `status`, porque o modelo se compromete com o primeiro campo que escreve.
 
-In Python, a Pydantic model generates this schema; the service keeps the schema as the contract and the model as its binding.
+Em Python, um modelo Pydantic gera esse schema; o serviço mantém o schema como contrato e o modelo como seu vínculo.
 
-### The enforcement mode
+### O modo de aplicação
 
-| Situation | Pick |
+| Situação | Escolha |
 |---|---|
-| A hosted frontier model, a flat schema | the provider's strict schema mode |
-| Several providers, retries acceptable | a retry library over the Pydantic model, which is portable and does not touch logits |
-| A local model, validity required | a grammar engine, finite state for a flat schema and context-free for a recursive one |
+| Um modelo de fronteira hospedado, um schema plano | o modo estrito de schema do provedor |
+| Vários provedores, retentativas aceitáveis | uma biblioteca de retentativa sobre o modelo Pydantic, que é portável e não toca logits |
+| Um modelo local, validade obrigatória | um motor de gramática, de estados finitos para schema plano e livre de contexto para um recursivo |
 
-Strict mode is the default here: a finished output parses and validates by construction. Two failures remain: the refusal, and a response cut at the token limit, which can still fail to parse. Check the stop reason before you read the output, and send an incomplete response to the error path.
+O modo estrito é o padrão aqui: uma saída concluída faz parse e valida por construção. Duas falhas permanecem: a recusa e uma resposta cortada no limite de tokens, que ainda pode falhar no parse. Verifique o motivo de parada antes de ler a saída e envie uma resposta incompleta para o caminho de erro.
 
-### Retry and refusal
+### Retentativa e recusa
 
-Outside strict mode: generate, parse, validate, inject the typed errors and retry, at most three times. More than three means the schema or the prompt is wrong for some inputs. In every mode: a refusal is a first-class outcome with a reason attached. Log it, return it typed, send it to the review queue, and never retry it, because forcing a record on an input that does not fit produces an invented record.
+Fora do modo estrito: gere, faça parse, valide, injete os erros tipados e tente novamente, no máximo três vezes. Mais de três significa que o schema ou o prompt está errado para algumas entradas. Em todo modo: uma recusa é um resultado de primeira classe com um motivo anexado. Registre-a, retorne-a tipada, envie para a fila de revisão e nunca tente novamente, porque forçar um registro em uma entrada que não se encaixa produz um registro inventado.
 
-### Proof before accounting sees a record
+### Comprovação antes que a contabilidade veja um registro
 
-1. **A labeled set** of real emails with gold records; the structured outputs lesson uses 50 documents. Report exact match, accuracy per field and type compliance.
-2. **A refusal check.** Construct inputs that must not extract, such as a lyric, a proof or a blank email, and count refusals against invented outputs.
-3. **A confidence per field** from repeated extraction or token probabilities, with low-confidence records routed to a human.
-4. **A schema version** on every record, and a schema diff that separates breaking changes from non-breaking ones before any deploy.
-5. **A side-by-side run** against the human process on the labeled set, with the service writing nothing until the field-level numbers clear the bar you set with finance.
+1. **Um conjunto rotulado** de e-mails reais com registros gabarito; a lição de saídas estruturadas usa 50 documentos. Reporte correspondência exata, acurácia por campo e conformidade de tipo.
+2. **Uma checagem de recusa.** Construa entradas que não devem extrair, como uma letra de música, uma demonstração matemática ou um e-mail em branco, e conte recusas contra saídas inventadas.
+3. **Uma confiança por campo** a partir de extração repetida ou probabilidades de tokens, com registros de baixa confiança roteados para um humano.
+4. **Uma versão de schema** em cada registro, e um diff de schema que separa mudanças que quebram compatibilidade das que não quebram antes de qualquer deploy.
+5. **Uma execução lado a lado** contra o processo humano no conjunto rotulado, com o serviço sem gravar nada até os números por campo passarem a barra definida com o financeiro.
 
 ## Follow-ups
 
-- **Level 3:** Why forbid additional properties? Expected: it blocks invented fields, and strict mode requires it everywhere.
-- **Level 3:** You expect to switch providers next year. Which mode do you pick? Expected: a retry library over the Pydantic model for portability, or keep the schema identical across providers so each strict mode receives the same contract.
-- **Level 4:** How do you version the schema once records exist? Expected: a version field on each record and a schema diff that separates breaking changes from non-breaking ones. Strict mode makes every field required, so an added field is breaking too, because the records written before it do not contain it; removed fields and changed types are breaking, and relaxed constraints are not.
-- **Level 4:** Which failure can this design not remove, and where does it go? Expected: a wrong value with the right type; it goes to the field-level eval and the confidence flags, and the low-confidence records go to review.
+- **Level 3:** Por que proibir propriedades adicionais? Expected: bloqueia campos inventados, e o modo estrito exige isso em toda parte.
+- **Level 3:** Você espera trocar de provedor no ano que vem. Qual modo escolhe? Expected: uma biblioteca de retentativa sobre o modelo Pydantic pela portabilidade, ou manter o schema idêntico entre provedores para que cada modo estrito receba o mesmo contrato.
+- **Level 4:** Como você versiona o schema depois que já existem registros? Expected: um campo de versão em cada registro e um diff de schema que separa mudanças que quebram compatibilidade das que não quebram. O modo estrito torna todo campo obrigatório, então um campo adicionado também quebra compatibilidade, porque os registros gravados antes dele não o contêm; campos removidos e tipos alterados quebram, e restrições relaxadas não.
+- **Level 4:** Qual falha este design não consegue remover, e para onde ela vai? Expected: um valor errado com o tipo certo; ela vai para a avaliação por campo e as flags de confiança, e os registros de baixa confiança vão para revisão.
 
 ## Wrong answers
 
-- "Prompt for JSON and parse it, the model is good." That works 85 to 95 percent of the time and fails six different ways; accounting needs the contract.
-- "Retry refusals until the model gives a record." A refusal says the input does not fit; forcing a record invents one.
-- "Validation after generation is as good as strict mode." It is reliable but pays for every retry, and a truncated output costs a turn each time.
+- "Peça JSON no prompt e faça o parse, o modelo é bom." Isso funciona de 85 a 95 por cento das vezes e falha de seis maneiras diferentes; a contabilidade precisa do contrato.
+- "Retente recusas até o modelo entregar um registro." Uma recusa diz que a entrada não se encaixa; forçar um registro inventa um.
+- "Validação após a geração é tão boa quanto o modo estrito." Ela é confiável mas paga por toda retentativa, e uma saída truncada custa um turno a cada vez.
 
 ## Taught in
 
-The lesson [structured output](../../../phases/13-tools-and-protocols/04-structured-output/) gives the schema constructs, the strict mode rules, the retry pattern and the refusal handling, the lesson [structured outputs](../../../phases/11-llm-engineering/03-structured-outputs/) sets the labeled eval and the schema diff, and the lesson [constrained decoding](../../../phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding/) gives the mode table and the field order rule.
+A lição [saída estruturada](../../../phases/13-tools-and-protocols/04-structured-output/) traz os construtos de schema, as regras do modo estrito, o padrão de retentativa e o tratamento de recusas, a lição [saídas estruturadas](../../../phases/11-llm-engineering/03-structured-outputs/) define a avaliação rotulada e o diff de schema, e a lição [decodificação restrita](../../../phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding/) traz a tabela de modos e a regra de ordem dos campos.

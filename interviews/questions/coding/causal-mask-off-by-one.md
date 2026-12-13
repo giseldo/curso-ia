@@ -1,6 +1,6 @@
 ---
 id: causal-mask-off-by-one
-title: A causal mask that blocks the token itself
+title: Máscara causal que bloqueia o próprio token
 card: coding
 kind: code-reading
 level: 2
@@ -16,7 +16,7 @@ related: [coding/scale-by-sqrt-dk, coding/loss-shift-flatten]
 updated: 2026-11-03
 ---
 
-A decoder's attention returns a zero vector in the first row of every sequence. The mask code is:
+A atenção de um decoder retorna um vetor nulo na primeira linha de toda sequência. O código da máscara é:
 
 ```python
 def causal_mask(T):
@@ -27,23 +27,23 @@ weights[mask] = 0
 out = weights @ V
 ```
 
-Two things are wrong. Find both and explain what each one does to the output.
+Duas coisas estão erradas. Encontre ambas e explique o que cada uma faz com a saída.
 
 ## Short answer
 
-The mask uses a diagonal offset of zero, so every token blocks itself and the first token has no allowed key, which leaves an empty row. The mask is also applied after the softmax, so the rows no longer sum to one. Build the mask with an offset of one, and set the blocked scores to a very negative value before the softmax.
+A máscara usa deslocamento diagonal zero, então todo token bloqueia a si mesmo e o primeiro token não tem nenhuma chave permitida, o que deixa uma linha vazia. A máscara também é aplicada depois do softmax, então as linhas deixam de somar um. Construa a máscara com deslocamento de um e defina as pontuações bloqueadas para um valor muito negativo antes do softmax.
 
 ## Full answer
 
-### Bug one: the diagonal
+### Bug um: a diagonal
 
-A causal mask lets position `i` see positions zero through `i`, itself included. `np.triu` with `k=0` keeps the diagonal in the blocked set. For the first query every key is blocked, so this code sets the whole first row of weights to zero and the first output row is zero. If you only move the mask before the softmax and fill with negative infinity, that row has nothing to normalize and the division produces NaN. Use `k=1` so the diagonal stays visible.
+Uma máscara causal deixa a posição `i` ver as posições de zero até `i`, ela mesma incluída. `np.triu` com `k=0` mantém a diagonal no conjunto bloqueado. Para a primeira query toda chave está bloqueada, então esse código zera a primeira linha inteira de pesos e a primeira linha de saída fica zero. Se você apenas mover a máscara para antes do softmax e preencher com infinito negativo, aquela linha não tem nada para normalizar e a divisão produz NaN. Use `k=1` para que a diagonal permaneça visível.
 
-### Bug two: masking after the softmax
+### Bug dois: mascarar após o softmax
 
-Setting weights to zero after normalization leaves each row summing to less than one, by exactly the mass that the future keys received. The output then shrinks and the model trains against a moving scale. The mask must act on the scores before the softmax, by setting blocked entries to a very negative value, so that their exponentials are zero and the remaining entries renormalize.
+Zerar pesos após a normalização deixa cada linha somando menos que um, exatamente pela massa que as chaves futuras receberam. A saída então encolhe e o modelo treina contra uma escala móvel. A máscara precisa agir sobre as pontuações antes do softmax, definindo entradas bloqueadas para um valor muito negativo, para que suas exponenciais sejam zero e as entradas restantes se renormalizem.
 
-### The corrected code
+### O código corrigido
 
 ```python
 def causal_mask(T):
@@ -54,23 +54,23 @@ weights = softmax(scores)
 out = weights @ V
 ```
 
-### Why both bugs can pass a shape test
+### Por que ambos os bugs passam em um teste de shape
 
-Neither bug changes a shape. Only a check of the weights, or a check that the first output row is not zero, exposes them. The practice task checks the causal weights against a reference and includes the first row.
+Nenhum dos dois bugs altera um shape. Apenas uma verificação dos pesos, ou uma verificação de que a primeira linha de saída não é zero, os expõe. A tarefa de prática verifica os pesos causais contra uma referência e inclui a primeira linha.
 
 ## Follow-ups
 
-- **Level 2:** Why a very negative number and not negative infinity? Expected: infinity works in most frameworks, but a fully masked row then produces NaN, while a finite value keeps the arithmetic defined.
-- **Level 2:** How does the mask interact with the batch dimension? Expected: the mask is tokens by tokens and broadcasts across batches and heads; it is built once per sequence length.
-- **Level 3:** The same model is used for prefill and then one token at a time. Does the mask change? Expected: at decode time the single query sees every cached key, so no mask is needed for that step; the causal rule was already applied when those keys were produced.
-- **Level 3:** A padding mask and a causal mask must both apply. How do you combine them? Expected: combine the boolean masks with a logical or before the scores are masked, so a padded key is blocked for every query.
+- **Level 2:** Por que um número muito negativo e não infinito negativo? Expected: infinito funciona na maioria dos frameworks, mas uma linha totalmente mascarada produz NaN, enquanto um valor finito mantém a aritmética definida.
+- **Level 2:** Como a máscara interage com a dimensão de batch? Expected: a máscara é tokens por tokens e faz broadcast por batches e cabeças; ela é construída uma vez por comprimento de sequência.
+- **Level 3:** O mesmo modelo é usado para prefill e depois um token por vez. A máscara muda? Expected: em tempo de decodificação a única query vê toda chave em cache, então nenhuma máscara é necessária para esse passo; a regra causal já foi aplicada quando essas chaves foram produzidas.
+- **Level 3:** Uma máscara de padding e uma máscara causal precisam se aplicar juntas. Como você as combina? Expected: combine as máscaras booleanas com um ou lógico antes de mascarar as pontuações, para que uma chave com padding fique bloqueada para toda query.
 
 ## Wrong answers
 
-- "Set the blocked weights to zero and renormalize the rows." It works numerically but doubles the work; masking the scores before the softmax does the renormalization for free.
-- "The first token should attend to nothing." The first token must attend to itself; an empty row has no valid distribution.
-- "Use a lower-triangular ones matrix as the mask." A ones matrix marks the allowed entries, so it must be inverted before it is used as a blocked-entry mask.
+- "Zere os pesos bloqueados e renormalize as linhas." Funciona numericamente, mas dobra o trabalho; mascarar as pontuações antes do softmax faz a renormalização de graça.
+- "O primeiro token deve atender a nada." O primeiro token precisa atender a si mesmo; uma linha vazia não tem distribuição válida.
+- "Use uma matriz triangular inferior de uns como máscara." Uma matriz de uns marca as entradas permitidas, então precisa ser invertida antes de ser usada como máscara de entradas bloqueadas.
 
 ## Taught in
 
-The [self-attention lesson](../../../phases/07-transformers-deep-dive/02-self-attention-from-scratch/) asks for the mask as its first exercise, and the [attention practice](../../../practice/scaled-dot-product-attention/) tests the first row of the masked weights.
+A [lição de self-attention](../../../phases/07-transformers-deep-dive/02-self-attention-from-scratch/) pede a máscara como primeiro exercício, e a [prática de atenção](../../../practice/scaled-dot-product-attention/) testa a primeira linha dos pesos mascarados.

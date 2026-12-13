@@ -1,6 +1,6 @@
 ---
 id: sft-learning-rate-gap
-title: Reusing the pretraining learning rate for SFT
+title: Reutilizar a taxa de aprendizado do pré-treino no SFT
 card: post-training
 kind: concept
 level: 2
@@ -16,15 +16,15 @@ related: [post-training/sft-data-quality-wins]
 updated: 2026-11-03
 ---
 
-A colleague copies the pretraining configuration into an SFT run: the same peak learning rate, the same warmup, three epochs over 27,000 examples. The loss on the SFT set drops fast and everyone is happy. What do you expect to see when you test the model, and what do you change?
+Um colega copia a configuração do pré-treino para uma execução de SFT: a mesma taxa de aprendizado de pico, o mesmo warmup, três épocas sobre 27,000 exemplos. A loss no conjunto de SFT cai rápido e todos ficam felizes. O que você espera ver quando testar o modelo e o que você muda?
 
 ## Short answer
 
-Expect catastrophic forgetting: the model answers in the training format, but its loss on raw text rises and it gets worse at code, math and anything outside the set. Pretraining used a peak rate about fifteen times higher than the SFT value in the lesson, 3e-4 against 2e-5. Cut the rate into the 1e-5 to 5e-5 range, keep one to three epochs, and track raw-text loss next to the SFT loss.
+Espere esquecimento catastrófico: o modelo responde no formato de treino, mas sua loss em texto bruto sobe e ele piora em código, matemática e qualquer coisa fora do conjunto. O pré-treino usou uma taxa de pico cerca de quinze vezes maior que o valor de SFT na lição, 3e-4 contra 2e-5. Reduza a taxa para a faixa de 1e-5 a 5e-5, mantenha de uma a três épocas e acompanhe a loss em texto bruto ao lado da loss de SFT.
 
 ## Full answer
 
-### Two very different regimes
+### Dois regimes muito diferentes
 
 | Setting | Pretraining | SFT |
 |---|---|---|
@@ -33,35 +33,35 @@ Expect catastrophic forgetting: the model answers in the training format, but it
 | Warmup steps | 2,000 | 0 to 100 |
 | Data | 2T tokens | 27,000 examples |
 
-The SFT run adjusts a model that already works. A large step overwrites pretrained features with the patterns of a small set.
+A execução de SFT ajusta um modelo que já funciona. Um passo grande sobrescreve features pré-treinadas com os padrões de um conjunto pequeno.
 
-### How to see the damage
+### Como ver o dano
 
-Hold out a slice of raw text and measure its next-token loss before and after SFT. The lesson's rule: a rise of more than 10 to 15 percent means the run is too aggressive. Lower the rate or the epochs. Run a small eval on tasks outside the SFT set as well.
+Reserve uma fatia de texto bruto e meça sua loss de próximo token antes e depois do SFT. A regra da lição: um aumento de mais de 10 a 15 por cento significa que a execução é agressiva demais. Reduza a taxa ou as épocas. Rode também uma pequena avaliação em tarefas fora do conjunto de SFT.
 
-### Three mitigations
+### Três mitigações
 
-1. A low learning rate, 1e-5 to 5e-5.
-2. Short training, 1 to 3 epochs. More than 3 epochs on a small set leads to memorization, and the model repeats training examples word for word.
-3. A mix of 2 to 5 percent raw pretraining text in the SFT batches, with no mask, so that the model keeps its general ability.
+1. Uma taxa de aprendizado baixa, de 1e-5 a 5e-5.
+2. Treino curto, de 1 a 3 épocas. Mais de 3 épocas em um conjunto pequeno leva à memorização, e o modelo repete exemplos de treino palavra por palavra.
+3. Uma mistura de 2 a 5 por cento de texto bruto de pré-treino nos batches de SFT, sem máscara, para que o modelo mantenha sua capacidade geral.
 
-### Why the loss curve misleads
+### Por que a curva de loss engana
 
-A fast drop in SFT loss at a high rate is overfitting to the set, not learning. The lesson's exercise compares 1e-4, 2e-5 and 1e-6: the high rate falls fast and ends higher, the low rate barely moves, and the middle value is the sweet spot.
+Uma queda rápida na loss de SFT com taxa alta é overfitting ao conjunto, não aprendizado. O exercício da lição compara 1e-4, 2e-5 e 1e-6: a taxa alta cai rápido e termina mais alta, a taxa baixa mal se move e o valor do meio é o ponto ideal.
 
 ## Follow-ups
 
-- **Level 2:** Why does a rate that works for pretraining destroy an SFT run? Expected: pretraining starts from noise and averages over trillions of tokens; SFT starts from a working model and a small set, so each large step overwrites features that the set does not cover.
-- **Level 2:** How many epochs, and how do you decide? Expected: one to three; stop when the held-out instruction loss stops improving and the raw-text loss has not risen past the budget.
-- **Level 3:** The raw-text loss rose by a quarter, but the product team likes the answers. Ship it? Expected: not as it is; the model lost general ability that users will hit; rerun with a lower rate or a pretraining mix and compare on an eval outside the set.
-- **Level 3:** How does LoRA change this picture? Expected: the base weights stay frozen, so the damage is bounded to the adapter and a merge is reversible; the adapter also tolerates a higher rate than a full update.
+- **Level 2:** Por que uma taxa que funciona no pré-treino destrói uma execução de SFT? Expected: o pré-treino parte do ruído e faz a média sobre trilhões de tokens; o SFT parte de um modelo que funciona e de um conjunto pequeno, então cada passo grande sobrescreve features que o conjunto não cobre.
+- **Level 2:** Quantas épocas, e como você decide? Expected: uma a três; pare quando a loss de instrução reservada parar de melhorar e a loss em texto bruto não tiver subido além do orçamento.
+- **Level 3:** A loss em texto bruto subiu um quarto, mas a equipe de produto gostou das respostas. Publicar? Expected: não como está; o modelo perdeu capacidade geral que os usuários vão atingir; execute novamente com taxa menor ou mistura de pré-treino e compare em uma avaliação fora do conjunto.
+- **Level 3:** Como o LoRA muda esse cenário? Expected: os pesos da base permanecem congelados, então o dano fica limitado ao adaptador e um merge é reversível; o adaptador também tolera uma taxa maior que uma atualização completa.
 
 ## Wrong answers
 
-- "The SFT loss dropped, so the run worked." The loss on the set says nothing about what the model forgot; measure the raw-text loss and an eval outside the set.
-- "Warm up for 2,000 steps, like pretraining." The SFT set gives few steps in total; the lesson uses 0 to 100 warmup steps.
-- "Use a higher rate to finish faster, the data is small." A high rate on a small set overfits and overwrites pretrained knowledge; small data needs smaller steps, not larger ones.
+- "A loss de SFT caiu, então a execução funcionou." A loss no conjunto não diz nada sobre o que o modelo esqueceu; meça a loss em texto bruto e uma avaliação fora do conjunto.
+- "Faça warmup por 2,000 passos, como no pré-treino." O conjunto de SFT gera poucos passos no total; a lição usa de 0 a 100 passos de warmup.
+- "Use uma taxa maior para terminar mais rápido, os dados são pequenos." Uma taxa alta em um conjunto pequeno sofre overfitting e sobrescreve conhecimento pré-treinado; dados pequenos precisam de passos menores, não maiores.
 
 ## Taught in
 
-The [SFT lesson](../../../phases/10-llms-from-scratch/06-instruction-tuning-sft/) compares the pretraining and SFT hyperparameters and measures forgetting with a raw-text loss.
+A [lição de SFT](../../../phases/10-llms-from-scratch/06-instruction-tuning-sft/) compara os hiperparâmetros de pré-treino e SFT e mede o esquecimento com uma loss em texto bruto.

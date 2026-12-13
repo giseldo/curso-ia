@@ -1,6 +1,6 @@
 ---
 id: char-level-gpt-take-home
-title: Take-home, a character-level decoder on a laptop
+title: Take-home, um decoder em nível de caractere em um laptop
 card: transformers
 kind: take-home
 level: 3
@@ -16,24 +16,24 @@ related: [transformers/loss-drops-to-zero-no-mask, transformers/modernize-a-2017
 updated: 2026-11-03
 ---
 
-This is the take-home we send: train a small decoder-only transformer on a character-level text corpus of about one megabyte, on a laptop, and return the code, the loss curves and a few samples. Tell me how you would approach it, what a reviewer checks in your submission, and which results prove that the model works.
+Este é o take-home que enviamos: treine um pequeno transformer decoder-only em um corpus de texto em nível de caractere de cerca de um megabyte, em um laptop, e devolva o código, as curvas de loss e algumas amostras. Diga como você abordaria o desafio, quais critérios a revisão avalia na sua entrega e quais resultados provam que o modelo funciona.
 
 ## Short answer
 
-Build the small reference shape: a character tokenizer over the 65 symbols of the corpus, a token embedding plus a learned positional embedding, a stack of pre-norm blocks with RMSNorm, causal multi-head attention and a SwiGLU network, a final norm and a head tied to the embedding, trained with a shift-by-one cross-entropy on random 256-character windows. Use AdamW, a cosine schedule with warmup and gradient clipping at 1.0, and hold out the last 10 percent of the text for validation. The bar from the lesson: a 4-layer, 4-head model of width 128, about 800K parameters, goes from about 4.2 to about 1.5 training loss in 2,000 steps, about 6 minutes on a laptop, with validation loss under 2.0 that tracks the training loss and samples that look like the corpus.
+Construa o formato de referência pequeno: um tokenizador de caracteres sobre os 65 símbolos do corpus, um embedding de token mais um embedding posicional aprendido, uma pilha de blocos pre-norm com RMSNorm, atenção causal multi-head e uma rede SwiGLU, uma normalização final e um head compartilhado (tied) com o embedding, treinado com cross-entropy deslocada de um passo em janelas aleatórias de 256 caracteres. Use AdamW, decaimento cosseno precedido de warmup e gradient clipping em 1.0, e separe os últimos 10 por cento do texto para validação. A barra da lição: um modelo de 4 camadas e 4 cabeças com largura 128, cerca de 800K parâmetros, vai de cerca de 4.2 para cerca de 1.5 de loss de treinamento em 2,000 passos, cerca de 6 minutos em um laptop, com loss de validação abaixo de 2.0 acompanhando a loss de treinamento e amostras parecidas com o corpus.
 
 ## Full answer
 
-### What to build
+### O que construir
 
 ```text
 tokens (B, N) -> embedding + position -> [norm, causal attention, residual, norm, SwiGLU, residual] x L
             -> final norm -> head tied to the embedding -> logits (B, N, V) -> shift-by-one loss
 ```
 
-A byte-level character tokenizer needs no training. The data split is 90 to 10 by position in the text, so that the validation text is never seen in training.
+Um tokenizador de caracteres em nível de byte não precisa de treinamento. A divisão dos dados é 90 para 10 por posição no texto, para que o texto de validação nunca seja visto no treinamento.
 
-### The training loop
+### O loop de treinamento
 
 ```python
 for step in range(max_steps):
@@ -46,37 +46,37 @@ for step in range(max_steps):
     opt.zero_grad()
 ```
 
-Log the training and validation loss on the same axis. Sample after training with top-p and stop after 500 characters.
+Registre a loss de treinamento e a de validação no mesmo eixo. Faça a amostragem após o treinamento com top-p e pare após 500 caracteres.
 
-### What a reviewer checks
+### O que um revisor verifica
 
-1. **Correctness of the objective.** The causal mask is applied before the softmax and the targets are the inputs shifted by one. A unit test that perturbs a later token and checks earlier outputs is a strong signal.
-2. **The first loss.** About 4.2 at step zero, the uniform baseline, the logarithm of 65. A start well below it is a reason to check for a leak.
-3. **Validation discipline.** A held-out split, logged at intervals, that tracks the training loss; the lesson records no overfitting at this size and budget. A validation loss far below training is a reason to check the split and the loss code, because the final 10 percent of text can also be easier.
-4. **Training hygiene.** Gradient clipping, a schedule, a fixed seed, and a run that reproduces.
-5. **Reading the samples.** Line breaks, archaic words and speaker names in capitals appear; the text is corpus-shaped, not the corpus.
+1. **Correção do objetivo.** A máscara causal é aplicada antes da softmax e os alvos são as entradas deslocadas de um passo. Um teste unitário que perturba um token posterior e verifica as saídas anteriores é um sinal forte.
+2. **A primeira loss.** Cerca de 4.2 no passo zero, a linha de base uniforme, o logaritmo de 65. Um início bem abaixo disso é motivo para checar vazamento de dados.
+3. **Disciplina de validação.** Um split separado, registrado em intervalos, que acompanha a loss de treinamento; a lição não registra overfitting nesse tamanho e orçamento. Uma loss de validação muito abaixo da de treinamento é motivo para checar o split e o código da loss, pois os 10 por cento finais do texto também podem ser mais fáceis.
+4. **Higiene de treinamento.** Gradient clipping, um schedule, uma seed fixa e uma execução reproduzível.
+5. **Leitura das amostras.** Quebras de linha, palavras arcaicas e nomes de personagens em maiúsculas aparecem; o texto tem o formato do corpus, não é cópia do corpus.
 
-### What proves it works
+### O que prova que funciona
 
-The loss curve from about 4.2 to about 1.5, a validation loss under 2.0 that follows it, and samples that a reader recognizes as the style of the corpus. A write-up that names the failure the candidate hit and fixed counts for more than a lower loss.
+A curva de loss de cerca de 4.2 para cerca de 1.5, uma loss de validação abaixo de 2.0 que a acompanha e amostras que um leitor reconhece como o estilo do corpus. Um texto explicando a falha que a pessoa candidata encontrou e corrigiu conta mais do que uma loss menor.
 
-### Stretch goals that separate candidates
+### Metas extras que diferenciam candidatos
 
-Replace the learned positions with rotation of the queries and keys and show the validation loss is at least as low. Add a cache of keys and values to the sampling loop and show the 500-character sample runs 5 to 20 times faster. Train to 5,000 steps and report whether validation keeps improving.
+Substitua as posições aprendidas por rotação das queries e keys e mostre que a loss de validação é pelo menos tão baixa quanto antes. Adicione um cache de keys e values ao loop de amostragem e mostre que a amostra de 500 caracteres roda de 5 a 20 vezes mais rápido. Treine até 5,000 passos e relate se a validação continua melhorando.
 
 ## Follow-ups
 
-- **Level 2:** What is the training loss at step zero and how do you know it is right? Expected: about the logarithm of the vocabulary size, about 4.2 for 65 symbols, because a random model is uniform.
-- **Level 3:** How does a reviewer know your causal mask works without reading the code? Expected: a test that changes a later character and asserts the earlier logits are unchanged, and a loss that starts at the random baseline.
-- **Level 3:** Why tie the head to the embedding at this size? Expected: it saves parameters and the lesson records a quality improvement; the head weight is the transpose of the embedding.
-- **Level 4:** A candidate swaps the character tokenizer for a subword vocabulary of about 50,000. What else must change? Expected: the embedding and head grow from 65 rows to about 50,000, the model needs more capacity to use them, and the windows now cover more text per token.
+- **Level 2:** Qual é a loss de treinamento no passo zero e como você sabe que está certa? Expected: cerca do logaritmo do tamanho do vocabulário, cerca de 4.2 para 65 símbolos, porque um modelo aleatório é uniforme.
+- **Level 3:** Como um revisor sabe que sua máscara causal funciona sem ler o código? Expected: um teste que altera um caractere posterior e afirma que os logits anteriores não mudaram, e uma loss que começa na linha de base aleatória.
+- **Level 3:** Por que compartilhar (tie) o head com o embedding nesse tamanho? Expected: economiza parâmetros e a lição registra melhoria de qualidade; o peso do head é a transposta do embedding.
+- **Level 4:** Um candidato troca o tokenizador em nível de caractere por um vocabulário de subpalavras de cerca de 50,000. O que mais precisa mudar? Expected: o embedding e o head crescem de 65 linhas para cerca de 50,000, o modelo precisa de mais capacidade para usá-las e as janelas agora cobrem mais texto por token.
 
 ## Wrong answers
 
-- "Use a bigger model to reach a lower loss within the time budget." A larger model trains slower on a laptop and the lesson's bar is reached at 800K parameters in about 6 minutes.
-- "Skip the validation split; the corpus is tiny." The split is the only check against a leak and the reviewer looks for it first.
-- "Report the sample quality instead of the loss." Samples are evidence, not a metric; the curves and the held-out loss are what a reviewer compares across candidates.
+- "Use um modelo maior para atingir uma loss menor dentro do orçamento de tempo." Um modelo maior treina mais devagar em um laptop e a barra da lição é atingida com 800K parâmetros em cerca de 6 minutos.
+- "Pule o split de validação; o corpus é minúsculo." O split é a única checagem contra vazamento e o revisor procura por ele primeiro.
+- "Reporte a qualidade das amostras em vez da loss." Amostras são evidência, não uma métrica; as curvas e a loss fora da amostra são o que um revisor compara entre candidatos.
 
 ## Taught in
 
-The [transformer capstone](../../../phases/07-transformers-deep-dive/14-build-a-transformer-capstone/) sets the architecture and the target numbers, and the [block capstone](../../../phases/19-capstone-projects/34-transformer-block/) builds the block it stacks.
+O [capstone de transformer](../../../phases/07-transformers-deep-dive/14-build-a-transformer-capstone/) define a arquitetura e os números alvo, e o [capstone de bloco](../../../phases/19-capstone-projects/34-transformer-block/) constrói o bloco que ele empilha.

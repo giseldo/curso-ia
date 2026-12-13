@@ -1,6 +1,6 @@
 ---
 id: locked-bounded-delegated
-title: Write a specification that leaves judgment where it belongs
+title: Escreva uma especificação que preserva julgamento
 card: behavioral
 kind: design
 level: 3
@@ -16,58 +16,58 @@ related: [behavioral/agent-decides-alone, behavioral/plan-you-would-reject]
 updated: 2026-11-03
 ---
 
-You hand a task to a coding agent, or to a new engineer, to add a read-only diagnosis step to an incident tool. Last time the brief was two sentences and the result guessed the system. The time before, the brief was a twelve-page design and the result transcribed a mistake in it. How do you write this one?
+Você entrega uma tarefa a um agente de código, ou a um engenheiro novo, para adicionar uma etapa de diagnóstico somente leitura a uma ferramenta de incidentes. Da última vez o briefing tinha duas frases e o resultado adivinhou o sistema. Na vez anterior, o briefing era um design de doze páginas e o resultado transcreveu um erro dele. Como você escreve este?
 
 ## Short answer
 
-I write an executable contract with six surfaces: the outcome, the invariants that must always hold, concrete examples, non-goals, a decision policy, and the proof required before completion. Every decision is marked locked, bounded or delegated by its consequence and reversibility. The production-write boundary is locked, the time budget for the data source is bounded, and local structure and names are delegated with an explanation required.
+Eu escrevo um contrato executável com seis superfícies: o resultado, os invariantes que sempre precisam valer, exemplos concretos, não objetivos, uma política de decisão e a prova exigida antes da conclusão. Toda decisão é marcada como travada, delimitada ou delegada por sua consequência e reversibilidade. A fronteira de escrita em produção fica travada, o orçamento de tempo da fonte de dados fica delimitado, e estrutura local e nomes ficam delegados com explicação exigida.
 
 ## Full answer
 
-### Two bad extremes
+### Dois extremos ruins
 
-An underspecified task makes the builder guess the system. An overspecified task makes the builder transcribe a design that may already be wrong. The useful middle fixes invariants and evidence and leaves reversible choices open.
+Uma tarefa subespecificada faz o construtor adivinhar o sistema. Uma tarefa superespecificada faz o construtor transcrever um design que já pode estar errado. O meio-termo útil fixa invariantes e evidência e deixa abertas as escolhas reversíveis.
 
-### The six surfaces
+### As seis superfícies
 
-| Surface | Purpose |
+| Superfície | Propósito |
 |---|---|
-| Outcome | The observable result |
-| Invariants | Conditions that must always stay true |
-| Examples | Concrete cases that show intent |
-| Non-goals | Adjacent behavior excluded on purpose |
-| Decision policy | Which choices are locked, bounded or delegated |
-| Proof | Evidence required before completion |
+| Resultado | O efeito observável |
+| Invariantes | Condições que sempre precisam permanecer verdadeiras |
+| Exemplos | Casos concretos que mostram intenção |
+| Não objetivos | Comportamento adjacente excluído de propósito |
+| Política de decisão | Quais escolhas são travadas, delimitadas ou delegadas |
+| Prova | Evidência exigida antes da conclusão |
 
-### Three decision modes
+### Três modos de decisão
 
-- Locked: the builder must not choose. Public compatibility, authority, safety, irreversible cost, product commitments.
-- Bounded: the builder may choose inside explicit limits. Search budgets, retry counts, allowed dependencies, a known interface family.
-- Delegated: the builder owns the choice and explains it. Local structure, names, reversible refactors, implementation detail.
+- Travada: o construtor não pode escolher. Compatibilidade pública, autoridade, segurança, custo irreversível, compromissos de produto.
+- Delimitada: o construtor pode escolher dentro de limites explícitos. Orçamentos de busca, contagens de retentativas, dependências permitidas, uma família conhecida de interfaces.
+- Delegada: o construtor assume a escolha e a explica. Estrutura local, nomes, refatorações reversíveis, detalhe de implementação.
 
-"The implementation may use any read-only source that returns inside the time budget" is not vague. It is a delegated decision with a boundary and a proof.
+"A implementação pode usar qualquer fonte somente leitura que responda dentro do orçamento de tempo" não é vago. É uma decisão delegada com fronteira e prova.
 
-### Examples compress intent
+### Exemplos comprimem intenção
 
-"Helpful", "robust" and "production-ready" are not executable. A small set of normal, edge, failure and forbidden cases gives the builder and the verifier the same target. Examples do not replace invariants; one passing case cannot prove a universal safety rule.
+"Útil", "robusto" e "pronto para produção" não são executáveis. Um conjunto pequeno de casos normais, de borda, de falha e proibidos dá ao construtor e ao verificador o mesmo alvo. Exemplos não substituem invariantes; um caso passando não prova uma regra universal de segurança.
 
-### Proof matches the claim
+### A prova corresponde à afirmação
 
-A unit test proves a local function contract. A wire test proves serialization and transport. A browser journey proves an interface path. A replay set proves behavior over representative cases. An audit log proves that authority boundaries held. I do not accept a lower layer as proof of a higher-layer claim.
+Um teste unitário prova um contrato de função local. Um teste de protocolo prova serialização e transporte. Uma jornada de navegador prova um caminho de interface. Um conjunto de replay prova comportamento em casos representativos. Um log de auditoria prova que fronteiras de autoridade se mantiveram. Não aceito uma camada inferior como prova de uma afirmação de camada superior.
 
 ## Follow-ups
 
-- **Level 3:** Someone moves the production-write decision from locked to delegated. The schema accepts it. Why is it still wrong? Expected: the schema checks shape, not product risk; a write to production is irreversible and changes authority, so it stays locked.
-- **Level 3:** A retry count is set to a fixed number in the brief. Is that locked or bounded? Expected: bounded is the better mode; the builder may pick inside a stated range and the range carries the reason.
-- **Level 4:** Three implementation instructions describe the same behavior. What do you replace them with? Expected: one invariant and two examples, so the intent survives a change of implementation.
-- **Level 4:** Why record the reason behind each locked choice? Expected: so a later team can revise it when the evidence changes, without archaeology through old threads.
+- **Level 3:** Alguém muda a decisão de escrita em produção de travada para delegada. O schema aceita. Por que ainda está errado? Expected: o schema verifica formato, não risco de produto; uma escrita em produção é irreversível e altera autoridade, então permanece travada.
+- **Level 3:** Uma contagem de retentativas é fixada em um número único no briefing. Isso é travado ou delimitado? Expected: delimitado é o modo melhor; o construtor pode escolher dentro de uma faixa declarada e a faixa carrega o motivo.
+- **Level 4:** Três instruções de implementação descrevem o mesmo comportamento. Pelo que você as substitui? Expected: um invariante e dois exemplos, para que a intenção sobreviva a uma mudança de implementação.
+- **Level 4:** Por que registrar o motivo por trás de cada escolha travada? Expected: para que um time futuro possa revisá-la quando a evidência mudar, sem arqueologia em threads antigas.
 
 ## Wrong answers
 
-- "Specify every step so nothing can go wrong." A step-by-step script transcribes the author's mistakes and removes the judgment that catches them.
-- "Give the goal and trust the builder." Without invariants and proof, the builder guesses the system and the result cannot be verified.
-- "A passing unit test proves the feature works." A unit test proves a local contract, not an interface path or an authority boundary.
+- "Especifique cada passo para nada dar errado." Um roteiro passo a passo transcreve os erros do autor e remove o julgamento que os pega.
+- "Dê o objetivo e confie no construtor." Sem invariantes e prova, o construtor adivinha o sistema e o resultado não pode ser verificado.
+- "Um teste unitário passando prova que a funcionalidade funciona." Um teste unitário prova um contrato local, não um caminho de interface ou uma fronteira de autoridade.
 
 ## Taught in
 
-The [specification lesson](../../../phases/14-agent-engineering/51-write-specifications-that-preserve-judgment/) gives the six surfaces, the three decision modes and the rule that proof must match the claim.
+A [lição de especificação](../../../phases/14-agent-engineering/51-write-specifications-that-preserve-judgment/) traz as seis superfícies, os três modos de decisão e a regra de que a prova precisa corresponder à afirmação.

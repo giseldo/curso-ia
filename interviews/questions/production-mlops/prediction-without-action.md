@@ -1,6 +1,6 @@
 ---
 id: prediction-without-action
-title: What the system does with a predicted outage
+title: O que o sistema faz com uma queda prevista
 card: production-mlops
 kind: design
 level: 4
@@ -16,42 +16,42 @@ related: [production-mlops/narrow-auto-remediation, production-mlops/two-models-
 updated: 2026-11-03
 ---
 
-A model trained on your logs, GPU temperatures and error patterns predicts most outages ten to fifteen minutes before they happen. The team wants to ship it as a dashboard panel. Design what the system does with a prediction, and defend the design.
+Um modelo treinado nos seus logs, temperaturas de GPU e padrões de erro prevê a maioria das quedas dez a quinze minutos antes de acontecerem. A equipe quer lançá-lo como um painel no dashboard. Projete o que o sistema faz com uma previsão e defenda o projeto.
 
 ## Short answer
 
-A prediction with no action is a dashboard, and nobody watches a dashboard at three in the morning. Write a policy per prediction class: page the on-call, drain the suspect node or pool before it fails, or scale within approved bounds, and record every prediction with its outcome. Start with the page, measure the precision on live incidents, and promote a class to an automatic drain only when its false alarm rate is acceptable and a person has approved that drain as a pre-approved action in the runbook.
+Uma previsão sem ação é um dashboard, e ninguém fica olhando um dashboard às três da manhã. Escreva uma política por classe de previsão: acionar o plantão, drenar o nó ou pool suspeito antes que caia, ou escalar dentro de limites aprovados, e registre toda previsão com seu desfecho. Comece acionando o plantão, meça a precisão em incidentes reais e promova uma classe para drenagem automática apenas quando sua taxa de alarme falso for aceitável e uma pessoa tiver aprovado essa drenagem como ação pré-aprovada no runbook.
 
 ## Full answer
 
-### The result and its limit
+### O resultado e seu limite
 
-The lesson cites a research result: a model trained on past log lines, GPU temperature readings and API error patterns predicted 89 percent of outages 10 to 15 minutes early on its test set. The lesson's reality check follows at once. Predictions without actuation are dashboards. The operational question is what you do when the prediction fires.
+A lição cita um resultado de pesquisa: um modelo treinado em linhas de log passadas, leituras térmicas de GPU e padrões de falha de API previu 89 por cento das quedas com 10 a 15 minutos de antecedência no conjunto de teste. O choque de realidade da lição vem logo em seguida. Previsões sem atuação são dashboards. A pergunta operacional é o que você faz quando a previsão dispara.
 
-### The design
+### O projeto
 
-1. **Classify the prediction.** Which failure is coming: a memory exhaustion, a thermal slowdown, a provider error burst. Attach the confidence.
-2. **Map each class to an action.** The lesson's safe set is narrow: restart a pod, revert a deploy, scale within pre-approved bounds. A drain is not on that list, so it needs approval before it runs on its own. Drain the pod from the load balancer and restart it before it falls over. Scale the pool within approved bounds. Page a person with the prediction and the evidence.
-3. **Fit the action into the lead time.** A drain plus a replacement must complete inside the ten to fifteen minutes, so the replacement has to be warm already. A cold start of a large model takes minutes and can eat the whole window.
-4. **Record outcomes.** Every prediction, its class, the action taken and whether the outage happened. Precision and recall per class come from this log, not from the paper.
-5. **Guard the blast radius.** Never run two automatic drains in the same pool at once, and never drain under a load spike without a warm spare.
+1. **Classifique a previsão.** Qual falha está chegando: exaustão de memória, lentidão térmica, rajada de erros de provedor. Anexe a confiança.
+2. **Mapeie cada classe para uma ação.** O conjunto seguro da lição é restrito: reiniciar um pod, reverter um deploy, escalar dentro de limites pré-aprovados. Drenagem não está nessa lista, então precisa de aprovação antes de rodar sozinha. Drene o pod do balanceador de carga e reinicie-o antes que caia. Escale o pool dentro dos limites aprovados. Acione uma pessoa com a previsão e as evidências.
+3. **Encaixe a ação no tempo de antecedência.** Uma drenagem mais uma substituição precisa terminar dentro dos dez a quinze minutos, então o substituto já precisa estar aquecido. Um cold start de um modelo grande leva minutos e pode consumir a janela inteira.
+4. **Registre os desfechos.** Toda previsão, sua classe, a ação tomada e se a queda aconteceu. Precisão e recall por classe vêm desse log, não do artigo.
+5. **Proteja o blast radius.** Nunca rode duas drenagens automáticas no mesmo pool ao mesmo tempo e nunca drene sob pico de carga sem uma reserva aquecida.
 
-### Why page first
+### Por que acionar o plantão primeiro
 
-A page costs sleep. A false drain costs capacity for the drain time. A false scale-up costs money. Until the precision per class is measured in production, the cheapest wrong action is the page. Promote a class to automatic action when its record justifies it, the same ladder the lesson uses for remediation.
+Um acionamento custa sono. Uma drenagem falsa custa capacidade pelo tempo da drenagem. Um scale-up falso custa dinheiro. Até que a precisão por classe seja medida em produção, a ação errada mais barata é acionar o plantão. Promova uma classe para ação automática quando seu histórico justificar, a mesma escada que a lição usa para remediação.
 
 ## Follow-ups
 
-- **Level 3:** What does a false alarm cost under each policy? Expected: a page costs sleep, a drain costs capacity for the drain time, and a scale-up costs money. Pick the policy per class from that cost against the cost of the outage.
-- **Level 4:** The lead time is ten minutes and a replacement replica takes longer to warm. What changes? Expected: keep a warm spare or act earlier on a weaker signal. A drain with no warm replacement moves the outage instead of preventing it.
-- **Level 4:** How do you know the predictor still works after the service changes? Expected: track precision and recall per class on live incidents, and retrain when the input distribution shifts.
+- **Level 3:** Quanto custa um alarme falso em cada política? Expected: um acionamento custa sono, uma drenagem custa capacidade pelo tempo da drenagem e um scale-up custa dinheiro. Escolha a política por classe comparando esse custo ao custo da queda.
+- **Level 4:** O tempo de antecedência é de dez minutos e uma réplica substituta demora mais para aquecer. O que muda? Expected: mantenha uma reserva aquecida ou aja mais cedo com um sinal mais fraco. Drenar sem substituto aquecido só desloca a queda em vez de evitá-la.
+- **Level 4:** Como saber se o preditor ainda funciona depois que o serviço muda? Expected: acompanhe precisão e recall por classe em incidentes reais e retreine quando a distribuição de entrada mudar.
 
 ## Wrong answers
 
-- "Ship the panel and let on-call decide." At night nobody watches a panel. The lesson's point is that a prediction without an action is a dashboard.
-- "Automate the drain for every prediction from day one." A false alarm then costs capacity, and nothing has measured the false alarm rate on your traffic.
-- "The research number means we will prevent most outages." The number was on a test set. Your precision in production is unknown until you measure it.
+- "Lançar o painel e deixar o plantão decidir." De madrugada ninguém observa um painel. O ponto da lição é que previsão sem ação é um dashboard.
+- "Automatizar a drenagem para toda previsão desde o primeiro dia." Um alarme falso passa a custar capacidade e nada mediu a taxa de alarmes falsos no seu tráfego.
+- "O número da pesquisa significa que vamos evitar a maioria das quedas." O número foi medido em um conjunto de teste. Sua precisão em produção é desconhecida até você medi-la.
 
 ## Taught in
 
-The [SRE for AI lesson](../../../phases/17-infrastructure-and-production/23-sre-for-ai/) reports the early-detection result and asks what the system does when it predicts.
+A [lição de SRE para IA](../../../phases/17-infrastructure-and-production/23-sre-for-ai/) relata o resultado de detecção antecipada e pergunta o que o sistema faz quando prevê.

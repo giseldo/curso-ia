@@ -1,6 +1,6 @@
 ---
 id: cosine-is-the-default
-title: Why vector search ranks by cosine
+title: Por que a busca vetorial ranqueia por cosseno
 card: rag
 kind: concept
 level: 1
@@ -16,25 +16,25 @@ related: []
 updated: 2026-11-03
 ---
 
-You write the search step of a retrieval pipeline. A teammate wants to rank chunks by the raw dot product between the query vector and each chunk vector. What do you use instead, and when is the dot product the right choice?
+Você escreve a etapa de busca de um pipeline de recuperação. Um colega de equipe quer ranquear os chunks pelo produto escalar (dot product) bruto entre o vetor da query e o vetor de cada chunk. O que você usa no lugar, e quando o produto escalar é a escolha certa?
 
 ## Short answer
 
-Use cosine similarity, which is the dot product divided by the lengths of the two vectors. It measures only the angle, so a long chunk and a short chunk compete on direction and not on size. The raw dot product is right only when the vector length carries meaning that you want to reward.
+Use a similaridade de cosseno, que é o produto escalar dividido pelos comprimentos dos dois vetores. Ela mede apenas o ângulo, então um chunk longo e um chunk curto competem pela direção e não pelo tamanho. O produto escalar bruto só é certo quando o comprimento do vetor carrega significado que você quer recompensar.
 
 ## Full answer
 
-### Three measures
+### Três medidas
 
-| Measure | What it does | Behavior |
+| Medida | O que faz | Comportamento |
 |---|---|---|
-| Cosine | the cosine of the angle between two vectors, from -1 to 1 | ignores length, the default for retrieval |
-| Dot product | the sum of the products of each pair of values | longer vectors score higher |
-| L2 distance | the straight-line distance between the two points | smaller is closer, sensitive to length |
+| Cosseno | o cosseno do ângulo entre dois vetores, de -1 a 1 | ignora o comprimento, o padrão para recuperação |
+| Produto escalar | a soma dos produtos de cada par de valores | vetores mais longos pontuam mais alto |
+| Distância L2 | a distância em linha reta entre os dois pontos | menor é mais próximo, sensível ao comprimento |
 
-Cosine normalizes by length, so chunks of different sizes compare on direction alone. When someone says vector search, they almost always mean cosine.
+O cosseno normaliza pelo comprimento, então chunks de tamanhos diferentes são comparados apenas pela direção. Quando alguém fala em busca vetorial, quase sempre quer dizer cosseno.
 
-### The code
+### O código
 
 ```python
 def cosine_similarity(a, b):
@@ -46,25 +46,25 @@ def cosine_similarity(a, b):
     return dot / (norm_a * norm_b)
 ```
 
-The guard returns zero when a vector has no length, so an empty chunk does not divide by zero.
+A guarda retorna zero quando um vetor não tem comprimento, para que um chunk vazio não cause divisão por zero.
 
-### When the two agree
+### Quando os dois concordam
 
-Many embedding models return unit-length vectors, or the caller asks for normalized output. The question-answering lesson encodes with normalization on and then ranks with a plain matrix product. With unit vectors the dot product equals the cosine, so the cheaper operation gives the same order.
+Muitos modelos de embedding retornam vetores de comprimento unitário, ou quem chama pede saída normalizada. A lição de question answering codifica com normalização ligada e depois ranqueia usando uma multiplicação matricial simples. Com vetores unitários o produto escalar é igual ao cosseno, então a operação mais barata dá a mesma ordem.
 
 ## Follow-ups
 
-- **Level 1:** What do the values 1, 0 and -1 mean for cosine? Expected: the same direction, orthogonal, and opposite directions.
-- **Level 2:** Your embedder returns unit vectors. Does the choice still matter? Expected: no, because with unit vectors the dot product and the cosine are equal, which is why the lesson normalizes and then uses a matrix product.
-- **Level 2:** Why does L2 distance treat a long and a short chunk differently? Expected: it measures the straight-line distance, so a longer vector sits farther away even when it points the same way.
-- **Level 3:** When would you keep the raw dot product on purpose? Expected: when the model was trained so that length carries a signal, such as more content in a longer document, and you want that signal in the rank.
+- **Level 1:** O que significam os valores 1, 0 e -1 para o cosseno? Expected: mesma direção, ortogonais e direções opostas.
+- **Level 2:** Seu embedder retorna vetores unitários. A escolha ainda importa? Expected: não, porque com vetores unitários o produto escalar e o cosseno são iguais, motivo pelo qual a lição normaliza e depois aplica uma multiplicação matricial.
+- **Level 2:** Por que a distância L2 trata um chunk longo e um curto de forma diferente? Expected: ela mede a distância em linha reta, então um vetor mais longo fica mais distante mesmo quando aponta para o mesmo lado.
+- **Level 3:** Quando você optaria pelo dot product bruto de propósito? Expected: quando o modelo foi treinado para que o comprimento carregue um sinal, como mais conteúdo em um documento mais longo, e você quer esse sinal no ranqueamento.
 
 ## Wrong answers
 
-- "The dot product and the cosine give the same order." Only when every vector has the same length; otherwise longer vectors win on the dot product.
-- "A smaller cosine means a closer match." A larger cosine means a smaller angle; smaller is closer only for a distance such as L2.
-- "Use whatever the vector store defaults to." The measure must match how the vectors were produced and normalized, so check the embedder before the store.
+- "O produto escalar e o cosseno dão a mesma ordem." Apenas quando todo vetor tem o mesmo comprimento; caso contrário vetores mais longos vencem no produto escalar.
+- "Um cosseno menor significa uma correspondência mais próxima." Um cosseno maior significa um ângulo menor; menor é mais próximo apenas para uma distância como L2.
+- "Use o que o banco vetorial tiver como padrão." A medida precisa bater com a forma como os vetores foram produzidos e normalizados, então verifique o embedder antes do banco.
 
 ## Taught in
 
-The lesson [RAG](../../../phases/11-llm-engineering/06-rag/) defines the three measures and the guard, and the lesson [question answering](../../../phases/05-nlp-foundations-to-advanced/13-question-answering/) ranks normalized vectors with a matrix product.
+A lição [RAG](../../../phases/11-llm-engineering/06-rag/) define as três medidas e a guarda, e a lição [question answering](../../../phases/05-nlp-foundations-to-advanced/13-question-answering/) ranqueia vetores normalizados com um produto de matrizes.

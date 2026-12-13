@@ -1,6 +1,6 @@
 ---
 id: a-hook-aborts-the-tool-call
-title: Read the harness, a hook aborts a tool call mid-plan
+title: "Leia o harness: um hook aborta a chamada de ferramenta"
 card: agents
 kind: code-reading
 level: 3
@@ -16,7 +16,7 @@ related: [agents/budget-exhausted-looks-like-an-answer]
 updated: 2026-11-03
 ---
 
-Read this part of the harness loop. A subscriber on `before_tool_call` raises `HookAbort` on the second step of a three-step plan, because the tool name is on a deny list. Trace what the loop does next: which events it emits, which hooks fire, which state it enters, and what the caller receives.
+Leia este trecho do loop do harness. Um subscriber em `before_tool_call` lança `HookAbort` no segundo passo de um plano de três passos, porque o nome da ferramenta está em uma lista de bloqueio. Rastreie o que o loop faz em seguida: quais eventos ele emite, quais hooks disparam, em qual estado ele entra e o que o chamador recebe.
 
 ```python
 step = self._plan[self._cursor]
@@ -41,48 +41,48 @@ if step.requires_tool:
 
 ## Short answer
 
-The abort is handled inside the loop, not thrown to the caller. The loop records the error on the step, emits `tool.error`, fires `on_error`, moves to the reflecting state and calls itself again. Reflecting advances the cursor and counts a turn, so the denied step is skipped, not retried, and the loop goes on to the third step. The caller never sees the abort as an exception: it sees the next pull request for the third step's tool call or the completion, or a pause with a budget-exceeded reason if a budget limit ran out first, and it can read the denied step in the event stream.
+O aborto é tratado dentro do loop, não lançado para o chamador. O loop registra o erro no passo, emite `tool.error`, dispara `on_error`, muda para o estado de reflexão e chama a si mesmo novamente. A reflexão avança o cursor e conta um turno, então o passo negado é pulado, não reexecutado, e o loop segue para o terceiro passo. O chamador nunca vê o aborto como exceção: ele recebe o próximo pull request da chamada de ferramenta do terceiro passo ou a conclusão, ou uma pausa por orçamento excedido se algum limite acabar antes, e pode ler o passo negado no stream de eventos.
 
 ## Full answer
 
-### Step by step
+### Passo a passo
 
-1. `before_step` fires and `step.start` is emitted for step two.
-2. `before_tool_call` fires. The subscriber raises `HookAbort`.
-3. The loop writes `hook_abort:<reason>` into `step.error`.
-4. It emits `tool.error` with the step id and the error text.
-5. It fires `on_error` with the step and the error.
-6. It transitions to `REFLECTING`. The transition table allows executing to reflecting.
-7. It calls `_step()` again. In the reflecting branch the cursor moves to step three and the turn count goes up by one.
-8. Step three requires a tool, so the loop fires its hooks, counts a tool call, emits `tool.call`, transitions to `AWAITING_TOOL`, emits `step.end`, fires `after_step`, and returns a pull request with reason `tool_call`.
+1. `before_step` dispara e `step.start` é emitido para o passo dois.
+2. `before_tool_call` dispara. O subscriber lança `HookAbort`.
+3. O loop grava `hook_abort:<reason>` em `step.error`.
+4. Ele emite `tool.error` com o id do passo e o texto do erro.
+5. Ele dispara `on_error` com o passo e o erro.
+6. Ele faz a transição para `REFLECTING`. A tabela de transições permite ir de executando para refletindo.
+7. Ele chama `_step()` novamente. No ramo de reflexão o cursor avança para o passo três e a contagem de turnos sobe em um.
+8. O passo três exige uma ferramenta, então o loop dispara seus hooks, contabiliza uma chamada de ferramenta, emite `tool.call`, faz a transição para `AWAITING_TOOL`, emite `step.end`, dispara `after_step` e retorna um pull request com motivo `tool_call`.
 
-### What did not happen
+### O que não aconteceu
 
-- No `tool.call` event for step two, and no increment of the tool-call counter, because the abort came before both.
-- No `step.end` event and no `after_step` hook for step two. The abort path leaves the step without a closing event. That is a gap a reader should name: a subscriber that pairs `step.start` with `step.end` sees an open step.
-- No retry. The contract skips the step and reflects. A retry policy would live in the planner, which can return a new plan from reflecting.
+- Nenhum evento `tool.call` para o passo dois, e nenhum incremento no contador de chamadas de ferramenta, porque o aborto ocorreu antes de ambos.
+- Nenhum evento `step.end` e nenhum hook `after_step` para o passo dois. O caminho de aborto deixa o passo sem um evento de fechamento. Essa é uma lacuna que vale apontar: um subscriber que pareia `step.start` com `step.end` vê um passo em aberto.
+- Nenhuma nova tentativa. O contrato pula o passo e reflete. Uma política de retry viveria no planejador, que pode devolver um novo plano a partir da reflexão.
 
-### Why this shape
+### Por que esse formato
 
-Hooks are imperative and can mutate, abort or skip. Events are observational and only record. The abort is a hook decision, and the record of it is an event, so a tracer that subscribes to the stream sees the denial without inspecting the loop. The state machine is deterministic, so a replay of the same event log re-enters the same state without calling a model.
+Hooks são imperativos e podem mutar, abortar ou pular. Eventos são observacionais e apenas registram. O aborto é uma decisão de hook, e o registro dela é um evento, então um tracer inscrito no stream enxerga a negação sem inspecionar o loop. A máquina de estados é determinística, de modo que reproduzir o mesmo log de eventos reentra no mesmo estado sem chamar um modelo.
 
-### How the caller learns about the denial
+### Como o chamador fica sabendo da negação
 
-The pull request it receives is for step three. To see the denial it reads the event stream for `tool.error` with the `hook_abort` prefix, or it registers an `on_error` subscriber. A production harness would also put the denied step into the handoff's failed attempts.
+O pull request que ele recebe é o do passo três. Para enxergar a negação, ele lê o stream de eventos buscando `tool.error` com o prefixo `hook_abort`, ou registra um subscriber em `on_error`. Um harness de produção também colocaria o passo negado nas tentativas que falharam do handoff.
 
 ## Follow-ups
 
-- **Level 3:** The abort happens on the last step of the plan. What does the caller receive? Expected: a session result with reason `goal_met`, because reflecting moves the cursor past the end, even though the last step never ran, so the caller must read the events to see the denied step.
-- **Level 3:** Why does the loop count the turn in reflecting and not in executing? Expected: a turn is one completed step, and reflecting is where the loop decides whether to advance, replan or finish.
-- **Level 4:** Which invariant does `_transition` protect, and what would break without it? Expected: only the listed state pairs are legal, so a bug that moved from awaiting tool straight to executing would raise instead of corrupting the replay.
-- **Level 4:** How would you make the abort path emit a matching `step.end`? Expected: emit `step.end` with an outcome of `aborted` before the transition, so that every start has an end and a tracer can pair them.
+- **Level 3:** O aborto acontece no último passo do plano. O que o chamador recebe? Expected: um resultado de sessão com motivo `goal_met`, porque a reflexão move o cursor para além do fim, mesmo que o último passo nunca tenha rodado, então o chamador precisa ler os eventos para ver o passo negado.
+- **Level 3:** Por que o loop contabiliza o turno na reflexão e não na execução? Expected: um turno é um passo concluído, e a reflexão é onde o loop decide se avança, replaneja ou termina.
+- **Level 4:** Qual invariante `_transition` protege, e o que quebraria sem ele? Expected: apenas os pares de estado listados são válidos, então um bug que passasse direto de aguardando ferramenta para executando lançaria erro em vez de corromper o replay.
+- **Level 4:** Como você faria o caminho de aborto emitir um `step.end` correspondente? Expected: emitindo `step.end` com resultado `aborted` antes da transição, para que todo início tenha um fim e o tracer consiga pareá-los.
 
 ## Wrong answers
 
-- "HookAbort propagates to the caller as an exception." The loop catches it, records it and continues, so the caller sees the next pull request or the result.
-- "The denied step is retried with a different tool." The contract skips to reflecting and advances the cursor, and a retry needs the planner to return a new plan.
-- "The tool-call counter goes up because a tool call was attempted." The counter increments only after the hook passes, so a denied call does not spend budget.
+- "HookAbort se propaga para o chamador como exceção." O loop captura o erro, registra e continua, então o chamador vê o próximo pull request ou o resultado.
+- "O passo negado é tentado novamente com outra ferramenta." O contrato pula para a reflexão e avança o cursor, e uma nova tentativa exige que o planejador retorne um novo plano.
+- "O contador de chamadas de ferramenta sobe porque uma chamada foi tentada." O contador só incrementa depois que o hook passa, então uma chamada negada não gasta orçamento.
 
 ## Taught in
 
-The [harness loop contract](../../../phases/19-capstone-projects/20-agent-harness-loop-contract/) defines the states, the hook topics, the event stream and this abort path.
+O [contrato de loop do harness de agente](../../../phases/19-capstone-projects/20-agent-harness-loop-contract/) define os estados, os tópicos de hook, o stream de eventos e esse caminho de aborto.

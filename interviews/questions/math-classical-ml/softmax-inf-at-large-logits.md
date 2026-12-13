@@ -1,6 +1,6 @@
 ---
 id: softmax-inf-at-large-logits
-title: A cross-entropy that returns inf on real batches
+title: Uma cross-entropy que retorna inf em batches reais
 card: math-classical-ml
 kind: debug
 level: 2
@@ -16,52 +16,52 @@ related: [math-classical-ml/log-probs-instead-of-products, math-classical-ml/var
 updated: 2026-11-03
 ---
 
-A from-scratch cross-entropy passes its unit tests on small logits. On real batches the loss comes back as inf. You print the batch and one logit vector is [100, 101, 102]. Walk me through the cause and the fix, and say why the fix is not an approximation.
+Uma cross-entropy feita do zero passa nos testes unitários com logits pequenos. Em batches reais a loss volta como inf. Você imprime o batch e um vetor de logits é [100, 101, 102]. Explique a causa e a correção, e diga por que a correção não é uma aproximação.
 
 ## Short answer
 
-The exponential of 100 is about 2.69 times 10 to the 43, far past the float32 maximum of about 3.4 times 10 to the 38, so each term of the softmax denominator overflows and the ratio is inf or nan. Subtract the largest logit from every logit before the exponential. The probabilities are identical in exact arithmetic, and the largest term is now exp(0), which is 1.
+A exponencial de 100 é cerca de 2.69 vezes 10 elevado a 43, muito além do máximo do float32 de cerca de 3.4 vezes 10 elevado a 38, portanto cada termo do denominador do softmax sofre overflow e a razão vira inf ou nan. Subtraia o maior logit de cada logit antes da exponencial. As probabilidades são idênticas em aritmética exata, e o maior termo agora é exp(0), que vale 1.
 
 ## Full answer
 
-### Where the inf comes from
+### De onde vem o inf
 
-Softmax divides exp of one logit by the sum of exp of all logits. The exp function is the main source of overflow in ML code: exp(88.7) is close to the float32 limit and exp(89.0) is already inf. For the vector in the question every term overflows, so the sum is inf, the ratio is nan, and the log of that is nan or inf.
+O softmax divide exp de um logit pela soma de exp de todos os logits. A função exp é a principal fonte de overflow em código de ML: exp(88.7) fica perto do limite do float32 e exp(89.0) já é inf. Para o vetor da pergunta cada termo sofre overflow, então a soma é inf, a razão é nan e o log disso é nan ou inf.
 
-### The shift
+### O deslocamento
 
-Let c be the largest logit. Multiply numerator and denominator by exp(-c):
+Seja c o maior logit. Multiplique numerador e denominador por exp(-c):
 
 ```text
 softmax(x_i) = exp(x_i - c) / sum_j exp(x_j - c)
 ```
 
-The factor exp(c) cancels, so the result is the same function. After the shift the largest exponent is exp(0) = 1, so nothing can overflow, and because one term equals 1 the sum is at least 1, so the log of the sum cannot reach minus infinity. For the vector in the question the shifted logits are -2, -1 and 0, the exponentials are 0.135, 0.368 and 1.000, and the probabilities are 0.090, 0.245 and 0.665.
+O fator exp(c) se cancela, logo o resultado é a mesma função. Após o deslocamento o maior expoente é exp(0) = 1, então nada pode sofrer overflow, e como um termo é igual a 1 a soma é pelo menos 1, logo o log da soma não pode chegar a menos infinito. Para o vetor da pergunta os logits deslocados são -2, -1 e 0, as exponenciais são 0.135, 0.368 e 1.000, e as probabilidades são 0.090, 0.245 e 0.665.
 
-### Compute log probabilities first
+### Compute log-probabilidades primeiro
 
-Do not compute a probability and then take its log. Compute the log probability straight from the logits:
+Não compute uma probabilidade para depois tirar o log dela. Compute a log-probabilidade diretamente a partir dos logits:
 
 ```text
 log_softmax(x_i) = (x_i - c) - log(sum_j exp(x_j - c))
 loss = -log_softmax(x_true)
 ```
 
-This is the log-sum-exp trick. A framework loss that takes logits fuses these two steps for the same reason. The same trick also saves the case where all logits are large negative numbers: without it, every exp underflows to 0 and the log gives minus infinity.
+Esse é o truque log-sum-exp. Uma loss de framework que recebe logits funde esses dois passos pelo mesmo motivo. O mesmo truque também salva o caso em que todos os logits são números negativos grandes: sem ele, toda exp sofre underflow para 0 e o log dá menos infinito.
 
 ## Follow-ups
 
-- **Level 2:** Why does the shift leave the probabilities unchanged? Expected: the factor exp(c) appears in the numerator and the denominator and cancels.
-- **Level 2:** What goes wrong when every logit is very negative? Expected: every exponential underflows to 0 and the log of the sum is minus infinity; the same shift fixes it because the largest term becomes exp(0) = 1.
-- **Level 3:** Why compute the loss from log-softmax rather than from the log of a softmax? Expected: a probability that underflowed to 0 has a log of minus infinity; log-softmax subtracts the log-sum-exp and never forms the probability.
-- **Level 3:** A framework loss function takes logits, not probabilities. Why? Expected: it fuses log-softmax and the negative log-likelihood in one stable step, so the caller cannot overflow or underflow on the way in.
+- **Level 2:** Por que o deslocamento deixa as probabilidades inalteradas? Expected: o fator exp(c) aparece no numerador e no denominador e se cancela.
+- **Level 2:** O que dá errado quando todo logit é muito negativo? Expected: toda exponencial sofre underflow para 0 e o log da soma é menos infinito; o mesmo deslocamento corrige porque o maior termo vira exp(0) = 1.
+- **Level 3:** Por que computar a loss a partir de log-softmax em vez do log de um softmax? Expected: uma probabilidade que sofreu underflow para 0 tem log igual a menos infinito; log-softmax subtrai o log-sum-exp e nunca forma a probabilidade.
+- **Level 3:** Uma função de loss de framework recebe logits, não probabilidades. Por quê? Expected: ela funde log-softmax e a log-verossimilhança negativa em um passo estável, para que o chamador não sofra overflow ou underflow na entrada.
 
 ## Wrong answers
 
-- "Clamp every logit at 80 and move on." A clamp changes the probabilities whenever a logit crosses it. The shift gives the exact same probabilities with no bound on the logits.
-- "Switch to float64." A wider exponent only moves the overflow point. Logits grow during training and will pass it.
-- "Add a small epsilon inside the log." The inf comes from the exponential, before the log. An epsilon does nothing about an infinite denominator.
+- "Faça clamp de todo logit em 80 e siga em frente." Um clamp altera as probabilidades sempre que um logit o cruza. O deslocamento dá exatamente as mesmas probabilidades sem limite nos logits.
+- "Mude para float64." Um expoente mais largo apenas move o ponto de overflow. Logits crescem durante o treino e vão ultrapassá-lo.
+- "Adicione um epsilon pequeno dentro do log." O inf vem da exponencial, antes do log. Um epsilon não faz nada contra um denominador infinito.
 
 ## Taught in
 
-The [numerical stability lesson](../../../phases/01-math-foundations/13-numerical-stability/) derives the log-sum-exp trick, and the [probability lesson](../../../phases/01-math-foundations/06-probability-and-distributions/) builds the stable softmax and log-softmax.
+A [lição de estabilidade numérica](../../../phases/01-math-foundations/13-numerical-stability/) deriva o truque log-sum-exp, e a [lição de probabilidade](../../../phases/01-math-foundations/06-probability-and-distributions/) constrói o softmax estável e o log-softmax.

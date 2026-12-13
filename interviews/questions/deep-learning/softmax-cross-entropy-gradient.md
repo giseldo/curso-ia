@@ -1,6 +1,6 @@
 ---
 id: softmax-cross-entropy-gradient
-title: Three lines that differentiate the cross-entropy loss
+title: Três linhas que diferenciam a loss de cross-entropy
 card: deep-learning
 kind: code-reading
 level: 2
@@ -16,7 +16,7 @@ related: [deep-learning/mse-predicts-half-for-everything, deep-learning/loss-stu
 updated: 2026-11-03
 ---
 
-This function claims to return, for each logit, the derivative of the cross-entropy loss.
+Esta função afirma retornar, para cada logit, a derivada da loss de cross-entropy.
 
 ```python
 def cce_gradient(logits, target_index):
@@ -26,45 +26,45 @@ def cce_gradient(logits, target_index):
     return grads
 ```
 
-Explain why three lines are enough. Then describe the gradient vector when the model is sure and right, and when it is sure and wrong.
+Explique por que três linhas bastam. Depois descreva o vetor de gradiente quando o modelo está seguro e certo, e quando está seguro e errado.
 
 ## Short answer
 
-For softmax followed by cross-entropy on a one-hot target, the derivative of the loss with respect to logit i is the predicted probability of class i minus the target for class i. The function copies the probabilities and subtracts 1 at the true class, which is that vector. When the model is confident and right, every entry is near zero. When it is confident and wrong, the entry at the true class is near minus 1 and the entry at the class it chose is near plus 1.
+Para softmax seguido de cross-entropy em um alvo one-hot, a derivada da loss em relação ao logit i é a probabilidade prevista da classe i menos o alvo da classe i. A função copia as probabilidades e subtrai 1 na classe verdadeira, que é esse vetor. Quando o modelo está confiante e certo, cada entrada fica perto de zero. Quando está confiante e errado, a entrada na classe verdadeira fica perto de menos 1 e a entrada na classe escolhida fica perto de mais 1.
 
 ## Full answer
 
-### Why the form is so simple
+### Por que a forma é tão simples
 
-The loss is minus the log of the probability of the true class, and that probability is exp of the true logit over the sum of exp of all logits. Differentiate with respect to logit i: the log of the denominator contributes plus p_i for every i, and the log of the numerator contributes minus 1 only for the true class. The softmax derivative on its own is a full matrix; combined with the log it collapses to p minus the one-hot target. The lesson's phrase is that softmax and cross-entropy are paired on purpose.
+A loss é menos o log da probabilidade da classe verdadeira, e essa probabilidade é exp do logit verdadeiro sobre a soma de exp de todos os logits. Derive em relação ao logit i: o log do denominador contribui mais p_i para todo i, e o log do numerador contribui menos 1 apenas para a classe verdadeira. A derivada do softmax sozinha é uma matriz cheia; combinada com o log ela colapsa para p menos o alvo one-hot. A frase da lição é que softmax e cross-entropy são pareados de propósito.
 
-### Reading the vector
+### Lendo o vetor
 
-- Confident right: p at the true class is near 1, so that entry is near 0, and every other p is near 0. Almost no update.
-- Confident wrong: p at the true class is near 0, so that entry is near minus 1; the chosen class has p near 1 and an entry near plus 1. A large update that lowers the chosen logit and raises the true one.
-- The entries sum to zero, because the probabilities sum to 1 and so does the one-hot target. That is a quick check for a hand-written version.
+- Confiante e certo: p na classe verdadeira está perto de 1, então essa entrada fica perto de 0, e todo outro p fica perto de 0. Quase nenhuma atualização.
+- Confiante e errado: p na classe verdadeira está perto de 0, então essa entrada fica perto de menos 1; a classe escolhida tem p perto de 1 e uma entrada perto de mais 1. Uma atualização grande que reduz o logit escolhido e eleva o verdadeiro.
+- As entradas somam zero, porque as probabilidades somam 1 e o alvo one-hot também soma 1. Essa é uma verificação rápida para uma versão escrita à mão.
 
-### What the three lines rely on
+### Do que as três linhas dependem
 
-The softmax call must be the stable one, with the largest logit subtracted before the exponential, or large logits give inf. A framework fuses log-softmax and the negative log-likelihood into one loss that takes logits, for the same reason; the lesson's rule is to call that fused loss rather than a softmax followed by a separate log.
+A chamada softmax precisa ser a versão estável, com o maior logit subtraído antes da exponencial, ou logits grandes dão inf. Um framework funde log-softmax e a log-verossimilhança negativa em uma única loss que recebe logits, pelo mesmo motivo; a regra da lição é chamar essa loss fundida em vez de um softmax seguido de um log separado.
 
-### With label smoothing
+### Com label smoothing
 
-Replace the one-hot target by the smoothed vector: with alpha of 0.1 on ten classes the true class gets 0.91 and the others 0.01. The gradient is p minus that vector, so it reaches zero at 0.91, not at 1.0, which keeps the logits from running to infinity.
+Substitua o alvo one-hot pelo vetor suavizado: com alpha de 0.1 em dez classes a classe verdadeira recebe 0.91 e as outras 0.01. O gradiente é p menos esse vetor, logo chega a zero em 0.91, não em 1.0, o que impede os logits de correrem para o infinito.
 
 ## Follow-ups
 
-- **Level 2:** What does the gradient vector sum to? Expected: zero; the probabilities sum to 1 and the one-hot target sums to 1.
-- **Level 2:** Why pair softmax with cross-entropy rather than with squared error? Expected: the log undoes the exponential, so the gradient is linear in the error and never flattens.
-- **Level 3:** How does the gradient change with label smoothing of 0.1 on ten classes? Expected: the target becomes 0.91 at the true class and 0.01 elsewhere, so the gradient is p minus that vector and reaches zero at 0.91, not at 1.0.
-- **Level 3:** A framework offers a loss on logits and a loss on log probabilities. Which do you call? Expected: the one on logits, which fuses log-softmax and the negative log-likelihood in one numerically stable step.
+- **Level 2:** Quanto soma o vetor de gradiente? Expected: zero; as probabilidades somam 1 e o alvo one-hot soma 1.
+- **Level 2:** Por que parear softmax com cross-entropy em vez de erro quadrático? Expected: o log desfaz a exponencial, portanto o gradiente é linear no erro e nunca achata.
+- **Level 3:** Como o gradiente muda com label smoothing de 0.1 em dez classes? Expected: o alvo vira 0.91 na classe verdadeira e 0.01 nas demais, então o gradiente é p menos esse vetor e chega a zero em 0.91, não em 1.0.
+- **Level 3:** Um framework oferece uma loss sobre logits e uma loss sobre log-probabilidades. Qual você chama? Expected: a sobre logits, que funde log-softmax e a log-verossimilhança negativa em um passo numericamente estável.
 
 ## Wrong answers
 
-- "The gradient is minus 1 over p at the true class, like binary cross-entropy." That is the derivative with respect to the probability; through the softmax, the derivative with respect to the logit is p minus the target.
-- "Only the true class has a gradient, because only it appears in the loss." Every logit appears in the softmax denominator, so every logit receives its p as gradient.
-- "Divide by the number of classes." The gradient per sample is p minus the target; averaging over a batch divides by the batch size, not the class count.
+- "O gradiente é menos 1 sobre p na classe verdadeira, como na cross-entropy binária." Essa é a derivada em relação à probabilidade; através do softmax, a derivada em relação ao logit é p menos o alvo.
+- "Apenas a classe verdadeira tem gradiente, porque só ela aparece na loss." Todo logit aparece no denominador do softmax, portanto todo logit recebe seu p como gradiente.
+- "Divida pelo número de classes." O gradiente por amostra é p menos o alvo; tirar a média sobre um batch divide pelo tamanho do batch, não pela contagem de classes.
 
 ## Taught in
 
-The [loss functions lesson](../../../phases/03-deep-learning-core/05-loss-functions/) writes this function and explains why the pairing simplifies.
+A [lição de funções de loss](../../../phases/03-deep-learning-core/05-loss-functions/) escreve essa função e explica por que o pareamento simplifica.

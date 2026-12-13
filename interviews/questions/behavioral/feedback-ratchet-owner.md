@@ -1,6 +1,6 @@
 ---
 id: feedback-ratchet-owner
-title: Turn telemetry nobody owns into a learning loop
+title: Transforme telemetria sem dono em aprendizado
 card: behavioral
 kind: design
 level: 4
@@ -16,59 +16,59 @@ related: [behavioral/correction-to-control, behavioral/retire-a-rule, behavioral
 updated: 2026-11-03
 ---
 
-You inherit a team that collects traces, evaluation scores, support tickets and incident logs for an assistant. Nobody can name a change that any of it caused. Design the mechanism that turns those signals into improvements, and tell me how you keep it from becoming another backlog.
+Você herda um time que coleta traces, pontuações de avaliação, chamados de suporte e logs de incidentes para um assistente. Ninguém sabe nomear uma mudança que qualquer um deles tenha causado. Projete o mecanismo que transforma esses sinais em melhorias, e diga como você evita que ele vire outro backlog.
 
 ## Short answer
 
-The missing piece is promotion: a defined path from an observation to a durable change with an owner and proof. Each signal is connected to an outcome, a constraint or an assumption, traced to a root cause, and routed to the earliest layer that owns that cause, which is evaluation, context, policy, runtime or a shaped backlog item. Every resulting action carries one owner, a priority from consequence and recurrence, the artifact to change, the verification, a review window and a retirement condition, so the loop produces controls that are later re-examined rather than rules that only accumulate.
+A peça faltante é promoção: um caminho definido de uma observação até uma mudança durável com dono e prova. Cada sinal é ligado a um resultado, uma restrição ou uma premissa, rastreado até uma causa raiz e roteado para a camada mais cedo que detém essa causa, seja avaliação, contexto, política, runtime ou um item de backlog bem formado. Toda ação resultante carrega um dono, prioridade por consequência e recorrência, artefato a mudar, verificação, janela de revisão e condição de aposentadoria, para que o ciclo produza controles reexaminados depois em vez de regras que só se acumulam.
 
 ## Full answer
 
-### The loop
+### O ciclo
 
-1. Observe a concrete signal.
-2. Connect it to an outcome, a constraint or an assumption.
-3. Identify the earliest system layer that owns the cause.
-4. Create a bounded change.
-5. Verify that recurrence became less likely.
-6. Review whether the control should remain.
+1. Observe um sinal concreto.
+2. Conecte-o a um resultado, uma restrição ou uma premissa.
+3. Identifique a camada de sistema mais cedo que detém a causa.
+4. Crie uma mudança delimitada.
+5. Verifique que a recorrência ficou menos provável.
+6. Revise se o controle deve permanecer.
 
-### Route to the owning layer
+### Rotear para a camada dona
 
-| Signal | Destination |
+| Sinal | Destino |
 |---|---|
-| False positive, regression, wrong result | Evaluation or test |
-| Missing context, duplicate work, stale fact | Context source or retrieval route |
-| Unsafe action or authority gap | Policy or permission boundary |
-| Timeout, retry storm, unavailable dependency | Runtime control |
-| New product need or unresolved tradeoff | Shaped backlog item |
+| Falso positivo, regressão, resultado errado | Avaliação ou teste |
+| Contexto ausente, trabalho duplicado, fato defasado | Fonte de contexto ou rota de recuperação |
+| Ação insegura ou lacuna de autoridade | Política ou fronteira de permissão |
+| Timeout, tempestade de retentativas, dependência indisponível | Controle de runtime |
+| Nova necessidade de produto ou tradeoff não resolvido | Item de backlog bem formado |
 
-A timeout belongs to the runtime, not to the general backlog, and a wrong answer belongs to a test, not to another prompt paragraph. The cause is fixed at the earliest effective layer.
+Um timeout pertence ao runtime, não ao backlog geral, e uma resposta errada pertence a um teste, não a outro parágrafo de prompt. A causa é corrigida na camada eficaz mais cedo.
 
-### Ownership is part of the control
+### Posse faz parte do controle
 
-An unowned improvement is an observation with better formatting. Every action gets one owner, a priority based on consequence and recurrence, the artifact to change, the verification that proves the change, a review or expiry window, and a retirement condition.
+Uma melhoria sem dono é uma observação melhor formatada. Toda ação recebe um dono, prioridade baseada em consequência e recorrência, o artefato a mudar, a verificação que prova a mudança, uma janela de revisão ou expiração e uma condição de aposentadoria.
 
-### Why it is not a backlog
+### Por que não é um backlog
 
-A backlog stores wishes. The ratchet stores controls with proof and expiry. Controls are reviewed when the architecture changes, when a lower-level invariant replaces a higher-level instruction, when the protected failure has stayed away across the window, or when the control blocks legitimate work more than it prevents harm. Retirement needs evidence too.
+Um backlog guarda desejos. A catraca guarda controles com prova e expiração. Controles são revisados quando a arquitetura muda, quando um invariante de nível inferior substitui uma instrução de nível superior, quando a falha protegida ficou ausente durante a janela ou quando o controle bloqueia trabalho legítimo mais do que previne dano. Aposentadoria também precisa de evidência.
 
-### Metrics close the loop
+### Métricas fecham o ciclo
 
-The signals only mean something against metrics defined before the result: outcome, guardrail and counter-metric, each with a threshold, a window and a source. The ratchet then changes the outcome frame, the assumptions, the slice or the measurement plan for product evidence, and the tests, context, scope or handoff for coding-agent corrections. Incidents can change both.
+Os sinais só significam algo contra métricas definidas antes do resultado: resultado, guardrail e contramétrica, cada um com limiar, janela e fonte. A catraca então muda o enquadramento de resultado, as premissas, a fatia ou o plano de medição para evidência de produto, e os testes, o contexto, o escopo ou a passagem de bastão para correções de agentes de código. Incidentes podem mudar ambos.
 
 ## Follow-ups
 
-- **Level 3:** Two teams share the assistant and disagree on a tradeoff a signal exposes. Where does it go? Expected: to a shaped backlog item with a human decision owner; the ratchet does not resolve product disagreements by itself.
-- **Level 4:** How do you prioritize across many signals? Expected: by consequence and recurrence together, so a severe single event and a frequent minor one both rise above a rare minor one.
-- **Level 4:** What proves the loop works after a quarter? Expected: named controls that trace back to signals, verification results that show recurrence fell, and retirements with their evidence; not the volume of telemetry collected.
+- **Level 3:** Dois times compartilham o assistente e discordam sobre um tradeoff que um sinal expõe. Para onde ele vai? Expected: para um item de backlog bem formado com um dono de decisão humano; a catraca não resolve discordâncias de produto sozinha.
+- **Level 4:** Como você prioriza entre muitos sinais? Expected: por consequência e recorrência juntas, de modo que um único evento grave e um evento menor frequente subam ambos acima de um evento menor raro.
+- **Level 4:** O que prova que o ciclo funciona depois de um trimestre? Expected: controles nomeados que rastreiam de volta a sinais, resultados de verificação mostrando que a recorrência caiu e aposentadorias com sua evidência; não o volume de telemetria coletada.
 
 ## Wrong answers
 
-- "Build a dashboard so everyone can see the signals." Visibility without promotion and ownership changes nothing.
-- "Add each lesson learned to the system prompt." Prose is the weakest layer; a permission boundary can make the unsafe action impossible, and a test can block a release that repeats the failure.
-- "Keep every control forever since it was earned." Controls decay and conflict; each one needs a retirement condition and periodic review.
+- "Construa um dashboard para todo mundo ver os sinais." Visibilidade sem promoção e posse não muda nada.
+- "Adicione cada lição aprendida ao prompt de sistema." Prosa é a camada mais fraca; uma fronteira de permissão torna a ação insegura impossível, e um teste bloqueia uma versão que repete a falha.
+- "Mantenha todo controle para sempre já que foi conquistado." Controles decaem e entram em conflito; cada um precisa de condição de aposentadoria e revisão periódica.
 
 ## Taught in
 
-The [feedback ratchet lesson](../../../phases/14-agent-engineering/54-build-the-feedback-ratchet/) gives the routing table and the ownership fields, and the [success metrics lesson](../../../phases/14-agent-engineering/52-design-success-metrics/) gives the metric contract the signals are judged against.
+A [lição da catraca de feedback](../../../phases/14-agent-engineering/54-build-the-feedback-ratchet/) traz a tabela de roteamento e os campos de posse, e a [lição de métricas de sucesso](../../../phases/14-agent-engineering/52-design-success-metrics/) traz o contrato de métrica contra o qual os sinais são julgados.

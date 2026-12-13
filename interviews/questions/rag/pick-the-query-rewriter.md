@@ -1,6 +1,6 @@
 ---
 id: pick-the-query-rewriter
-title: Which query rewriter fits a two-topic question
+title: Qual reescritor de query serve para pergunta de dois temas
 card: rag
 kind: tradeoff
 level: 2
@@ -16,49 +16,49 @@ related: [rag/hyde-invents-a-symbol]
 updated: 2026-11-03
 ---
 
-Your pipeline offers three query rewriters: write a hypothetical answer and search with it, write several paraphrases and merge, or decompose it into sub-questions and merge. A user asks "what does our team do when uploads fail and the budget is gone?" Which rewriter fits, and when would each of the other two be the right pick?
+Seu pipeline oferece três reescritores de query: gerar um trecho hipotético e buscar com ele, escrever várias paráfrases e mesclar, ou decompor em subperguntas e mesclar. Um usuário pergunta "o que nosso time faz quando uploads falham e o orçamento acabou?" Qual reescritor serve, e quando cada um dos outros dois seria a escolha certa?
 
 ## Short answer
 
-Split it, because the question joins two topics with a conjunction, an upload failure and an exhausted budget, and no single chunk holds both. The hypothetical answer fits a jargon-heavy question whose words do not match the corpus vocabulary. Paraphrases fit a short question that could be asked in many equally good ways.
+Divida a pergunta, porque ela une dois tópicos com uma conjunção, uma falha de upload e um orçamento esgotado, e nenhum chunk único guarda ambos. A resposta hipotética serve para uma pergunta cheia de jargão cujas palavras não batem com o vocabulário do corpus. Paráfrases servem para uma pergunta curta que poderia ser feita de muitas maneiras igualmente boas.
 
 ## Full answer
 
-### The three, side by side
+### Os três, lado a lado
 
-| Rewriter | What it does | Wins when | Loses when |
+| Reescritor | O que faz | Vence quando | Perde quando |
 |---|---|---|---|
-| Hypothetical answer | the model writes a passage in the corpus voice; its embedding replaces the query vector | the query and the corpus use different words | the model invents an identifier that is not in the index |
-| Paraphrases | the model writes N rewrites; retrieve each; merge the lists by rank fusion | any of several phrasings would have asked it better | the rewrites all converge, so the merge equals one retrieval |
-| Sub-questions | the model splits the question; retrieve each part; merge | the question has conjunctions or two unrelated topics | the question is atomic and gets split anyway |
+| Resposta hipotética | o modelo escreve uma passagem na voz do corpus; seu embedding substitui o vetor da query | a query e o corpus usam palavras diferentes | o modelo inventa um identificador que não está no índice |
+| Paráfrases | o modelo escreve N reescritas; recupera cada uma; mescla as listas por fusão de rank | qualquer um de vários fraseados teria perguntado melhor | as reescritas todas convergem, então a mesclagem equivale a uma busca |
+| Subperguntas | o modelo divide a pergunta; recupera cada parte; mescla | a pergunta tem conjunções ou dois tópicos não relacionados | a pergunta é atômica e é dividida mesmo assim |
 
-### Costs
+### Custos
 
-Each rewriter adds one model call before retrieval, and the advanced RAG lesson puts the hypothetical answer at 500 to 2000 ms extra. The retrievals after the call run in parallel, so the model call is the floor. Cache the rewriter output by a hash of the query, because many queries repeat.
+Cada reescritor adiciona uma chamada de modelo antes da recuperação, e a lição de RAG avançado coloca a resposta hipotética entre 500 e 2000 ms extras. As recuperações após a chamada rodam em paralelo, então a chamada do modelo é o piso. Faça cache da saída do reescritor por um hash da query, porque muitas queries se repetem.
 
-### Guards
+### Travas de segurança
 
-- Cap the hypothetical to two or three sentences; longer ones collect noise, shorter ones lose the lexical signal.
-- Add an explicit diversity instruction to the paraphrase prompt, and drop near duplicates by Jaccard overlap.
-- Check that the sub-questions are distinct before the fan-out, so an atomic question returns unchanged.
+- Limite a passagem hipotética a duas ou três frases; passagens mais longas juntam ruído, mais curtas perdem o sinal lexical.
+- Adicione uma instrução explícita de diversidade ao prompt de paráfrases e descarte quase-duplicatas por sobreposição de Jaccard.
+- Verifique se as subperguntas são distintas antes do fan-out, para que uma pergunta atômica retorne inalterada.
 
-### Choosing per query
+### Escolhendo por query
 
-The end-to-end lesson picks a strategy from heuristics on query length, conjunctions and jargon ratio. The other option is to run all three in parallel and fuse the three result sets; the cost is three model calls and one fusion.
+A lição ponta a ponta escolhe uma estratégia a partir de heurísticas de comprimento da query, conjunções e proporção de jargão. A outra opção é rodar os três em paralelo e fundir os três conjuntos de resultados; o custo é de três chamadas de modelo e uma fusão.
 
 ## Follow-ups
 
-- **Level 2:** What does a rewriter cost in latency? Expected: one model call before retrieval, 500 to 2000 ms for a hypothetical answer in the advanced RAG lesson, with the retrievals after it in parallel.
-- **Level 2:** The paraphrases come back nearly identical. What happens and what do you change? Expected: the merged list equals one retrieval; add a diversity instruction and drop near duplicates by Jaccard overlap.
-- **Level 3:** The splitter turns an atomic question into three parts. What is the damage and the guard? Expected: the same document comes back three times at a lower rank and the merge is worse; test that the parts are distinct before the fan-out.
-- **Level 3:** How does the end-to-end system choose without a human? Expected: heuristics on length, conjunctions and jargon ratio, or run all three and fuse.
+- **Level 2:** Quanto um reescritor custa em latência? Expected: uma chamada de modelo antes da recuperação, de 500 a 2000 ms para uma resposta hipotética na lição de RAG avançado, com as recuperações depois dela em paralelo.
+- **Level 2:** As paráfrases voltam quase idênticas. O que acontece e o que você muda? Expected: a lista mesclada equivale a uma única recuperação; adicione uma instrução de diversidade e descarte quase-duplicatas por sobreposição de Jaccard.
+- **Level 3:** O divisor transforma uma pergunta atômica em três partes. Qual é o dano e qual é a trava? Expected: o mesmo documento volta três vezes em um rank pior e a mesclagem piora; teste se as partes são distintas antes do fan-out.
+- **Level 3:** Como o sistema ponta a ponta escolhe sem um humano? Expected: heurísticas sobre comprimento, conjunções e proporção de jargão, ou rodar todos os três e fundir.
 
 ## Wrong answers
 
-- "Always write the hypothetical answer, it is the strongest." It bridges a vocabulary gap and does nothing for a two-topic question; an invented identifier can also hurt the lexical side.
-- "A rewriter fixes a weak retriever." It only moves the query closer to the corpus voice; a chunker that cut the answer still loses.
-- "Split every query into sub-questions." Atomic questions get over-split and come back worse than the original.
+- "Sempre escreva a resposta hipotética, ela é a mais forte." Ela preenche uma lacuna de vocabulário e não faz nada para uma pergunta de dois tópicos; um identificador inventado também pode prejudicar o lado lexical.
+- "Um reescritor conserta um retriever fraco." Ele apenas move a query para mais perto da voz do corpus; um chunker que cortou a resposta continua perdendo.
+- "Divida toda query em subperguntas." Perguntas atômicas são divididas em excesso e voltam piores que a original.
 
 ## Taught in
 
-The lesson [query rewriting](../../../phases/19-capstone-projects/67-query-rewriting-hyde/) builds the three rewriters and their failure modes, and the lesson [advanced RAG](../../../phases/11-llm-engineering/07-advanced-rag/) gives the latency cost.
+A lição [reescrita de queries](../../../phases/19-capstone-projects/67-query-rewriting-hyde/) constrói os três reescritores e seus modos de falha, e a lição [RAG avançado](../../../phases/11-llm-engineering/07-advanced-rag/) traz o custo de latência.

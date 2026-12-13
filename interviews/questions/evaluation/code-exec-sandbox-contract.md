@@ -1,6 +1,6 @@
 ---
 id: code-exec-sandbox-contract
-title: Score generated code without an exec in the eval process
+title: Pontuar código gerado sem exec no processo de eval
 card: evaluation
 kind: design
 level: 3
@@ -16,59 +16,59 @@ related: [evaluation/two-pass-at-k-formulas]
 updated: 2026-11-03
 ---
 
-You must score generated code by running it. A teammate proposes a call to the interpreter's eval function inside the harness process with a try block around it. Design the execution contract instead, and say how a timeout, a crash and a denylist hit each appear in the result.
+Você precisa pontuar código gerado executando-o. Um colega propõe chamar a função eval do interpretador dentro do processo do harness com um bloco try em volta. Desenhe o contrato de execução no lugar disso, e diga como um timeout, uma falha e um bloqueio da denylist aparecem no resultado.
 
 ## Short answer
 
-Run every candidate in a fresh interpreter subprocess with a wall clock timeout, an output cap and an import denylist, never in the harness process. The score is the fraction of assertions that pass. A timeout, a syntax error, an assertion failure and any other crash each map to a distinct exit reason, so a reviewer can tell a slow solution from a wrong one while the score for most of them is zero.
+Execute cada candidato em um subprocesso novo do interpretador com timeout de relógio, limite de saída e denylist de imports, nunca no processo do harness. A pontuação é a fração de asserções que passam. Um timeout, um erro de sintaxe, uma falha de asserção e qualquer outra falha mapeiam cada um para um motivo de saída distinto, para que um revisor diferencie uma solução lenta de uma errada enquanto a nota da maioria deles é zero.
 
 ## Full answer
 
-### Why the subprocess
+### Por que o subprocesso
 
-An in process call cannot survive a generated infinite loop, and it cannot survive a generated call that deletes the file system. A fresh interpreter per candidate takes the code on standard input, writes a JSON envelope of per assertion results to standard output, and dies when it overruns. The harness keeps running.
+Uma chamada em processo não sobrevive a um loop infinito gerado, e não sobrevive a uma chamada gerada que apaga o sistema de arquivos. Um interpretador novo por candidato recebe o código na entrada padrão, escreve um envelope JSON com os resultados por asserção na saída padrão e morre quando excede o limite. O harness continua rodando.
 
-### The contract
+### O contrato
 
-1. **Extract** the first fenced code block from the generation, with the same post process rule the task spec uses.
-2. **Build** a runner script around the code with the task's assertion strings.
-3. **Spawn** a new interpreter with a default budget of 3 seconds of wall clock, clamped between 0.1 and thirty seconds by the runner.
-4. **Cap** the output: the runner streams standard output and kills the child when the total passes 256 KB, recorded as an error with the detail output overflow.
-5. **Deny** dangerous imports by rewriting them to raise an import error: the operating system shell call, subprocess, socket, shutil, the request libraries, and the foreign function interface. The list is a backstop. The timeout and the cap are the load bearing controls.
+1. **Extrair** o primeiro bloco de código cercado da geração, com a mesma regra de pós-processamento que a especificação da tarefa usa.
+2. **Montar** um script executor em volta do código com as strings de asserção da tarefa.
+3. **Iniciar** um novo interpretador com orçamento padrão de 3 segundos de relógio, limitado entre 0.1 e trinta segundos pelo executor.
+4. **Limitar** a saída: o executor lê a saída padrão em fluxo e mata o processo filho quando o total passa de 256 KB, registrado como erro com o detalhe de estouro de saída.
+5. **Negar** imports perigosos reescrevendo-os para lançar erro de importação: chamada de shell do sistema operacional, subprocess, socket, shutil, bibliotecas de requisição e interface de função estrangeira. A lista é uma retaguarda. O timeout e o limite são os controles principais.
 
-### The result vocabulary
+### O vocabulário de resultados
 
 | Exit reason | Meaning |
 |---|---|
-| pass | every assertion passed |
-| assertion_fail | the code ran and at least one assertion failed |
-| syntax_error | the code did not import |
-| timeout | the wall clock expired |
-| error | any other crash, including a denylist hit and output overflow |
+| pass | todas as asserções passaram |
+| assertion_fail | o código rodou e pelo menos uma asserção falhou |
+| syntax_error | o código não importou |
+| timeout | o tempo de relógio expirou |
+| error | qualquer outra falha, incluindo acerto na denylist e estouro de saída |
 
-The score stays a fraction: two of three assertions is 0.667. The exit reason is metadata, so the leaderboard layer can decide whether a timeout counts as zero or as missing data.
+A pontuação continua sendo uma fração: duas de três asserções dá 0.667. O motivo de saída é metadado, então a camada de leaderboard pode decidir se um timeout conta como zero ou como dado ausente.
 
-### What the smaller harness does
+### O que o harness menor faz
 
-The smaller harness in the leaderboard lesson runs the prediction in a namespace with stripped builtins, and its test asserts that an import of the operating system module fails. It also caps the batch size for rate limits and pins the task files with a hash so a moved score can be traced to a moved task.
+O harness menor na lição de leaderboard executa a predição em um namespace com builtins removidos, e seu teste garante que importar o módulo do sistema operacional falhe. Ele também limita o tamanho do lote para limites de taxa e trava os arquivos das tarefas via hash para que uma pontuação alterada possa ser rastreada até uma tarefa alterada.
 
-### What this is not
+### O que isso não é
 
-Not a sandbox for untrusted code from the open web, not a home for stateful tasks with files or network. Those need a container or a microVM.
+Não é um sandbox para código não confiável vindo da web aberta, nem um ambiente para tarefas com estado envolvendo arquivos ou rede. Esses casos exigem um container ou uma microVM.
 
 ## Follow-ups
 
-- **Level 3:** Why is the denylist not the main control? Expected: determined code can escape any in process guard; the wall clock timeout and the output cap bound run time and output size whatever the code does. They do not bound memory or file writes, so production adds a read only file system and network isolation, or a container.
-- **Level 3:** A candidate prints inside an infinite loop. Which control fires? Expected: the output cap at 256 KB, recorded as an error with the detail output overflow; the timeout would fire later.
-- **Level 4:** How should the leaderboard treat timeouts, zero or missing? Expected: a documented choice; zero if slow code is wrong for the task, missing if you measure correctness alone, and the exit reason lets you report both.
-- **Level 4:** When do assertion strings stop being enough? Expected: when the eval should match production CI; replace them with real unit test files in a container and stop calling the strings tests.
+- **Level 3:** Por que a denylist não é o controle principal? Expected: código determinado consegue escapar de qualquer guarda em processo; o timeout de relógio e o limite de saída restringem o tempo de execução e o tamanho da saída independente do que o código faça. Eles não limitam memória nem escrita em disco, então produção adiciona sistema de arquivos somente leitura e isolamento de rede, ou um container.
+- **Level 3:** Um candidato imprime dentro de um loop infinito. Qual controle dispara? Expected: o limite de saída em 256 KB, registrado como erro com o detalhe de estouro de saída; o timeout dispararia depois.
+- **Level 4:** Como o leaderboard deve tratar timeouts, como zero ou ausente? Expected: uma escolha documentada; zero se código lento for errado para a tarefa, ausente se você medir apenas correção, e o motivo de saída permite relatar ambos.
+- **Level 4:** Quando strings de asserção deixam de ser suficientes? Expected: quando a eval precisar espelhar o CI de produção; substitua-as por arquivos reais de teste unitário em um container e pare de chamar as strings de testes.
 
 ## Wrong answers
 
-- "A try block around the call is a sandbox." It catches exceptions, not infinite loops, not file deletion, not memory floods.
-- "The denylist makes it safe." It is a conservative backstop; the capstone states that it is not bulletproof.
-- "Score a timeout as a crash." Keep them distinct in the exit reason; the score can be zero for both, but the reason tells you whether to raise the budget.
+- "Um bloco try em volta da chamada é um sandbox." Ele captura exceções, não loops infinitos, nem deleção de arquivos, nem inundações de memória.
+- "A denylist torna isso seguro." Ela é uma retaguarda conservadora; o capstone afirma que ela não é à prova de balas.
+- "Pontue um timeout como uma falha." Mantenha-os distintos no motivo de saída; a pontuação pode ser zero para ambos, mas o motivo diz se você deve aumentar o orçamento.
 
 ## Taught in
 
-The [code exec metric capstone](../../../phases/19-capstone-projects/72-code-exec-metric/) gives the subprocess contract, the exit reasons and the limits, and the [language model evaluation harness capstone](../../../phases/19-capstone-projects/49-lm-eval-harness/) runs predictions in a stripped namespace and pins the task files.
+O [capstone de métrica de execução de código](../../../phases/19-capstone-projects/72-code-exec-metric/) define o contrato de subprocesso, os motivos de saída e os limites, e o [capstone de harness de avaliação de modelos de linguagem](../../../phases/19-capstone-projects/49-lm-eval-harness/) executa predições em um namespace reduzido e fixa os arquivos de tarefa.

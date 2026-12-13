@@ -1,6 +1,6 @@
 ---
 id: metric-layers-churn-auc
-title: A churn model with a good AUC that nobody uses
+title: Um modelo de churn com boa AUC que ninguém usa
 card: system-design
 kind: concept
 level: 1
@@ -16,51 +16,51 @@ related: [system-design/churn-model-system, system-design/when-not-ml]
 updated: 2026-11-03
 ---
 
-A data scientist reports a churn classifier with an AUC of 0.91. Three months after launch, nobody on the retention team uses the scores. The algorithm was fine. Name the design decisions that were missing, and say which metric should have been reported instead.
+Um cientista de dados reporta um classificador de churn com AUC de 0.91. Três meses após o lançamento, ninguém no time de retenção usa as pontuações. O algoritmo estava bom. Nomeie as decisões de design que faltaram e diga qual métrica deveria ter sido reportada no lugar.
 
 ## Short answer
 
-The failures happened before training: nobody named the action a score starts, the scores arrived weekly while the team called customers daily, a feature leaked the label through the cancellation reason, and nobody compared the model with the rule the team already used. AUC averages over every threshold including ones never used; the decision was to contact the top 5 percent each night, so the right offline number was precision in that top 5 percent, paired with online, business and guardrail metrics.
+As falhas aconteceram antes do treino: ninguém nomeou a ação que uma pontuação dispara, as pontuações chegavam semanalmente enquanto o time ligava para clientes diariamente, uma feature vazou o rótulo pelo motivo de cancelamento e ninguém comparou o modelo com a regra que o time já usava. AUC faz média sobre todos os limiares, inclusive os nunca usados; a decisão era contatar os top 5 por cento toda noite, então o número offline certo era precisão nesses top 5 por cento, combinado com métricas online, de negócio e guardrails.
 
 ## Full answer
 
-### Four layers of metrics
+### Os quatro níveis de métricas
 
-| Layer | When measured | Churn example |
+| Camada | Quando é medida | Exemplo de churn |
 |---|---|---|
-| Offline | Before launch, on held-out past data | Precision in the top 5 percent at the offer threshold |
-| Online | During launch, on live traffic | Offer acceptance rate, share of users scored |
-| Business | Weeks later, with an experiment | 30-day churn in the treated group versus a holdout |
-| Guardrail | All the time | Offer cost per saved user, unsubscribe rate, p99 latency |
+| Offline | Antes do lançamento, em dados passados separados | Precisão nos top 5 por cento no limiar da oferta |
+| Online | Durante o lançamento, em tráfego real | Taxa de aceitação da oferta, parcela de usuários pontuados |
+| Negócio | Semanas depois, com um experimento | Churn em 30 dias no grupo tratado versus um holdout |
+| Guardrail | O tempo todo | Custo da oferta por usuário salvo, taxa de descadastro, latência p99 |
 
-The layers disagree often. The offline score comes from a past that did not contain the model. The online metric depends on how people react to the decision. The business metric moves slowly and carries noise from everything else in the company. The guardrails must not get worse.
+As camadas discordam com frequência. A pontuação offline vem de um passado que não continha o modelo. A métrica online depende de como as pessoas reagem à decisão. A métrica de negócio se move devagar e carrega ruído de tudo o mais na empresa. Os guardrails não podem piorar.
 
-### Pick the offline metric from the decision
+### Escolha a métrica offline a partir da decisão
 
-The job contacts a fixed share of users, so the metric is the precision of that share. AUC ranks every pair of users, most of which never reach the decision. The rules guide quoted in the lesson puts it first: design the metrics before deciding what the system does.
+O job contata uma parcela fixa de usuários, então a métrica é a precisão dessa parcela. AUC ranqueia todo par de usuários, a maioria dos quais nunca chega à decisão. O guia de regras citado na lição coloca isso em primeiro lugar: projete as métricas antes de decidir o que o sistema faz.
 
 ### Baselines
 
-An F1 of 0.56 is good against a best alternative of 0.30 and poor against a rule that reaches 0.60. Three baselines are needed: the trivial one, a heuristic such as the idle-days rule the support team used, and the current system. The lift is measured against the strongest one, and a minimum lift is set before the results are seen.
+Um F1 de 0.56 é bom contra uma melhor alternativa de 0.30 e fraco contra uma regra que chega a 0.60. Três baselines são necessários: o trivial, uma heurística como a regra de dias ociosos que o time de suporte usava, e o sistema atual. O ganho é medido contra o mais forte deles, e um ganho mínimo é definido antes de ver os resultados.
 
-### The other three failures
+### As outras três falhas
 
-- Freshness: weekly scores for a daily process means the team acted on stale numbers.
-- Leakage: a feature written after the outcome contained the answer, so the offline score was inflated.
-- Decision: a score with no action attached cannot change a business metric.
+- Atualidade: pontuações semanais para um processo diário significam que o time agiu sobre números defasados.
+- Vazamento: uma feature gravada após o resultado continha a resposta, então a pontuação offline foi inflada.
+- Decisão: uma pontuação sem ação associada não consegue mudar uma métrica de negócio.
 
 ## Follow-ups
 
-- **Level 1:** Why is a 30-day churn label slow to evaluate? Expected: the label arrives at the end of the horizon, so the business metric lags the launch by at least that long.
-- **Level 2:** Which guardrail would catch a model that saves users at any price? Expected: offer cost per saved user.
-- **Level 2:** The heuristic baseline beats the model by a small margin. What ships? Expected: the rule, because it is cheaper to run and explain, unless the model clears the minimum lift.
+- **Level 1:** Por que um rótulo de churn de 30 dias demora para ser avaliado? Expected: o rótulo chega ao fim do horizonte, então a métrica de negócio atrasa em relação ao lançamento pelo menos esse tempo.
+- **Level 2:** Qual guardrail pegaria um modelo que salva usuários a qualquer preço? Expected: custo da oferta por usuário salvo.
+- **Level 2:** O baseline heurístico vence o modelo por uma pequena margem. O que vai ao ar? Expected: a regra, porque é mais barata de rodar e explicar, a menos que o modelo supere o ganho mínimo.
 
 ## Wrong answers
 
-- "A higher AUC would have fixed adoption." Adoption failed on freshness, action and trust, not on ranking quality.
-- "Business metrics are enough; skip the offline one." The business metric arrives weeks later and is noisy; the offline metric gates the launch.
-- "Guardrails are a product concern, not a model concern." A model that moves a guardrail the wrong way is rolled back no matter its offline score.
+- "Uma AUC mais alta teria resolvido a adoção." A adoção falhou por atualidade, ação e confiança, não pela qualidade de ranqueamento.
+- "Métricas de negócio bastam; pule a offline." A métrica de negócio chega semanas depois e é ruidosa; a métrica offline aprova o lançamento.
+- "Guardrails são preocupação de produto, não de modelo." Um modelo que move um guardrail para o lado errado sofre rollback, não importa a pontuação offline.
 
 ## Taught in
 
-The [ML system design lesson](../../../phases/02-ml-fundamentals/19-ml-system-design/) opens with the churn model that nobody used and defines the four metric layers and the baselines.
+A [lição de design de sistemas de ML](../../../phases/02-ml-fundamentals/19-ml-system-design/) abre com o modelo de churn que ninguém usou e define as quatro camadas de métricas e os baselines.

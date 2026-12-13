@@ -1,6 +1,6 @@
 ---
 id: aggregate-hides-tradeoffs
-title: The leaderboard winner is worst on code
+title: O vencedor do leaderboard é o pior em código
 card: evaluation
 kind: tradeoff
 level: 4
@@ -16,43 +16,43 @@ related: [evaluation/paired-difference-interval, evaluation/eval-pipeline-take-h
 updated: 2026-11-03
 ---
 
-A leaderboard ranks your candidate models by one aggregate score, and the top model wins by a small margin. A colleague on the code team says that the top model is the worst of the three on their work. Both read the same report. How is this possible, what does the aggregate hide, and how do you publish so that both readers are served?
+Um leaderboard classifica seus modelos candidatos por uma pontuação agregada única, e o primeiro colocado vence por uma margem pequena. Um colega da equipe de código diz que esse líder é o pior dos três no trabalho dele. Ambos leram o mesmo relatório. Como isso é possível, o que o agregado esconde e como publicar o relatório para atender aos dois leitores?
 
 ## Short answer
 
-The aggregate is a weighted mean, so a model can win overall and lose in one category, and a small margin can sit inside the interval on the mean. Publish the per category means next to the aggregate, with intervals, and print the weights. If the leaderboard also mixes scales, a task with a wider range dominates the mean without anyone noticing.
+O agregado é uma média ponderada, então um modelo pode vencer no geral e perder em uma categoria, e uma margem pequena pode ficar dentro do intervalo da média. Publique as médias por categoria ao lado do agregado, com os intervalos, e exiba os pesos. Se o leaderboard também misturar escalas, uma tarefa com intervalo maior domina a média sem que ninguém perceba.
 
 ## Full answer
 
-### Where the aggregate comes from
+### De onde vem o agregado
 
-The eval pipeline normalizes each eval into the unit range and takes a weighted mean; the default mix there is 0.2 for perplexity, 0.3 for exact match, 0.3 for token F1 and 0.2 for the judge. The aggregator in the leaderboard lesson takes the plain mean over tasks. In both cases the headline is one weighting of several numbers, and a different weighting is a different winner.
+O pipeline de avaliação normaliza cada eval para o intervalo unitário e calcula uma média ponderada; a combinação padrão é 0.2 para perplexidade, 0.3 para correspondência exata, 0.3 para F1 de tokens e 0.2 para o juiz. O agregador na lição de leaderboard calcula a média simples entre as tarefas. Em ambos os casos, o número principal é uma ponderação de vários resultados, e uma ponderação diferente gera um vencedor diferente.
 
-### What it hides
+### O que ele esconde
 
-- **Category weakness.** The per category column, such as math, reasoning, code and safety, is the only place where a model that is strong overall and weak on code shows up.
-- **Task imbalance and outliers.** The mean is sensitive to both; the win rate is less sensitive and loses magnitude.
-- **Scale leakage.** A task that scores from 0 to 100 next to tasks in the unit range dominates the mean, so the aggregator refuses scores outside the unit range.
-- **The margin.** A small gap between the top two means nothing until the paired bootstrap of their per task difference excludes zero.
+- **Fraqueza por categoria.** A coluna por categoria, como matemática, raciocínio, código e segurança, é o único lugar onde um modelo forte no geral e fraco em código aparece.
+- **Desbalanceamento de tarefas e outliers.** A média é sensível a ambos; a taxa de vitória é menos sensível, mas perde a magnitude.
+- **Vazamento de escala.** Uma tarefa que pontua de 0 a 100 ao lado de tarefas no intervalo unitário domina a média, por isso o agregador recusa pontuações fora do intervalo unitário.
+- **A margem.** Uma diferença pequena entre os dois primeiros não significa nada até que o bootstrap pareado da diferença por tarefa exclua o zero.
 
-The long context lesson states the same rule from another angle: report per category accuracy, because aggregate scores hide large task level differences.
+A lição de contexto longo traz a mesma regra sob outro ângulo: relate a acurácia por categoria, porque pontuações agregadas escondem grandes diferenças no nível das tarefas.
 
-### How to publish
+### Como publicar
 
-Three layers on one page. The aggregate at the top with its weights printed. Below it, every per eval or per category number with intervals and the win rate. Below that, the per example records a reviewer needs to chase a regression. Add the paired difference interval for the top two models, and if a category matters to the product, a block rule on that category.
+Três camadas em uma mesma página. O agregado no topo com seus pesos impressos. Abaixo dele, cada resultado por eval ou por categoria com intervalos e a taxa de vitória. Abaixo disso, os registros por exemplo de que um revisor precisa para investigar uma regressão. Adicione o intervalo da diferença pareada para os dois primeiros modelos e, se uma categoria for crítica para o produto, uma regra de bloqueio nessa categoria.
 
 ## Follow-ups
 
-- **Level 3:** The code team wants the code category to count double. Do you change the headline? Expected: no; keep the unweighted table and, if agreed, add a second weighted view with its weights printed, as the capstone leaves weighting an explicit hook.
-- **Level 3:** The top two means differ by less than their intervals. What does the leaderboard show? Expected: the paired bootstrap of the per task difference; if it includes zero the two are tied and the rank order is a coin flip.
-- **Level 4:** Which single change to the report would have stopped this argument? Expected: per category means with intervals under the headline, so the code weakness was visible on the same page.
+- **Level 3:** A equipe de código quer que a categoria de código conte em dobro. Você muda o número principal? Expected: não; mantenha a tabela sem pesos e, se houver acordo, adicione uma segunda visão ponderada com seus pesos impressos, já que o capstone deixa a ponderação como um gancho explícito.
+- **Level 3:** Os dois primeiros colocados diferem por menos que seus intervalos. O que o leaderboard deve mostrar? Expected: o bootstrap pareado da diferença por tarefa; se ele incluir o zero, os dois estão empatados e a ordem no ranking é cara ou coroa.
+- **Level 4:** Qual mudança única no relatório teria evitado essa discussão? Expected: médias por categoria com intervalos logo abaixo do número principal, para que a fraqueza em código ficasse visível na mesma página.
 
 ## Wrong answers
 
-- "The aggregate is the objective answer." It is the answer to one weighting; a different weighting is a different winner.
-- "Drop the aggregate and show only categories." The headline exists so people can decide; keep it, label its weights and put the categories under it.
-- "Rank by win rate instead." Win rate hides magnitude; publish both and the paired interval.
+- "O agregado é a resposta objetiva." Ele é a resposta para uma ponderação; uma ponderação diferente gera um vencedor diferente.
+- "Remova o agregado e mostre apenas as categorias." O número principal existe para apoiar decisões; mantenha-o, rotule seus pesos e coloque as categorias abaixo dele.
+- "Ordene pela taxa de vitória." A taxa de vitória esconde a magnitude; publique ambos e o intervalo pareado.
 
 ## Taught in
 
-The [eval pipeline capstone](../../../phases/19-capstone-projects/41-eval-pipeline/) shows the three layers of a report and the weighted aggregate, the [leaderboard aggregation capstone](../../../phases/19-capstone-projects/74-leaderboard-aggregation/) adds categories and intervals, and the [long context evaluation lesson](../../../phases/05-nlp-foundations-to-advanced/28-long-context-evaluation/) warns that an aggregate hides what each task type does.
+O [capstone de pipeline de avaliação](../../../phases/19-capstone-projects/41-eval-pipeline/) mostra as três camadas de um relatório e o agregado ponderado, o [capstone de agregação de leaderboard](../../../phases/19-capstone-projects/74-leaderboard-aggregation/) adiciona categorias e intervalos, e a [lição de avaliação de contexto longo](../../../phases/05-nlp-foundations-to-advanced/28-long-context-evaluation/) alerta que um agregado esconde o comportamento de cada tipo de tarefa.

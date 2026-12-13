@@ -1,6 +1,6 @@
 ---
 id: query-key-value-lookup
-title: Explain query, key and value in one minute
+title: Explique query, key e value em um minuto
 card: transformers
 kind: concept
 level: 1
@@ -16,17 +16,17 @@ related: []
 updated: 2026-11-03
 ---
 
-A new teammate has read the word "attention" a hundred times and still cannot say what a query, a key or a value is. Explain the three to them in one minute. Then tell me what changed between the 2014 encoder-decoder version and the version inside a transformer.
+Um novo colega já leu a palavra "atenção" cem vezes e ainda não consegue dizer o que é uma query, uma key ou um value. Explique os três para ele em um minuto. Depois diga o que mudou entre a formulação clássica de 2014 e o mecanismo dentro de um transformer.
 
 ## Short answer
 
-Attention is a soft lookup. Each token produces a query that asks for information, a key that says what the token holds, and a value that the token hands over when it is picked. The query is scored against every key, the scores go through a softmax, and the output is the weighted sum of the values. In the 2014 version the query was the decoder state and the keys and the values were the same encoder states; a transformer takes all three from one sequence through three learned projections.
+A atenção é uma consulta suave (soft lookup). Cada token produz uma query que pede informação, uma key que diz o que o token guarda e um value que o token entrega quando é escolhido. A query é pontuada contra toda key, os scores passam por uma softmax e a saída é a soma ponderada dos values. Na versão de 2014 a query era o estado do decoder e as keys e os values eram os mesmos estados do encoder; um transformer tira todos os três de uma mesma sequência por meio de três projeções aprendidas.
 
 ## Full answer
 
-### The three projections
+### As três projeções
 
-For a sequence X of n tokens with d dimensions each:
+Para uma sequência X de n tokens com d dimensões cada:
 
 ```text
 Q = X @ Wq    (n, dk)   what each token looks for
@@ -35,33 +35,33 @@ V = X @ Wv    (n, dv)   what each token returns when picked
 scores = Q @ K.T        (n, n)
 ```
 
-Row i of the score matrix is one token's view of the whole sequence. The softmax turns the row into weights that sum to one. The output for token i is the weighted sum of all value vectors.
+A linha i da matriz de scores é a visão de um token sobre toda a sequência. A softmax transforma a linha em pesos que somam um. A saída para o token i é a soma ponderada de todos os vetores de value.
 
-### The database picture
+### A imagem do banco de dados
 
-A real database matches a query to one key and returns one value. Attention matches a query to every key with a similarity score and returns a blend of every value. The blend is what lets the model combine information from several positions in one step.
+Um banco de dados real casa uma query com uma key e retorna um value. A atenção casa uma query com toda key por meio de um score de similaridade e retorna uma mistura de todos os values. A mistura é o que permite ao modelo combinar informação de várias posições em um único passo.
 
-### What the 2014 version had
+### O que a versão de 2014 tinha
 
-The encoder-decoder attention of 2014 used the previous decoder state as the query and scored it against every encoder hidden state. The context vector was the weighted average of those same encoder states. In that design the keys and the values were the same thing. Two score functions were common: an additive score that passes the pair through a tanh and a learned vector, and a multiplicative score that takes a dot product. The three-line fix broke the fixed-size bottleneck of the encoder-decoder.
+A atenção encoder-decoder de 2014 usava o estado anterior do decoder como query e o pontuava contra cada estado oculto do encoder. O vetor de contexto era a média ponderada desses mesmos estados do encoder. Naquele desenho as keys e os values eram a mesma coisa. Duas funções de score eram comuns: um score aditivo que passa o par por uma tanh e um vetor aprendido, e um score multiplicativo que faz um produto escalar. A correção de três linhas quebrou o gargalo de tamanho fixo do encoder-decoder.
 
-### What a transformer changed
+### O que um transformer mudou
 
-Self-attention queries a sequence against itself, and it separates keys from values with different learned projections. Multi-head attention runs several of these in parallel. The weighted sum of values is the same idea. The score function changes: the additive tanh score and the plain dot product give way to a dot product divided by the square root of the key width.
+A self-attention consulta uma sequência contra ela mesma e separa keys de values com projeções aprendidas diferentes. A multi-head attention roda várias dessas em paralelo. A soma ponderada de values é a mesma ideia. A função de score muda: o score aditivo com tanh e o produto escalar simples dão lugar a um produto escalar dividido pela raiz quadrada da largura da key.
 
 ## Follow-ups
 
-- **Level 1:** What shape does the output have for one token? Expected: the value dimension, because the output is a weighted sum of value vectors.
-- **Level 2:** Why give keys and values separate projections? Expected: a token can be matched on one kind of information and return another kind.
-- **Level 2:** Why does the plain dot-product score need the query and the key to have the same dimension? Expected: a dot product is only defined for vectors of equal length; the general form inserts a matrix W to remove that constraint.
-- **Level 3:** Name the convention trap between the two classic score functions. Expected: one uses the decoder state before the current step and the other uses the state after it; mixing them produces subtly wrong gradients.
+- **Level 1:** Qual shape a saída tem para um token? Expected: a dimensão do value, porque a saída é uma soma ponderada de vetores de value.
+- **Level 2:** Por que dar projeções separadas para keys e values? Expected: um token pode ser encontrado por um tipo de informação e retornar outro tipo.
+- **Level 2:** Por que o score multiplicativo direto exige que query e key tenham a mesma dimensão? Expected: um produto escalar só é definido para vetores de mesmo comprimento; a forma geral insere uma matriz W para remover essa restrição.
+- **Level 3:** Cite a armadilha de convenção entre as duas funções clássicas de score. Expected: uma usa o estado do decoder antes do passo atual e a outra usa o estado depois dele; misturá-las produz gradientes sutilmente errados.
 
 ## Wrong answers
 
-- "The key and the value must be the same vector." They were in the classic version, but a transformer learns separate projections for them.
-- "Attention picks the single best matching token." The softmax gives a weight to every position, and the output blends all of the values.
-- "The query comes from the encoder." In encoder-decoder attention the query comes from the decoder and the keys and the values come from the encoder.
+- "A key e o value precisam ser o mesmo vetor." Eles eram na versão clássica, mas um transformer aprende projeções separadas para eles.
+- "A atenção escolhe o único token que melhor casa." A softmax dá um peso a cada posição e a saída mistura todos os values.
+- "A query vem do encoder." Na atenção encoder-decoder a query vem do decoder e as keys e values vêm do encoder.
 
 ## Taught in
 
-The [attention mechanism lesson](../../../phases/05-nlp-foundations-to-advanced/10-attention-mechanism/) builds the classic version and the [self-attention lesson](../../../phases/07-transformers-deep-dive/02-self-attention-from-scratch/) builds the projections.
+A [lição de mecanismo de atenção](../../../phases/05-nlp-foundations-to-advanced/10-attention-mechanism/) constrói a versão clássica e a [lição de self-attention](../../../phases/07-transformers-deep-dive/02-self-attention-from-scratch/) constrói as projeções.
