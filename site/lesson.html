@@ -4222,6 +4222,13 @@
             if (!res.ok) throw new Error('local-quiz-missing');
             return res.json();
           })
+          .catch(function () {
+            return fetch('https://raw.githubusercontent.com/giseldo/curso-ia/main/i18n/' + lang + '/' + path + '/quiz.json')
+              .then(function (res) {
+                if (!res.ok) throw new Error('remote-quiz-missing');
+                return res.json();
+              });
+          })
           .catch(englishQuiz);
       }
 
@@ -4256,7 +4263,7 @@
         // missing local file use the branch-aware raw source from build-meta.
         var enPath = path + '/docs/en.md';
         var lang = currentLang();
-        var translatedUrl = 'https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/translations/i18n/'
+        var translatedUrl = 'https://raw.githubusercontent.com/giseldo/curso-ia/main/i18n/'
           + lang + '/' + path + '/docs/' + lang + '.md';
         var localTranslatedUrl = lang !== 'en'
           ? '/local-i18n/' + lang + '/' + path + '/docs/' + lang + '.md'
