@@ -238,14 +238,14 @@
         ]),
         h('p', { className: 'placement-lede', text: 'Answer ' + count + ' short questions from the curriculum, about 10 minutes. Each phase you get fully right is marked known, and you start at the first phase that is not.' }),
         h('ul', { className: 'placement-facts' }, [
-          h('li', { text: count + ' questions' }),
-          h('li', { text: 'About 10 minutes' }),
-          h('li', { text: 'Nothing is sent anywhere. Answers stay in this browser.' })
+          h('li', { text: count + ' perguntas' }),
+          h('li', { text: 'Cerca de 10 minutos' }),
+          h('li', { text: 'Nada é enviado para lugar nenhum. As respostas ficam neste navegador.' })
         ]),
         savedBlock,
         note ? h('p', { className: 'placement-notice', role: 'alert', text: note }) : null,
         h('div', { className: 'placement-actions' }, [
-          h('button', { type: 'button', className: 'placement-btn placement-btn--primary', 'data-action': 'start', onclick: begin, text: saved ? 'Retake the check' : 'Start the check' })
+          h('button', { type: 'button', className: 'placement-btn placement-btn--primary', 'data-action': 'start', onclick: begin, text: saved ? 'Refazer verificação' : 'Iniciar verificação' })
         ])
       ]);
     }
@@ -253,8 +253,8 @@
     function renderLoading() {
       screen('loading', [
         h('div', { className: 'placement-head' }, [
-          h('span', { className: 'placement-label', text: 'Placement check' }),
-          h('p', { className: 'placement-loading', role: 'status', text: 'Loading questions...' })
+          h('span', { className: 'placement-label', text: 'Teste de nivelamento' }),
+          h('p', { className: 'placement-loading', role: 'status', text: 'Carregando perguntas...' })
         ])
       ]);
     }
@@ -410,7 +410,7 @@
             focusFirst('.placement-option');
           }
         },
-        text: finished ? 'See where to start' : 'Next question'
+        text: finished ? 'Ver por onde começar' : 'Próxima pergunta'
       });
       actions.appendChild(next);
       el.setAttribute('data-screen', 'feedback');
@@ -440,7 +440,7 @@
         var tag = 'Not checked';
         var got = state.answers[anchor.phase];
         if (known.indexOf(anchor.phase) >= 0 || (got && got.total && got.right === got.total)) { status = 'known'; tag = 'Known'; }
-        if (anchor.phase === result.phase && !result.done) { status = 'start'; tag = 'Start here'; }
+        if (anchor.phase === result.phase && !result.done) { status = 'start'; tag = 'Comece aqui'; }
         return h('li', { className: 'placement-phase is-' + status }, [
           h('span', { className: 'placement-phase-num', text: phaseLabel(anchor.phase) }),
           h('a', { className: 'placement-phase-name', href: lessonHref(anchor.lesson), text: anchor.name }),

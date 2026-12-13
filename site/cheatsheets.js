@@ -66,7 +66,7 @@
     if (!navigator.clipboard) return;
     navigator.clipboard.writeText(text).then(function () {
       target.classList.add('is-copied');
-      if (label) target.textContent = 'Copied';
+      if (label) target.textContent = 'Copiado';
       setTimeout(function () {
         target.classList.remove('is-copied');
         if (label) target.textContent = label;

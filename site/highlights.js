@@ -154,7 +154,7 @@
     ui.attachGroup = make('div', 'aifs-hl-toolbar-group');
     ui.attachGroup.hidden = true;
     ui.attachGroup.appendChild(button('aifs-hl-tool-text aifs-hl-tool-primary', 'Attach here', { 'data-attach': 'true' }));
-    ui.attachGroup.appendChild(button('aifs-hl-tool-text', 'Cancel', { 'data-attach-cancel': 'true' }));
+    ui.attachGroup.appendChild(button('aifs-hl-tool-text', 'Cancelar', { 'data-attach-cancel': 'true' }));
     ui.toolbar.appendChild(ui.swatches);
     ui.toolbar.appendChild(ui.attachGroup);
 
@@ -179,7 +179,7 @@
     ui.editorSave = button('aifs-hl-btn aifs-hl-btn-primary', 'Save note');
     ui.editorAdopt = button('aifs-hl-btn aifs-hl-btn-primary', 'Add to mine');
     ui.editorDelete = button('aifs-hl-btn aifs-hl-btn-danger', 'Delete');
-    ui.editorClose = button('aifs-hl-btn', 'Close');
+    ui.editorClose = button('aifs-hl-btn', 'Fechar');
     editorActions.appendChild(ui.editorSave);
     editorActions.appendChild(ui.editorAdopt);
     editorActions.appendChild(ui.editorDelete);
@@ -193,7 +193,7 @@
 
     ui.launcher = button('aifs-hl-launch aifs-hl-ui', '', { 'aria-controls': 'aifsHlPanel', 'aria-expanded': 'false' });
     ui.launcherLabel = make('span', 'aifs-hl-launch-label');
-    ui.launcherLabel.textContent = 'Highlights';
+    ui.launcherLabel.textContent = 'Destaques';
     ui.launcherCount = make('span', 'aifs-hl-launch-count');
     ui.launcher.appendChild(ui.launcherLabel);
     ui.launcher.appendChild(ui.launcherCount);
@@ -213,7 +213,7 @@
     var head = make('div', 'aifs-hl-panel-head');
     var title = make('h2', 'aifs-hl-panel-title', { id: 'aifsHlPanelTitle' });
     title.textContent = 'My highlights';
-    ui.panelClose = button('aifs-hl-btn', 'Close');
+    ui.panelClose = button('aifs-hl-btn', 'Fechar');
     head.appendChild(title);
     head.appendChild(ui.panelClose);
     var tabs = make('div', 'aifs-hl-tabs', { role: 'tablist', 'aria-label': 'Highlight scope' });

@@ -312,7 +312,7 @@
     container.textContent = '';
 
     var notices = el('div', { className: 'hlp-notices', id: 'hlpNotices' });
-    var filters = el('form', { className: 'hlp-filters', role: 'search', 'aria-label': 'Filter highlights' });
+    var filters = el('form', { className: 'hlp-filters', role: 'search', 'aria-label': 'Filtrar destaques' });
     var search = el('input', { type: 'search', placeholder: 'Quote, note, page or section', autocomplete: 'off', spellcheck: 'false' });
     var colorSet = add(el('fieldset', { className: 'hlp-colors' }), el('legend', null, 'Colour'));
     var colorButtons = {};
@@ -331,9 +331,9 @@
     var toInput = el('input', { type: 'date' });
     var dates = add(el('fieldset', { className: 'hlp-dates' }), el('legend', null, 'Saved'),
       field('Period', dateSelect, 'hlpDate'), field('From', fromInput, 'hlpFrom'), field('To', toInput, 'hlpTo'));
-    var clearButton = el('button', { type: 'button', className: 'btn btn-secondary hlp-clear', id: 'hlpClear' }, 'Clear filters');
+    var clearButton = el('button', { type: 'button', className: 'btn btn-secondary hlp-clear', id: 'hlpClear' }, 'Limpar filtros');
     add(filters,
-      add(el('div', { className: 'hlp-field hlp-search' }), el('label', { for: 'hlpSearch' }, 'Search highlights'), search),
+      add(el('div', { className: 'hlp-field hlp-search' }), el('label', { for: 'hlpSearch' }, 'Buscar destaques'), search),
       colorSet,
       add(el('div', { className: 'hlp-selects' }),
         field('Page', pageSelect, 'hlpPage'), field('Kind', kindSelect, 'hlpKind'), field('Status', statusSelect, 'hlpStatus')),
@@ -353,7 +353,7 @@
 
     var confirmText = el('p', { id: 'hlpConfirmText' });
     var confirmYes = el('button', { type: 'button', className: 'btn btn-primary hlp-danger-solid', id: 'hlpConfirmYes' }, 'Delete');
-    var confirmNo = el('button', { type: 'button', className: 'btn btn-secondary', id: 'hlpConfirmNo' }, 'Cancel');
+    var confirmNo = el('button', { type: 'button', className: 'btn btn-secondary', id: 'hlpConfirmNo' }, 'Cancelar');
     var confirmBar = add(el('div', { className: 'hlp-confirm', id: 'hlpConfirm', role: 'group', 'aria-labelledby': 'hlpConfirmText', tabindex: '-1' }),
       confirmText, add(el('div', { className: 'hlp-actions' }), confirmYes, confirmNo));
     confirmBar.hidden = true;
@@ -476,10 +476,10 @@
           el('h2', null, 'No highlights yet'),
           add(el('p'), el('mark', null, 'Select a passage'), doc.createTextNode(' in a lesson or manual and choose a colour. Add a note about why it matters.')),
           add(el('div', { className: 'hlp-start' }),
-            el('a', { className: 'btn btn-primary', href: 'catalog.html' }, 'Browse the lessons'),
+            el('a', { className: 'btn btn-primary', href: 'catalog.html' }, 'Explorar as lições'),
             el('a', { className: 'btn btn-secondary', href: 'manuals.html' }, 'Open a manual')));
       }
-      var reset = el('button', { type: 'button', className: 'btn btn-secondary' }, 'Clear filters');
+      var reset = el('button', { type: 'button', className: 'btn btn-secondary' }, 'Limpar filtros');
       reset.addEventListener('click', function () { clearFilters(true); });
       return add(el('div', { className: 'hlp-empty' }), el('p', null, 'No highlights match these filters.'), reset);
     }

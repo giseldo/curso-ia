@@ -39,7 +39,7 @@
       var step = window.AIFSNextStep && window.AIFSNextStep.step();
       if (step && step.path) {
         link.setAttribute('href', step.href);
-        label.textContent = 'Next lesson';
+        label.textContent = 'Próxima lição';
         return;
       }
       var last = window.AIFSProgress && window.AIFSProgress.lastVisited('phases/', isPublished);
@@ -151,7 +151,7 @@
       var action = '';
       if (done && done === total) action = 'Done';
       else if (done) action = 'Continue';
-      else if (!nextMarked && total) action = 'Start here';
+      else if (!nextMarked && total) action = 'Comece aqui';
       if (done < total) nextMarked = true;
       card.querySelector('.phase-card-foot').innerHTML =
         '<span class="phase-card-count">' + count + '</span>' +
@@ -171,7 +171,7 @@
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-labelledby', 'modalTitle');
     modal.setAttribute('aria-describedby', 'modalDesc');
-    closeBtn.setAttribute('aria-label', 'Close phase details');
+    closeBtn.setAttribute('aria-label', 'Fechar detalhes da fase');
 
     document.getElementById('phasesGrid').addEventListener('click', function (e) {
       var row = e.target.closest('.phase-card');
@@ -402,8 +402,8 @@
   function wireCopyButton(btn, label, getText) {
     if (!btn || !label) return;
     var revertTimer = null;
-    var defaultLabel = label.textContent || 'copy';
-    var defaultAriaLabel = btn.getAttribute('aria-label') || 'Copy command';
+    var defaultLabel = label.textContent || 'copiar';
+    var defaultAriaLabel = btn.getAttribute('aria-label') || 'Copiar comando';
     function resetCopyState() {
       label.textContent = defaultLabel;
       btn.classList.remove('copied');
@@ -414,15 +414,15 @@
       revertTimer = setTimeout(resetCopyState, 1500);
     }
     function confirmCopied() {
-      label.textContent = 'copied';
+      label.textContent = 'copiado';
       btn.classList.add('copied');
-      btn.setAttribute('aria-label', 'Command copied');
+      btn.setAttribute('aria-label', 'Comando copiado');
       scheduleReset();
     }
     function reportCopyFailure() {
-      label.textContent = 'retry';
+      label.textContent = 'tentar novamente';
       btn.classList.remove('copied');
-      btn.setAttribute('aria-label', 'Copy failed. Try again');
+      btn.setAttribute('aria-label', 'Falha ao copiar. Tente novamente');
       scheduleReset();
     }
     function fallbackCopy(text) {

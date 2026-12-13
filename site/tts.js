@@ -1280,7 +1280,7 @@
     els.playPause.setAttribute('aria-label', isPaused() ? 'Resume' : 'Pause');
     els.playPause.disabled = isWaiting() || state.mode === 'error';
     if (isWaiting()) {
-      els.status.textContent = 'Loading the next lesson…';
+      els.status.textContent = 'Carregando a próxima lição…';
       els.progress.removeAttribute('value');
       return;
     }
@@ -1707,9 +1707,9 @@
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Read aloud controls');
     bar.innerHTML =
-      '<button type="button" class="tts-btn" data-tts="prev" aria-label="Previous passage">⏪</button>' +
+      '<button type="button" class="tts-btn" data-tts="prev" aria-label="Trecho anterior">⏪</button>' +
       '<button type="button" class="tts-btn tts-btn-main" data-tts="playpause" aria-label="Pause">⏸</button>' +
-      '<button type="button" class="tts-btn" data-tts="next" aria-label="Next passage">⏩</button>' +
+      '<button type="button" class="tts-btn" data-tts="next" aria-label="Próximo trecho">⏩</button>' +
       '<span class="tts-status" id="ttsStatus" aria-live="polite">Reading</span>' +
       '<progress class="tts-progress" id="ttsProgress" max="1" value="0" aria-label="Narration progress"></progress>' +
       '<label class="tts-field"><span>Speed</span>' +
@@ -1719,7 +1719,7 @@
       '<option value="1.75">1.75x</option><option value="2">2x</option></select></label>' +
       '<label class="tts-field tts-field-voice"><span>Voice</span>' +
       '<select class="tts-select" id="ttsVoice" aria-label="Voice"></select></label>' +
-      '<button type="button" class="tts-btn tts-btn-reset" data-tts="reset" aria-label="Reset player position" hidden>Dock</button>' +
+      '<button type="button" class="tts-btn tts-btn-reset" data-tts="reset" aria-label="Redefinir posição do player" hidden>Fixar</button>' +
       '<button type="button" class="tts-btn tts-btn-stop" data-tts="stop" aria-label="Stop reading">Stop</button>' +
       '<button type="button" class="tts-btn tts-btn-collapse" data-tts="collapse" ' +
       'aria-label="Collapse controls" aria-expanded="true" title="Collapse (drag to move)">▾</button>';

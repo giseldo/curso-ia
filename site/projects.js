@@ -110,7 +110,7 @@
   }
 
   function copyButton(text, label) {
-    return '<button class="pj-copy" type="button" data-copy="' + esc(text) + '" aria-label="' + esc(label || 'Copy command') + '">Copy</button>';
+    return '<button class="pj-copy" type="button" data-copy="' + esc(text) + '" aria-label="' + esc(label || 'Copiar comando') + '">Copiar</button>';
   }
 
   function commandBlock(text, label, copyLabel) {
@@ -169,11 +169,11 @@
         try { copied = fallbackCopy(text); } catch (_) {}
       }
       delete button.dataset.copyPending;
-      button.textContent = copied ? 'Copied' : 'Copy';
+      button.textContent = copied ? 'Copiado' : 'Copiar';
       status.toggleAttribute('data-success', copied);
-      status.textContent = copied ? 'Command copied.' : 'Copy unavailable. Select the command and copy it manually.';
+      status.textContent = copied ? 'Comando copiado.' : 'Cópia indisponível. Selecione o comando e copie manualmente.';
       button.copyTimer = setTimeout(function () {
-        button.textContent = 'Copy';
+        button.textContent = 'Copiar';
         if (copied) status.textContent = '';
       }, 1800);
     });
