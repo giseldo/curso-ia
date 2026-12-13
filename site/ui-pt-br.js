@@ -1356,7 +1356,27 @@
   "Implement": "Implementar",
   "Research": "Pesquisa",
   "Train": "Treinar",
-  "Lab": "Experimento"
+  "Lab": "Experimento",
+  "Get your environment ready for everything that follows.": "Prepare seu ambiente para tudo o que vem a seguir.",
+  "The intuition behind every AI algorithm, through code.": "A intuição por trás de cada algoritmo de IA, através do código.",
+  "Classical ML — still the backbone of most production AI.": "ML clássico — ainda a espinha dorsal da maioria da IA em produção.",
+  "Neural networks from first principles. No frameworks until you build one.": "Redes neurais a partir dos primeiros princípios. Sem frameworks até você construir uma.",
+  "From pixels to understanding — image, video, 3D, VLMs, and world models.": "De pixels à compreensão — imagem, vídeo, 3D, VLMs e modelos de mundo.",
+  "Language is the interface to intelligence.": "A linguagem é a interface da inteligência.",
+  "Hear, understand, speak.": "Ouvir, entender, falar.",
+  "The architecture that changed everything.": "A arquitetura que mudou tudo.",
+  "Create images, video, audio, 3D, and more.": "Crie imagens, vídeo, áudio, 3D e muito mais.",
+  "The foundation of RLHF and game-playing AI.": "A base do RLHF e da IA que joga.",
+  "Build, train, and understand large language models.": "Construa, treine e entenda grandes modelos de linguagem.",
+  "Put LLMs to work in production.": "Coloque LLMs para trabalhar em produção.",
+  "See, hear, read, and reason across modalities — from ViT patches to computer-use agents.": "Veja, ouça, leia e raciocine entre modalidades — de patches ViT a agentes de uso de computador.",
+  "The interfaces between AI and the real world.": "As interfaces entre a IA e o mundo real.",
+  "Build agents from first principles, use coding agents reliably, and shape the work before implementation.": "Construa agentes a partir dos primeiros princípios, use agentes de código com confiabilidade e molde o trabalho antes da implementação.",
+  "Long-horizon agents, self-improvement, and the 2026 safety stack.": "Agentes de longo horizonte, autoaperfeiçoamento e a pilha de segurança de 2026.",
+  "Coordination, emergence, and collective intelligence.": "Coordenação, emergência e inteligência coletiva.",
+  "Ship AI to the real world.": "Coloque IA no mundo real.",
+  "Build AI that helps humanity. Not optional.": "Construa IA que ajude a humanidade. Não é opcional.",
+  "17 end-to-end products + 9 deep-build tracks. 20-40 hours per project; 4-12 lessons per track.": "17 produtos completos + 9 trilhas de construção profunda. 20 a 40 horas por projeto; 4 a 12 lições por trilha."
 };
   root.AIFS_UI_STRINGS = root.AIFS_UI_STRINGS || {};
   root.AIFS_UI_STRINGS['pt-BR'] = dict;
