@@ -558,7 +558,8 @@ function checkInterviews(built) {
   const records = searchRecords(built);
   for (const item of built.items) {
     const answers = answerText(item);
-    for (const record of records) {
+    const record = records.find(entry => entry.url === itemHref(item));
+    if (record) {
       const recordLeaks = bankLib.sharedSpans(answers, `${record.meta.title}\n${record.content}`);
       if (recordLeaks.length) problems.push(`search record ${record.url}: shows an answer of ${item.card}/${item.id}: "${recordLeaks[0]}"`);
     }

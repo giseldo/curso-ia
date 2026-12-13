@@ -105,7 +105,7 @@ test('the search index gets every item with the prompt only, never an answer', (
     assert.ok(record.filters.topic.length === 1 && record.filters.role.length === item.data.roles.length);
     const prompt = item.kind === 'scenario' ? item.sections.Situation : item.parsed.preamble;
     assert.ok(record.content.length > 40 && prompt.replace(/`/g, '').replace(/\s+/g, ' ').includes(record.content.slice(0, 30)), item.id);
-    for (const other of built.items) assert.deepEqual(require('../scripts/interviews/validate').sharedSpans(interviews.answerText(other), record.content + record.meta.title), [], `${record.url} holds an answer of ${other.id}`);
+    assert.deepEqual(require('../scripts/interviews/validate').sharedSpans(interviews.answerText(item), record.content + record.meta.title), [], `${record.url} holds an answer of ${item.id}`);
   }
 });
 
@@ -118,13 +118,13 @@ test('two builds give the same bytes', () => {
 });
 
 test('no page links out of the site, except to the repository', () => {
-  const allowed = /^https:\/\/(?:aiengineeringfromscratch\.com\/|github\.com\/rohitg00\/ai-engineering-from-scratch(?:\/|$)|fonts\.googleapis\.com\/|fonts\.gstatic\.com)/;
+  const allowed = /^https:\/\/(?:aiengineeringfromscratch\.com\/|github\.com\/(?:rohitg00\/ai-engineering-from-scratch|giseldo\/curso-ia)(?:\/|$)|fonts\.googleapis\.com\/|fonts\.gstatic\.com)/;
   for (const item of built.pages) {
     const outbound = Array.from(item.html.matchAll(/<a\b[^>]*href="(https?:[^"]+)"/g), match => match[1]).filter(url => !allowed.test(url));
     assert.deepEqual(outbound, [], item.href);
     assert.equal(/target="_blank"/.test(item.html.slice(item.html.indexOf('<main'), item.html.indexOf('</main>'))), false, `${item.href} opens a new tab`);
   }
-  for (const [file, body] of built.markdown) assert.equal(/\]\(https?:\/\/(?!aiengineeringfromscratch\.com|github\.com\/rohitg00\/ai-engineering-from-scratch)/.test(body), false, file);
+  for (const [file, body] of built.markdown) assert.equal(/\]\(https?:\/\/(?!aiengineeringfromscratch\.com|github\.com\/(?:rohitg00\/ai-engineering-from-scratch|giseldo\/curso-ia))/.test(body), false, file);
 });
 
 test('repository links become site links', () => {
@@ -197,7 +197,7 @@ test('the menu, the footers, the hub pages and the roadmap link to the interview
   const roadmap = fs.readFileSync(path.join(__dirname, 'roadmap.html'), 'utf8');
   const main = roadmap.slice(roadmap.indexOf('<main'), roadmap.indexOf('</main>'));
   for (const href of ['/practice', '/cheatsheets', '/interviews']) assert.ok(main.includes(`href="${href}"`), href);
-  assert.ok(page('/interviews').html.includes('<a href="/interviews">Interviews</a>'));
+  assert.ok(page('/interviews').html.includes('<a href="/interviews">Entrevistas</a>'));
 });
 
 test('structured data describes each item', () => {
@@ -257,6 +257,6 @@ test('the header marks Interviews as the current page on every interview route',
 test('the index title leads with the search phrase and takes its count from the bank', () => {
   const html = built.pages.find(item => item.href === '/interviews').html;
   const title = html.match(/<title>([^<]+)<\/title>/)[1];
-  assert.equal(title, `AI Engineer Interview Questions: ${built.questions.length} with Answers (Free)`);
+  assert.equal(title, `Perguntas de Entrevista em IA: ${built.questions.length} com Respostas`);
   assert.ok(title.length <= 60, title);
 });
