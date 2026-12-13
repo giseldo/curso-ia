@@ -51,6 +51,12 @@ sudo apt update && sudo apt install -y build-essential git curl wget unzip
 wsl --install -d Ubuntu-24.04
 ```
 
+`build-essential` provides `cc` (`gcc`), `ld`, and standard C libraries—required by Rust (`rustc`/`cargo`) and Python packages with native extensions:
+
+```bash
+sudo apt update && sudo apt install -y build-essential
+```
+
 ### Step 2: Clone the Course Repository
 
 Before creating a virtual environment or running lesson code and verification scripts, **clone the repository to your machine** and enter its root directory (the folder containing `README.md` and `phases/`):
@@ -121,6 +127,8 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 rustc --version
 cargo --version
 ```
+
+> **Note:** On Ubuntu/Debian (or WSL2), `rustc` and `cargo` require `cc` (`gcc`), `ld`, and standard C libraries from `build-essential` (`sudo apt update && sudo apt install -y build-essential`) to link binaries.
 
 ### Step 6: Julia (Optional)
 

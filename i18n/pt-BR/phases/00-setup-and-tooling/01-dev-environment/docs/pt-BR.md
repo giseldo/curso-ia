@@ -51,6 +51,12 @@ sudo apt update && sudo apt install -y build-essential git curl wget unzip
 wsl --install -d Ubuntu-24.04
 ```
 
+O pacote `build-essential` fornece `cc` (`gcc`), `ld` e as bibliotecas padrão em C — necessários para o Rust (`rustc`/`cargo`) e para pacotes Python com extensões nativas:
+
+```bash
+sudo apt update && sudo apt install -y build-essential
+```
+
 ### Passo 2: Clonar o Repositório do Curso
 
 Antes de criar o ambiente virtual ou rodar os scripts de verificação e das lições, você precisa **clonar o repositório para a sua máquina** e entrar na pasta raiz dele (onde ficam `README.md` e `phases/`):
@@ -121,6 +127,8 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 rustc --version
 cargo --version
 ```
+
+> **Nota:** No Ubuntu/Debian (ou WSL2), o `rustc` e o `cargo` precisam de `cc` (`gcc`), `ld` e das bibliotecas padrão em C fornecidas pelo pacote `build-essential` (`sudo apt update && sudo apt install -y build-essential`) para linkar binários.
 
 ### Passo 6: Julia (Opcional)
 
