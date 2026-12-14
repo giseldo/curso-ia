@@ -628,9 +628,7 @@ function sendRedirect(res, method, location) {
 }
 
 function localizedTemplate(template, lang) {
-  if (lang === 'en') return template;
-  if ((template.match(/<html lang="en"/g) || []).length !== 1) throw new Error('template-html-lang');
-  return template.replace('<html lang="en"', `<html lang="${escapeHtml(lang)}" dir="${RTL_LANGUAGES.has(lang) ? 'rtl' : 'ltr'}"`);
+  return template.replace(/<html lang="[^"]+"/, `<html lang="${escapeHtml(lang)}" dir="${RTL_LANGUAGES.has(lang) ? 'rtl' : 'ltr'}"`);
 }
 
 function sendError(req, res, status, code, title, detail) {
@@ -734,8 +732,8 @@ function createHandler(options) {
         res.setHeader('Content-Language', servedLang);
         send(res, method, 200, html, cacheControl);
       };
-      const lang = contextParams.lang;
-      if (!translationsOf(entry).includes(lang)) {
+      const lang = contextParams.lang || (certificationLesson ? 'en' : 'pt-BR');
+      if (lang === 'en' || certificationLesson) {
         respond(english, 'en', PAGE_CACHE);
         return;
       }
@@ -744,7 +742,7 @@ function createHandler(options) {
         .catch(function () { return null; })
         .then(function (result) {
           const markdown = result && typeof result === 'object' ? result.markdown : result;
-          if (typeof markdown === 'string' && markdown.trim() && markdown !== english) respond(markdown, lang, result.stale ? RETRY_CACHE : TRANSLATED_CACHE);
+          if (typeof markdown === 'string' && markdown.trim() && markdown !== english) respond(markdown, lang, result && result.stale ? RETRY_CACHE : TRANSLATED_CACHE);
           else respond(english, 'en', RETRY_CACHE);
         })
         .catch(function () { sendUnavailable(req, res); });
