@@ -3111,7 +3111,6 @@
           <line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
       </button>
-      <div id="langPicker"></div>
       <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema" type="button">
         <span class="theme-icon" id="themeIcon">N</span>
       </button>
@@ -3324,14 +3323,6 @@
       document.addEventListener('aifs:themechange', function () {
         updateMermaidThemeAndRerender();
       });
-
-      // lang-picker.js renders the switcher into #langPicker; when the reader
-      // chooses a language, re-fetch the current lesson and its quiz in it.
-      window.AIFS_onLangChange = function () {
-        lessonQuizPromise = null;
-        lessonQuizLang = null;
-        if (typeof lessonPath !== 'undefined' && lessonPath) fetchLesson(lessonPath);
-      };
 
       function linkFragment(link) {
         var href = link.getAttribute('href') || '';
@@ -3789,8 +3780,6 @@
         if (certificationLesson) {
           document.documentElement.lang = 'en';
           document.documentElement.dir = 'ltr';
-          var langPicker = document.getElementById('langPicker');
-          if (langPicker) langPicker.hidden = true;
         }
 
         if (certificationMode) {
