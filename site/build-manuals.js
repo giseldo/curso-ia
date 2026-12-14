@@ -836,7 +836,7 @@ ${highlights ? '<link rel="stylesheet" href="highlights.css">\n' : ''}<style>${c
 <a href="${self}#main" class="skip-link">Skip to content</a>
 ${SITE_HEADER}
 ${main}
-<footer class="site-footer"><div class="container footer-inner"><p>AI Engineering from Scratch · open source · free forever.</p><div class="footer-links"><a href="index.html">Home</a><a href="manuals.html">Manuals</a><a href="catalog.html">Course catalog</a><a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener">GitHub</a><a href="sponsors.html">Sponsor us</a></div></div></footer>
+<footer class="site-footer"><div class="container footer-inner"><p>AI Engineering from Scratch · open source · free forever.</p><div class="footer-links"><a href="index.html">Home</a><a href="manuals.html">Manuals</a><a href="catalog.html">Course catalog</a><a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener">GitHub</a></div></div></footer>
 <script src="data.js"></script>
 <script src="progress.js"></script>
 <script src="content-source.js"></script>

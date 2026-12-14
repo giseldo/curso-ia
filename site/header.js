@@ -20,7 +20,7 @@
     { label: 'Aprender', keys: ['how-to-learn.html', 'skills.html', 'catalog.html', 'learning-paths.html', 'index.html#contents', 'roadmap.html', 'projects.html', 'practice.html', 'interviews.html'] },
     { label: 'Referência', keys: ['manuals.html', 'cheatsheets.html', 'glossary.html', 'index.html#books', 'certifications.html', 'landscape.html', 'blogs.html'] },
     { label: 'Seus itens', keys: ['highlights.html'] },
-    { label: '', keys: ['free-credits.html', 'whats-new.html', 'about.html', 'sponsors.html'] }
+    { label: '', keys: ['free-credits.html', 'whats-new.html', 'about.html'] }
   ];
   var NAV_ORDER = NAV_GROUPS.reduce(function (all, group) { return all.concat(group.keys); }, []);
   var NAV_ICONS = {
@@ -350,7 +350,6 @@
     ensureNavigationLink(nav, '/free-credits', 'Créditos Grátis', '');
     ensureNavigationLink(nav, '/whats-new', 'Novidades', '');
     ensureNavigationLink(nav, 'certifications.html', 'Certificações', 'header-mobile-only');
-    ensureNavigationLink(nav, 'sponsors.html', 'Apoie o Projeto', 'header-mobile-only');
   }
 
   function linkKey(link) {

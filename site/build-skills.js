@@ -344,7 +344,6 @@ python3 scripts/install_skills.py .skills --type all --dry-run</code></pre>
         <a href="skills.html">Skills</a>
         <a href="glossary.html">Glossário</a>
         <a href="${GITHUB}/issues/new?template=bug_report.yml&amp;title=%5Bbug%5D%20skills%20page%3A%20" target="_blank" rel="noopener">Reportar</a>
-        <a href="sponsors.html">Apoie o projeto</a>
       </div>
     </div>
   </footer>
