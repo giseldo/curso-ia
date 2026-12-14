@@ -732,8 +732,9 @@ function createHandler(options) {
         res.setHeader('Content-Language', servedLang);
         send(res, method, 200, html, cacheControl);
       };
-      const lang = contextParams.lang || (certificationLesson ? 'en' : 'pt-BR');
-      if (lang === 'en' || certificationLesson) {
+      const isCert = Boolean(entry.context && entry.context.kind === 'certification');
+      const lang = contextParams.lang || (isCert ? 'en' : 'pt-BR');
+      if (lang === 'en' || isCert) {
         respond(english, 'en', PAGE_CACHE);
         return;
       }
@@ -745,8 +746,9 @@ function createHandler(options) {
           if (typeof markdown === 'string' && markdown.trim() && markdown !== english) respond(markdown, lang, result && result.stale ? RETRY_CACHE : TRANSLATED_CACHE);
           else respond(english, 'en', RETRY_CACHE);
         })
-        .catch(function () { sendUnavailable(req, res); });
-    } catch (_) {
+        .catch(function (err) { console.error('[api/lesson async]', err); sendUnavailable(req, res); });
+    } catch (err) {
+      console.error('[api/lesson sync]', err);
       sendUnavailable(req, res);
     }
   };
