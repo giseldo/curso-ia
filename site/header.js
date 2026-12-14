@@ -576,7 +576,7 @@
       if (firstLink) firstLink.focus();
     });
     document.addEventListener('focusin', function (event) {
-      if (open && !header.contains(event.target) && !event.target.closest('#aifsThemeMenu, .lang-panel')) {
+      if (open && !header.contains(event.target) && !event.target.closest('#aifsThemeMenu')) {
         setOpen(false, false);
       }
     });
@@ -587,7 +587,7 @@
       if (open && !header.contains(event.target)) setOpen(false, false);
     });
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && open && !event.defaultPrevented && !document.querySelector('.lang-panel:not([hidden]), #aifsThemeMenu:not([hidden])')) {
+      if (event.key === 'Escape' && open && !event.defaultPrevented && !document.querySelector('#aifsThemeMenu:not([hidden])')) {
         event.preventDefault();
         setOpen(false, true);
       }

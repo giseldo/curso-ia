@@ -48,7 +48,7 @@
     '#modalOverlay.open',
     '.mermaid-modal-overlay.open',
     '#aifsThemeMenu:not([hidden])',
-    '.lang-panel:not([hidden])',
+    '#aifsThemeMenu:not([hidden])',
     '.header-menu-toggle[aria-expanded="true"]'
   ].join(', ');
 
